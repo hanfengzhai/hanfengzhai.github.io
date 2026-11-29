@@ -14,7 +14,7 @@ Interactive 21-slide HTML deck and numerical lab studio covering crystal plastic
 - `index.html`: Slide viewport, top and bottom chrome bars, symbol glossary drawer, 21-slide overview grid, and keyboard shortcuts modal.
 - `favicon.svg`: Square crystallographic slip-plane and Burgers arrow emblem.
 - `css/tokens.css`, `css/layout.css`, `css/components.css`: Swiss-editorial design tokens (dark matte charcoal and light archival vellum themes), strict ≥ 15px typography floor, responsive breakpoints, and print styles.
-- `js/engine/deck-engine.js`: Slide navigation, URL hash routing (`#1`..`#21` and `#/0`..`#/20`), KaTeX auto-rendering, symbol glossary filtering, theme persistence (`cpdeck_theme`), and lab lifecycle under `window.CPDECK`.
+- `js/engine/deck-engine.js`: Slide navigation, URL hash routing (`#1`..`#21` and `#/0`..`#/20`), KaTeX auto-rendering, symbol glossary filtering, light-paper default with theme persistence (`cpdeck_theme_v2`), and lab lifecycle under `window.CPDECK`.
 - `js/data/deck-data.js`: All 21 slides, deck metadata, symbol glossary, and bibliography.
 - `js/labs/lab-utils.js`, `js/labs/core-cp-labs.js`, `js/labs/advanced-cp-labs.js`: Shared canvas helpers and 19 interactive HTML5 Canvas numerical labs.
 

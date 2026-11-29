@@ -734,10 +734,11 @@
     wrap.innerHTML = '';
     const total = deck.slides.length;
     deck.slides.forEach(function (slide, i) {
+      const pctNum = total > 1 ? (i / (total - 1)) * 100 : 0;
       const tick = document.createElement('button');
       tick.type = 'button';
       tick.className = 'progress-tick part-' + slide.partId;
-      tick.style.left = (total > 1 ? (i / (total - 1)) * 100 : 0) + '%';
+      tick.style.left = pctNum + '%';
       tick.setAttribute('aria-label', 'Slide ' + (i + 1) + ': ' + (slide.plainTitle || slide.title));
       tick.addEventListener('click', function (ev) {
         ev.stopPropagation();
@@ -747,7 +748,7 @@
       tick.addEventListener('mouseenter', function () {
         if (!tooltip) return;
         tooltip.textContent = pad2(i + 1) + ' · ' + (slide.plainTitle || slide.title.replace(/<[^>]+>/g, ''));
-        tooltip.style.left = tick.style.left;
+        tooltip.style.left = Math.max(8, Math.min(92, pctNum)) + '%';
         tooltip.classList.add('is-visible');
       });
       tick.addEventListener('mouseleave', function () {

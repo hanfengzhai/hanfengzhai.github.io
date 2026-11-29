@@ -1872,7 +1872,7 @@ details.math-drawer > summary:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 20px;
   background: var(--bg);
   border-top: 1px solid var(--border-subtle);
   position: relative;
@@ -1966,8 +1966,8 @@ details.math-drawer > summary:hover {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 2px;
-  height: 9px;
+  width: 1.5px;
+  height: 8px;
   padding: 0;
   border-radius: 0;
   border: none;
@@ -1983,8 +1983,8 @@ details.math-drawer > summary:hover {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 14px;
-  height: 26px;
+  width: 10px;
+  height: 24px;
 }
 
 .progress-tick.is-visited {
@@ -2660,6 +2660,15 @@ kbd {
   .help-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .progress-tick {
+    width: 1px;
+    height: 7px;
+  }
+
+  .progress-tick::after {
+    width: 8px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -2731,6 +2740,11 @@ kbd {
     display: none;
   }
 
+  .bottombar-site-links {
+    gap: 6px;
+  }
+
+  .nav-home-btn,
   .bottombar-home-link {
     min-height: 36px;
     height: 36px;
