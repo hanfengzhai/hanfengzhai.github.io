@@ -186,6 +186,54 @@
         margin-left: 8px;
       }
 
+      .note-page .article-entry ul.edu-tools-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .note-page .article-entry ul.edu-tools-list li.edu-tool-item {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 6px 20px;
+        margin: 0;
+        padding: 12px 0;
+        border-bottom: 1px solid #e6dfd1;
+      }
+
+      .note-page .article-entry ul.edu-tools-list li.edu-tool-item:first-child {
+        padding-top: 0;
+      }
+
+      .note-page .article-entry ul.edu-tools-list li.edu-tool-item:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .note-page .edu-tool-main {
+        flex: 1 1 320px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .note-page .edu-tool-title {
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.35;
+        color: #1a1815;
+      }
+
+      .note-page .edu-tool-desc {
+        font-size: 15px;
+        line-height: 1.5;
+        color: #524b40;
+      }
+
       .note-page .course-notes-grid {
         display: grid;
         grid-template-columns: 1fr;
@@ -432,6 +480,18 @@
                                 </ul>
                                 </section>
                                 </div>
+                                <h1 class="notes-section-heading">Educational Tools</h1>
+                                <ul class="edu-tools-list">
+                                    <li class="edu-tool-item">
+                                        <div class="edu-tool-main">
+                                            <span class="edu-tool-title">FDM, FVM &amp; FEM in Linear Algebra</span>
+                                            <span class="edu-tool-desc">Interactive slides linking PDE discretizations to sparse storage (COO/CSR/CSC), LU/Cholesky/QR, reordering, Krylov solvers, multigrid, and PETSc.</span>
+                                        </div>
+                                        <span class="note-item-links">
+                                            <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/pde-linalg/">Interactive Slides</a>]</span>
+                                        </span>
+                                    </li>
+                                </ul>
                                 <h1 class="notes-section-heading">Course &amp; Learning Notes</h1>
                                 <div class="course-notes-grid">
                                     <section class="note-group">

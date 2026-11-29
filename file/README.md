@@ -12,6 +12,7 @@ Organized site assets linked from HTML pages (papers, teaching, posters, etc.).
 | `teaching/elasticity/` | ME340 elasticity & inelasticity problem sessions |
 | `teaching/notes/` | Course study notes and topic PDFs |
 | `teaching/intros/` | Short course intro slides (e.g. ME340 HTML + PDF) |
+| `teaching/tools/` | Interactive educational slide studios and visualizers |
 | `posters/` | Talk and poster PDFs/PNGs |
 | `career/` | CV, thesis, research statement, awards |
 | `coursework/` | Homework sets grouped by course |
