@@ -1349,8 +1349,8 @@
     bindSlider('regs', 'regsPerThread');
 
     function friendlyLimiterName(lim) {
-      if (lim === 'Registers') return 'Regs (Desk)';
-      if (lim === 'Shared Mem') return 'SRAM (Board)';
+      if (lim === 'Registers') return 'Registers';
+      if (lim === 'Shared Mem') return 'Shared SRAM';
       if (lim === 'Block Limit') return 'Block Slots';
       return 'Thread Slots';
     }
@@ -1396,8 +1396,8 @@
 
       const gauges = [
         { key: 'Threads', label: 'Thread Slots', blocks: res.blocksByThreads, detail: res.blocksByThreads + ' blk' },
-        { key: 'Registers', label: 'Regs (Desk)', blocks: res.blocksByRegs, detail: res.blocksByRegs + ' blk' },
-        { key: 'Shared Mem', label: w >= 470 ? 'SRAM (Whiteboard)' : 'SRAM (Board)', blocks: res.blocksBySmem, detail: res.blocksBySmem + ' blk' },
+        { key: 'Registers', label: 'Registers', blocks: res.blocksByRegs, detail: res.blocksByRegs + ' blk' },
+        { key: 'Shared Mem', label: 'Shared SRAM', blocks: res.blocksBySmem, detail: res.blocksBySmem + ' blk' },
         { key: 'Block Limit', label: 'Block Slots', blocks: res.blocksByMax, detail: smProf.maxBlocks + ' max' }
       ];
 
@@ -1553,8 +1553,8 @@
     });
 
     function friendlyGridLimiter(lim) {
-      if (lim === 'Registers') return 'Regs (Desk)';
-      if (lim === 'Shared Mem') return 'SRAM (Whiteboard)';
+      if (lim === 'Registers') return 'Registers';
+      if (lim === 'Shared Mem') return 'Shared SRAM';
       if (lim === 'Block Limit') return 'Block Slots';
       return 'Thread Slots';
     }
@@ -2106,9 +2106,6 @@
       const innerW = w - 40;
 
       const utilCol = state.dataflow === 'weight-stationary' ? pal.teal : pal.blue;
-      const modeTag = state.dataflow === 'weight-stationary'
-        ? 'Weights Fixed | C=A*B verified (' + microSim.totalMacs + ' ops, err ' + microSim.maxAbsError + ')'
-        : 'Outputs Fixed | C=A*B verified (' + microSim.totalMacs + ' ops, err ' + microSim.maxAbsError + ')';
 
       drawClampedText(ctx, 'Grid Reuse & Fill Steps', 20, padT + 8, {
         font: U.FONT_SANS_BOLD,
@@ -2118,7 +2115,7 @@
         maxX: w - 20
       });
 
-      const legendY = padT + 24;
+      const legendY = padT + 26;
       const legendH = drawLegendRow(
         ctx,
         [
@@ -2134,9 +2131,9 @@
 
       const box = {
         x: padL,
-        y: legendY + legendH + 22,
+        y: legendY + legendH + 14,
         w: Math.max(120, w - padL - padR),
-        h: Math.max(116, h - (legendY + legendH + 22) - padB)
+        h: Math.max(116, h - (legendY + legendH + 14) - padB)
       };
 
       const nMin = 4;
@@ -2164,15 +2161,6 @@
         yFracs: yFracs,
         showAxes: true,
         boxed: true
-      });
-
-      // Mode annotation cleanly inside top-center above box
-      drawClampedText(ctx, truncateText(ctx, modeTag, box.w, U.FONT_MONO), box.x + box.w * 0.5, box.y - 11, {
-        font: U.FONT_MONO,
-        color: pal.textMuted,
-        align: 'center',
-        minX: box.x,
-        maxX: box.x + box.w
       });
 
       // Left Y-axis ticks (Busy Grid %)

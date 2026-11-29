@@ -943,16 +943,11 @@
 
       U.drawGrid(ctx, plot, { pal: pal, xFracs: xFracs, yFracs: yFracs, showAxes: true });
 
-      // Crossover line + pill
+      // Crossover vertical line (drawn behind curves; pill placed cleanly after markers)
+      let cxCross = null;
       if (curRing.crossoverMB && curRing.crossoverMB >= 0.0625 && curRing.crossoverMB <= 256) {
-        const cxCross = xOf(curRing.crossoverMB);
+        cxCross = xOf(curRing.crossoverMB);
         U.drawDashed(ctx, cxCross, plot.y, cxCross, plot.y + plot.h, U.withAlpha(pal.textMuted, 0.55), [4, 4], 1.3);
-        U.drawLabelPill(ctx, 'Switch @ ' + fmtBytesMB(curRing.crossoverMB), cxCross, plot.y + 16, pal, {
-          font: U.FONT_MONO,
-          border: pal.border,
-          color: pal.text,
-          clampTo: plot
-        });
       }
 
       // Draw curves
@@ -992,13 +987,36 @@
         ctx.restore();
       });
 
+      // Crossover pill positioned cleanly away from the selected message marker
+      if (cxCross !== null) {
+        const placeRight = (mx <= cxCross)
+          ? (cxCross < plot.x + plot.w - 138)
+          : (cxCross < plot.x + 138);
+        U.drawLabelPill(
+          ctx,
+          'Switch @ ' + fmtBytesMB(curRing.crossoverMB),
+          placeRight ? cxCross + 8 : cxCross - 8,
+          plot.y + 18,
+          pal,
+          {
+            align: placeRight ? 'left' : 'right',
+            font: U.FONT_MONO,
+            border: pal.border,
+            color: pal.text,
+            bg: pal.surface,
+            clampTo: plot
+          }
+        );
+      }
+
       // Axis ticks
       ctx.font = U.FONT_MONO;
       ctx.fillStyle = pal.textMuted;
-      ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      xTickVals.forEach(function (v) {
-        ctx.fillText(fmtBytesMB(v).replace(' ', ''), xOf(v), plot.y + plot.h + 8);
+      xTickVals.forEach(function (v, idx) {
+        ctx.textAlign = idx === 0 ? 'left' : (idx === xTickVals.length - 1 ? 'right' : 'center');
+        const tx = idx === 0 ? plot.x + 6 : xOf(v);
+        ctx.fillText(fmtBytesMB(v).replace(' ', ''), tx, plot.y + plot.h + 8);
       });
 
       ctx.textAlign = 'right';
@@ -1123,7 +1141,7 @@
       ctx.textBaseline = 'top';
       ctx.fillText(fitText(ctx, 'Splitting Model Memory Across Chips', w - 28), 14, 12);
 
-      const maxGB = Math.max(120, Math.ceil((res.totalMemoryGB * 1.12) / 40) * 40);
+      const maxGB = res.oom ? res.totalMemoryGB : Math.max(100, hbmGB * 1.25);
       const padL = 22;
       const padR = 24;
       const barW = Math.max(120, w - padL - padR);
@@ -1134,8 +1152,9 @@
         return padL + U.clamp(gb / maxGB, 0, 1) * barW;
       }
 
-      // Subtle track background
-      U.drawRect(ctx, padL, barY, barW, barH, {
+      // Subtle track background (shows 80 GB chip capacity when fitting; fills full span when overflowing)
+      const trackW = res.oom ? barW : (xOf(hbmGB) - padL);
+      U.drawRect(ctx, padL, barY, trackW, barH, {
         fill: pal.surface2,
         stroke: pal.border,
         lineWidth: 1,

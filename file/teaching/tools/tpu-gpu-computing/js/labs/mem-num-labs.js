@@ -1214,16 +1214,16 @@
       ]
     });
 
-    const playGroup = U.createPillGroup(
-      dom.toolbar,
-      [{ id: 'toggle', label: 'Pause', actionOnly: true }],
-      '',
-      function () {
-        st.playing = !st.playing;
-        playGroup.buttons.toggle.textContent = st.playing ? 'Pause' : 'Play';
-        draw();
-      }
-    );
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'lab-btn';
+    toggleBtn.textContent = 'Pause';
+    toggleBtn.addEventListener('click', function () {
+      st.playing = !st.playing;
+      toggleBtn.textContent = st.playing ? 'Pause' : 'Play';
+      draw();
+    });
+    dom.toolbar.appendChild(toggleBtn);
 
     bindSlider(dom.sliders.tileSize, function (v) {
       st.tileSize = Math.round(v);
@@ -1313,17 +1313,20 @@
           ctx.fillStyle = isAct ? U.withAlpha(blk.color, 0.72) : U.withAlpha(blk.color, 0.14);
           ctx.fillRect(bx + 1, ry + 1, bW - 2, Math.max(3, rowH - 2));
         }
-        drawClampedText(ctx, blk.name, bx + bW * 0.5, matY + matH * 0.5, { x: bx, y: matY, w: bW, h: matH }, {
+        U.drawLabelPill(ctx, blk.name, bx + bW * 0.5, matY + matH * 0.5, pal, {
           font: U.FONT_MONO_BOLD,
           color: pal.inkStrong,
-          align: 'center'
+          bg: pal.canvasBg,
+          border: blk.color,
+          padX: 8,
+          padY: 3
         });
       }
 
-      // Streaming arrows between HBM and SRAM
+      // Streaming arrows between HBM and SRAM (wide lanes outside center status pill)
       const midY1 = hbmY + hbmH;
       const midY2 = sramY;
-      const laneX = [padX + innerW * 0.24, padX + innerW * 0.76];
+      const laneX = [padX + innerW * 0.14, padX + innerW * 0.86];
 
       U.drawDashed(ctx, laneX[0], midY1 + 2, laneX[0], midY2 - 2, pal.teal, [4, 4], 1.6);
       U.drawDashed(ctx, laneX[1], midY1 + 2, laneX[1], midY2 - 2, pal.amber, [4, 4], 1.6);
@@ -1334,13 +1337,19 @@
       ctx.fillStyle = pal.amber;
       ctx.fillRect(laneX[1] - 5, upY - 4, 10, 8);
 
-      drawClampedText(
+      U.drawLabelPill(
         ctx,
-        'Tile (' + (activeI + 1) + ', ' + (activeJ + 1) + ') · Skips writing huge N×N matrix',
+        'Tile (' + (activeI + 1) + ', ' + (activeJ + 1) + ') · Skips huge N×N write',
         w * 0.5,
         (midY1 + midY2) * 0.5,
-        { x: padX, y: midY1, w: innerW, h: gapH },
-        { font: U.FONT_MONO, color: pal.textMuted, align: 'center' }
+        pal,
+        {
+          font: U.FONT_MONO,
+          color: pal.textMuted,
+          bg: pal.canvasBg,
+          border: pal.border,
+          clampTo: { x: padX + 4, y: midY1, w: innerW - 8, h: gapH }
+        }
       );
 
       // On-chip SRAM box
@@ -2278,7 +2287,11 @@
       const plotBox = { x: padX + 44, y: plotY, w: Math.max(160, w - padX * 2 - 44), h: plotH };
 
       const maxVal = Math.max(hVal, tVal, 1);
-      const yCap = maxVal * 1.28;
+      const rawStep = (maxVal * 1.2) / 4;
+      const pow10 = Math.pow(10, Math.floor(Math.log10(Math.max(1e-6, rawStep))));
+      const normStep = rawStep / pow10;
+      const niceUnit = normStep <= 1 ? 1 : normStep <= 2 ? 2 : normStep <= 2.5 ? 2.5 : normStep <= 5 ? 5 : 10;
+      const yCap = niceUnit * pow10 * 4;
 
       U.drawGrid(ctx, plotBox, {
         pal: pal,
@@ -2288,12 +2301,12 @@
         boxed: true
       });
 
-      // Y ticks
+      // Clean round Y ticks
       for (let i = 0; i <= 4; i++) {
         const frac = i / 4;
         const v = yCap * frac;
         const ty = plotBox.y + (1 - frac) * plotBox.h;
-        const lbl = v >= 100 ? String(Math.round(v)) : (v >= 10 ? U.fmt(v, 0) : U.fmt(v, 1));
+        const lbl = i === 0 ? '0' : (v >= 10 || Math.abs(v - Math.round(v)) < 0.01 ? String(Math.round(v)) : U.fmt(v, 1));
         drawClampedText(ctx, lbl, plotBox.x - 8, ty, { x: 0, y: plotBox.y - 12, w: plotBox.x, h: plotBox.h + 24 }, {
           font: U.FONT_MONO,
           color: pal.textMuted,
