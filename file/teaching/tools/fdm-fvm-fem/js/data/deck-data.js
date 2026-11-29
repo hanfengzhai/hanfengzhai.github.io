@@ -12,7 +12,7 @@
       kicker: 'Educational Tools · PDE Discretization',
       tag: 'Computational Methods Studio',
       title: 'FDM vs. FVM vs. FEM',
-      subtitle: 'Three discrete representations of a continuum conservation law.',
+      subtitle: 'Three simple ways to turn a continuous physical law into numbers on a grid.',
       author: 'Hanfeng Zhai',
       department: 'Department of Mechanical Engineering, Stanford University',
       heroAriaLabel: 'Live comparison canvas overlaying FDM nodes, FVM control volumes, and FEM hat segments',
@@ -82,7 +82,7 @@
         labId: 'hero-three-views',
         title: 'FDM vs. FVM vs. FEM',
         plainTitle: 'FDM vs. FVM vs. FEM',
-        subtitle: 'Three discrete representations of a continuum conservation law.',
+        subtitle: 'Three simple ways to turn a continuous physical law into numbers on a grid.',
         overviewHint: 'Title & Three Discrete Views',
         symbols: []
       },
@@ -102,14 +102,14 @@
             <div class="eq-math">$$\begin{aligned} \frac{dq}{dx} &= f(x), \qquad q(x) = a u - k\frac{du}{dx} \\[4pt] u(0) &= 0, \quad u(1) = 1, \quad \mathrm{Pe} = \frac{a L}{k} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Three forms:</strong> strong PDE, integral, and weak.</li>
-            <li><strong>Péclet number:</strong> large $\mathrm{Pe}$ sharpens the boundary layer.</li>
+            <li><strong>Three views:</strong> point (FDM), box (FVM), or weighted average (FEM).</li>
+            <li><strong>Flow vs. diffusion:</strong> large $\mathrm{Pe}$ sharpens the right-wall bend.</li>
           </ul>
           <details class="math-drawer">
             <summary>Strong, Integral &amp; Weak Statements</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\begin{aligned} \text{Strong: } &-k u'' + a u' = f \\[4pt] \text{Integral: } &q(x_R) - q(x_L) = \int_{x_L}^{x_R} f\,dx \\[4pt] \text{Weak: } &\int_0^1 \bigl(k u' v' + a u' v\bigr)\,dx = \int_0^1 f v\,dx \end{aligned}$$</div>
-              <p>All three forms coincide for smooth fields; each generates a distinct discretization.</p>
+              <p>All three describe the same smooth curve, each leading to a different numerical method.</p>
             </div>
           </details>
         `,
@@ -142,14 +142,14 @@
             <div class="eq-math">$$\begin{aligned} u''(x_i) &= \frac{u_{i-1} - 2u_i + u_{i+1}}{h^2} + \mathcal{O}(h^2) \\[4pt] u'(x_i) &= \frac{u_{i+1} - u_{i-1}}{2h} + \mathcal{O}(h^2) \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Pointwise:</strong> replaces strong derivatives at grid nodes.</li>
-            <li><strong>Cell Péclet:</strong> central oscillates for $\mathrm{Pe}_h \gt 2$; upwind stabilizes.</li>
+            <li><strong>Core idea:</strong> approximate slopes at grid dots from neighbor values.</li>
+            <li><strong>Stay smooth:</strong> central differences wiggle for $\mathrm{Pe}_h \gt 2$; upwind looks upstream.</li>
           </ul>
           <details class="math-drawer">
             <summary>Upwind Stencil &amp; Cell Péclet Limit</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\begin{aligned} u'(x_i) &= \frac{u_i - u_{i-1}}{h} + \mathcal{O}(h) \qquad (a \gt 0) \\[4pt] \mathrm{Pe}_h &= \frac{a h}{k} \le 2 \quad \text{(non-oscillatory central)} \end{aligned}$$</div>
-              <p>First-order upwind adds $\frac{1}{2} a h\, u''$ numerical diffusion to enforce monotonicity.</p>
+              <p>Looking upstream adds gentle artificial smoothing ($\frac{1}{2} a h\, u''$) to stop wiggles.</p>
             </div>
           </details>
         `,
@@ -182,8 +182,8 @@
             <div class="eq-math">$$\begin{aligned} F_{i+1/2} - F_{i-1/2} &= \int_{x_{i-1/2}}^{x_{i+1/2}} f(x)\,dx \\[4pt] \sum_{i=1}^{N}(F_{i+1/2} - F_{i-1/2}) &= F_{N+1/2} - F_{1/2} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Cell averages:</strong> unknowns $\bar{u}_i$ store volume-averaged states.</li>
-            <li><strong>Telescoping:</strong> shared face fluxes ensure exact conservation.</li>
+            <li><strong>Core idea:</strong> track the average inside each cell box.</li>
+            <li><strong>Exact balance:</strong> shared face fluxes keep total amount conserved.</li>
           </ul>
           <details class="math-drawer">
             <summary>Shared Numerical Face Flux</summary>
@@ -222,8 +222,8 @@
             <div class="eq-math">$$\begin{aligned} u_h(x) &= \sum_{j=1}^{M} U_j N_j(x) \\[4pt] a(u_h, v_h) &= \ell(v_h) \qquad (\forall v_h \in V_h) \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Local support:</strong> each basis $N_j$ spans adjacent elements.</li>
-            <li><strong>Energy optimal:</strong> Galerkin projection minimizes energy error.</li>
+            <li><strong>Core idea:</strong> build the curve by adding small local hat shapes.</li>
+            <li><strong>Best fit:</strong> the Galerkin weights give the lowest possible energy error.</li>
           </ul>
           <details class="math-drawer">
             <summary>Galerkin Orthogonality &amp; Element Matrix</summary>
@@ -262,8 +262,8 @@
             <div class="eq-math">$$\begin{aligned} E_{\Omega} &= \frac{\bigl|\,|\Omega_h| - |\Omega|\,\bigr|}{|\Omega|} \\[4pt] E_{\Omega} &\sim \begin{cases} \mathcal{O}(h) & \text{staircase grid} \\ \mathcal{O}(h^2) & \text{fitted boundary} \end{cases} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Cartesian FDM:</strong> grids staircase curved boundaries at <span class="nowrap">$\mathcal{O}(h)$.</span></li>
-            <li><strong>Unstructured:</strong> FVM polygons and FEM triangles conform.</li>
+            <li><strong>Square grids (FDM):</strong> curved walls become jagged steps shrinking at <span class="nowrap">$\mathcal{O}(h)$.</span></li>
+            <li><strong>Flexible meshes:</strong> FVM polygons and FEM triangles hug curves cleanly.</li>
           </ul>
         `,
         symbols: [
@@ -295,8 +295,8 @@
             <div class="eq-math">$$\begin{aligned} [\![ u ]\!] &= 0, \qquad \bigl[\!\bigl[ k\,u' \bigr]\!\bigr] = 0 \\[4pt] k_{i+1/2}^{\mathrm{harm}} &= \frac{2 k_1 k_2}{k_1 + k_2} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Naive FDM:</strong> differentiating $k(x)$ across jumps breaks flux.</li>
-            <li><strong>FVM, FEM:</strong> preserve exact flux across interfaces.</li>
+            <li><strong>Sharp seam:</strong> standard FDM loses flux balance where material $k$ jumps.</li>
+            <li><strong>Built for jumps:</strong> FVM harmonic means and FEM keep flow continuous.</li>
           </ul>
           <details class="math-drawer">
             <summary>Exact Two-Material Interface Profile</summary>
@@ -335,8 +335,8 @@
             <div class="eq-math">$$\begin{aligned} \|u - u_h\|_{L^2} &= C\,h^p \\[4pt] p &= \frac{\log(e_{h_1} / e_{h_2})}{\log(h_1 / h_2)} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Smooth:</strong> FDM, FVM, P1 give $p = 2$; P2 gives <span class="nowrap">$3$.</span></li>
-            <li><strong>Material jump:</strong> unaligned kinks drop rate to <span class="nowrap">$p \le 1$.</span></li>
+            <li><strong>Smooth curves:</strong> halving $h$ cuts error $4\times$ ($p = 2$) for FDM/FVM/P1, $8\times$ for P2.</li>
+            <li><strong>Sharp kinks:</strong> an unaligned material seam drops accuracy to <span class="nowrap">$p \le 1$.</span></li>
           </ul>
         `,
         symbols: [
@@ -361,7 +361,7 @@
         labId: 'discretization-arena-lab',
         title: 'FDM, FVM, and FEM side by side',
         plainTitle: 'Side-by-side arena',
-        lead: 'Compare accuracy, monotonicity, and flux conservation on one benchmark.',
+        lead: 'Test all three methods side by side to compare accuracy, wiggles, and balance.',
         overviewHint: 'Live Three-Method Arena',
         symbols: [
           {
@@ -380,7 +380,7 @@
         labId: null,
         title: 'Summary &amp; References',
         plainTitle: 'Summary & References',
-        lead: 'Standard discretization texts and Stanford course notes.',
+        lead: 'Classic textbooks and Stanford notes if you want to dig deeper.',
         overviewHint: 'Textbooks & Course Notes',
         symbols: []
       }

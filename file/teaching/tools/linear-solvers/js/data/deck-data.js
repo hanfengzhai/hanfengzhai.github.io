@@ -12,7 +12,7 @@
       kicker: 'Educational Tools · Numerical Linear Algebra',
       tag: 'Computational Methods Studio',
       title: 'Linear Solvers',
-      subtitle: 'Direct factorizations, sparse fill-in, Krylov subspaces, and PETSc preconditioning for <span class="nowrap">$Ax = b$.</span>',
+      subtitle: 'How computers solve giant <span class="nowrap">$Ax = b$</span> systems fast, from direct splitting to smart shortcuts in PETSc.',
       author: 'Hanfeng Zhai',
       department: 'Department of Mechanical Engineering, Stanford University',
       heroAriaLabel: 'Live sparse lattice and Krylov energy trajectory canvas',
@@ -92,7 +92,7 @@
         labId: 'hero-sparse-krylov',
         title: 'Linear Solvers',
         plainTitle: 'Linear Solvers',
-        subtitle: 'Direct factorizations, sparse fill-in, Krylov subspaces, and PETSc preconditioning for <span class="nowrap">$Ax = b$.</span>',
+        subtitle: 'How computers solve giant <span class="nowrap">$Ax = b$</span> systems fast, from direct splitting to smart shortcuts in PETSc.',
         overviewHint: 'Title & Live Krylov Canvas',
         symbols: []
       },
@@ -105,28 +105,28 @@
         labId: 'complexity-scaling',
         title: 'Solver landscape',
         plainTitle: 'Solver landscape',
-        lead: 'Match solver to size $n$, sparsity, symmetry, and spectrum.',
+        lead: 'Pick a solver by matrix size, zeros, symmetry, and conditioning.',
         overviewHint: 'Direct & Iterative Scaling',
         contentHtml: R`
           <article class="bento-card">
             <span class="bento-card-kicker">01 · Dense Direct</span>
             <h3 class="bento-card-title">LU, Cholesky, QR</h3>
-            <p class="bento-card-body">$\mathcal{O}(n^3)$ flops; exact to machine roundoff.</p>
+            <p class="bento-card-body">Exact splitting for small dense systems ($\mathcal{O}(n^3)$ work).</p>
           </article>
           <article class="bento-card">
             <span class="bento-card-kicker">02 · Sparse Direct</span>
             <h3 class="bento-card-title">Fill-In &amp; Ordering</h3>
-            <p class="bento-card-body">2D $\mathcal{O}(n^{3/2})$, 3D $\mathcal{O}(n^2)$ via separators.</p>
+            <p class="bento-card-body">Smart node order keeps factors lean: $\mathcal{O}(n^{3/2})$ in 2D, $\mathcal{O}(n^2)$ in 3D.</p>
           </article>
           <article class="bento-card">
             <span class="bento-card-kicker">03 · Krylov</span>
             <h3 class="bento-card-title">CG, MINRES, GMRES</h3>
-            <p class="bento-card-body">$\mathcal{O}(\mathrm{nnz})$ matvecs; speed follows spectrum.</p>
+            <p class="bento-card-body">Improve a guess step by step with fast $\mathcal{O}(\mathrm{nnz})$ products.</p>
           </article>
           <article class="bento-card">
             <span class="bento-card-kicker">04 · Preconditioning</span>
             <h3 class="bento-card-title">ILU, GAMG, ASM</h3>
-            <p class="bento-card-body">Cluster spectrum near $1$; optimal <span class="nowrap">$\mathcal{O}(n)$.</span></p>
+            <p class="bento-card-body">Reshape the matrix so iterative solvers finish in <span class="nowrap">$\mathcal{O}(n)$.</span></p>
           </article>
         `,
         symbols: [
@@ -162,8 +162,8 @@
             <div class="eq-math">$$PA = LU, \qquad \frac{2}{3}n^3\text{ flops}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Partial pivoting:</strong> row swaps bound <span class="nowrap">$|L_{ij}| \le 1$.</span></li>
-            <li><strong>Factor reuse:</strong> each triangular solve costs $2n^2$ flops.</li>
+            <li><strong>Swap rows first:</strong> picking the biggest pivot stops rounding errors from blowing up.</li>
+            <li><strong>Factor once:</strong> solving for a new right-hand side takes only $2n^2$ work.</li>
           </ul>
           <details class="math-drawer">
             <summary>Backward Error &amp; Growth Factor</summary>
@@ -211,8 +211,8 @@
             <div class="eq-math">$$\begin{aligned} A &= A^\top \succ 0 \;\Longrightarrow\; A = L L^\top \\[4pt] \text{Cost} &= \tfrac{1}{3}n^3\text{ flops} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Half cost:</strong> symmetry halves flops and memory.</li>
-            <li><strong>No pivoting:</strong> positive pivots guarantee stability.</li>
+            <li><strong>Half the work:</strong> symmetry cuts both time and memory in half.</li>
+            <li><strong>Naturally safe:</strong> every pivot stays positive, so row swaps are unnecessary.</li>
           </ul>
           <details class="math-drawer">
             <summary>Column Recursion &amp; Root-Free LDLᵀ</summary>
@@ -255,8 +255,8 @@
             <div class="eq-math">$$\begin{aligned} A &= QR, \qquad Q^\top Q = I \\[4pt] H &= I - 2\frac{vv^\top}{v^\top v} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Condition safe:</strong> orthogonal $Q$ avoids squaring <span class="nowrap">$\kappa_2(A)$.</span></li>
-            <li><strong>Reflectors:</strong> Householder keeps full machine orthogonality.</li>
+            <li><strong>Safe sensitivity:</strong> rigid rotations $Q$ avoid squaring <span class="nowrap">$\kappa_2(A)$.</span></li>
+            <li><strong>Mirror steps:</strong> Householder reflections stay accurate to full machine precision.</li>
           </ul>
           <details class="math-drawer">
             <summary>Orthogonality Loss Across Algorithms</summary>
@@ -298,8 +298,8 @@
             <div class="eq-math">$$\begin{aligned} A &= U\Sigma V^\top, \qquad \kappa_2(A) = \frac{\sigma_1}{\sigma_n} \\[4pt] \frac{\|\delta x\|}{\|x\|} &\le \kappa_2(A)\frac{\|\delta b\|}{\|b\|} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Digits lost:</strong> $\kappa_2(A) \approx 10^k$ loses roughly $k$ digits.</li>
-            <li><strong>Tikhonov:</strong> parameter $\lambda$ damps small singular values.</li>
+            <li><strong>Sensitivity rule:</strong> a condition number of $10^k$ roughly wipes out $k$ answer digits.</li>
+            <li><strong>Tikhonov damping:</strong> a small $\lambda$ tames tiny singular values so noise stays quiet.</li>
           </ul>
           <details class="math-drawer">
             <summary>Tikhonov Spectral Filter</summary>
@@ -342,8 +342,8 @@
             <div class="eq-math">$$\begin{aligned} \text{CSR} &: (\texttt{row\_ptr},\;\texttt{col\_idx},\;\texttt{val}) \\[4pt] I_{\mathrm{SpMV}} &\approx \frac{2\,\mathrm{nnz}}{12\,\mathrm{nnz} + 12n} \lt 0.17\;\frac{\text{flop}}{\text{byte}} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>CSR (seqaij):</strong> contiguous rows accelerate <span class="nowrap">$y = Ax$.</span></li>
-            <li><strong>BSR (baij):</strong> $b \times b$ blocks amortize index overhead.</li>
+            <li><strong>Skip zeros (CSR):</strong> packs nonzero rows together for fast <span class="nowrap">$y = Ax$.</span></li>
+            <li><strong>Group blocks (BSR):</strong> stores tiny $b \times b$ tiles together to save index lookups.</li>
           </ul>
         `,
         symbols: [
@@ -379,8 +379,8 @@
             <div class="eq-math">$$\begin{aligned} \text{Eliminate } v_k &\;\Longrightarrow\; \text{clique on } \mathrm{Adj}(v_k) \\[4pt] \mathrm{Fill} &= \frac{\mathrm{nnz}(L+U)}{\mathrm{nnz}(A)} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Hub first:</strong> fills every remaining entry immediately.</li>
-            <li><strong>Hub last:</strong> eliminates leaves with zero fill.</li>
+            <li><strong>Hub first:</strong> eliminating a busy node links all its neighbors, filling the matrix.</li>
+            <li><strong>Leaves first:</strong> eliminating outer nodes first creates zero extra nonzeros.</li>
           </ul>
         `,
         symbols: [
@@ -416,8 +416,8 @@
             <div class="eq-math">$$\begin{aligned} (P A P^\top)(P x) &= P b, \qquad P^\top P = I \\[4pt] \mathrm{nnz}(L)_{\text{ND, 2D}} &= \mathcal{O}(n\log n) \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>RCM, AMD:</strong> cut bandwidth or local fill.</li>
-            <li><strong>Nested dissection:</strong> recursive separators expose parallel fronts.</li>
+            <li><strong>RCM &amp; AMD:</strong> renumber nodes to pull nonzeros tight around the diagonal.</li>
+            <li><strong>Nested dissection:</strong> split the graph in half repeatedly for parallel solves.</li>
           </ul>
           <details class="math-drawer">
             <summary>2D vs. 3D Separator Complexity</summary>
@@ -460,8 +460,8 @@
             <div class="eq-math">$$\begin{aligned} A &= M - N, \qquad \rho(M^{-1}N) \lt 1 \\[4pt] x^{(k+1)} &= M^{-1}N x^{(k)} + M^{-1}b \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Spectral rule:</strong> converges for any $x^{(0)}$ iff <span class="nowrap">$\rho(G) \lt 1$.</span></li>
-            <li><strong>Smoothing:</strong> damped Jacobi removes high eigenmodes rapidly.</li>
+            <li><strong>Shrinking error:</strong> fixed updates converge when every error multiplier stays under <span class="nowrap">$1$.</span></li>
+            <li><strong>Great smoothers:</strong> damped Jacobi rapidly irons out jagged ripples for multigrid.</li>
           </ul>
           <details class="math-drawer">
             <summary>Jacobi, Gauss-Seidel &amp; Optimal SOR</summary>
@@ -504,8 +504,8 @@
             <div class="eq-math">$$\begin{aligned} x_k &= \arg\min_{x \in x_0 + \mathcal{K}_k} \|x - x^*\|_A \\[4pt] \frac{\|e_k\|_A}{\|e_0\|_A} &\le 2\left(\frac{\sqrt{\kappa_2(A)} - 1}{\sqrt{\kappa_2(A)} + 1}\right)^k \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>A-conjugacy:</strong> $p_i^\top A p_j = 0$ stores four vectors in $\mathcal{O}(n)$ RAM.</li>
-            <li><strong>Root rate:</strong> $\mathcal{O}(\sqrt{\kappa})$ steps; clustered eigenvalues finish faster.</li>
+            <li><strong>Never backtrack:</strong> $A$-orthogonal steps keep progress clean using just four vectors.</li>
+            <li><strong>Square-root speed:</strong> finishes in $\mathcal{O}(\sqrt{\kappa})$ steps, faster when eigenvalues cluster.</li>
           </ul>
           <details class="math-drawer">
             <summary>CG Three-Term Recurrence</summary>
@@ -553,8 +553,8 @@
             <div class="eq-math">$$\begin{aligned} A Q_k &= Q_{k+1} \bar{H}_k, \qquad Q_k^\top Q_k = I_k \\[4pt] x_k &= \arg\min_{x \in x_0 + \mathcal{K}_k} \|b - Ax\|_2 \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Monotonic:</strong> full GMRES never increases <span class="nowrap">$\|r_k\|_2$.</span></li>
-            <li><strong>Restart $m$:</strong> caps RAM at $\mathcal{O}(mn)$, risks skew plateaus.</li>
+            <li><strong>Steady drop:</strong> full GMRES guarantees the error $\|r_k\|_2$ shrinks every step.</li>
+            <li><strong>Restart $m$:</strong> clearing memory every $m$ steps saves RAM, though skewed systems slow down.</li>
           </ul>
           <details class="math-drawer">
             <summary>Hessenberg Least Squares &amp; Cost</summary>
@@ -602,8 +602,8 @@
             <div class="eq-math">$$\begin{aligned} A Q_k &= Q_{k+1} \bar{T}_k, \qquad A = A^\top \\[4pt] x_k &= \arg\min_{x \in x_0 + \mathcal{K}_k} \|b - Ax\|_2 \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Indefinite safe:</strong> avoids breakdown when <span class="nowrap">$p_k^\top A p_k \le 0$.</span></li>
-            <li><strong>Three-term:</strong> tridiagonal $\bar{T}_k$ needs $\mathcal{O}(1)$ vector storage.</li>
+            <li><strong>Mixed signs:</strong> works on symmetric indefinite systems where CG breaks.</li>
+            <li><strong>Tiny memory:</strong> symmetry keeps updates to three short vectors.</li>
           </ul>
           <details class="math-drawer">
             <summary>Indefinite Block Structure</summary>
@@ -646,8 +646,8 @@
             <div class="eq-math">$$\begin{aligned} r_k &= \psi_k(A)\,\phi_k(A)\,r_0 \\[4pt] \omega_k &= \frac{(As_k)^\top s_k}{(As_k)^\top (As_k)}, \quad \text{2 SpMVs / iter} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Fixed memory:</strong> short recurrence avoids Arnoldi storage.</li>
-            <li><strong>Non-monotonic:</strong> residuals oscillate and stall near <span class="nowrap">$\omega_k \approx 0$.</span></li>
+            <li><strong>Fixed memory:</strong> solves nonsymmetric systems with a few fixed vectors.</li>
+            <li><strong>Bumpy path:</strong> error can jump, and stalls if $\omega_k$ nears zero.</li>
           </ul>
           <details class="math-drawer">
             <summary>BiCGSTAB Update Recursion</summary>
@@ -690,8 +690,8 @@
             <div class="eq-math">$$\begin{aligned} \text{Left: } &M^{-1}Ax = M^{-1}b \\[4pt] \text{Right: } &AM^{-1}y = b, \quad \Lambda(M^{-1}A) \approx \{1\} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Right side:</strong> tracks exact $\|r_k\|_2$; required for <code>fgmres</code>.</li>
-            <li><strong>Clustered:</strong> tight eigenvalues near $1$ slash Krylov steps.</li>
+            <li><strong>Reshape the problem:</strong> a cheap inverse $M^{-1}$ clusters eigenvalues near $1$ to slash steps.</li>
+            <li><strong>Right side tracks truth:</strong> monitors exact $\|r_k\|_2$ and supports flexible <code>fgmres</code>.</li>
           </ul>
         `,
         symbols: [
@@ -727,8 +727,8 @@
             <div class="eq-math">$$\begin{aligned} A &= \tilde{L}\tilde{U} + R, \qquad \text{keep } \ell(i,j) \le k \\[4pt] \ell(i,j) &= \min\bigl(\ell(i,j),\;\ell(i,k)+\ell(k,j)+1\bigr) \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>ILU(0):</strong> keeps sparsity of $A$ with zero fill.</li>
-            <li><strong>Level $k$:</strong> higher $k$ cuts steps, raises setup cost.</li>
+            <li><strong>Drop fill:</strong> ILU(0) reuses the sparsity of $A$ for fast factors.</li>
+            <li><strong>Tune $k$:</strong> slightly more fill cuts solver steps for modest setup.</li>
           </ul>
           <details class="math-drawer">
             <summary>ICC(k) &amp; Parallel Block Wrapping</summary>
@@ -771,8 +771,8 @@
             <div class="eq-math">$$\begin{aligned} r_c &= R(b - A x), \qquad A_c e_c = r_c \\[4pt] x &\leftarrow x + P e_c, \qquad A_c = R A P \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Two scales:</strong> smooth high, restrict low modes.</li>
-            <li><strong>Optimal scaling:</strong> cycle count stays constant across <span class="nowrap">$n$.</span></li>
+            <li><strong>Two scales:</strong> smooth jagged errors finely, fix broad waves coarsely.</li>
+            <li><strong>Optimal speed:</strong> cycle count stays flat even as $n$ grows huge.</li>
           </ul>
           <details class="math-drawer">
             <summary>Two-Level Error Operator &amp; O(n) Work</summary>
@@ -820,8 +820,8 @@
             <div class="eq-math">$$\begin{aligned} M_{\mathrm{ASM}}^{-1} &= \sum_{s=1}^{P} R_s^\top A_s^{-1} R_s \\[4pt] \kappa(M_{\mathrm{ASM},2}^{-1} A) &\le C\!\left(1 + \frac{H}{\delta}\right) \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Parallel blocks:</strong> local solves $A_s^{-1}$ run concurrently.</li>
-            <li><strong>Overlap halo:</strong> larger $\delta$ speeds convergence; $\delta = 0$ equals <code>bjacobi</code>.</li>
+            <li><strong>Divide and conquer:</strong> solve overlapping domain chunks in parallel.</li>
+            <li><strong>Overlap halo $\delta$:</strong> wider borders share neighbor info faster ($\delta = 0$ is <code>bjacobi</code>).</li>
           </ul>
         `,
         symbols: [
@@ -846,7 +846,7 @@
         labId: 'petsc-composer-lab',
         title: 'PETSc solver composer',
         plainTitle: 'PETSc solver composer',
-        lead: 'Select matrix class, KSP, and PC to inspect compatibility and live convergence.',
+        lead: 'Mix matrix types, Krylov solvers, and preconditioners to see which pairs work best.',
         overviewHint: 'Interactive PETSc Workbench',
         symbols: [
           {
@@ -870,7 +870,7 @@
         labId: null,
         title: 'References',
         plainTitle: 'References',
-        lead: 'Numerical linear algebra monographs, PETSc documentation, and Stanford notes.',
+        lead: 'Classic linear algebra books, PETSc docs, and Stanford notes for deeper study.',
         overviewHint: 'Books & Linear Algebra Notes',
         symbols: []
       }

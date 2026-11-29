@@ -35,7 +35,7 @@
         labId: 'hero-polycrystal',
         title: 'Crystal Plasticity Models',
         plainTitle: 'Crystal Plasticity Models',
-        subtitle: 'From crystallographic slip to polycrystal solvers.',
+        subtitle: 'How atomic slip inside metal crystals adds up to real-world bending and hardening.',
         overviewHint: 'Title & Live Polycrystal',
         symbols: []
       },
@@ -67,63 +67,63 @@
         labId: null,
         title: 'Deck map',
         plainTitle: 'Deck map',
-        lead: 'Eight modules from slip to solvers.',
+        lead: 'Eight simple modules from atomic slip planes to full polycrystal solvers.',
         overviewHint: '8 Core Modules',
         outlineItems: [
           {
             partId: 'part-1',
             partTag: 'Part I',
             title: 'Kinematics and slip',
-            summary: R`$\mathbf{F}=\mathbf{F}^e\mathbf{F}^p$, $\mathbf{L}^p$, Schmid law`,
+            summary: R`Splitting stretch from slip and how planes start sliding.`,
             targetId: 'kinematics-split'
           },
           {
             partId: 'part-1',
             partTag: 'Part I',
             title: 'Flow kinetics',
-            summary: R`Yield vertices vs. power law`,
+            summary: R`Sharp yield corners vs. smooth viscoplastic power laws.`,
             targetId: 'rate-laws'
           },
           {
             partId: 'part-2',
             partTag: 'Part II',
             title: 'Phenomenological hardening',
-            summary: R`Voce, PAN $\operatorname{sech}^2$, latent $q$`,
+            summary: R`Curve fits for how crystals grow stronger under slip.`,
             targetId: 'phenom-hardening'
           },
           {
             partId: 'part-2',
             partTag: 'Part II',
             title: 'Dislocation density',
-            summary: R`Taylor stress and Kocks-Mecking`,
+            summary: R`How tangled dislocations multiply, block glide, and cancel out.`,
             targetId: 'taylor-passing'
           },
           {
             partId: 'part-2',
             partTag: 'Part II',
             title: 'BCC, twinning, cyclic',
-            summary: R`Non-Schmid, TWIP, kinematic $\chi^\alpha$`,
+            summary: R`Tension-compression differences, mirror twins, and reverse yielding.`,
             targetId: 'bcc-non-schmid'
           },
           {
             partId: 'part-3',
             partTag: 'Part III',
             title: 'Strain gradients',
-            summary: R`Nye tensor $\boldsymbol{\Lambda}$ and MSG $\ell$`,
+            summary: R`Why uneven bending makes smaller grains and micron parts stronger.`,
             targetId: 'gradient-gnd'
           },
           {
             partId: 'part-3',
             partTag: 'Part III',
             title: 'Homogenization and solvers',
-            summary: R`VPSC, CPFEM, FFT, implicit tangent`,
+            summary: R`Scaling from single grains to polycrystals via VPSC, FEM, and FFT.`,
             targetId: 'homogenization'
           },
           {
             partId: 'synthesis',
             partTag: 'Synthesis',
             title: 'Selection and references',
-            summary: R`Six-step checklist and key papers`,
+            summary: R`Six-step model checklist and classic papers.`,
             targetId: 'selector-workflow'
           }
         ],
@@ -149,7 +149,7 @@
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{F}^e$</span> lattice stretch &amp; spin</span>
             </div>
           </div>
-          <p class="slide-takeaway">Plastic slip shears shape; elastic deformation stretches and rotates the lattice.</p>
+          <p class="slide-takeaway">Plastic slip reshapes the crystal; elastic stretch bends and rotates the lattice.</p>
         `,
         symbols: [
           { sym: R`$\mathbf{F}$`, short: 'Deformation gradient', desc: R`Total continuum mapping from reference to deformed crystal configuration.` },
@@ -178,7 +178,7 @@
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{m}^\alpha$</span> plane normal</span>
             </div>
           </div>
-          <p class="slide-takeaway">Crystal plasticity sums simple shears across active slip systems.</p>
+          <p class="slide-takeaway">Total plastic flow adds up simple sliding across every active crystal plane.</p>
           <details class="math-drawer">
             <summary>Elastic Stiffness Law</summary>
             <div class="math-drawer-body">
@@ -215,7 +215,7 @@
               <span class="eq-key-item"><span class="eq-key-sym">$g^\alpha$</span> critical threshold</span>
             </div>
           </div>
-          <p class="slide-takeaway">Slip activates when $|\tau^\alpha|$ reaches $g^\alpha$ on FCC, BCC, or HCP planes.</p>
+          <p class="slide-takeaway">A plane starts sliding once its resolved shear $|\tau^\alpha|$ hits threshold $g^\alpha$.</p>
         `,
         symbols: [
           { sym: R`$\mathbf{M}$`, short: 'Mandel stress', desc: R`Intermediate-configuration stress $\mathbf{M} = (\mathbf{F}^e)^\top\mathbf{F}^e\mathbf{S}$ work-conjugate to $\mathbf{L}^p$.` },
@@ -246,12 +246,12 @@
             <article class="compare-card is-stress">
               <div class="eq-card-label">Rate-Independent (Hill-Rice)</div>
               <div class="eq-math">$$|\tau^\alpha| \le g^\alpha,\; \dot{\gamma}^\alpha \ge 0$$</div>
-              <p>Sharp yield vertices; non-unique active set.</p>
+              <p>Sharp yield corners; multiple slip choices can tie.</p>
             </article>
             <article class="compare-card is-strain">
               <div class="eq-card-label">Viscoplastic Power Law (Asaro-Needleman)</div>
               <div class="eq-math">$$\dot{\gamma}^\alpha = \dot{\gamma}_0 \left|\frac{\tau^\alpha}{g^\alpha}\right|^{1/m} \operatorname{sgn}(\tau^\alpha)$$</div>
-              <p>Smooth unique slip; recovers yield as $m \to 0$.</p>
+              <p>Smooth rate law; uniquely picks every slip rate.</p>
             </article>
           </div>
         `,
@@ -312,7 +312,7 @@
               </div>
             </div>
           </div>
-          <p class="slide-takeaway">Empirical moduli fit Stage II-III curves directly.</p>
+          <p class="slide-takeaway">Smooth curve fits track how metals grow stronger as slip accumulates.</p>
         `,
         symbols: [
           { sym: R`$h_{\alpha\beta}$`, short: 'Hardening matrix', desc: R`Incremental slip-hardening modulus relating slip rate $|\dot{\gamma}^\beta|$ to resistance rate $\dot{g}^\alpha$.` },
@@ -343,7 +343,7 @@
               <span class="eq-key-item"><span class="eq-key-sym">$\mu, b$</span> shear modulus &amp; Burgers</span>
             </div>
           </div>
-          <p class="slide-takeaway">Forest dislocations resist glide in proportion to $\sqrt{\rho}$.</p>
+          <p class="slide-takeaway">Tangled forest dislocations block glide in proportion to $\sqrt{\rho}$.</p>
           <details class="math-drawer">
             <summary>6 FCC Interaction Classes ($a_{\alpha\beta}$)</summary>
             <div class="math-drawer-body">
@@ -378,7 +378,7 @@
               <span class="eq-key-item"><span class="eq-key-sym">$y_c$</span> annihilation distance</span>
             </div>
           </div>
-          <p class="slide-takeaway">Dislocation storage drives Stage II; dynamic recovery bends Stage III.</p>
+          <p class="slide-takeaway">Dislocation buildup hardens the crystal; annihilation slows hardening at high strain.</p>
           <details class="math-drawer">
             <summary>Orowan Thermal Activation</summary>
             <div class="math-drawer-body">
@@ -413,7 +413,7 @@
               <span class="eq-key-item"><span class="eq-key-sym">$a_1, a_2, a_3$</span> non-glide weights</span>
             </div>
           </div>
-          <p class="slide-takeaway">Non-planar $\tfrac{1}{2}\langle 111\rangle$ screw cores create tension-compression asymmetry below $T_a$.</p>
+          <p class="slide-takeaway">3D screw cores in BCC metals yield differently under tension versus compression.</p>
           <details class="math-drawer">
             <summary>KAA Peierls Kink-Pair Enthalpy</summary>
             <div class="math-drawer-body">
@@ -449,7 +449,7 @@
               <span class="eq-key-item"><span class="eq-key-sym">$\gamma_{\mathrm{tw}}$</span> twin shear</span>
             </div>
           </div>
-          <p class="slide-takeaway">Polar twin lamellae refine mean free path and sustain Stage B hardening.</p>
+          <p class="slide-takeaway">Mirror-flipped twin bands slice grains finer, boosting both strength and ductility.</p>
           <details class="math-drawer">
             <summary>Polar Twin Rate &amp; Dynamic Hall-Petch</summary>
             <div class="math-drawer-body">
@@ -486,7 +486,7 @@
               <span class="eq-key-item"><span class="eq-key-sym">$d$</span> recovery rate</span>
             </div>
           </div>
-          <p class="slide-takeaway">Polarized pile-ups shift reverse yield ($\tau_{\mathrm{eff}}^\alpha = \tau^\alpha - \chi^\alpha$).</p>
+          <p class="slide-takeaway">Dislocation pile-ups push back, making metals yield earlier when loading reverses.</p>
         `,
         symbols: [
           { sym: R`$\chi^\alpha$`, short: 'Kinematic backstress', desc: R`Directional internal shear stress on system $\alpha$ shifting the elastic domain center.` },
@@ -514,7 +514,7 @@
               <span class="eq-key-item"><span class="eq-key-sym">$\rho_G$</span> geometric dislocations</span>
             </div>
           </div>
-          <p class="slide-takeaway">Slip gradients accumulate GNDs; micro-hard boundaries strengthen small grains.</p>
+          <p class="slide-takeaway">Uneven bending packs extra dislocations near boundaries, making smaller grains stronger.</p>
           <details class="math-drawer">
             <summary>Energetic Microforce &amp; Backstress</summary>
             <div class="math-drawer-body">
@@ -550,7 +550,7 @@
               <span class="eq-key-item"><span class="eq-key-sym">$\ell = 3\alpha^2(\mu/\sigma_Y)^2 b$</span> intrinsic length</span>
             </div>
           </div>
-          <p class="slide-takeaway">One material length $\ell$ transfers crystal GND hardening to $J_2$ continua.</p>
+          <p class="slide-takeaway">One intrinsic length $\ell$ brings micro-scale size effects into continuum plasticity.</p>
           <details class="math-drawer">
             <summary>Total Density Closure</summary>
             <div class="math-drawer-body">
@@ -588,12 +588,12 @@
             <article class="compare-card is-stress">
               <div class="eq-card-label">Sachs (Lower Bound)</div>
               <div class="eq-math">$$\boldsymbol{\sigma}_g = \bar{\boldsymbol{\sigma}}$$</div>
-              <p>Uniform stress; single slip per grain.</p>
+              <p>Same stress in every grain; one slip plane active.</p>
             </article>
             <article class="compare-card is-strain">
               <div class="eq-card-label">Taylor (Upper Bound)</div>
               <div class="eq-math">$$\mathbf{L}_g = \bar{\mathbf{L}}$$</div>
-              <p>Uniform strain; five active slip systems.</p>
+              <p>Same stretch in every grain; five slip planes active.</p>
             </article>
           </div>
         `,
@@ -624,7 +624,7 @@
               <span class="eq-key-item"><span class="eq-key-sym">$\delta\mathbf{u}$</span> virtual displacement</span>
             </div>
           </div>
-          <p class="slide-takeaway">Resolves arbitrary part geometry, free surfaces, and grain-boundary hot spots.</p>
+          <p class="slide-takeaway">Finite elements handle real part shapes, free surfaces, and grain-boundary stress spikes.</p>
         `,
         symbols: [
           { sym: R`$\mathbf{P}$`, short: '1st Piola-Kirchhoff stress', desc: R`Nominal stress tensor $\mathbf{P} = J\boldsymbol{\sigma}\mathbf{F}^{-\top}$ entering reference equilibrium.` },
@@ -652,7 +652,7 @@
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbb{C}^0$</span> reference stiffness</span>
             </div>
           </div>
-          <p class="slide-takeaway">Solves periodic voxel RVEs in $\mathcal{O}(N\log N)$ with zero stiffness assembly.</p>
+          <p class="slide-takeaway">Solves periodic 3D grain blocks fast via FFT with zero matrix assembly.</p>
         `,
         symbols: [
           { sym: R`$\boldsymbol{\Gamma}^0$`, short: 'Periodic Green operator', desc: R`Fourier-space compatibility operator enforcing periodic equilibrium on voxel grids.` },
@@ -681,7 +681,7 @@
               <span class="eq-key-item"><span class="eq-key-sym">$\Delta t$</span> implicit step</span>
             </div>
           </div>
-          <p class="slide-takeaway">Backward Euler stays stable and quadratically convergent at stiff $1/m$.</p>
+          <p class="slide-takeaway">Implicit exponential updates stay stable and preserve plastic volume exactly.</p>
           <details class="math-drawer">
             <summary>Two-Level Newton &amp; Consistent Tangent</summary>
             <div class="math-drawer-body">
@@ -710,12 +710,12 @@
         overviewHint: '6-Step Model Selection Guide',
         contentHtml: R`
           <ul class="point-list is-numbered">
-            <li class="is-step-active" data-workflow-step="0" tabindex="0"><strong>Lattice:</strong> FCC, BCC, HCP slip.</li>
-            <li data-workflow-step="1" tabindex="0"><strong>Hardening:</strong> Voce, $\rho$, or $\chi$.</li>
-            <li data-workflow-step="2" tabindex="0"><strong>Scale:</strong> local ($D \gg \ell$) vs. gradient.</li>
-            <li data-workflow-step="3" tabindex="0"><strong>Solver:</strong> VPSC, FFT, or CPFEM.</li>
-            <li data-workflow-step="4" tabindex="0"><strong>Calibrate:</strong> curves and EBSD texture.</li>
-            <li data-workflow-step="5" tabindex="0"><strong>Verify:</strong> $\det\mathbf{F}^p=1$ and energy.</li>
+            <li class="is-step-active" data-workflow-step="0" tabindex="0"><strong>Crystal:</strong> pick FCC, BCC, or HCP slip planes.</li>
+            <li data-workflow-step="1" tabindex="0"><strong>Hardening:</strong> choose curve fit, density $\rho$, or backstress.</li>
+            <li data-workflow-step="2" tabindex="0"><strong>Grain size:</strong> standard local model vs. size-effect gradient.</li>
+            <li data-workflow-step="3" tabindex="0"><strong>Solver:</strong> fast average (VPSC), FFT grid, or full FEM.</li>
+            <li data-workflow-step="4" tabindex="0"><strong>Calibrate:</strong> match stress-strain tests and grain texture.</li>
+            <li data-workflow-step="5" tabindex="0"><strong>Verify:</strong> check constant plastic volume and energy balance.</li>
           </ul>
         `,
         symbols: [

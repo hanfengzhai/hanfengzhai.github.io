@@ -33,7 +33,7 @@
         labId: 'hero-mesh',
         title: 'Mechanics: Elasticity and Inelasticity',
         plainTitle: 'Mechanics: Elasticity and Inelasticity',
-        subtitle: 'An interactive course map for Stanford ME 340 covering continuum elasticity, plasticity, and fracture mechanics.',
+        subtitle: 'A visual guide to Stanford ME 340: how solids stretch elastically, bend permanently, and fracture.',
         overviewHint: 'Title & Live Continuum',
         symbols: []
       },
@@ -51,21 +51,21 @@
           <article class="bento-card">
             <div class="bento-card-kicker">Course</div>
             <h3 class="bento-card-title">Stanford ME 340</h3>
-            <p class="bento-card-body">Solid mechanics (<a href="https://explorecourses.stanford.edu/search?q=ME340&amp;view=catalog&amp;filter-coursestatus-Active=on&amp;academicYear=20252026" target="_blank" rel="noopener">ExploreCourses ↗</a>): elasticity, plasticity, fracture.</p>
+            <p class="bento-card-body">How solids stretch, bend permanently, and break (<a href="https://explorecourses.stanford.edu/search?q=ME340&amp;view=catalog&amp;filter-coursestatus-Active=on&amp;academicYear=20252026" target="_blank" rel="noopener">ExploreCourses ↗</a>).</p>
           </article>
           <article class="bento-card">
             <div class="bento-card-kicker">Three Parts</div>
-            <h3 class="bento-card-title">Progression</h3>
-            <p class="bento-card-body">Airy $\phi$ &amp; $\mathbf{G}$ $\to$ $J_2$ yield $\to$ LEFM &amp; $J$-integral.</p>
+            <h3 class="bento-card-title">Loading Story</h3>
+            <p class="bento-card-body">Spring back (elastic) $\to$ permanent bend (plastic) $\to$ break (fracture).</p>
           </article>
           <article class="bento-card">
             <div class="bento-card-kicker">Tools &amp; Texts</div>
             <h3 class="bento-card-title">Theory &amp; MATLAB</h3>
-            <p class="bento-card-body">Barber (2010), Anderson (2005), MATLAB solvers.</p>
+            <p class="bento-card-body">Classic exact solutions plus MATLAB checks; Barber &amp; Anderson.</p>
           </article>
           <article class="bento-card">
             <div class="bento-card-kicker">Notes</div>
-            <h3 class="bento-card-title">Study Companion</h3>
+            <h3 class="bento-card-title">Study Links</h3>
             <p class="bento-card-body"><a href="https://hanfengzhai.com/file/teaching/notes/elasticity_notes.pdf" target="_blank" rel="noopener">Study Notes ↗</a> · <a href="https://micro.stanford.edu/~caiwei/me340/" target="_blank" rel="noopener">Course Notes ↗</a></p>
           </article>
         `,
@@ -90,19 +90,19 @@
           <div class="mini-stat-grid">
             <div class="mini-stat part-part-1">
               <strong class="mini-stat-val">I. Elasticity</strong>
-              <span class="mini-stat-label">$\boldsymbol{\sigma}, \boldsymbol{\varepsilon}$, Airy $\phi$, 3D $\mathbf{G}$.</span>
+              <span class="mini-stat-label">Reversible stretch under load.</span>
             </div>
             <div class="mini-stat part-part-2">
               <strong class="mini-stat-val">II. Plasticity</strong>
-              <span class="mini-stat-label">Yield $f$, $\varepsilon^p$, $J_2$ flow.</span>
+              <span class="mini-stat-label">Permanent bend past yield.</span>
             </div>
             <div class="mini-stat part-part-3">
               <strong class="mini-stat-val">III. Fracture</strong>
-              <span class="mini-stat-label">$K_I$, $\mathcal{G}$, $J$-integral, fatigue.</span>
+              <span class="mini-stat-label">Cracks grow until failure.</span>
             </div>
           </div>
           <div class="callout-card is-apps-strip">
-            <span class="callout-label">Flow</span><span>Elastic BVP $\to$ $f^{\mathrm{tr}}\gt 0$ (yield) $\to$ $K_I \ge K_{Ic}$ (fracture)</span>
+            <span class="callout-label">Story</span><span>Elastic stretch $\to$ Yield ($f \gt 0$) $\to$ Fracture ($K_I \ge K_{Ic}$)</span>
           </div>
         `,
         symbols: [
@@ -123,63 +123,63 @@
         labId: null,
         title: 'Course outline',
         plainTitle: 'Outline',
-        lead: 'Eight core modules across elasticity, plasticity, fracture, and problem-solving workflow.',
+        lead: 'Eight visual modules from stretching solids to permanent bending and fracture.',
         overviewHint: '8 Course Modules',
         outlineItems: [
           {
             partId: 'part-1',
             partTag: 'Part I',
-            title: 'Tensors and Einstein notation',
-            summary: R`Index rules, $\delta_{ij}$, $\varepsilon_{ijk}$, comma derivatives, bold-indicial form.`,
+            title: 'Tensors & index shorthand',
+            summary: R`Compact summation notation turning 3D stress and strain laws into one clean line.`,
             targetId: 'tensors'
           },
           {
             partId: 'part-1',
             partTag: 'Part I',
-            title: 'Foundations',
-            summary: R`Motion map, stress $\boldsymbol{\sigma}$, strain $\boldsymbol{\varepsilon}$, Hooke's law, energy $w$, 3D BVP.`,
+            title: 'Stress, strain & Hooke’s law',
+            summary: R`Internal forces, local stretching, spring energy, and full 3D balance.`,
             targetId: 'continuum'
           },
           {
             partId: 'part-1',
             partTag: 'Part I',
-            title: 'One-dimensional and rod problems',
-            summary: R`Axial strain $\varepsilon = \mathrm{d}u/\mathrm{d}x$, rigidity $EA$, 1D BVP template.`,
+            title: '1D elastic rod',
+            summary: R`The simplest pulled bar introducing the universal 3-step elasticity recipe.`,
             targetId: 'rod'
           },
           {
             partId: 'part-1',
             partTag: 'Part I',
-            title: 'Two-dimensional elasticity',
-            summary: R`Plane stress & strain, Airy $\phi$, beams, Fourier, contact, wedges.`,
+            title: '2D elasticity & stress concentrations',
+            summary: R`Thin plates, thick prisms, Airy stress functions, holes, and sharp notches.`,
             targetId: 'formulations-2d'
           },
           {
             partId: 'part-1',
             partTag: 'Part I',
-            title: 'Three-dimensional elasticity',
-            summary: R`Kelvin Green's tensor $\mathbf{G}$, Mindlin images, dislocation fields.`,
+            title: '3D point loads & defects',
+            summary: R`Building 3D solutions from single point forces, mirror images, and dislocations.`,
             targetId: 'greens-3d'
           },
           {
             partId: 'part-2',
             partTag: 'Part II',
             title: 'Plasticity',
-            summary: R`Strain split $\varepsilon^e + \varepsilon^p$, von Mises & Tresca yield, $J_2$ radial return.`,
+            summary: R`When metals stop springing back, yield boundaries, and constant-volume flow.`,
             targetId: 'elas-to-plas'
           },
           {
             partId: 'part-3',
             partTag: 'Part III',
             title: 'Fracture mechanics',
-            summary: R`Slit-crack $r^{-1/2}$ field, $K_I$, energy release $\mathcal{G}$, $J$-integral, fatigue.`,
+            summary: R`Crack-tip stress spikes, fracture toughness, energy release, and fatigue.`,
             targetId: 'fracture-lefm'
           },
           {
             partId: 'synthesis',
             partTag: 'Synthesis',
-            title: 'Problem-solving workflow',
-            summary: 'Five-step modeling workflow, 23-lecture map, takeaways, and references.',
+            title: 'Workflow & lecture map',
+            summary: 'Five-step solving checklist, 23-lecture map, key takeaways, and references.',
             targetId: 'workflow'
           }
         ],
@@ -197,12 +197,12 @@
         lectureBadges: ['Lec. 2 · Tensors'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Einstein Summation &amp; Contraction</div>
-            <div>$$\begin{aligned} a_i b_i &= a_1 b_1 + a_2 b_2 + a_3 b_3 \\ \sigma_{ii} &= \sigma_{11} + \sigma_{22} + \sigma_{33} \end{aligned}$$</div>
+            <div class="eq-card-label">Index Shorthand</div>
+            <div>$$a_i b_i = a_1 b_1 + a_2 b_2 + a_3 b_3$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Summation:</strong> repeated index sums $1..3$; free index spans components.</li>
-            <li><strong>Operators:</strong> $u_{i,j}$ gradient, $\sigma_{ij,j}$ divergence; $\delta_{ij}$ identity, $\varepsilon_{ijk}$ curl.</li>
+            <li><strong>Sum rule:</strong> any repeated letter automatically sums over $x, y, z$.</li>
+            <li><strong>Why use it:</strong> turns messy 3D matrix and derivative laws into one clean line.</li>
           </ul>
         `,
         symbols: [
@@ -226,12 +226,12 @@
         lectureBadges: ['Lec. 1 · Introduction'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Motion Map &amp; Small-Strain Tensor</div>
-            <div>$$\begin{aligned} \mathbf{x} &= \mathbf{X} + \mathbf{u}(\mathbf{X}) \\ \varepsilon_{ij} &= \frac{1}{2}\left(u_{i,j} + u_{j,i}\right) \end{aligned}$$</div>
+            <div class="eq-card-label">Motion &amp; Stretch</div>
+            <div>$$\mathbf{x} = \mathbf{X} + \mathbf{u}(\mathbf{X}), \qquad \varepsilon_{ij} = \frac{1}{2}\left(u_{i,j} + u_{j,i}\right)$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Map:</strong> deforms $\Omega_0 \to \Omega$ via $\mathbf{u}(\mathbf{X})$ on $\partial V = S_u \cup S_t$.</li>
-            <li><strong>Small strain:</strong> symmetric $\varepsilon_{ij}$ measures stretch and shear ($|\nabla\mathbf{u}|\ll 1$).</li>
+            <li><strong>Displacement $\mathbf{u}$:</strong> tracks where each point moves under load.</li>
+            <li><strong>Small strain $\varepsilon_{ij}$:</strong> measures local stretch and shear, ignoring rigid rotation.</li>
           </ul>
         `,
         symbols: [
@@ -254,19 +254,13 @@
         plainTitle: 'Stress and strain',
         lectureBadges: ['Lec. 1–2 · Introduction, Tensors'],
         contentHtml: R`
-          <div class="eq-stack">
-            <div class="eq-stack-group">
-              <div class="eq-card-label">Stress Symmetry &amp; Strain Kinematics</div>
-              <div>$$\sigma_{ij} = \sigma_{ji}, \quad \varepsilon_{ij} = \frac{1}{2}\left(\frac{\partial u_i}{\partial x_j} + \frac{\partial u_j}{\partial x_i}\right)$$</div>
-            </div>
-            <div class="eq-stack-group">
-              <div class="eq-card-label">Cauchy Traction &amp; Static Equilibrium</div>
-              <div>$$t_i = \sigma_{ij} n_j, \quad \frac{\partial \sigma_{ij}}{\partial x_j} + f_i = 0$$</div>
-            </div>
+          <div class="eq-card">
+            <div class="eq-card-label">Cut-Plane Force &amp; Balance</div>
+            <div>$$t_i = \sigma_{ij} n_j, \qquad \frac{\partial \sigma_{ij}}{\partial x_j} + f_i = 0$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Symmetry &amp; traction:</strong> moment balance sets $\sigma_{ij}=\sigma_{ji}$; cut plane gives $\mathbf{t}=\boldsymbol{\sigma}\cdot\mathbf{n}$.</li>
-            <li><strong>Principal frame:</strong> $\mathbf{t}\parallel\mathbf{n}$ on shear-free planes ($\tau=0$).</li>
+            <li><strong>Stress $\boldsymbol{\sigma}$:</strong> internal force per area across any imaginary cut plane.</li>
+            <li><strong>Equilibrium:</strong> forces balance everywhere, and torque balance forces $\sigma_{ij} = \sigma_{ji}$.</li>
           </ul>
         `,
         symbols: [
@@ -289,15 +283,13 @@
         plainTitle: "Hooke's law and elastic energy",
         lectureBadges: ["Lec. 3 · Hooke's Law", 'Lec. 4 · Fundamental Equations'],
         contentHtml: R`
-          <div class="eq-stack">
-            <div class="eq-stack-group">
-              <div class="eq-card-label">Hooke's Law, Isotropic Compliance &amp; Energy</div>
-              <div>$$\begin{aligned} \sigma_{ij} &= C_{ijkl}\varepsilon_{kl} \\ \varepsilon_{ij} &= \frac{1+\nu}{E}\sigma_{ij} - \frac{\nu}{E}\sigma_{kk}\delta_{ij} \\ w &= \frac{1}{2}\sigma_{ij}\varepsilon_{ij}, \quad U = \int_V w\,\mathrm{d}V \end{aligned}$$</div>
-            </div>
+          <div class="eq-card">
+            <div class="eq-card-label">Linear Spring Law &amp; Energy</div>
+            <div>$$\sigma_{ij} = C_{ijkl}\varepsilon_{kl}, \qquad w = \frac{1}{2}\sigma_{ij}\varepsilon_{ij}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Isotropy:</strong> reduces 81 entries of $C_{ijkl}$ to $E, \nu$ (or $\lambda, \mu$).</li>
-            <li><strong>Energy:</strong> positive-definite $C_{ijkl} \implies w \gt 0$; 1D area $w=\frac{1}{2}\sigma^*\varepsilon^*$.</li>
+            <li><strong>Two constants:</strong> isotropic materials need only stiffness $E$ and sideways squeeze $\nu$.</li>
+            <li><strong>Stored energy:</strong> elastic stretch stores recoverable spring energy $w \gt 0$.</li>
           </ul>
         `,
         symbols: [
@@ -320,19 +312,13 @@
         plainTitle: 'Fundamental boundary-value problem',
         lectureBadges: ['Lec. 4 · Fundamental Equations'],
         contentHtml: R`
-          <div class="eq-stack">
-            <div class="eq-stack-group">
-              <div class="eq-card-label">Field Equations in $V$</div>
-              <div>$$\begin{aligned} \boldsymbol{\varepsilon} &= \frac{1}{2}\left(\nabla\mathbf{u} + \nabla\mathbf{u}^\top\right), \quad \boldsymbol{\sigma} = \mathbb{C} : \boldsymbol{\varepsilon} \\ \nabla \cdot \boldsymbol{\sigma} + \mathbf{f} &= \mathbf{0} \end{aligned}$$</div>
-            </div>
-            <div class="eq-stack-group">
-              <div class="eq-card-label">BCs on $\partial V = S_u \cup S_t,\; S_u \cap S_t = \emptyset$</div>
-              <div>$$\mathbf{u} = \mathbf{u}_0 \text{ on } S_u, \quad \boldsymbol{\sigma} \cdot \mathbf{n} = \mathbf{t} \text{ on } S_t$$</div>
-            </div>
+          <div class="eq-card">
+            <div class="eq-card-label">Complete Elasticity System</div>
+            <div>$$\nabla \cdot \bigl(\mathbb{C} : \boldsymbol{\varepsilon}(\mathbf{u})\bigr) + \mathbf{f} = \mathbf{0}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Closure:</strong> 15 equations (6+6+3) determine 15 fields ($u_i,\varepsilon_{ij},\sigma_{ij}$).</li>
-            <li><strong>Uniqueness:</strong> positive-definite $\mathbb{C}$ + well-posed BCs yield unique solution.</li>
+            <li><strong>Three pillars:</strong> combine strain geometry, Hooke's law, and force balance to find $\mathbf{u}$.</li>
+            <li><strong>Boundaries:</strong> fix motion on clamped faces ($S_u$) and apply loads on free faces ($S_t$).</li>
           </ul>
         `,
         symbols: [
@@ -356,12 +342,12 @@
         lectureBadges: ['Lec. 4 · Fundamental Equations (1D Model)'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">1D Kinematics, Hooke's Law &amp; Equilibrium</div>
-            <div>$$\begin{aligned} \varepsilon &= \frac{\mathrm{d}u}{\mathrm{d}x}, \quad N = EA\varepsilon \\ \frac{\mathrm{d}N}{\mathrm{d}x} + f(x) &= 0 \end{aligned}$$</div>
+            <div class="eq-card-label">1D Rod Balance</div>
+            <div>$$N = EA\frac{\mathrm{d}u}{\mathrm{d}x}, \qquad \frac{\mathrm{d}N}{\mathrm{d}x} + f(x) = 0$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>BCs:</strong> fixed $u(0)=0$, tip $N(L_0)=P$, distributed $f(x)$.</li>
-            <li><strong>Response:</strong> rigidity $EA$; wall reaction $N_0 = P + f_0 L_0$.</li>
+            <li><strong>Simple spring bar:</strong> axial stiffness $EA$ links end pull $P$ to stretch $u(x)$.</li>
+            <li><strong>3D template:</strong> the exact same strain, Hooke, and balance steps scale to 3D.</li>
           </ul>
           <details class="mono-disclosure">
             <summary>Closed-form uniform-load solution</summary>
@@ -463,12 +449,12 @@
         lectureBadges: ['Lec. 11–12 · Polar Coordinates, Wedge & Notch'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Michell Polar Biharmonic Expansion</div>
-            <div>$$\begin{aligned} \nabla^4\phi(r, \theta) &= 0 \\ \phi &\sim r^n,\; \ln r,\; r^2\ln r,\; \theta,\; r\theta\sin\theta \end{aligned}$$</div>
+            <div class="eq-card-label">Polar Stress Potential</div>
+            <div>$$\nabla^4\phi(r, \theta) = 0$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Kirsch hole:</strong> peak hoop stress $\sigma_{\theta\theta}=3\sigma^\infty$ ($\pm\pi/2$), $-\sigma^\infty$ ($0,\pi$).</li>
-            <li><strong>Wedge ($2\alpha$):</strong> modes $r^{\lambda+1}$ ($\sigma\sim r^{\lambda-1}$) become singular for $2\alpha \gt \pi$.</li>
+            <li><strong>Hole multiplier:</strong> a circular hole triples tension right beside its rim ($3\sigma^\infty$).</li>
+            <li><strong>Sharp notches:</strong> re-entrant corners ($2\alpha \gt \pi$) drive stress to infinity, just like cracks.</li>
           </ul>
           <details class="mono-disclosure">
             <summary>Williams root equation</summary>
@@ -498,12 +484,12 @@
         lectureBadges: ["Extended Notes · 3D Green's Functions & Images"],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">3D Equilibrium &amp; Green's Superposition</div>
-            <div>$$\begin{aligned} \nabla \cdot \boldsymbol{\sigma} + \mathbf{f} &= \mathbf{0} \\ \mathbf{u}(\mathbf{x}) &= \int_V \mathbf{G}(\mathbf{x}, \mathbf{x}')\,\mathbf{f}(\mathbf{x}')\,\mathrm{d}V' \end{aligned}$$</div>
+            <div class="eq-card-label">3D Point-Force Building Block</div>
+            <div>$$\mathbf{u}(\mathbf{x}) = \int_V \mathbf{G}(\mathbf{x}, \mathbf{x}')\,\mathbf{f}(\mathbf{x}')\,\mathrm{d}V'$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Kelvin:</strong> point force $\mathbf{P}$ in 3D yields $u\sim 1/r, \sigma\sim 1/r^2$.</li>
-            <li><strong>Mindlin &amp; superposition:</strong> mirror images across $z=0$; convolve $\mathbf{G}$ with $\mathbf{f}$.</li>
+            <li><strong>Superposition:</strong> solve one point poke ($\mathbf{G}$), then add up any distributed 3D load.</li>
+            <li><strong>Free surfaces:</strong> mirror "image" forces cancel unwanted stress across a boundary.</li>
           </ul>
         `,
         symbols: [
@@ -526,12 +512,12 @@
         lectureBadges: ['Extended Notes · Dislocations', 'Bridge to Lec. 20 · Crystal Plasticity'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Peach–Köhler Force &amp; Edge Shear Field</div>
-            <div>$$\begin{aligned} \mathbf{f}_{\mathrm{PK}} &= (\boldsymbol{\sigma}^\infty \cdot \mathbf{b}) \times \boldsymbol{\xi} \\ \sigma_{xy} &= \frac{\mu b}{2\pi(1-\nu)}\,\frac{x(x^2 - y^2)}{(x^2 + y^2)^2} \end{aligned}$$</div>
+            <div class="eq-card-label">Force Pushing a Dislocation</div>
+            <div>$$\mathbf{f}_{\mathrm{PK}} = (\boldsymbol{\sigma}^\infty \cdot \mathbf{b}) \times \boldsymbol{\xi}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Volterra cut $\mathbf{b}$:</strong> slip jump generates a $1/r$ line-defect stress field.</li>
-            <li><strong>Glide $\to$ plasticity:</strong> $\mathbf{f}_{\mathrm{PK}}$ drives dislocation glide and plastic strain $\varepsilon^p$.</li>
+            <li><strong>Line defect:</strong> shifting one atomic half-plane creates a long-range $1/r$ stress field.</li>
+            <li><strong>Why metals bend:</strong> shear pushes these lines to glide, leaving permanent plastic strain.</li>
           </ul>
         `,
         symbols: [
@@ -555,12 +541,12 @@
         lectureBadges: ["Lec. 3 · Hooke's Law", 'Lec. 13 · Fund. Eqs. of Plasticity'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Additive Small-Strain Split &amp; Elastic Law</div>
-            <div>$$\begin{aligned} \varepsilon_{ij} &= \varepsilon_{ij}^e + \varepsilon_{ij}^p \\ \sigma_{ij} &= C_{ijkl}\varepsilon_{kl}^e \end{aligned}$$</div>
+            <div class="eq-card-label">Temporary + Permanent Stretch</div>
+            <div>$$\varepsilon_{ij} = \varepsilon_{ij}^e + \varepsilon_{ij}^p, \qquad \sigma_{ij} = C_{ijkl}\varepsilon_{kl}^e$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Elastic ($\sigma \lt \sigma_Y$):</strong> unloads to zero along slope $E$.</li>
-            <li><strong>Yield ($\sigma \ge \sigma_Y$):</strong> recovers $\varepsilon^e=\sigma/E$; retains permanent $\varepsilon^p$.</li>
+            <li><strong>Below yield:</strong> stretching is temporary and springs completely back.</li>
+            <li><strong>Past yield:</strong> elastic stretch springs back, while permanent slip $\varepsilon^p$ stays behind.</li>
           </ul>
         `,
         symbols: [
@@ -580,19 +566,13 @@
         plainTitle: 'Yield criteria: von Mises and Tresca',
         lectureBadges: ['Lec. 13–14 · Yield Surface / Graphical'],
         contentHtml: R`
-          <div class="eq-stack">
-            <div class="eq-stack-group">
-              <div class="eq-card-label">Deviatoric &amp; Equivalent Stress</div>
-              <div>$$\begin{aligned} s_{ij} &= \sigma_{ij} - \frac{1}{3}\sigma_{kk}\delta_{ij} \\ J_2 &= \frac{1}{2}s_{ij}s_{ij}, \quad \sigma_{\mathrm{eq}} = \sqrt{3J_2} \end{aligned}$$</div>
-            </div>
-            <div class="eq-stack-group">
-              <div class="eq-card-label">von Mises ($k = \sigma_Y / \sqrt{3}$) &amp; Tresca Yield</div>
-              <div>$$\begin{aligned} f(\boldsymbol{\sigma}) &= J_2 - k^2 \le 0 \\ \max_{i,j}\left|\sigma_i - \sigma_j\right| &\le \sigma_Y \end{aligned}$$</div>
-            </div>
+          <div class="eq-card">
+            <div class="eq-card-label">When Metals Yield (von Mises)</div>
+            <div>$$\sigma_{\mathrm{eq}} = \sqrt{3 J_2} \le \sigma_Y$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Principal stresses:</strong> $\sigma_1\ge\sigma_2\ge\sigma_3$ on shear-free planes ($\tau=0$).</li>
-            <li><strong>$\pi$-plane:</strong> pressure-insensitive; von Mises circle circumscribes Tresca hexagon.</li>
+            <li><strong>Shear drives yield:</strong> uniform pressure squeezes volume; shape-changing shear causes yielding.</li>
+            <li><strong>Two boundaries:</strong> von Mises draws a smooth circle around Tresca's max-shear hexagon.</li>
           </ul>
         `,
         symbols: [
@@ -616,19 +596,13 @@
         plainTitle: 'J2 associated flow rule',
         lectureBadges: ['Lec. 13–15 · Flow Rule, Tension & Shear'],
         contentHtml: R`
-          <div class="eq-stack">
-            <div class="eq-stack-group">
-              <div class="eq-card-label">Normality Flow &amp; Plastic Incompressibility</div>
-              <div>$$\dot{\varepsilon}_{ij}^p = \dot{\lambda}\frac{\partial f}{\partial \sigma_{ij}} = \dot{\lambda}\,s_{ij}, \quad \dot{\varepsilon}_{kk}^p = 0$$</div>
-            </div>
-            <div class="eq-stack-group">
-              <div class="eq-card-label">KKT Consistency &amp; Elastic Predictor</div>
-              <div>$$\begin{aligned} \dot{\lambda} &\ge 0,\quad f \le 0,\quad \dot{\lambda}f = 0 \\ f^{\mathrm{tr}} &= J_2(\boldsymbol{\sigma}^{\mathrm{tr}}) - k^2 \end{aligned}$$</div>
-            </div>
+          <div class="eq-card">
+            <div class="eq-card-label">Plastic Flow Direction</div>
+            <div>$$\dot{\varepsilon}_{ij}^p = \dot{\lambda}\,s_{ij}, \qquad \dot{\varepsilon}_{kk}^p = 0$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Predictor:</strong> trial $\boldsymbol{\sigma}^{\mathrm{tr}}$ at fixed $\boldsymbol{\varepsilon}^p$; accept if $f^{\mathrm{tr}}\le 0$.</li>
-            <li><strong>Radial return:</strong> if $f^{\mathrm{tr}}\gt 0$, project $\mathbf{s}^{\mathrm{tr}}$ onto $f=0$.</li>
+            <li><strong>Predict &amp; pull back:</strong> try an elastic step; if it overshoots yield, pull back onto $f=0$.</li>
+            <li><strong>Constant volume:</strong> metal plastic flow changes shape without changing volume.</li>
           </ul>
         `,
         symbols: [
@@ -649,16 +623,13 @@
         plainTitle: 'Fracture: LEFM and energy release',
         lectureBadges: ['Lec. 22–26 · Slit Crack, LEFM, Fatigue'],
         contentHtml: R`
-          <div class="eq-stack">
-            <div class="eq-stack-group">
-              <div class="eq-card-label">Stress Intensity, Tip Field &amp; Energy Release</div>
-              <div>$$\begin{aligned} K_I &= \sigma^\infty\sqrt{\pi a} \\ \sigma_{ij} &\sim \frac{K_I}{\sqrt{2\pi r}}\,f_{ij}(\theta) \\ \mathcal{G} &= -\frac{\partial \Pi}{\partial A} = \frac{K_I^2}{E'} \end{aligned}$$</div>
-              <div class="eq-note">$E' = E$ (plane stress), $E/(1-\nu^2)$ (plane strain)</div>
-            </div>
+          <div class="eq-card">
+            <div class="eq-card-label">Crack-Tip Intensity &amp; Energy</div>
+            <div>$$K_I = \sigma^\infty\sqrt{\pi a}, \qquad \mathcal{G} = \frac{K_I^2}{E'}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Crack ($2a$):</strong> $r^{-1/2}$ tip singularity; unstable growth at $K_I = K_{Ic}$.</li>
-            <li><strong>Energy:</strong> $\mathcal{G}=K_I^2/E'$ generalizes to $J$-integral (EPFM) and fatigue.</li>
+            <li><strong>Crack spike:</strong> stress blows up as $r^{-1/2}$; fracture starts once $K_I$ hits toughness $K_{Ic}$.</li>
+            <li><strong>Energy trade:</strong> cracks grow when released elastic energy $\mathcal{G}$ pays for new surfaces.</li>
           </ul>
         `,
         symbols: [
@@ -683,11 +654,11 @@
         lectureBadges: ['Problem-Solving Strategy'],
         contentHtml: R`
           <ol class="point-list is-numbered">
-            <li><strong>Model:</strong> geometry, $S_u/S_t$ BCs, 2D/3D.</li>
-            <li><strong>Method:</strong> Airy $\phi$ or Green's $\mathbf{G}$.</li>
-            <li><strong>Solve:</strong> separation, Fourier, multipoles.</li>
-            <li><strong>Check:</strong> equilibrium, BCs, finite energy.</li>
-            <li><strong>Extract:</strong> $\boldsymbol{\sigma}$, contact, $U$, resultants.</li>
+            <li><strong>Model:</strong> sketch shape, fixed edges, and loads.</li>
+            <li><strong>Pick tool:</strong> Airy $\phi$ in 2D or Green's $\mathbf{G}$ in 3D.</li>
+            <li><strong>Solve:</strong> find stress and displacement fields.</li>
+            <li><strong>Verify:</strong> check force balance and boundary matches.</li>
+            <li><strong>Evaluate:</strong> check yield limit or crack growth.</li>
           </ol>
         `,
         symbols: [
@@ -724,23 +695,23 @@
         contentHtml: R`
           <article class="bento-card">
             <div class="bento-card-kicker">01 · Elasticity</div>
-            <h3 class="bento-card-title">BVP Toolkit</h3>
-            <p class="bento-card-body">Airy $\phi$ (2D) &amp; Green's $\mathbf{G}$ (3D).</p>
+            <h3 class="bento-card-title">Reversible Stretch</h3>
+            <p class="bento-card-body">Solve stress via Airy $\phi$ (2D) or Green's $\mathbf{G}$ (3D).</p>
           </article>
           <article class="bento-card">
             <div class="bento-card-kicker">02 · Plasticity</div>
-            <h3 class="bento-card-title">Yield &amp; Flow</h3>
-            <p class="bento-card-body">$\boldsymbol{\varepsilon}=\boldsymbol{\varepsilon}^e+\boldsymbol{\varepsilon}^p$, von Mises, $J_2$ return.</p>
+            <h3 class="bento-card-title">Permanent Bend</h3>
+            <p class="bento-card-body">Shear drives yield; plastic flow keeps volume fixed.</p>
           </article>
           <article class="bento-card">
             <div class="bento-card-kicker">03 · Fracture</div>
-            <h3 class="bento-card-title">Cracks &amp; Fatigue</h3>
-            <p class="bento-card-body">$K_I$, $\mathcal{G}$, $J$-integral, cyclic growth.</p>
+            <h3 class="bento-card-title">Crack Growth</h3>
+            <p class="bento-card-body">Cracks advance when tip energy pays for new surface.</p>
           </article>
           <article class="bento-card">
-            <div class="bento-card-kicker">04 · Benchmarks</div>
-            <h3 class="bento-card-title">Verification</h3>
-            <p class="bento-card-body">Closed-form limits validate MATLAB solvers.</p>
+            <div class="bento-card-kicker">04 · Practice</div>
+            <h3 class="bento-card-title">Reality Checks</h3>
+            <p class="bento-card-body">Exact textbook limits verify every numerical simulation.</p>
           </article>
         `,
         symbols: [

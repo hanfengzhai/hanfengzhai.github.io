@@ -39,7 +39,7 @@
         labId: 'hero-fem-mesh',
         title: 'Finite Element Analysis',
         plainTitle: 'Finite Element Analysis',
-        subtitle: 'An interactive course map for Stanford ME 335A covering variational formulations, element assembly, constraints, and error theory.',
+        subtitle: 'A clean visual tour of Stanford ME 335A: turning physics into meshes, matrices, and accurate solutions.',
         overviewHint: 'Title & Live FEM Mesh',
         symbols: []
       },
@@ -55,23 +55,23 @@
         overviewHint: 'Course Scope & Study Guide',
         contentHtml: R`
           <article class="bento-card">
-            <div class="bento-card-kicker">Scope</div>
+            <div class="bento-card-kicker">Course</div>
             <h3 class="bento-card-title">Stanford ME 335A</h3>
-            <p class="bento-card-body">Primal FEM (<a href="https://explorecourses.stanford.edu/search?q=ME335A&amp;view=catalog&amp;filter-coursestatus-Active=on&amp;academicYear=20242025" target="_blank" rel="noopener">ExploreCourses ↗</a>) for 1D–3D elliptic BVPs.</p>
+            <p class="bento-card-body">Intro to Finite Elements (<a href="https://explorecourses.stanford.edu/search?q=ME335A&amp;view=catalog&amp;filter-coursestatus-Active=on&amp;academicYear=20242025" target="_blank" rel="noopener">ExploreCourses ↗</a>) for heat and solids.</p>
           </article>
           <article class="bento-card">
             <div class="bento-card-kicker">Three Parts</div>
-            <h3 class="bento-card-title">Theory to Code</h3>
-            <p class="bento-card-body">Weak forms $\to$ 2D/3D assembly $\to$ Sobolev convergence.</p>
+            <h3 class="bento-card-title">Idea to Code</h3>
+            <p class="bento-card-body">Weak forms $\to$ 2D/3D meshes $\to$ accuracy guarantees.</p>
           </article>
           <article class="bento-card">
             <div class="bento-card-kicker">Tools &amp; Text</div>
-            <h3 class="bento-card-title">MATLAB &amp; UFL</h3>
-            <p class="bento-card-body"><code>LG</code>/<code>IEN</code> MATLAB, Firedrake, FEniCS; Hughes (2000).</p>
+            <h3 class="bento-card-title">MATLAB &amp; Python</h3>
+            <p class="bento-card-body">Hand assembly in MATLAB, Firedrake/FEniCS; Hughes (2000).</p>
           </article>
           <article class="bento-card">
             <div class="bento-card-kicker">Notes</div>
-            <h3 class="bento-card-title">Sessions &amp; Reviews</h3>
+            <h3 class="bento-card-title">Study Links</h3>
             <p class="bento-card-body"><a href="https://hanfengzhai.com/file/teaching/notes/FEA_notes.pdf" target="_blank" rel="noopener">Notes ↗</a> · <a href="https://hanfengzhai.com/file/teaching/notes/ProbSess_FEA.pdf" target="_blank" rel="noopener">PS 1–9 ↗</a> · <a href="https://hanfengzhai.com/file/teaching/fea/FEARev.pdf" target="_blank" rel="noopener">Review ↗</a></p>
           </article>
         `,
@@ -101,16 +101,16 @@
           </div>
           <div class="mini-stat-grid">
             <div class="mini-stat part-part-1">
-              <strong class="mini-stat-val">I. Variational &amp; 1D</strong>
-              <span class="mini-stat-label">Weak form, $N_a$, <code>LG</code>, beams.</span>
+              <strong class="mini-stat-val">I. Core Idea &amp; 1D</strong>
+              <span class="mini-stat-label">Weak forms, hat shapes, beams.</span>
             </div>
             <div class="mini-stat part-part-2">
-              <strong class="mini-stat-val">II. 2D/3D &amp; Solvers</strong>
-              <span class="mini-stat-label">Maps, Gauss, elasticity, UFL.</span>
+              <strong class="mini-stat-val">II. 2D/3D Meshes</strong>
+              <span class="mini-stat-label">Triangles, Gauss rules, solids, code.</span>
             </div>
             <div class="mini-stat part-part-3">
-              <strong class="mini-stat-val">III. Math Theory</strong>
-              <span class="mini-stat-label">$L^2$/$H^1$, Céa, duality.</span>
+              <strong class="mini-stat-val">III. Accuracy</strong>
+              <span class="mini-stat-label">Energy norms and convergence rates.</span>
             </div>
           </div>
         `,
@@ -130,63 +130,63 @@
         labId: null,
         title: 'Course outline',
         plainTitle: 'Outline',
-        lead: 'Eight core modules across variational foundations, 2D/3D implementation, mathematical error theory, and problem-solving workflow.',
+        lead: 'Eight visual modules from weak forms to 2D meshes, elasticity, and accuracy.',
         overviewHint: '8 Course Modules',
         outlineItems: [
           {
             partId: 'part-1',
             partTag: 'Part I',
-            title: 'Variational formulations',
-            summary: R`Weighted residuals, weak form $a(u,v)=\ell(v)$, essential vs. natural BCs, and calculus of variations.`,
+            title: 'Weak forms & energy',
+            summary: R`How averaging PDEs softens corners and handles boundary loads naturally.`,
             targetId: 'strong-to-weak'
           },
           {
             partId: 'part-1',
             partTag: 'Part I',
-            title: '1D Galerkin and LG assembly',
-            summary: R`Hat basis $N_a$, advection-diffusion boundary layers, <code>LG(a,e)</code> scatter, and $C^1$ Hermite beams.`,
+            title: '1D shapes, assembly & beams',
+            summary: R`Hat functions, flow wiggles, building global matrices, and smooth beam bending.`,
             targetId: 'galerkin-1d'
           },
           {
             partId: 'part-2',
             partTag: 'Part II',
-            title: 'Elements and quadrature',
-            summary: R`$P_1/P_2/Q_4$ families, isoparametric Jacobian $\mathbf{J}$, Gauss-Legendre $2Q-1$ exactness, and hourglassing.`,
+            title: 'Elements & Gauss integration',
+            summary: R`Curved triangles/quads mapped to simple reference shapes and integrated fast.`,
             targetId: 'element-families'
           },
           {
             partId: 'part-2',
             partTag: 'Part II',
-            title: '2D assembly and heat transfer',
-            summary: R`Counter-clockwise <code>LV</code>/<code>LG</code>, reduced <code>LG^e</code>, and the 4-triangle heterogeneous fin capstone (PS9).`,
+            title: '2D triangle assembly & heat fin',
+            summary: R`Stitching 2D triangles together and solving a 4-material heat fin.`,
             targetId: 'assembly-2d-p1'
           },
           {
             partId: 'part-2',
             partTag: 'Part II',
-            title: 'Elasticity and locking',
-            summary: R`Virtual work, strain matrix $\mathbf{B}$, $\mathbf{k}^e=\int \mathbf{B}^\top\mathbf{D}\mathbf{B}\,\mathrm{d}\Omega$, and volumetric locking remedies.`,
+            title: 'Elasticity & locking',
+            summary: R`Extending scalar heat FEM to 2D/3D solids and fixing rubber-like locking.`,
             targetId: 'elasticity-locking'
           },
           {
             partId: 'part-2',
             partTag: 'Part II',
-            title: 'Constraints and FEM software',
-            summary: R`Dirichlet lifting, penalty vs. Lagrange multipliers, Nitsche, MATLAB <code>LG</code>, Firedrake, and FEniCS.`,
+            title: 'Constraints & modern code',
+            summary: R`Penalties vs. Lagrange multipliers, plus writing weak forms in Firedrake/FEniCS.`,
             targetId: 'constraints-solvers'
           },
           {
             partId: 'part-3',
             partTag: 'Part III',
-            title: 'Sobolev theory and convergence',
-            summary: R`$L^2$ and $H^1$ norms, coercivity $\alpha$, affine Céa's lemma $(1+M/\alpha)$, and $h$/$p$ rates.`,
+            title: 'Accuracy & convergence',
+            summary: R`Measuring value and slope error, near-best guarantees, and corner singularities.`,
             targetId: 'sobolev-norms'
           },
           {
             partId: 'synthesis',
             partTag: 'Synthesis',
-            title: 'Workflow and session map',
-            summary: '7-step FEA procedure, clickable Problem Sessions 1-9 atlas, ME 335B/C bridge, and references.',
+            title: 'Workflow & study map',
+            summary: '7-step FEA checklist, clickable Problem Sessions 1–9 atlas, and references.',
             targetId: 'workflow'
           }
         ],
@@ -203,23 +203,19 @@
         plainTitle: 'Strong form, residuals, and weak form',
         lectureBadges: ['FEARev §2 · PS1 · Variational Form'],
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">1D &amp; Multi-D Strong Form</div>
-            <div>$$\begin{aligned} -(k u')' + b u' + c u &= f \quad \text{in } \Omega \\ -\Delta u &= f \quad \text{in } \Omega \end{aligned}$$</div>
-          </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Weighted Residual &amp; Weak Form</div>
-            <div>$$\begin{aligned} \int_\Omega R_\Omega v\,\mathrm{d}\Omega &= 0 \;\Longrightarrow\; a(u,v) = \ell(v) \quad \forall v \in \mathcal{V} \\ a(u,v) &= \int_\Omega \nabla u \cdot \nabla v\,\mathrm{d}\Omega \\ \ell(v) &= \int_\Omega f v\,\mathrm{d}\Omega + \int_{\Gamma_N} t_N v\,\mathrm{d}s \end{aligned}$$</div>
+            <div class="eq-card-label">Weak Form</div>
+            <div>$$a(u, v) = \ell(v) \qquad \forall v \in \mathcal{V}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Residual:</strong> $R_\Omega = \mathcal{L}\hat{u}-f$; vanish against test $v$.</li>
-            <li><strong>IBP:</strong> relaxes $C^2 \to H^1$; folds $t_N$ into $\ell(v)$.</li>
+            <li><strong>Big idea:</strong> average the PDE against smooth test shapes $v$ over the domain.</li>
+            <li><strong>Why it helps:</strong> integration by parts softens sharp corners and adds boundary fluxes automatically.</li>
           </ul>
           <details class="math-drawer">
-            <summary>PS1 Ex. 1.10 · Higher-Order 3rd-Order BVP</summary>
+            <summary>Explicit Poisson Weak Form &amp; PS1 Example</summary>
             <div class="math-drawer-body">
-              <p>For $u'''=f$ with $u(a)=1$, $u'(b)=2$, and $u''(a)=3$, one integration by parts gives:</p>
-              <div>$$-\int_a^b u'' v'\,\mathrm{d}x = \int_a^b f v\,\mathrm{d}x + 3v(a), \qquad v(b)=0$$</div>
+              <div>$$-\Delta u = f \;\Longrightarrow\; \int_\Omega \nabla u \cdot \nabla v\,\mathrm{d}\Omega = \int_\Omega f v\,\mathrm{d}\Omega + \int_{\Gamma_N} t_N v\,\mathrm{d}s$$</div>
+              <p>For $u'''=f$ with $u(a)=1$, $u'(b)=2$, and $u''(a)=3$, one integration by parts gives $-\int_a^b u'' v'\,\mathrm{d}x = \int_a^b f v\,\mathrm{d}x + 3v(a)$ with $v(b)=0$.</p>
             </div>
           </details>
         `,
@@ -248,30 +244,22 @@
               <button type="button" class="content-tab-btn" data-content-tab="nitsche" role="tab" aria-selected="false">PS2 Ex. 2.20 · Nitsche</button>
             </div>
             <div class="content-tab-panel is-active" data-content-panel="spaces">
-              <div class="eq-card">
-                <div class="eq-card-label">Affine Trial Space &amp; Linear Test Space</div>
-                <div>$$\begin{aligned} \mathcal{S} &= \bar{u} + \mathcal{V} = \{u \in H^1(\Omega) \mid u|_{\Gamma_D} = u_D\} \\ \mathcal{V} &= \{v \in H^1(\Omega) \mid v|_{\Gamma_D} = 0\} \end{aligned}$$</div>
-              </div>
               <div class="eq-card is-accent">
-                <div class="eq-card-label">First Variation &amp; Euler-Lagrange Equation</div>
-                <div>$$\delta P = \int_0^1 v\!\left(\frac{\partial F}{\partial u} - \frac{\mathrm{d}}{\mathrm{d}x}\frac{\partial F}{\partial u'}\right)\mathrm{d}x = 0$$</div>
+                <div class="eq-card-label">Boundary Shift &amp; Energy Minimum</div>
+                <div>$$\mathcal{S} = \bar{u} + \mathcal{V}, \qquad \delta P(u) = 0$$</div>
               </div>
               <ul class="point-list">
-                <li><strong>Spaces:</strong> $\mathcal{S}=\bar{u}+\mathcal{V}$ is affine; $\mathcal{V}$ is linear.</li>
-                <li><strong>Galerkin:</strong> test, basis, and shape functions coincide.</li>
+                <li><strong>Shift by $\bar{u}$:</strong> match fixed boundary values once so test shapes $v$ vanish on $\Gamma_D$.</li>
+                <li><strong>Minimum energy:</strong> the weak solution is the shape minimizing total potential energy $P$.</li>
               </ul>
             </div>
             <div class="content-tab-panel" data-content-panel="nitsche">
-              <div class="eq-card">
-                <div class="eq-card-label">Nitsche Symmetric Weak Dirichlet (PS2 Ex. 2.20)</div>
-                <div>$$\begin{aligned} \int_0^L u'v'\,\mathrm{d}x &+ u'(0)v(0) + u(0)v'(0) + \mu u(0)v(0) \\ &= \int_0^L f v\,\mathrm{d}x + d_L v(L) + g_0 v'(0) + \mu g_0 v(0) \end{aligned}$$</div>
-              </div>
               <div class="eq-card is-accent">
-                <div class="eq-card-label">Weak-to-Strong Reversal Proof</div>
-                <div>$$\begin{aligned} -\int_0^L (u''+f)v\,\mathrm{d}x &+ \bigl(u'(L)-d_L\bigr)v(L) \\ &+ \bigl(u(0)-g_0\bigr)\bigl(v'(0)+\mu v(0)\bigr) = 0 \end{aligned}$$</div>
+                <div class="eq-card-label">Nitsche Weak Boundary Method</div>
+                <div>$$\int_0^L u'v'\,\mathrm{d}x + u'(0)v(0) + u(0)v'(0) + \mu u(0)v(0) = \text{RHS}$$</div>
               </div>
               <ul class="point-list">
-                <li><strong>Consistency:</strong> IBP recovers PDE, $u'(L)=d_L$, and $u(0)=g_0$.</li>
+                <li><strong>Weak enforcement:</strong> enforces fixed edge values inside the integral without adding extra unknowns.</li>
               </ul>
             </div>
           </div>
@@ -295,17 +283,13 @@
         plainTitle: '1D Galerkin and advection-diffusion',
         lectureBadges: ['PS3 · Hat Basis & Non-Symmetric Stiffness'],
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">1D Advection-Diffusion BVP &amp; Element Péclet</div>
+          <div class="eq-card is-accent">
+            <div class="eq-card-label">Flow vs. Diffusion Ratio</div>
             <div>$$-D u'' + \mu u' = f, \qquad \mathrm{Pe}_h = \frac{\mu \Delta x}{2D}$$</div>
           </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Trial-First Non-Symmetric Stiffness</div>
-            <div>$$\begin{aligned} K_{ab} &= a(N_b, N_a) \neq K_{ba} \\ &= D\!\int_0^1 N_b' N_a'\,\mathrm{d}x + \mu\!\int_0^1 N_b' N_a\,\mathrm{d}x \end{aligned}$$</div>
-          </div>
           <ul class="point-list">
-            <li><strong>Hat basis:</strong> $N_a(x_b)=\delta_{ab}$ yields sparse tridiagonal $\mathbf{K}$.</li>
-            <li><strong>$\mathrm{Pe}_h \gt 1$:</strong> triggers Galerkin wiggles; refine or add SUPG.</li>
+            <li><strong>Hat functions:</strong> each tent overlaps only its neighbors, keeping $\mathbf{K}$ sparse and tridiagonal.</li>
+            <li><strong>Wiggles ($\mathrm{Pe}_h \gt 1$):</strong> fast flow on coarse meshes oscillates; refine or add upwinding.</li>
           </ul>
           <details class="math-drawer">
             <summary>PS3 Exact Layer &amp; N = 3 Matrix K</summary>
@@ -334,17 +318,13 @@
         plainTitle: 'Local-to-global map (LG) and assembly',
         lectureBadges: ['PS4 · LG(a,e), Ex. 3.11 P2 & Scatter'],
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">LG Scatter</div>
-            <div>$$\begin{aligned} N_A &= \sum_{\{(a,e)\,\mid\, \mathrm{LG}(a,e) = A\}} N_a^e \\ K_{\mathrm{LG}(a,e),\,\mathrm{LG}(b,e)} &\mathrel{+}= K_{ab}^e \end{aligned}$$</div>
-          </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Assembly &amp; Lift</div>
-            <div>$$\begin{aligned} \mathbf{K} &= \sum_{e=1}^{n_{\mathrm{el}}} \mathbf{L}_e^\top \mathbf{k}^e \mathbf{L}_e \\ a(v_h, T_h) &= \ell(v_h) - a(v_h, T_h^g) \end{aligned}$$</div>
+            <div class="eq-card-label">Element-by-Element Assembly</div>
+            <div>$$\mathbf{K} = \sum_{e=1}^{n_{\mathrm{el}}} \mathbf{L}_e^\top \mathbf{k}^e \mathbf{L}_e, \qquad K_{\mathrm{LG}(a,e),\,\mathrm{LG}(b,e)} \mathrel{+}= k_{ab}^e$$</div>
           </div>
           <ul class="point-list">
-            <li><strong><code>LG(a, e)</code>:</strong> maps local basis $a$ on element $e$ to global DOF.</li>
-            <li><strong>Lift:</strong> overlaps $\mathbf{k}^e$ blocks; moves $T_h^g$ to RHS.</li>
+            <li><strong>Local to global:</strong> compute each tiny element matrix $\mathbf{k}^e$, then add it into global $\mathbf{K}$.</li>
+            <li><strong><code>LG(a, e)</code> map:</strong> lookup table telling every local node its global index.</li>
           </ul>
         `,
         symbols: [
@@ -371,17 +351,13 @@
               <button type="button" class="content-tab-btn" data-content-tab="matrices" role="tab" aria-selected="false">4×4 kᵉ &amp; fᵉ Matrices</button>
             </div>
             <div class="content-tab-panel is-active" data-content-panel="beam">
-              <div class="eq-card">
-                <div class="eq-card-label">4th-Order Euler-Bernoulli Beam Weak Form</div>
-                <div>$$\begin{aligned} (EI u_{,xx})_{,xx} &= f \quad \text{on } (0,1) \\ \int_0^1 u_h''\, EI\, v_h''\,\mathrm{d}x &= \int_0^1 f v_h\,\mathrm{d}x \end{aligned}$$</div>
-              </div>
               <div class="eq-card is-accent">
-                <div class="eq-card-label">Cubic Hermite Basis ($\xi \in [0, 1]$)</div>
-                <div>$$N_1^e = (1-\xi)^2(1+2\xi), \qquad N_2^e = l_e\xi(\xi-1)^2$$</div>
+                <div class="eq-card-label">Beam Bending Weak Form</div>
+                <div>$$\int_0^1 u_h''\, EI\, v_h''\,\mathrm{d}x = \int_0^1 f v_h\,\mathrm{d}x$$</div>
               </div>
               <ul class="point-list">
-                <li><strong>$C^1$ ($H^2$):</strong> $u''v''$ requires continuous $u$ and slope $u'$.</li>
-                <li><strong>2 DOFs/node:</strong> $(u_A,\theta_A)$; 4-element beam recovers exact quartic $u$.</li>
+                <li><strong>Smooth bending:</strong> beam curvature needs both height $u$ and slope $\theta = u'$ continuous across nodes.</li>
+                <li><strong>Cubic shapes:</strong> matching position and slope at both ends tracks smooth deflections accurately.</li>
               </ul>
             </div>
             <div class="content-tab-panel" data-content-panel="matrices">
@@ -424,14 +400,14 @@
           </div>
           <div class="compare-cols">
             <article class="compare-card is-stress">
-              <div class="eq-card-label">Dirichlet on $\Gamma_D$ ($\Gamma_g$)</div>
+              <div class="eq-card-label">Fixed Value on $\Gamma_D$</div>
               <h3>Essential BCs</h3>
-              <p>Fixes $u$ in $\mathcal{S}$ via lift, penalty $\beta$, Nitsche $\mu$, or LM.</p>
+              <p>Locks the temperature or position $u$ directly at the edge.</p>
             </article>
             <article class="compare-card is-strain">
-              <div class="eq-card-label">Neumann &amp; Robin on $\Gamma_N$ ($\Gamma_h$)</div>
+              <div class="eq-card-label">Fixed Flux on $\Gamma_N$</div>
               <h3>Natural BCs</h3>
-              <p>Flux $k\partial_n u = t_N$ enters $\ell(v)$ automatically via IBP.</p>
+              <p>Sets heat flux or force; integration by parts adds it automatically.</p>
             </article>
           </div>
         `,
@@ -480,17 +456,13 @@
         plainTitle: 'Gauss-Legendre quadrature and integration',
         lectureBadges: ['Hughes Ch. 3-4 · Quadrature & Reduced Integration'],
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">1D &amp; Tensor-Product Quadrature Rule</div>
-            <div>$$\int_{-1}^{1} g(\xi)\,\mathrm{d}\xi \approx \sum_{q=1}^{Q} w_q\, g(\xi_q), \quad \text{exact for } \deg(g) \le 2Q - 1$$</div>
-          </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Isoparametric Element Stiffness Assembly</div>
-            <div>$$k_{ab}^e \approx \sum_{q=1}^{Q_{\mathrm{tot}}} w_q \bigl(\nabla_{\mathbf{x}} N_b \cdot k\nabla_{\mathbf{x}} N_a\bigr)\Big|_{\boldsymbol{\xi}_q} |\det \mathbf{J}(\boldsymbol{\xi}_q)|$$</div>
+            <div class="eq-card-label">Gauss Integration</div>
+            <div>$$\int_{-1}^{1} g(\xi)\,\mathrm{d}\xi \approx \sum_{q=1}^{Q} w_q\, g(\xi_q)$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Exactness:</strong> $Q$ points integrate degree $2Q-1$ ($P_1$: 1-pt; $Q_4$: $2\times 2$).</li>
-            <li><strong>Hourglassing:</strong> 1-pt $Q_4$ leaves 2 zero-energy checkerboard modes.</li>
+            <li><strong>Smart points:</strong> $Q$ special sample points integrate polynomials up to degree $2Q-1$ exactly.</li>
+            <li><strong>Too few points:</strong> 1 point on a quad misses checkerboard bending ("hourglassing").</li>
           </ul>
         `,
         symbols: [
@@ -510,17 +482,13 @@
         plainTitle: '2D assembly with P1 triangles',
         lectureBadges: ['PS6 · 2D Advection-Diffusion · LG & Reduced LGe'],
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">2D Weak Form</div>
-            <div>$$\begin{aligned} k T_{,ii} + v_i T_{,i} &= f \quad \text{in } \Omega \\ a(T,w) &= \int_\Omega \bigl(k T_{,i} w_{,i} - v_i T_{,i} w\bigr)\,\mathrm{d}\Omega \end{aligned}$$</div>
-          </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Dirichlet Lift</div>
-            <div>$$\ell_a^e = \ell(N_a^e) - \sum_b K_{ab}^e g_b^e$$</div>
+            <div class="eq-card-label">2D Triangle Integral</div>
+            <div>$$k_{ab}^e = \int_{\Omega_e} k\,\nabla N_b^e \cdot \nabla N_a^e\,\mathrm{d}\Omega$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>CCW <code>LV</code>:</strong> guarantees $A \gt 0$ and constant $\nabla N_a^e$.</li>
-            <li><strong>Reduced <code>LG^e</code>:</strong> maps Dirichlet nodes to <code>0</code>; edge sharing sets sparsity.</li>
+            <li><strong>Flat triangles:</strong> linear triangles have constant slope inside, making area integrals simple.</li>
+            <li><strong>Local sparsity:</strong> two nodes couple in $\mathbf{K}$ only when they share a triangle.</li>
           </ul>
           <details class="math-drawer">
             <summary>PS6 Full 3×4 LG &amp; Reduced LG<sup>e</sup> Matrices</summary>
@@ -547,17 +515,13 @@
         plainTitle: 'Capstone: 2D heterogeneous heat transfer',
         lectureBadges: ['PS9 Final Review · 4-Triangle Fin · P1 & P2'],
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">4-Triangle Fin</div>
-            <div>$$-\nabla\cdot\bigl(k^e\nabla T\bigr) = 0, \qquad k^e \in \{14, 27, 45, 27\}$$</div>
-          </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Assembled Row 5</div>
-            <div>$$\begin{aligned} 100(-3A) + 50(-72A - 3A) + 78A\,u_5 &= 0 \\ \Longrightarrow\; u_5 = \frac{675}{13} &\approx 51.923^\circ\mathrm{C} \end{aligned}$$</div>
+            <div class="eq-card-label">4-Triangle Heat Fin</div>
+            <div>$$-\nabla\cdot\bigl(k^e\nabla T\bigr) = 0 \;\Longrightarrow\; u_5 = \frac{675}{13} \approx 51.9^\circ\mathrm{C}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>BCs:</strong> $100^\circ\mathrm{C}$ left, $50^\circ\mathrm{C}$ top/right, insulated base; Node 5 free.</li>
-            <li><strong>Checks:</strong> $\sum_B K_{5B}=0$; flux $\mathbf{q}^e=-k^e\nabla T_h$ ($P_2$: 6 DOFs).</li>
+            <li><strong>Mixed materials:</strong> each triangle carries its own conductivity $k^e$; only Node 5 is free.</li>
+            <li><strong>Quick check:</strong> stiffness rows sum to zero so constant temperature gives zero heat flow.</li>
           </ul>
           <details class="math-drawer">
             <summary>Closed-Form P1 Basis N<sub>1</sub><sup>e</sup>(x<sub>1</sub>, x<sub>2</sub>)</summary>
@@ -584,17 +548,13 @@
         plainTitle: 'From scalar PDEs to linear elasticity',
         lectureBadges: ['Hughes Ch. 2 & 4 · Linear Elasticity & Locking'],
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">Principle of Virtual Work (Vector Elasticity)</div>
-            <div>$$\begin{aligned} \int_\Omega \boldsymbol{\varepsilon}(\mathbf{u}) : \mathbb{C} : \boldsymbol{\varepsilon}(\mathbf{v})\,\mathrm{d}\Omega &= \int_\Omega \mathbf{f}\cdot\mathbf{v}\,\mathrm{d}\Omega \\ &\quad + \int_{\Gamma_N} \mathbf{t}\cdot\mathbf{v}\,\mathrm{d}S \end{aligned}$$</div>
-          </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Voigt Strain Matrix &amp; Incompressible Limit</div>
-            <div>$$\begin{aligned} \mathbf{k}^e &= \int_{\Omega_e} \mathbf{B}^\top \mathbf{D} \mathbf{B}\,\mathrm{d}\Omega \\ \lambda &= \frac{E\nu}{(1+\nu)(1-2\nu)} \xrightarrow{\nu\to 0.5} \infty \end{aligned}$$</div>
+            <div class="eq-card-label">Elastic Stiffness Matrix</div>
+            <div>$$\mathbf{k}^e = \int_{\Omega_e} \mathbf{B}^\top \mathbf{D} \mathbf{B}\,\mathrm{d}\Omega$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Same assembly:</strong> replace $\nabla N_a \to \mathbf{B}_a$ and $k \to \mathbf{D}$ ($d$ DOFs/node).</li>
-            <li><strong>Locking ($\nu\to 0.5$):</strong> $\lambda\to\infty$ freezes $P_1$/$Q_4$; cure via SRI/$\bar{B}$ or $P_2$-$P_1$.</li>
+            <li><strong>Same recipe:</strong> replace scalar slope with strain matrix $\mathbf{B}$ and stiffness $\mathbf{D}$.</li>
+            <li><strong>Locking ($\nu \to 0.5$):</strong> rubber-like volume limits freeze simple meshes; use higher-order or mixed elements.</li>
           </ul>
         `,
         symbols: [
@@ -621,27 +581,22 @@
               <button type="button" class="content-tab-btn" data-content-tab="ufl" role="tab" aria-selected="false">UFL &amp; Week 7 Benchmarks</button>
             </div>
             <div class="content-tab-panel is-active" data-content-panel="constraints">
-              <div class="eq-card">
-                <div class="eq-card-label">Penalty SPD System</div>
-                <div>$$(\mathbf{K} + \beta\,\mathbf{C}^\top\mathbf{C})\mathbf{U} = \mathbf{F} + \beta\,\mathbf{C}^\top\mathbf{g}$$</div>
-              </div>
               <div class="eq-card is-accent">
-                <div class="eq-card-label">Lagrange Multiplier Saddle-Point System</div>
+                <div class="eq-card-label">Lagrange Multiplier System</div>
                 <div>$$\begin{bmatrix} \mathbf{K} & \mathbf{C}^\top \\ \mathbf{C} & \mathbf{0} \end{bmatrix}\begin{bmatrix}\mathbf{U}\\ \boldsymbol{\lambda}\end{bmatrix} = \begin{bmatrix}\mathbf{F}\\ \mathbf{g}\end{bmatrix}$$</div>
               </div>
               <ul class="point-list">
-                <li><strong>Penalty:</strong> SPD; error $\mathcal{O}(\beta^{-1})$, conditioning $\kappa\sim\mathcal{O}(\beta)$.</li>
-                <li><strong>Multipliers:</strong> exact $\mathbf{C}\mathbf{U}=\mathbf{g}$ via saddle-point reaction $\boldsymbol{\lambda}$.</li>
+                <li><strong>Penalty:</strong> attach stiff springs $\beta$; simple, yet huge $\beta$ hurts solver accuracy.</li>
+                <li><strong>Multipliers:</strong> add reaction forces $\boldsymbol{\lambda}$ to satisfy constraints exactly.</li>
               </ul>
             </div>
             <div class="content-tab-panel" data-content-panel="ufl">
-              <div class="eq-card">
-                <div class="eq-card-label">High-Level UFL Variational Syntax</div>
-                <div>$$\begin{aligned} \texttt{a} &= \texttt{k * dot(grad(u), grad(v)) * dx} \\ \texttt{L} &= \texttt{f * v * dx} \end{aligned}$$</div>
+              <div class="eq-card is-accent">
+                <div class="eq-card-label">Write Math Directly in Python</div>
+                <div>$$\texttt{a = k * dot(grad(u), grad(v)) * dx}$$</div>
               </div>
               <ul class="point-list">
-                <li><strong>Firedrake:</strong> $k=1,f=1,u|_{\partial\Omega}=0 \implies u_{\max}\approx 0.295$.</li>
-                <li><strong>FEniCS:</strong> $k=2\times 10^{-4},f=0.2,u|_{\partial\Omega}=1000 \implies u(0.25,0.25)=1263.32$.</li>
+                <li><strong>Firedrake &amp; FEniCS:</strong> translate symbolic weak forms directly into fast compiled FEM solvers.</li>
               </ul>
             </div>
           </div>
@@ -664,17 +619,13 @@
         plainTitle: 'Norms and Sobolev spaces (L2, H1)',
         lectureBadges: ['PS8 · Appendix B Defs B.1-B.11'],
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">$L^2$ Norm and $H^1$ Norm / Seminorm</div>
-            <div>$$\begin{aligned} \|v\|_{0,2} &= \left[\int_\Omega v^2\,\mathrm{d}\Omega\right]^{1/2}, \qquad |v|_{1,2} = \left[\int_\Omega |\nabla v|^2\,\mathrm{d}\Omega\right]^{1/2} \\ \|v\|_{1,2} &= \left(\|v\|_{0,2}^2 + |v|_{1,2}^2\right)^{1/2} \end{aligned}$$</div>
-          </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">PS8 Membership Examples on $\Omega = [-1, 1]^2$</div>
-            <div>$$\begin{aligned} x_1^2 + x_2^3 &\in H^1(\Omega) \\ \ln(1+x_1) + \ln(1+x_2) &\in L^2(\Omega) \setminus H^1(\Omega) \end{aligned}$$</div>
+            <div class="eq-card-label">Value ($L^2$) &amp; Energy ($H^1$) Size</div>
+            <div>$$\|v\|_{H^1}^2 = \underbrace{\int_\Omega v^2\,\mathrm{d}\Omega}_{L^2\text{ size}} + \underbrace{\int_\Omega |\nabla v|^2\,\mathrm{d}\Omega}_{\text{slope energy}}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>$H^1(\Omega)$:</strong> finite $\int_\Omega|\nabla v|^2$; admits $C^0$ hats, rejects jumps.</li>
-            <li><strong>Counterexamples:</strong> $H(x)$ and $\ln(1+x_1)+\ln(1+x_2)$ lie in $L^2 \setminus H^1$.</li>
+            <li><strong>Two rulers:</strong> $L^2$ checks average value; $H^1$ also checks slope energy.</li>
+            <li><strong>Why FEM uses $H^1$:</strong> connected hat shapes have finite energy, while jumps break it.</li>
           </ul>
           <details class="math-drawer">
             <summary>Appendix B Norm Axioms (Defs B.1–B.2)</summary>
@@ -701,17 +652,13 @@
         plainTitle: "Coercivity, Galerkin orthogonality, and Céa's lemma",
         lectureBadges: ['PS8 · FEA_notes p. 133 · Fundamental Theorem'],
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">Continuity ($M$), Coercivity ($\alpha$) &amp; Galerkin Orthogonality</div>
-            <div>$$\begin{aligned} |a(u,v)| &\le M\|u\|\|v\|, \qquad a(v,v) \ge \alpha\|v\|^2 \;\; (\alpha \gt 0) \\ a(u - u_h, v_h) &= 0 \quad \forall v_h \in \mathcal{V}_h \end{aligned}$$</div>
-          </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Prof. Lew's Affine Céa's Lemma</div>
+            <div class="eq-card-label">Céa's Near-Best Guarantee</div>
             <div>$$\|u - u_h\|_{H^1} \le \left(1 + \frac{M}{\alpha}\right) \min_{w_h \in \mathcal{S}_h} \|u - w_h\|_{H^1}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Lax-Milgram:</strong> $M \lt \infty, \alpha \gt 0 \implies$ unique, stable $u_h$.</li>
-            <li><strong>Quasi-optimality:</strong> symmetric $a$ minimizes $\|u-u_h\|_a$; $M/\alpha \gg 1$ degrades projection.</li>
+            <li><strong>Near-best fit:</strong> FEM stays within a fixed factor of the best possible mesh approximation.</li>
+            <li><strong>Symmetric bonus:</strong> for symmetric physics, FEM literally finds the closest curve in energy.</li>
           </ul>
           <details class="math-drawer">
             <summary>Affine Stability Bound (FEA_notes p. 133)</summary>
@@ -739,17 +686,13 @@
         plainTitle: 'A priori convergence, duality, and singularities',
         lectureBadges: ['PS8 · Convergence & Aubin-Nitsche Duality'],
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">Smooth $P_k$ Rates</div>
-            <div>$$\begin{aligned} \|u - u_h\|_{1,2} &= \mathcal{O}(h^k) \\ \|u - u_h\|_{0,2},\; \|u - u_h\|_{L^1} &= \mathcal{O}(h^{k+1}) \end{aligned}$$</div>
-          </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Singular Limit</div>
-            <div>$$\begin{aligned} \|u - u_h\|_{H^1} &= \mathcal{O}\bigl(h^{\min(k,\,\gamma - 1/2)}\bigr) \quad \text{1D } (x^\gamma) \\ \|u - u_h\|_{H^1} &= \mathcal{O}\bigl(h^{\min(k,\,\gamma)}\bigr) \quad \text{2D } (r^\gamma,\; \text{L-corner } \gamma = \tfrac{2}{3}) \end{aligned}$$</div>
+            <div class="eq-card-label">How Fast Error Shrinks</div>
+            <div>$$\|u - u_h\|_{H^1} = \mathcal{O}(h^k), \qquad \|u - u_h\|_{L^2} = \mathcal{O}(h^{k+1})$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Smooth $u$:</strong> $H^1$ rate $k$; Aubin-Nitsche lifts $L^2, L^1$ to $k+1$.</li>
-            <li><strong>Singularities:</strong> corners/cracks cap uniform $h$; recover with $hp$-refinement.</li>
+            <li><strong>Smooth fields:</strong> halving mesh size $h$ cuts linear error $2\times$ in slope and $4\times$ in value.</li>
+            <li><strong>Sharp corners:</strong> singularities slow uniform grids; pack smaller elements near corners.</li>
           </ul>
           <details class="math-drawer">
             <summary>Halving-Factor Verification (-u'' = sin πx)</summary>
@@ -777,13 +720,13 @@
         lectureBadges: ['FEARev §3 · Verification Mindset'],
         contentHtml: R`
           <ul class="point-list is-numbered">
-            <li class="is-step-active" data-workflow-step="0" tabindex="0"><strong>Strong:</strong> PDE + $\Gamma_D, \Gamma_N$.</li>
-            <li data-workflow-step="1" tabindex="0"><strong>Weak:</strong> IBP $\to a(u,v)=\ell(v)$.</li>
-            <li data-workflow-step="2" tabindex="0"><strong>Mesh:</strong> $\Omega_e$ + <code>LV</code>/<code>LG</code>.</li>
-            <li data-workflow-step="3" tabindex="0"><strong>Element:</strong> $N_a^e$, Gauss $\mathbf{k}^e, \mathbf{f}^e$.</li>
-            <li data-workflow-step="4" tabindex="0"><strong>Assemble:</strong> scatter $\mathbf{K}$, lift BCs.</li>
-            <li data-workflow-step="5" tabindex="0"><strong>Solve:</strong> $\mathbf{K}\mathbf{U}=\mathbf{F}$ + fluxes.</li>
-            <li data-workflow-step="6" tabindex="0"><strong>Verify:</strong> patch test, MMS slopes.</li>
+            <li class="is-step-active" data-workflow-step="0" tabindex="0"><strong>Write physics:</strong> PDE and boundary conditions.</li>
+            <li data-workflow-step="1" tabindex="0"><strong>Make weak form:</strong> integrate against test shapes.</li>
+            <li data-workflow-step="2" tabindex="0"><strong>Build mesh:</strong> split shape into elements.</li>
+            <li data-workflow-step="3" tabindex="0"><strong>Element math:</strong> integrate local $\mathbf{k}^e, \mathbf{f}^e$.</li>
+            <li data-workflow-step="4" tabindex="0"><strong>Assemble:</strong> add into $\mathbf{K}$ and set fixed edges.</li>
+            <li data-workflow-step="5" tabindex="0"><strong>Solve:</strong> find $\mathbf{U}$ and recover fluxes.</li>
+            <li data-workflow-step="6" tabindex="0"><strong>Verify:</strong> refine mesh and check error slope.</li>
           </ul>
         `,
         symbols: [
@@ -817,24 +760,24 @@
         overviewHint: 'Four Core Pillars',
         contentHtml: R`
           <article class="bento-card">
-            <div class="bento-card-kicker">01 · Variational</div>
+            <div class="bento-card-kicker">01 · Core Idea</div>
             <h3 class="bento-card-title">Weak Forms</h3>
-            <p class="bento-card-body">Heat, beams, elasticity $\to a(u,v)=\ell(v)$.</p>
+            <p class="bento-card-body">Heat, beams, and solids share one unified recipe: $a(u,v)=\ell(v)$.</p>
           </article>
           <article class="bento-card">
-            <div class="bento-card-kicker">02 · Assembly</div>
-            <h3 class="bento-card-title">Elements &amp; LG</h3>
-            <p class="bento-card-body">Isoparametric maps + Gauss + <code>LG</code> scatter.</p>
+            <div class="bento-card-kicker">02 · Building</div>
+            <h3 class="bento-card-title">Element Assembly</h3>
+            <p class="bento-card-body">Integrate simple pieces with Gauss points, then add into global $\mathbf{K}$.</p>
           </article>
           <article class="bento-card">
-            <div class="bento-card-kicker">03 · Theory</div>
-            <h3 class="bento-card-title">Céa &amp; Rates</h3>
-            <p class="bento-card-body">$\alpha, M \implies \mathcal{O}(h^k)$ in $H^1$, $\mathcal{O}(h^{k+1})$ in $L^2$.</p>
+            <div class="bento-card-kicker">03 · Accuracy</div>
+            <h3 class="bento-card-title">Guaranteed Rates</h3>
+            <p class="bento-card-body">Finer meshes shrink error predictably ($\mathcal{O}(h^k)$ slope, $\mathcal{O}(h^{k+1})$ value).</p>
           </article>
           <article class="bento-card">
-            <div class="bento-card-kicker">04 · Beyond</div>
-            <h3 class="bento-card-title">Dynamics &amp; Nonlinear</h3>
-            <p class="bento-card-body">ME 335B ($\mathbf{M}\ddot{\mathbf{U}}+\mathbf{K}\mathbf{U}$) &amp; 335C ($\mathbf{K}_T\Delta\mathbf{U}=-\mathbf{R}$).</p>
+            <div class="bento-card-kicker">04 · Next Steps</div>
+            <h3 class="bento-card-title">Time &amp; Nonlinear</h3>
+            <p class="bento-card-body">The same mesh tools power vibration (ME 335B) and large-strain solids (335C).</p>
           </article>
         `,
         symbols: [

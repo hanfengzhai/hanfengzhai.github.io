@@ -28,9 +28,9 @@
 <div class="cols cols-wide-right">
   <div>
     <ul>
-      <li><strong>Physics:</strong> scanning heat source with parametric conductivity \(\xi\).</li>
-      <li><strong>Goal:</strong> predict probe output \(s(\xi)\) directly at millisecond speed.</li>
-      <li><strong>Method:</strong> fast projection-based ROM replacing repeated FEM solves.</li>
+      <li><strong>Problem:</strong> a moving heat source warms metal whose conductivity changes with \(\xi\).</li>
+      <li><strong>Goal:</strong> predict probe temperature \(s(\xi)\) in milliseconds for any new setting.</li>
+      <li><strong>Idea:</strong> build a tiny reduced model so we skip rerunning full FEM each time.</li>
     </ul>
   </div>
   <div><div class="diagram-wrap"><img class="slide-fig" src="figures/AI_metal3D.png" alt="Metal AM application" loading="lazy"></div></div>
@@ -73,9 +73,8 @@
        \end{aligned} \]
     \[ s = \frac{1}{|\omega|}\int_\omega u\,\mathrm{d}x = Lu . \]
     <ul>
-      <li>\(u\): temperature; \(\kappa(x,\xi)\): parametric conductivity; \(f\): source; \(g\): flux.</li>
-      <li>\(\xi\): scalar scenario parameter (distinct from spatial coordinate \(x\)).</li>
-      <li>\(s\): disk average on \(\omega\) (bounded on \(H^1\); point evaluation is not).</li>
+      <li>Temperature \(u\) diffuses with conductivity \(\kappa(x,\xi)\) under heat source \(f\).</li>
+      <li>Probe output \(s\) averages temperature smoothly over a small target disk \(\omega\).</li>
     </ul>
   </div>
   <div><div class="diagram-wrap"><img class="slide-fig" src="demo/Output/heat2d_schematic.png" alt="Heat 2D schematic" loading="lazy"></div></div>
@@ -87,8 +86,8 @@
     \qquad \forall v\in \mathcal{S} . \]
 \[ a(u,v)=\ell(v). \]
 <ul>
-  <li>\(v\): test function; integration by parts transfers one derivative onto \(v\).</li>
-  <li>\(\mathcal{S}=\mathcal{V}=H^1_{0,\Gamma_D}\): essential BC \(v=0\) on \(\Gamma_D\); natural flux \(g\) enters \(\ell(v)\).</li>
+  <li>Multiply by a smooth test shape \(v\) and integrate by parts once to soften derivatives.</li>
+  <li>Fixed boundary temperatures sit in the space; heat flux \(g\) enters the load \(\ell(v)\).</li>
 </ul>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;7, §5.1</span> [IBP → bilinear form]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, (3.1)</span> [variational (3.1)]</span></div></div></div></section>
 <section><div class="slide-title">Well-posedness</div><div class="slide-body"><div class="slide-content">
@@ -96,29 +95,28 @@
     a(u,u)\ge \alpha\,\left\Vert u \right\Vert_{H^1}^2 , \]
 \[ \exists!\,u\in \mathcal{S}:\quad a(u,v)=\ell(v)\quad \forall v\in \mathcal{V} . \]
 <ul>
-  <li>Continuity of \(a\) and \(\ell\) with Poincaré's inequality yields coercivity \(\alpha &gt; 0\).</li>
-  <li>Lax–Milgram guarantees a unique, continuously stable weak solution \(u\in\mathcal{S}\).</li>
+  <li>Positive conductivity ensures thermal energy grows cleanly with \(\left\Vert u \right\Vert_{H^1}\) (\(\alpha &gt; 0\)).</li>
+  <li>Lax–Milgram guarantees one unique, stable temperature field for every heat load.</li>
 </ul>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;7, Lem.&nbsp;5.4</span> [Poincaré]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;7, §5.4</span> [strong coercivity]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, Cor.&nbsp;3.10</span> [Lax–Milgram]</span></div></div></div></section>
 <section><div class="slide-title">Operator form</div><div class="slide-body"><div class="slide-content">
 \[ \langle Au,v \rangle=a(u,v),\qquad \langle b,v \rangle=\ell(v),\qquad Au=b . \]
 <ul>
-  <li>\(\langle \cdot,\cdot \rangle\): duality pairing with \(A:\mathcal{S}\to \mathcal{V}'\) and \(b\in \mathcal{V}'\).</li>
-  <li>Trial \(u\in\mathcal{S}\), test \(v\in\mathcal{V}\); reduced spaces \(\mathcal{S}_h\subset\mathcal{S}\), \(\mathcal{V}_h\subset\mathcal{V}\) with \(u_h\in\mathcal{S}_h\), \(v_h\in\mathcal{V}_h\).</li>
-  <li>Linear output \(s=Lu\) (scalar in the 2D demo; vector \(Z=\mathbb{R}^l\) in Zahm et al.).</li>
+  <li>Write the PDE like one linear equation \(Au=b\), even over continuous functions.</li>
+  <li>The probe reading is a single linear measurement \(s=Lu\) of that field.</li>
 </ul>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, (3.1)</span> [\(Au=b\)]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;4, Def.&nbsp;1.68</span> [bounded \(A\)]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;4, Def.&nbsp;1.73</span> [dual \(\mathcal{V}'\)]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;3, Def.&nbsp;1.48</span> [Hilbert]</span></div></div></div></section>
 <section><div class="slide-title">Parameter \(\xi\)</div><div class="slide-body"><div class="slide-content">
 \[ A(\xi)\,u(\xi)=b(\xi),\qquad s(\xi)=L(\xi)\,u(\xi),\qquad \xi\in\Xi . \]
 <ul>
-  <li>\(\xi\): scenario parameter (conductivity, loads, or BCs).</li>
-  <li><strong>Offline–online:</strong> snapshot basis offline; millisecond \(s(\xi)\) online.</li>
+  <li>Changing material or load parameter \(\xi\) shifts the operator \(A(\xi)\) and output \(s(\xi)\).</li>
+  <li><strong>Offline–online:</strong> learn a compact basis once offline; predict \(s(\xi)\) online in milliseconds.</li>
 </ul>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, (3.1)</span> [variational form]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;4, Def.&nbsp;1.68</span> [bounded parametric maps]</span></div></div></div></section>
 <section><div class="slide-title">Parametric output problem</div><div class="slide-body"><div class="slide-content">
 <ul>
-  <li><strong>Target:</strong> map \(\xi \mapsto s(\xi)=L(\xi)u(\xi)\) via \((\mathcal{S}_h, \mathcal{V}_h, W_k^{Q})\).</li>
-  <li><strong>Split:</strong> offline snapshot bases; tiny online projected solves.</li>
+  <li><strong>Target:</strong> map each new parameter \(\xi\) straight to probe output \(s(\xi)\) via tiny spaces.</li>
+  <li><strong>Payoff:</strong> pay the full FEM cost once offline; keep online queries nearly instant.</li>
 </ul>
 
 <div class="pipeline-row">
@@ -152,8 +150,8 @@
 \[ \langle Au,v \rangle=\langle u,A^{*}v \rangle \qquad \forall u\in \mathcal{S},\ v\in \mathcal{V} . \]
 \[ A^{*}Q=L^{*},\qquad Q\in\mathcal{L}(Z',\mathcal{V}),\qquad s=Lu=Q^{*}b . \]
 <ul>
-  <li>\(A^{*}:\mathcal{V}\to\mathcal{S}'\) adjoint operator; \(Q\) solves dual PDE for output \(L^{*}\).</li>
-  <li>Duality \(s = Lu = Q^{*}b\): exact \(u\) or exact \(Q\) recovers \(s\).</li>
+  <li>The dual field \(Q\) measures how sensitive the probe is to heat placed anywhere.</li>
+  <li><strong>Key symmetry:</strong> \(s = Lu = Q^{*}b\), so accurate \(u\) or accurate \(Q\) gives exact \(s\).</li>
 </ul>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;4, Thm.&nbsp;1.82</span> [Riesz]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;7, Def.&nbsp;5.7</span> [adjoint \(A^*\)]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, Thm.&nbsp;3.9</span> [well-posed dual]</span></div></div></div></section>
 <section><div class="slide-title">What Zahm et al. add</div><div class="slide-body"><div class="slide-content">
@@ -161,17 +159,17 @@
   <div>
     <div class="col-group-label">Reduced Spaces</div>
     <ul>
-      <li><strong>Goal-oriented:</strong> target \(s=Lu\) directly.</li>
-      <li><strong>Three spaces:</strong> \(\mathcal{S}_h, \mathcal{V}_h\) + dual \(W_k^{Q}\).</li>
-      <li><strong>Vector output:</strong> \(Q\in\mathcal{L}(Z',\mathcal{V})\).</li>
+      <li><strong>Goal-focused:</strong> tune accuracy directly for output \(s=Lu\).</li>
+      <li><strong>Three spaces:</strong> separate trial \(\mathcal{S}_h\), test \(\mathcal{V}_h\), and dual \(W_k^{Q}\).</li>
+      <li><strong>Vector probes:</strong> handles multiple sensors at once.</li>
     </ul>
   </div>
   <div>
     <div class="col-group-label">Certification</div>
     <ul>
-      <li><strong>Bounds:</strong> online \(\Delta(\xi)\) from residuals.</li>
-      <li><strong>Greedy:</strong> sample at \(\arg\max_\xi\Delta(\xi)\).</li>
-      <li><strong>Ladder:</strong> pg → pd → sp.</li>
+      <li><strong>Online bound:</strong> compute error cap \(\Delta(\xi)\) from fast residuals.</li>
+      <li><strong>Greedy loop:</strong> add full solve at the worst \(\xi\).</li>
+      <li><strong>Better estimates:</strong> primal → primal–dual → saddle-point.</li>
     </ul>
   </div>
 </div>
@@ -189,16 +187,16 @@
 \[ \alpha=\inf_{u\neq 0}\sup_{v\neq 0}\frac{\langle Au,v \rangle}{\left\Vert u \right\Vert_{\mathcal{S}}\left\Vert v \right\Vert_{\mathcal{V}}},\qquad
     \beta=\sup_{u\neq 0}\sup_{v\neq 0}\frac{\langle Au,v \rangle}{\left\Vert u \right\Vert_{\mathcal{S}}\left\Vert v \right\Vert_{\mathcal{V}}}. \]
 <ul>
-  <li>\(\alpha&gt;0\) (Banach–Nečas–Babuška): links small residuals directly to small state errors.</li>
-  <li>Handles general \(\mathcal{S}\neq\mathcal{V}\) (Petrov–Galerkin); symmetric heat (\(\mathcal{S}=\mathcal{V}\)) recovers Lax–Milgram.</li>
+  <li>Stability factor \(\alpha &gt; 0\) guarantees a small residual always means a small state error.</li>
+  <li>Works even for non-symmetric physics where trial and test spaces differ.</li>
 </ul>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, Thm.&nbsp;3.9</span> [BNB]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, Cor.&nbsp;3.10</span> [Lax–Milgram]</span></div></div></div></section>
 <section><div class="slide-title">Petrov–Galerkin projection</div><div class="slide-body"><div class="slide-content">
 \[ \langle Au_h-b,\,v_h \rangle=0\qquad \forall v_h\in\mathcal{V}_h,\qquad u_h\in\mathcal{S}_h\subset \mathcal{S} . \]
 \[ \left\Vert u-u_h \right\Vert_{\mathcal{S}} \le \frac{1}{\sqrt{1-\delta_{\mathcal{S}_h,\mathcal{V}_h}^2}}\;\min_{w_h\in\mathcal{S}_h}\left\Vert u-w_h \right\Vert_{\mathcal{S}} . \]
 <ul>
-  <li>Residual \(Au_h-b\) is orthogonal to test space \(\mathcal{V}_h\) (\(\mathcal{S}_h\neq\mathcal{V}_h\) in general).</li>
-  <li>Quasi-optimality holds whenever test-space defect \(\delta_{\mathcal{S}_h,\mathcal{V}_h}&lt;1\) (Prop.&nbsp;2.1).</li>
+  <li>Force the PDE residual \(Au_h-b\) to vanish against every chosen test shape \(v_h\).</li>
+  <li>When trial and test spaces align well (\(\delta &lt; 1\)), \(u_h\) stays close to the best fit.</li>
 </ul>
 <details class="math-disclosure">
   <summary>Test-space defect \(\delta_{\mathcal{S}_h,\mathcal{V}_h}\) and discrete inf–sup \(m_h\)</summary>
@@ -213,8 +211,8 @@
     \frac{1}{\sqrt{1-\delta_{\mathcal{S}_h,\mathcal{V}_h}^2}}\cdot
     \min_{w_h\in\mathcal{S}_h}\left\Vert u-w_h \right\Vert_{\mathcal{S}} . \]
 <ul>
-  <li>Output error scales with the <strong>product</strong> of dual test error \(\delta^L_{\mathcal{V}_h}\) and trial best-approximation error.</li>
-  <li><strong>Compliant case</strong> (\(\mathcal{S}=\mathcal{V}\), \(\mathcal{V}_h=\mathcal{S}_h\), \(Lu=\langle b,u \rangle\)): quadratic accuracy \(|s-Lu_h|\le\left\Vert u-u_h \right\Vert_{\mathcal{S}}^2\).</li>
+  <li>Output error shrinks as the <strong>product</strong> of dual test error and trial approximation error.</li>
+  <li>When both match well, output accuracy improves quadratically.</li>
 </ul>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, Lem.&nbsp;3.11</span> [Céa quasi-opt.]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;3, Exo.&nbsp;1.42</span> [Cauchy–Schwarz]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;7, §5.2</span> [Ritz–Galerkin]</span></div></div></div></section>
 <section><div class="slide-title">Two jobs of \(\mathcal{V}_h\)</div><div class="slide-body"><div class="slide-content">
@@ -225,23 +223,23 @@
     \;\cdot\;
     \underbrace{\min_{w_h\in\mathcal{S}_h}\left\Vert u-w_h \right\Vert_{\mathcal{S}}}_{\text{(a) trial approx.}} . \]
 <ul>
-  <li>\(\mathcal{V}_h\) must simultaneously stabilize projection on \(\mathcal{S}_h\) <strong>and</strong> capture \(\mathrm{range}(A^{-*}L^*) = \mathrm{range}(Q)\).</li>
-  <li>The 2D heat demo uses a shared snapshot space; Zahm et al. decouple \(\mathcal{V}_h\neq\mathcal{S}_h\) for non-symmetric problems.</li>
+  <li>Test space \(\mathcal{V}_h\) must both stabilize the solve <strong>and</strong> capture what the probe cares about.</li>
+  <li>Adding a dedicated dual space lets each reduced space focus on one job cleanly.</li>
 </ul>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, §3.4</span> [discrete test spaces]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, Thm.&nbsp;3.9</span> [inf–sup stability]</span></div></div></div></section>
 <section><div class="slide-title">Dual problem</div><div class="slide-body"><div class="slide-content">
 \[ A^{*}Q=L^{*},\qquad s=Lu=Q^{*}Au=Q^{*}b . \]
 <ul>
-  <li><strong>Meaning:</strong> \(Q\) is the thermal response to a unit probe source on \(\omega\).</li>
-  <li><strong>Dual space \(W_k^{Q}\):</strong> decouples output sensitivity from test space \(\mathcal{V}_h\).</li>
+  <li><strong>Intuition:</strong> \(Q\) is the heat map caused by placing a unit heater directly on probe \(\omega\).</li>
+  <li><strong>Dual basis \(W_k^{Q}\):</strong> highlights which regions of the part actually affect the probe reading.</li>
 </ul>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;4, Thm.&nbsp;1.82</span> [Riesz]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;7, Def.&nbsp;5.7</span> [adjoint \(A^*\)]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, Thm.&nbsp;3.9</span> [well-posedness]</span></div></div></div></section>
 <section><div class="slide-title">Primal–dual estimate</div><div class="slide-body"><div class="slide-content">
 \[ \tilde s = Lu_h + Q_h^{*}\,(b-Au_h), \]
 \[ \left\Vert s-\tilde s \right\Vert_Z\le \left\Vert u-u_h \right\Vert_{\mathcal{S}}\;\left\Vert L^{*}-A^{*}Q_h \right\Vert_{Z'\to \mathcal{S}'} . \]
 <ul>
-  <li>\(\tilde s\) augments the primal prediction \(Lu_h\) with a dual-weighted residual correction \(Q_h^{*}(b-Au_h)\).</li>
-  <li>Uses three reduced spaces: trial \(\mathcal{S}_h\), test \(\mathcal{V}_h\), and dual \(W_k^{Q}\).</li>
+  <li>Start from reduced prediction \(Lu_h\), then add a residual correction weighted by \(Q_h\).</li>
+  <li>Multiplying primal and dual errors together drives probe accuracy far higher.</li>
 </ul>
 <details class="math-disclosure">
   <summary>Saddle-point estimator remark (Prop.&nbsp;2.10)</summary>
@@ -255,8 +253,8 @@
     \frac{\left\Vert A(\xi)u_h-b(\xi) \right\Vert_{\mathcal{S}_0'}\;\left\Vert L^{*}(\xi)-A^{*}(\xi)Q_h(\xi) \right\Vert_{Z'\to \mathcal{S}_0'}}{\alpha(\xi)}
     =:\Delta(\xi). \]
 <ul>
-  <li>\(\Delta(\xi)\) is computable online from primal residual \(\times\) dual residual divided by lower bound \(\alpha(\xi)\).</li>
-  <li><strong>Certification:</strong> true error never exceeds \(\Delta(\xi)\), so effectivity \(\Delta(\xi)/\left\Vert s-\tilde s \right\Vert_Z \ge 1\).</li>
+  <li>Multiply primal and dual residuals and divide by \(\alpha(\xi)\) to estimate error online.</li>
+  <li><strong>Guarantee:</strong> true error never exceeds \(\Delta(\xi)\), with no full FEM solve needed.</li>
 </ul>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, (3.5)</span> [inf–sup const. \(m\)]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, Thm.&nbsp;3.9</span> [BNB stability]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;3, Exo.&nbsp;1.42</span> [residual product]</span></div></div></div></section>
 <section><div class="slide-title">Greedy enrichment</div><div class="slide-body"><div class="slide-content">
@@ -264,8 +262,8 @@
 \[ \mathcal{S}_h \leftarrow \mathcal{S}_h + \mathrm{span}\,u(\xi^\star), \qquad
     W_k^{Q} \leftarrow W_k^{Q} + \mathrm{range}\,Q(\xi^\star) . \]
 <ul>
-  <li>Select worst parameter \(\xi^\star\) via \(\Delta(\xi)\), compute full primal \(u(\xi^\star)\) and dual \(Q(\xi^\star)\), and enrich bases.</li>
-  <li>Iterate until \(\max_{\xi\in\Xi}\Delta(\xi)\) falls below the target tolerance.</li>
+  <li>Find the worst parameter \(\xi^\star\) using \(\Delta(\xi)\) and run one full solve there.</li>
+  <li>Add its primal and dual snapshots to the basis and repeat until tolerance is met.</li>
 </ul>
 <details class="math-disclosure">
   <summary>Enrichment variants (Alg.&nbsp;1–2) &amp; test-space preconditioner (Eq.&nbsp;44)</summary>
@@ -278,8 +276,8 @@
 <div class="cols cols-wide-right">
   <div>
     <ul>
-      <li>Full 2D FEniCS FEM solve at \(\xi = 1\); QoI \(s = \bar{u}_\omega\) averages temperature over probe disk \(\omega\).</li>
-      <li>PROM predicts \(s(\xi)\) across parameters \(\xi\in[0.5,2]\) without re-solving the full mesh.</li>
+      <li>Full 2D FEM temperature map at \(\xi = 1\); probe \(s = \bar{u}_\omega\) averages over disk \(\omega\).</li>
+      <li>The reduced model predicts \(s(\xi)\) across \(\xi\in[0.5,2]\) without re-solving the mesh.</li>
     </ul>
   </div>
   <div><div class="diagram-wrap"><img class="slide-fig" src="demo/Output/fenics_field.png" alt="FEM temperature field" loading="lazy"></div></div>
@@ -305,18 +303,18 @@
   <div><div class="diagram-wrap"><img class="slide-fig" src="demo/Output/fenics_convergence.png" alt="FEM mesh convergence" loading="lazy"></div></div>
   <div>
     <ul>
-      <li><strong>Implemented:</strong> affine \(A(\xi)\) + primal–dual \(s_{\mathrm{pd}}\).</li>
-      <li><strong>Full theory:</strong> separate \(\mathcal{V}_h\), \(s_{\mathrm{sp}}\), greedy \(\Delta(\xi)\).</li>
-      <li><strong>Verification:</strong> \(O(h^2)\) QoI convergence on \(\omega\).</li>
+      <li><strong>This demo:</strong> fast parameter-split matrix plus primal–dual correction.</li>
+      <li><strong>Full paper:</strong> separate test space, saddle-point bound, and greedy loop.</li>
+      <li><strong>Check:</strong> probe error drops smoothly at second order \(\mathcal{O}(h^2)\).</li>
     </ul>
   </div>
 </div></div></div></section>
 <section><div class="slide-title">Takeaways</div><div class="slide-body"><div class="slide-content">
 <ol>
-  <li>Target output \(s=Lu\) with certified bound \(\Delta(\xi)\).</li>
-  <li>Inf–sup stability \(\alpha &gt; 0\) yields rigorous a posteriori bounds.</li>
-  <li>Primal–dual product drives QoI error to \(\sim 10^{-13}\).</li>
-  <li>80 queries: \(\approx 222\times\) online speedup over FEM.</li>
+  <li>Focus the reduced model on the specific probe output \(s=Lu\).</li>
+  <li>Stability (\(\alpha &gt; 0\)) turns fast residuals into guaranteed error caps.</li>
+  <li>Primal–dual correction multiplies accuracy to \(\sim 10^{-13}\) error.</li>
+  <li>Across 80 queries, online evaluation runs \(\approx 222\times\) faster than FEM.</li>
 </ol>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, §3.3</span> [Galerkin]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, §3.4</span> [PG]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, Thm.&nbsp;3.9</span> [BNB]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;3, Exo.&nbsp;1.42</span> [C–S]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;4, Thm.&nbsp;1.82</span> [Riesz]</span></div></div></div></section>
 <section class="center-slide"><div class="slide-title">Reference</div><div class="slide-body"><div class="slide-content">

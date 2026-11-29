@@ -22,7 +22,7 @@
     notesUrl: 'https://hanfengzhai.com/note',
     siteHomeUrl: 'https://hanfengzhai.com/',
     siteHomeLabel: 'Home',
-    heroSubtitle: 'Visual guide to ODE and PDE time stepping, stability regions, stiffness, and structure preservation.',
+    heroSubtitle: 'How computers step physical systems forward in time without blowing up or drifting off.',
     heroCtaLabel: 'Explore Slides →',
     heroSecondaryCta: { label: 'Method Atlas', targetId: 'method-atlas' },
     heroHint: 'Move pointer across the complex z-plane to probe |R(z)| and live ODE trajectories.',
@@ -80,7 +80,7 @@
       labConfig: {},
       title: 'Time-Integration Methods & Stability',
       plainTitle: 'Time-Integration Methods & Stability',
-      subtitle: 'Visual guide to ODE and PDE time stepping, stability regions, stiffness, and structure preservation.',
+      subtitle: 'How computers step physical systems forward in time without blowing up or drifting off.',
       overviewHint: 'Title & Live Stability Gallery',
       lectureBadges: ['36 Slides · 17 Labs'],
       symbols: [
@@ -113,7 +113,7 @@
       labConfig: null,
       title: 'Module Roadmap',
       plainTitle: 'Module Roadmap',
-      lead: 'Six progressive stages from initial value maps to stiffness, structure preservation, and PDEs.',
+      lead: 'Six simple stages: stepping forward, stability, stiff problems, energy conservation, and PDE waves.',
       overviewHint: '6 Clickable Modules',
       lectureBadges: ['4 Parts', '36 Slides'],
       outlineItems: [
@@ -121,42 +121,42 @@
           partId: 'intro',
           partTag: 'Foundations',
           title: 'IVPs & Truncation Error',
-          summary: R`Discrete flow maps $\Phi_{\Delta t}$, local truncation defect, and global convergence.`,
+          summary: R`Turn continuous motion into discrete steps $\Phi_{\Delta t}$ and track how error builds.`,
           targetId: 'ivp-map'
         },
         {
           partId: 'part-1',
           partTag: 'Part I',
           title: 'Stability Regions & Explicit RK',
-          summary: R`Dahlquist plane $R(z)$, $\theta$-methods, Butcher tableaus, and adaptive pairs.`,
+          summary: R`When steps blow up or stay calm, plus Runge-Kutta and adaptive step sizes.`,
           targetId: 'dahlquist-test'
         },
         {
           partId: 'part-2',
           partTag: 'Part II',
           title: 'Multistep, BDF & Stiff Solvers',
-          summary: R`Root condition, Dahlquist barriers, L-stability, Gauss, Radau, and SDIRK.`,
+          summary: R`Using past steps, why fast modes stall explicit solvers, and stiff implicit tools.`,
           targetId: 'linear-multistep'
         },
         {
           partId: 'part-3',
           partTag: 'Part III',
           title: 'Symplectic, Structural & Splitting',
-          summary: R`Verlet shadow energy, Newmark-$\beta$, HHT-$\alpha$, Strang splitting, and IMEX.`,
+          summary: R`Keeping orbit energy steady, structural vibrations, and splitting mixed physics.`,
           targetId: 'hamiltonian-symplectic'
         },
         {
           partId: 'part-4',
           partTag: 'Part IV',
           title: 'PDEs, CFL & Parallel-in-Time',
-          summary: R`Method of Lines spectra, Von Neumann $G(\xi)$, dispersion, and Parareal.`,
+          summary: R`Stepping PDE grids forward, the CFL speed limit, and parallel-in-time Parareal.`,
           targetId: 'mol-spatial-spectrum'
         },
         {
           partId: 'synthesis',
           partTag: 'Synthesis',
           title: 'Pareto Benchmark & Atlas',
-          summary: R`Work-precision fronts, 16 integrator families, and foundational references.`,
+          summary: R`Speed vs. accuracy trade-offs, 16 solver families, and further reading.`,
           targetId: 'benchmark-selector'
         }
       ],
@@ -186,7 +186,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\Phi_{\Delta t}$</span> discrete map</span>
           </div>
         </div>
-        <p class="slide-takeaway">A time integrator replaces continuous evolution with a step-by-step discrete flow map.</p>
+        <p class="slide-takeaway">A time stepper turns smooth continuous motion into a chain of small discrete jumps.</p>
       `,
       symbols: [
         {
@@ -230,7 +230,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$p$</span> convergence order</span>
           </div>
         </div>
-        <p class="slide-takeaway">Summing $N \propto \Delta t^{-1}$ local defects lowers the global accuracy by one power.</p>
+        <p class="slide-takeaway">Adding $N \propto 1/\Delta t$ small step errors lowers global accuracy by one power of $\Delta t$.</p>
         <details class="math-drawer">
           <summary>Discrete Gronwall Bound</summary>
           <div class="math-drawer-body">
@@ -281,7 +281,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$R(z)$</span> gain factor</span>
           </div>
         </div>
-        <p class="slide-takeaway">Diagonalizing linear systems maps every eigenmode onto one scalar amplification factor $R(z)$.</p>
+        <p class="slide-takeaway">Every linear system splits into simple modes, each multiplied by one gain $R(z)$ per step.</p>
       `,
       symbols: [
         {
@@ -324,7 +324,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\mathbb{C}^-$</span> left half-plane</span>
           </div>
         </div>
-        <p class="slide-takeaway">Iterates stay bounded when every scaled eigenvalue $z = \lambda\Delta t$ lies inside $\mathcal{S}$.</p>
+        <p class="slide-takeaway">The solution stays calm whenever every scaled rate $z = \lambda\Delta t$ lands inside $\mathcal{S}$.</p>
         <details class="math-drawer">
           <summary>Order Matching</summary>
           <div class="math-drawer-body">
@@ -369,7 +369,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{BE}$</span> A- and L-stable</span>
           </div>
         </div>
-        <p class="slide-takeaway">Forward Euler restricts step size to $[-2, 0]$; Backward Euler stabilizes all of $\mathbb{C}^-$.</p>
+        <p class="slide-takeaway">Forward Euler needs small steps ($z$ inside a disk); Backward Euler stays calm for any decaying mode.</p>
       `,
       symbols: [
         {
@@ -408,7 +408,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$R(\infty)$</span> stiff limit</span>
           </div>
         </div>
-        <p class="slide-takeaway">Symmetric blending at $\theta = \tfrac{1}{2}$ achieves second-order accuracy and covers $\mathbb{C}^-$ exactly.</p>
+        <p class="slide-takeaway">Averaging start and end slopes ($\theta = \tfrac{1}{2}$) reaches second-order accuracy across all of $\mathbb{C}^-$.</p>
         <details class="math-drawer">
           <summary>Stability Threshold Proof</summary>
           <div class="math-drawer-body">
@@ -453,7 +453,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$a_{ij}, b_i, c_i$</span> Butcher weights</span>
           </div>
         </div>
-        <p class="slide-takeaway">Internal trial slopes sample curvature across one step without storing past time levels.</p>
+        <p class="slide-takeaway">Runge-Kutta samples slopes inside each step to follow curves cleanly without storing past states.</p>
       `,
       symbols: [
         {
@@ -492,7 +492,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{SSP\text{-}RK3}$</span> convex TVD</span>
           </div>
         </div>
-        <p class="slide-takeaway">Higher-order explicit polynomials expand the stability footprint, hitting Butcher stage barriers above order four.</p>
+        <p class="slide-takeaway">Higher-order explicit methods widen the stable zone, though orders above four need extra slopes.</p>
         <details class="math-drawer">
           <summary>Butcher Barriers &amp; SSP-RK3</summary>
           <div class="math-drawer-body">
@@ -544,7 +544,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{FSAL}$</span> stage reuse</span>
           </div>
         </div>
-        <p class="slide-takeaway">Two weight rows share identical stages $k_i$ to estimate local error at negligible cost.</p>
+        <p class="slide-takeaway">Combining the same slopes with two weight sets estimates step error almost for free.</p>
       `,
       symbols: [
         {
@@ -587,7 +587,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$0.9$</span> safety factor</span>
           </div>
         </div>
-        <p class="slide-takeaway">Automatic rescaling shrinks $\Delta t$ through sharp transients and stretches steps across smooth regions.</p>
+        <p class="slide-takeaway">The solver shrinks $\Delta t$ through sharp bends and stretches it across smooth parts automatically.</p>
         <details class="math-drawer">
           <summary>Gustafsson PI Controller</summary>
           <div class="math-drawer-body">
@@ -632,7 +632,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$z(\theta)$</span> boundary locus</span>
           </div>
         </div>
-        <p class="slide-takeaway">Multistep methods reuse previous states and slopes to reach high order with one RHS evaluation.</p>
+        <p class="slide-takeaway">Multistep methods look back at earlier points to hit high accuracy with one new slope per step.</p>
       `,
       symbols: [
         {
@@ -675,7 +675,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\zeta_j$</span> parasitic modes</span>
           </div>
         </div>
-        <p class="slide-takeaway">Spurious roots outside the unit circle amplify roundoff exponentially and restrict zero-stable order.</p>
+        <p class="slide-takeaway">Extra roots outside the unit circle amplify tiny rounding noise exponentially and cap method order.</p>
         <details class="math-drawer">
           <summary>First Barrier &amp; Leapfrog</summary>
           <div class="math-drawer-body">
@@ -715,7 +715,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$k \le 6$</span> zero-stable range</span>
           </div>
         </div>
-        <p class="slide-takeaway">Evaluating $f$ exclusively at $t_{n+k}$ opens vast exterior stability regions suited to stiff systems.</p>
+        <p class="slide-takeaway">Using only the future slope $f_{n+k}$ opens huge stable zones built for tough stiff problems.</p>
         <details class="math-drawer">
           <summary>BDF2 &amp; BDF3 Formulas</summary>
           <div class="math-drawer-body">
@@ -760,7 +760,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\text{BDF3-6}$</span> $86^\circ \to 17.8^\circ$</span>
           </div>
         </div>
-        <p class="slide-takeaway">No A-stable multistep method exceeds order two, so BDF3–6 settle for shrinking $A(\alpha)$ wedges.</p>
+        <p class="slide-takeaway">No multistep method above order two covers all of $\mathbb{C}^-$, so BDF3–6 keep shrinking stable wedges.</p>
       `,
       symbols: [
         {
@@ -793,7 +793,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\Delta t_{\mathrm{stab}}$</span> stability ceiling</span>
           </div>
         </div>
-        <p class="slide-takeaway">Fast decaying modes force explicit steps far below the smooth accuracy scale.</p>
+        <p class="slide-takeaway">One super-fast decaying mode forces explicit solvers to crawl even when the curve looks smooth.</p>
         <details class="math-drawer">
           <summary>Classic Stiff Benchmarks</summary>
           <div class="math-drawer-body">
@@ -838,7 +838,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{BE, BDF2}$</span> $R(\infty) = 0$ damps</span>
           </div>
         </div>
-        <p class="slide-takeaway">L-stability extinguishes unresolved stiff transients immediately, removing the $(-1)^n$ ringing of Crank-Nicolson.</p>
+        <p class="slide-takeaway">L-stable methods kill fast transients cleanly ($R(\infty) = 0$), avoiding Crank-Nicolson ringing.</p>
       `,
       symbols: [
         {
@@ -871,7 +871,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$R(z)$</span> rational Padé function</span>
           </div>
         </div>
-        <p class="slide-takeaway">Coupling all $s$ stages produces rational amplification functions that bypass the Dahlquist second barrier.</p>
+        <p class="slide-takeaway">Solving all $s$ stages together yields rational gains $R(z)$ that break past the order-two barrier.</p>
       `,
       symbols: [
         {
@@ -909,7 +909,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\text{Radau IIA}$</span> stiffly accurate, L-stable</span>
           </div>
         </div>
-        <p class="slide-takeaway">Gauss-Legendre maximizes order and symplecticity; Radau IIA adds L-stability for stiff ODEs and DAEs.</p>
+        <p class="slide-takeaway">Gauss-Legendre gives peak accuracy and preserves energy; Radau IIA adds L-stability for stiff systems.</p>
         <details class="math-drawer">
           <summary>Stiff Order Reduction</summary>
           <div class="math-drawer-body">
@@ -948,7 +948,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$J$</span> system Jacobian</span>
           </div>
         </div>
-        <p class="slide-takeaway">Lower-triangular stages with identical diagonal $\gamma$ reuse one $d \times d$ LU factorization across stages.</p>
+        <p class="slide-takeaway">Using one shared diagonal $\gamma$ lets every stage reuse a single $d \times d$ matrix factorization.</p>
         <details class="math-drawer">
           <summary>Alexander SDIRK2 Formula</summary>
           <div class="math-drawer-body">
@@ -988,7 +988,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{d}q \wedge \mathrm{d}p$</span> phase area</span>
           </div>
         </div>
-        <p class="slide-takeaway">Symplectic maps preserve canonical phase area identically, preventing artificial spiraling over long orbits.</p>
+        <p class="slide-takeaway">Symplectic steppers preserve phase-space area exactly, so long orbits stay closed without spiraling.</p>
         <details class="math-drawer">
           <summary>Symplectic Jacobian Identity</summary>
           <div class="math-drawer-body">
@@ -1038,7 +1038,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\omega\Delta t \lt 2$</span> stability bound</span>
           </div>
         </div>
-        <p class="slide-takeaway">Time-reversible Verlet tracks a nearby shadow Hamiltonian, keeping energy error bounded without secular drift.</p>
+        <p class="slide-takeaway">Reversible Verlet follows a close shadow energy, keeping energy error tiny with zero long-term drift.</p>
         <details class="math-drawer">
           <summary>Backward Error Bound</summary>
           <div class="math-drawer-body">
@@ -1078,7 +1078,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\gamma = \tfrac{1}{2}$</span> order 2</span>
           </div>
         </div>
-        <p class="slide-takeaway">Average acceleration ($\beta=\tfrac{1}{4}, \gamma=\tfrac{1}{2}$) stays unconditionally stable and second-order without numerical damping.</p>
+        <p class="slide-takeaway">Average acceleration ($\beta=\tfrac{1}{4}, \gamma=\tfrac{1}{2}$) steps vibrating structures at order two with no step-size limit.</p>
         <details class="math-drawer">
           <summary>Conditional Newmark Limits</summary>
           <div class="math-drawer-body">
@@ -1123,7 +1123,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\rho_\infty$</span> high-mode gain</span>
           </div>
         </div>
-        <p class="slide-takeaway">Stiffness averaging damps spurious high-frequency mesh modes while preserving second-order accuracy on physical modes.</p>
+        <p class="slide-takeaway">HHT-$\alpha$ quietly damps noisy high-frequency mesh jitter while keeping true structural motion accurate.</p>
         <details class="math-drawer">
           <summary>HHT Momentum Balance</summary>
           <div class="math-drawer-body">
@@ -1168,7 +1168,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\text{Strang}$</span> order 2, symmetric</span>
           </div>
         </div>
-        <p class="slide-takeaway">Symmetric half-full-half composition cancels the leading commutator $[A, B]$ at the same interior cost.</p>
+        <p class="slide-takeaway">A symmetric half-full-half split (Strang) reaches order two at the same work as simple splitting.</p>
         <details class="math-drawer">
           <summary>BCH Expansion</summary>
           <div class="math-drawer-body">
@@ -1213,7 +1213,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$f_I(y)$</span> implicit diffusion</span>
           </div>
         </div>
-        <p class="slide-takeaway">IMEX integrators avoid nonlinear solves on advection while eliminating parabolic step restrictions on diffusion.</p>
+        <p class="slide-takeaway">IMEX steps flow explicitly and stiff diffusion implicitly, pairing speed with large time steps.</p>
         <details class="math-drawer">
           <summary>Second-Order IMEX-SBDF2</summary>
           <div class="math-drawer-body">
@@ -1253,7 +1253,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$z_k$</span> scaled eigenvalue</span>
           </div>
         </div>
-        <p class="slide-takeaway">Discretizing space first turns a PDE into an ODE system whose spectrum shapes stability.</p>
+        <p class="slide-takeaway">Discretizing space first turns a PDE into an ODE system whose eigenvalues control time-step limits.</p>
         <details class="math-drawer">
           <summary>Advection Eigenvalues</summary>
           <div class="math-drawer-body">
@@ -1303,7 +1303,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\text{Diffusion}$</span> stiff $\Delta x^{-2}$ scaling</span>
           </div>
         </div>
-        <p class="slide-takeaway">Every scaled spatial eigenvalue must fit inside $\mathcal{S}$, linking mesh refinement directly to $\Delta t$.</p>
+        <p class="slide-takeaway">Every scaled grid eigenvalue must fit inside $\mathcal{S}$, tying mesh spacing directly to $\Delta t$.</p>
         <details class="math-drawer">
           <summary>Explicit Limits &amp; Pseudospectra</summary>
           <div class="math-drawer-body">
@@ -1343,7 +1343,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$G(\xi)$</span> mode multiplier</span>
           </div>
         </div>
-        <p class="slide-takeaway">Periodic linear PDE schemes remain stable when no spatial Fourier wavenumber grows in amplitude.</p>
+        <p class="slide-takeaway">A linear grid scheme stays stable if every single wave frequency keeps $|G(\xi)| \le 1$.</p>
         <details class="math-drawer">
           <summary>Canonical G(ξ) Factors</summary>
           <div class="math-drawer-body">
@@ -1387,7 +1387,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$c_{\mathrm{num}}/c$</span> phase dispersion</span>
           </div>
         </div>
-        <p class="slide-takeaway">Numerical waves stay causal under $|\nu| \le 1$, losing amplitude to dissipation or speed to dispersion.</p>
+        <p class="slide-takeaway">Keep $|\nu| \le 1$ so waves cross at most one cell per step, watching for wave damping or speed lag.</p>
         <details class="math-drawer">
           <summary>Upwind vs. Lax-Wendroff</summary>
           <div class="math-drawer-body">
@@ -1432,7 +1432,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\mathcal{F}$</span> parallel fine solver</span>
           </div>
         </div>
-        <p class="slide-takeaway">Cheap serial coarse sweeps propagate corrections while expensive fine solves run concurrently across slices.</p>
+        <p class="slide-takeaway">A fast rough solver sweeps forward while accurate fine solvers run in parallel across time chunks.</p>
       `,
       symbols: [
         {
@@ -1466,7 +1466,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$r_{\mathrm{cf}}$</span> fine/coarse ratio</span>
           </div>
         </div>
-        <p class="slide-takeaway">Diffusion converges in few sweeps for strong speedup; wave phase errors slow convergence.</p>
+        <p class="slide-takeaway">Diffusion finishes in just a few sweeps for strong speedup; sharp waves take more corrections.</p>
         <details class="math-drawer">
           <summary>Finite Termination</summary>
           <div class="math-drawer-body">
@@ -1534,7 +1534,7 @@
       itemNoun: 'Families',
       title: 'Method Atlas & Selection Guide',
       plainTitle: 'Method Atlas & Selection Guide',
-      lead: 'Sixteen time-integration families organized by stability, stiffness, geometry, and PDEs.',
+      lead: 'Sixteen time-stepping families grouped by stability, stiffness, energy preservation, and PDEs.',
       overviewHint: '16 Families Across 4 Parts',
       lectureBadges: ['16 Families', 'Selection Guide'],
       symbols: [
@@ -1567,7 +1567,7 @@
       labConfig: null,
       title: 'References & Further Reading',
       plainTitle: 'References & Further Reading',
-      lead: 'Foundational numerical analysis monographs, Parareal papers, and Stanford ME 300C notes.',
+      lead: 'Classic numerical analysis books, Parareal papers, and Stanford ME 300C notes.',
       overviewHint: '8 Verified Classic Texts & Notes',
       lectureBadges: ['8 References', 'ME 300C Notes'],
       symbols: [
