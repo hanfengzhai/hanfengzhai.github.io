@@ -140,9 +140,9 @@ SLIDES = [
 <div class="cols cols-wide-right">
   <div>
     <ul>
-      <li><strong>Physics:</strong> a heat source scans the part while material conductivity or loading varies with parameter \\(\\xi\\).</li>
-      <li><strong>Goal:</strong> predict one probe quantity \\(s(\\xi)\\) accurately instead of storing the full temperature field.</li>
-      <li><strong>Challenge:</strong> every new \\(\\xi\\) requires a costly FEM solve \\(\\Rightarrow\\) build a fast reduced surrogate for \\(s(\\xi)\\).</li>
+      <li><strong>Physics:</strong> scanning heat source with parametric conductivity \\(\\xi\\).</li>
+      <li><strong>Goal:</strong> predict probe output \\(s(\\xi)\\) directly at millisecond speed.</li>
+      <li><strong>Method:</strong> fast projection-based ROM replacing repeated FEM solves.</li>
     </ul>
   </div>
   <div>""", fig(f"{FIGURES}/AI_metal3D.png", "Metal AM application"), "</div>\n</div>")),
@@ -227,16 +227,15 @@ SLIDES = [
     slide("Parameter \\(\\xi\\)", S("""
 \\[ A(\\xi)\\,u(\\xi)=b(\\xi),\\qquad s(\\xi)=L(\\xi)\\,u(\\xi),\\qquad \\xi\\in\\Xi . \\]
 <ul>
-  <li>\\(\\xi\\): physical scenario parameter (conductivity in demo; loads or BCs in general).</li>
-  <li>Many-query workflows (design, UQ, control) evaluate thousands of \\(\\xi\\); full FEM is too costly.</li>
-  <li><strong>Offline–online split:</strong> invest offline snapshots at \\(\\xi_i\\) to make every online query \\(s(\\xi)\\) millisecond-fast.</li>
+  <li>\\(\\xi\\): scenario parameter (conductivity, loads, or BCs).</li>
+  <li><strong>Offline–online:</strong> snapshot basis offline; millisecond \\(s(\\xi)\\) online.</li>
 </ul>
 """, gb_row(gb("Part&nbsp;6, (3.1)", "variational form"), gb("Part&nbsp;4, Def.&nbsp;1.68", "bounded parametric maps")))),
 
     slide("Parametric output problem", S("""
 <ul>
-  <li><strong>Target:</strong> approximate the probe map \\(\\xi \\mapsto s(\\xi) = L(\\xi)u(\\xi)\\) directly via reduced spaces \\((\\Sh, \\Vh, \\WQ)\\).</li>
-  <li><strong>Offline:</strong> construct trial, test, and dual bases from snapshots. <strong>Online:</strong> solve tiny projected systems per \\(\\xi\\).</li>
+  <li><strong>Target:</strong> map \\(\\xi \\mapsto s(\\xi)=L(\\xi)u(\\xi)\\) via \\((\\Sh, \\Vh, \\WQ)\\).</li>
+  <li><strong>Split:</strong> offline snapshot bases; tiny online projected solves.</li>
 </ul>
 """, ROM_FLOW, "\n", gb_row(gb("Part&nbsp;6, (3.1)", "variational form"), gb("Part&nbsp;4, Def.&nbsp;1.68", "bounded \\(L\\)")))),
 
@@ -244,28 +243,27 @@ SLIDES = [
 \\[ \\langle Au,v \\rangle=\\langle u,A^{*}v \\rangle \\qquad \\forall u\\in \\calS,\\ v\\in \\calV . \\]
 \\[ \\adj{A}Q=\\adj{L},\\qquad Q\\in\\Lc(Z',\\calV),\\qquad s=Lu=\\adj{Q}b . \\]
 <ul>
-  <li>\\(\\adj{A}:\\calV\\to\\calS'\\) maps test directions to trial functionals; \\(\\adj{L}:Z'\\to\\calS'\\) encodes sensor weights.</li>
-  <li>\\(Q\\in\\Lc(Z',\\calV)\\): dual influence operator solving the adjoint PDE for unit output loads.</li>
-  <li>Duality identity \\(s = Lu = \\adj{Q}b\\): exact \\(u\\) or exact \\(Q\\) alone recovers the output \\(s\\).</li>
+  <li>\\(\\adj{A}:\\calV\\to\\calS'\\) adjoint operator; \\(Q\\) solves dual PDE for output \\(\\adj{L}\\).</li>
+  <li>Duality \\(s = Lu = \\adj{Q}b\\): exact \\(u\\) or exact \\(Q\\) recovers \\(s\\).</li>
 </ul>
 """, gb_row(gb("Part&nbsp;4, Thm.&nbsp;1.82", "Riesz"), gb("Part&nbsp;7, Def.&nbsp;5.7", "adjoint \\(A^*\\)"), gb("Part&nbsp;6, Thm.&nbsp;3.9", "well-posed dual")))),
 
     slide("What Zahm et al. add", S("""
 <div class="cols-equal">
   <div>
-    <div class="col-group-label">Reduced-Space Architecture</div>
+    <div class="col-group-label">Reduced Spaces</div>
     <ul>
-      <li><strong>Goal-oriented:</strong> reduced bases target \\(s=Lu\\) rather than full-field energy alone.</li>
-      <li><strong>Three spaces:</strong> Petrov–Galerkin \\(\\Sh\\neq\\Vh\\) plus dual space \\(\\WQ\\).</li>
-      <li><strong>Vector output:</strong> \\(s\\in Z\\) via operator dual \\(Q\\in\\Lc(Z',\\calV)\\).</li>
+      <li><strong>Goal-oriented:</strong> target \\(s=Lu\\) directly.</li>
+      <li><strong>Three spaces:</strong> \\(\\Sh, \\Vh\\) + dual \\(\\WQ\\).</li>
+      <li><strong>Vector output:</strong> \\(Q\\in\\Lc(Z',\\calV)\\).</li>
     </ul>
   </div>
   <div>
-    <div class="col-group-label">Certification &amp; Adaptivity</div>
+    <div class="col-group-label">Certification</div>
     <ul>
-      <li><strong>Certified bounds:</strong> computable \\(\\Delta(\\xi)\\) from primal and dual residuals.</li>
-      <li><strong>Greedy enrichment:</strong> sample snapshots at \\(\\arg\\max_\\xi\\Delta(\\xi)\\).</li>
-      <li><strong>Estimator ladder:</strong> Petrov–Galerkin (pg) → primal–dual (pd) → saddle-point (sp).</li>
+      <li><strong>Bounds:</strong> online \\(\\Delta(\\xi)\\) from residuals.</li>
+      <li><strong>Greedy:</strong> sample at \\(\\arg\\max_\\xi\\Delta(\\xi)\\).</li>
+      <li><strong>Ladder:</strong> pg → pd → sp.</li>
     </ul>
   </div>
 </div>
@@ -331,9 +329,8 @@ SLIDES = [
     slide("Dual problem", S("""
 \\[ \\adj{A}Q=\\adj{L},\\qquad s=Lu=\\adj{Q}Au=\\adj{Q}b . \\]
 <ul>
-  <li><strong>Physical meaning:</strong> for the probe average on \\(\\omega\\), \\(Q\\) is the thermal response to a unit source on \\(\\omega\\).</li>
-  <li><strong>Goal sensitivity:</strong> \\(Q\\) identifies exactly which spatial modes of the residual \\(b-Au_h\\) perturb \\(s\\).</li>
-  <li><strong>Reduced approximation:</strong> building a dedicated dual space \\(\\WQ\\subset\\calV\\) decouples output accuracy from \\(\\Vh\\).</li>
+  <li><strong>Meaning:</strong> \\(Q\\) is the thermal response to a unit probe source on \\(\\omega\\).</li>
+  <li><strong>Dual space \\(\\WQ\\):</strong> decouples output sensitivity from test space \\(\\Vh\\).</li>
 </ul>
 """, gb_row(gb("Part&nbsp;4, Thm.&nbsp;1.82", "Riesz"), gb("Part&nbsp;7, Def.&nbsp;5.7", "adjoint \\(A^*\\)"), gb("Part&nbsp;6, Thm.&nbsp;3.9", "well-posedness")))),
 
@@ -410,19 +407,19 @@ SLIDES = [
   <div>""", fig(f"{DEMO}/fenics_convergence.png", "FEM mesh convergence"), """</div>
   <div>
     <ul>
-      <li><strong>Implemented:</strong> affine parametric \\(A(\\xi)\\) and online primal–dual estimator \\(s_{\\mathrm{pd}}\\).</li>
-      <li><strong>Full Zahm et al. framework:</strong> separate \\(\\Vh\\), saddle-point \\(s_{\\mathrm{sp}}\\), and greedy \\(\\Delta(\\xi)\\) enrichment.</li>
-      <li><strong>Mesh check:</strong> FEM reference achieves \\(O(h^2)\\) QoI convergence on \\(\\omega\\).</li>
+      <li><strong>Implemented:</strong> affine \\(A(\\xi)\\) + primal–dual \\(s_{\\mathrm{pd}}\\).</li>
+      <li><strong>Full theory:</strong> separate \\(\\Vh\\), \\(s_{\\mathrm{sp}}\\), greedy \\(\\Delta(\\xi)\\).</li>
+      <li><strong>Verification:</strong> \\(O(h^2)\\) QoI convergence on \\(\\omega\\).</li>
     </ul>
   </div>
 </div>""")),
 
     slide("Takeaways", S("""
 <ol>
-  <li>State field \\(u\\) is intermediate; vector output \\(s=Lu\\) with certified bound \\(\\Delta(\\xi)\\) is the objective.</li>
-  <li>Weak formulation \\(Au=b\\) and inf–sup stability \\(\\alpha &gt; 0\\) yield rigorous a posteriori bounds.</li>
-  <li>Primal–dual correction multiplies primal and dual errors, driving relative QoI error to \\(\\sim 10^{-13}\\).</li>
-  <li>On 80 queries of 2D steady heat, online PROM delivers \\(\\approx 222\\times\\) speedup over full FEM.</li>
+  <li>Target output \\(s=Lu\\) with certified bound \\(\\Delta(\\xi)\\).</li>
+  <li>Inf–sup stability \\(\\alpha &gt; 0\\) yields rigorous a posteriori bounds.</li>
+  <li>Primal–dual product drives QoI error to \\(\\sim 10^{-13}\\).</li>
+  <li>80 queries: \\(\\approx 222\\times\\) online speedup over FEM.</li>
 </ol>
 """, gb_row(gb("Part&nbsp;6, §3.3", "Galerkin"), gb("Part&nbsp;6, §3.4", "PG"), gb("Part&nbsp;6, Thm.&nbsp;3.9", "BNB"), gb("Part&nbsp;3, Exo.&nbsp;1.42", "C–S"), gb("Part&nbsp;4, Thm.&nbsp;1.82", "Riesz")))),
 

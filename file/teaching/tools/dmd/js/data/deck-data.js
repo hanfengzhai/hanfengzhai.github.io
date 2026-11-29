@@ -44,27 +44,26 @@
         labId: 'dmd-pipeline-lab',
         title: 'From snapshots to spectral dynamics',
         plainTitle: 'From snapshots to spectral dynamics',
-        lead: 'DMD extracts low-rank spatiotemporal modes and eigenvalues directly from sequential data.',
         overviewHint: 'Core Pipeline & Three Parts',
         contentHtml: R`
           <div class="airy-banner-card">
-            <span class="eq-card-label">Core Pipeline</span>
+            <span class="eq-card-label">Pipeline</span>
             <div class="airy-eq-tokens">
-              <span class="eq-token">Snapshots $\mathbf{X}, \mathbf{X}'$ $\to$ Rank-$r$ SVD $\to$ Reduced $\tilde{\mathbf{A}}$ $\to$ Spectrum $(\mu_j, \boldsymbol{\phi}_j)$ $\to$ Forecast $\mathbf{x}(t)$</span>
+              <span class="eq-token">$\mathbf{X}, \mathbf{X}' \to$ SVD $\to \tilde{\mathbf{A}} \to (\mu_j, \boldsymbol{\phi}_j) \to \mathbf{x}(t)$</span>
             </div>
           </div>
           <div class="mini-stat-grid">
             <div class="mini-stat part-part-1">
               <strong class="mini-stat-val">I. Core DMD</strong>
-              <span class="mini-stat-label">Snapshots, SVD rank $r$, Exact DMD modes $\boldsymbol{\Phi}$, eigenvalues $\mu_j$, and forecasting.</span>
+              <span class="mini-stat-label">SVD, Exact $\tilde{\mathbf{A}}$, spectrum, forecast.</span>
             </div>
             <div class="mini-stat part-part-2">
-              <strong class="mini-stat-val">II. Koopman &amp; Delay</strong>
-              <span class="mini-stat-label">Nonlinear lifting $\mathcal{K}$, observable dictionaries (EDMD), and Hankel delay coordinates.</span>
+              <strong class="mini-stat-val">II. Koopman</strong>
+              <span class="mini-stat-label">Lifting $\mathcal{K}$, EDMD, Hankel delays.</span>
             </div>
             <div class="mini-stat part-part-3">
-              <strong class="mini-stat-val">III. Control, Noise &amp; Physics</strong>
-              <span class="mini-stat-label">Actuated DMDc, fbDMD/TLS debiasing, spDMD/mrDMD, and manifold-constrained piDMD.</span>
+              <strong class="mini-stat-val">III. Extensions</strong>
+              <span class="mini-stat-label">DMDc, TLS, spDMD, piDMD.</span>
             </div>
           </div>
         `,
@@ -158,7 +157,7 @@
         lectureBadges: ['Schmid 2010 · Spatiotemporal Decomposition'],
         contentHtml: R`
           <div class="airy-banner-card">
-            <span class="eq-card-label">DMD Spatiotemporal Factorization</span>
+            <span class="eq-card-label">DMD Factorization</span>
             <div class="airy-eq-tokens">
               <span class="eq-token">$\mathbf{x}_k \approx \sum_{j=1}^{r} \boldsymbol{\phi}_j \mu_j^k b_j,$</span>
               <span class="eq-token">$\mu_j = e^{(\sigma_j + i\,2\pi f_j)\Delta t}$</span>
@@ -166,14 +165,14 @@
           </div>
           <div class="compare-cols">
             <article class="compare-card is-stress">
-              <div class="eq-card-label">Space Alone (POD) · Time Alone (FFT)</div>
-              <h3>Decoupled Modal Bases</h3>
-              <p>POD ($\mathbf{X}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^*$) ranks orthogonal spatial energy modes that mix frequencies. FFT isolates pure harmonics on fixed Fourier bases.</p>
+              <div class="eq-card-label">POD · FFT</div>
+              <h3>Decoupled Bases</h3>
+              <p>POD ranks spatial energy; FFT fixes pure temporal frequencies.</p>
             </article>
             <article class="compare-card is-strain">
-              <div class="eq-card-label">Coupled Space-Time Eigenmodes</div>
-              <h3>DMD Locks Mode to Frequency</h3>
-              <p>DMD builds non-orthogonal spatial structures $\boldsymbol{\phi}_j$, each evolving at one growth rate $\sigma_j$ and one oscillation frequency $f_j$.</p>
+              <div class="eq-card-label">Space-Time</div>
+              <h3>DMD Eigenmodes</h3>
+              <p>Each $\boldsymbol{\phi}_j$ locks one rate $\sigma_j$ and frequency $f_j$.</p>
             </article>
           </div>
         `,
@@ -195,16 +194,16 @@
         lectureBadges: ['Kutz et al. 2016 · Gavish-Donoho Threshold'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Shifted Snapshot Pairs &amp; Linear Propagator</div>
+            <div class="eq-card-label">Snapshot Propagator</div>
             <div>$$\begin{aligned} \mathbf{X} &= \begin{bmatrix} \mathbf{x}_1 & \mathbf{x}_2 & \cdots & \mathbf{x}_{m-1} \end{bmatrix}, \qquad \mathbf{X}' = \begin{bmatrix} \mathbf{x}_2 & \mathbf{x}_3 & \cdots & \mathbf{x}_m \end{bmatrix} \\ \mathbf{A} &= \arg\min_{\mathbf{A}} \|\mathbf{X}' - \mathbf{A}\mathbf{X}\|_F = \mathbf{X}'\mathbf{X}^+ \end{aligned}$$</div>
           </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Rank-$r$ Truncated SVD Compression</div>
+            <div class="eq-card-label">Rank-$r$ SVD</div>
             <div>$$\mathbf{X} \approx \mathbf{U}_r \boldsymbol{\Sigma}_r \mathbf{V}_r^*, \qquad \mathbf{U}_r \in \mathbb{C}^{n\times r},\;\; r \ll \min(n, m)$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Best-fit operator:</strong> pseudoinverse $\mathbf{X}^+$ yields the minimum-norm Frobenius propagator $\mathbf{X}' \approx \mathbf{A}\mathbf{X}$.</li>
-            <li><strong>Optimal rank $r$:</strong> hard threshold $\tau = \omega(\beta)\sigma_{\mathrm{med}}$ separates coherent modes from white noise.</li>
+            <li><strong>Best fit:</strong> $\mathbf{X}^+$ yields minimum-Frobenius propagator $\mathbf{X}' \approx \mathbf{A}\mathbf{X}$.</li>
+            <li><strong>Optimal rank:</strong> $\tau = \omega(\beta)\sigma_{\mathrm{med}}$ separates signal from noise.</li>
           </ul>
           <details class="math-drawer">
             <summary>Eckart-Young Bound &amp; Optimal Threshold ω(β)</summary>
@@ -232,16 +231,16 @@
         lectureBadges: ['Tu et al. 2014 · Projected Operator'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">POD-Projected Operator &amp; Reduced Eigenproblem</div>
+            <div class="eq-card-label">Projected Operator</div>
             <div>$$\begin{aligned} \tilde{\mathbf{A}} &= \mathbf{U}_r^* \mathbf{A} \mathbf{U}_r = \mathbf{U}_r^* \mathbf{X}' \mathbf{V}_r \boldsymbol{\Sigma}_r^{-1} \in \mathbb{C}^{r\times r} \\ \tilde{\mathbf{A}}\mathbf{W} &= \mathbf{W}\boldsymbol{\Lambda}, \qquad \boldsymbol{\Lambda} = \mathrm{diag}(\mu_1, \dots, \mu_r) \end{aligned}$$</div>
           </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Exact vs. Projected DMD Modes</div>
+            <div class="eq-card-label">Exact vs. Projected</div>
             <div>$$\boldsymbol{\Phi}_{\mathrm{exact}} = \mathbf{X}' \mathbf{V}_r \boldsymbol{\Sigma}_r^{-1} \mathbf{W}, \qquad \boldsymbol{\Phi}_{\mathrm{proj}} = \mathbf{U}_r \mathbf{W}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Compact eigenproblem:</strong> $\tilde{\mathbf{A}}$ reduces an $n\times n$ eigendecomposition to size $r\times r$.</li>
-            <li><strong>Exact eigenpairs:</strong> for $\mu_j \neq 0$, every column of $\boldsymbol{\Phi}_{\mathrm{exact}}$ satisfies $\mathbf{A}\boldsymbol{\phi}_j = \mu_j\boldsymbol{\phi}_j$.</li>
+            <li><strong>Compact solve:</strong> $\tilde{\mathbf{A}}$ cuts eigenproblem from $n\times n$ to $r\times r$.</li>
+            <li><strong>Exact pairs:</strong> nonzero $\mu_j$ satisfy $\mathbf{A}\boldsymbol{\phi}_j = \mu_j\boldsymbol{\phi}_j$.</li>
           </ul>
           <details class="math-drawer">
             <summary>Exact Eigenvector Proof (Tu et al. 2014)</summary>
@@ -269,16 +268,16 @@
         lectureBadges: ['Spectral Stability · Unit Circle to Half-Plane'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Conformal Map: Discrete $\mu_j$ to Continuous $\omega_j$</div>
+            <div class="eq-card-label">Discrete to Continuous</div>
             <div>$$\omega_j = \frac{\ln \mu_j}{\Delta t} = \underbrace{\frac{\ln|\mu_j|}{\Delta t}}_{\sigma_j\;\text{(growth/decay)}} + i\,\underbrace{\frac{\arg(\mu_j)}{\Delta t}}_{2\pi f_j\;\text{(frequency)}}$$</div>
           </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Stability Regimes &amp; Nyquist Bound</div>
+            <div class="eq-card-label">Stability &amp; Nyquist</div>
             <div>$$\begin{aligned} |\mu_j| \lt 1 &\iff \sigma_j \lt 0 \;\;\text{(decay)}, & |\mu_j| = 1 &\iff \sigma_j = 0 \;\;\text{(neutral)} \\ |\mu_j| \gt 1 &\iff \sigma_j \gt 0 \;\;\text{(growth)}, & |f_j| &\le \frac{1}{2\Delta t} \;\;\text{(Nyquist)} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Conjugate symmetry:</strong> real data yield complex pairs $(\mu_j, \bar{\mu}_j)$ driving oscillatory modes.</li>
-            <li><strong>Sampling limit:</strong> step $\Delta t$ folds frequencies above $f_{\mathrm{Nyq}} = (2\Delta t)^{-1}$ across the negative axis.</li>
+            <li><strong>Conjugate pairs:</strong> real data yield $(\mu_j, \bar{\mu}_j)$ oscillations.</li>
+            <li><strong>Aliasing:</strong> frequencies above $(2\Delta t)^{-1}$ fold across $-\mathbb{R}$.</li>
           </ul>
         `,
         symbols: [
@@ -300,16 +299,16 @@
         lectureBadges: ['Initial Projection vs. Optimal Vandermonde Fit'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Continuous-Time Spectral Reconstruction</div>
+            <div class="eq-card-label">Spectral Forecast</div>
             <div>$$\mathbf{x}(t) \approx \sum_{j=1}^{r} \boldsymbol{\phi}_j\, e^{\omega_j t}\, b_j = \boldsymbol{\Phi}\,\mathrm{diag}\!\bigl(e^{\boldsymbol{\omega} t}\bigr)\,\mathbf{b}$$</div>
           </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Initial Projection vs. Trajectory-Optimal Amplitudes</div>
+            <div class="eq-card-label">Initial vs. Optimal</div>
             <div>$$\begin{aligned} \mathbf{b}_0 &= \boldsymbol{\Phi}^+ \mathbf{x}_1 \\ \mathbf{b}_{\mathrm{opt}} &= \arg\min_{\mathbf{b}} \bigl\|\mathbf{X} - \boldsymbol{\Phi}\,\mathrm{diag}(\mathbf{b})\,\mathbf{V}_{\mathrm{and}}\bigr\|_F^2 \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>First-frame sensitivity:</strong> $\mathbf{b}_0 = \boldsymbol{\Phi}^+\mathbf{x}_1$ amplifies sensor noise present in snapshot $\mathbf{x}_1$.</li>
-            <li><strong>Global trajectory fit:</strong> $\mathbf{b}_{\mathrm{opt}}$ weights modes jointly across all $m$ steps via $(\mathbf{V}_{\mathrm{and}})_{jk} = \mu_j^{k-1}$.</li>
+            <li><strong>First frame:</strong> $\mathbf{b}_0 = \boldsymbol{\Phi}^+\mathbf{x}_1$ amplifies noise in $\mathbf{x}_1$.</li>
+            <li><strong>Global fit:</strong> $\mathbf{b}_{\mathrm{opt}}$ weights all $m$ steps via $\mathbf{V}_{\mathrm{and}}$.</li>
           </ul>
           <details class="math-drawer">
             <summary>Closed-Form Normal Equation for b<sub>opt</sub> (Jovanović 2014)</summary>
@@ -337,16 +336,16 @@
         lectureBadges: ['Fluid Mechanics · Cylinder Wake Harmonics'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Spatial Vectorization &amp; Mean-Harmonic Expansion</div>
+            <div class="eq-card-label">Mean &amp; Harmonics</div>
             <div>$$\begin{aligned} \mathbf{x}_k &= \mathrm{vec}\bigl(\omega(x, y, t_k)\bigr) \in \mathbb{R}^{N_x N_y} \\ \omega(\mathbf{r}, t) &\approx \boldsymbol{\phi}_0(\mathbf{r}) + 2\,\mathrm{Re}\!\sum_{h=1}^{H} b_h\,\boldsymbol{\phi}_h(\mathbf{r})\,e^{i\,2\pi h f_{\mathrm{St}} t} \end{aligned}$$</div>
           </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Strouhal Vortex-Shedding Harmonics</div>
+            <div class="eq-card-label">Strouhal Spectrum</div>
             <div>$$\mathrm{St} = \frac{f_{\mathrm{St}} D}{U_\infty}, \qquad \mu_h = e^{\pm i\,2\pi h f_{\mathrm{St}}\Delta t}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Mean and harmonics:</strong> $\mu_0 = 1$ isolates mean flow; conjugate pairs capture shedding harmonics $h f_{\mathrm{St}}$.</li>
-            <li><strong>Traveling phase:</strong> spatial phase $\arg(\boldsymbol{\phi}_h)$ reveals downstream vortex convection and wavelength.</li>
+            <li><strong>Harmonics:</strong> $\mu_0 = 1$ gives mean flow; pairs capture $h f_{\mathrm{St}}$.</li>
+            <li><strong>Convection:</strong> phase $\arg(\boldsymbol{\phi}_h)$ traces downstream vortex travel.</li>
           </ul>
         `,
         symbols: [
@@ -368,16 +367,16 @@
         lectureBadges: ['Rowley et al. 2009 · Global Linearization'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Nonlinear Flow &amp; Linear Koopman Composition Operator</div>
+            <div class="eq-card-label">Koopman Operator</div>
             <div>$$\mathbf{x}_{k+1} = \mathbf{F}(\mathbf{x}_k) \;\Longrightarrow\; (\mathcal{K} g)(\mathbf{x}) = g\bigl(\mathbf{F}(\mathbf{x})\bigr)$$</div>
           </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Koopman Eigenfunctions &amp; Spectral Expansion</div>
+            <div class="eq-card-label">Spectral Expansion</div>
             <div>$$\mathcal{K}\varphi_j(\mathbf{x}) = \mu_j \varphi_j(\mathbf{x}), \qquad \mathbf{g}(\mathbf{x}_k) = \sum_{j=1}^{\infty} \mathbf{v}_j\,\mu_j^k\,\varphi_j(\mathbf{x}_0)$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Global linearity:</strong> $\mathcal{K}$ trades finite-dimensional nonlinearity for infinite-dimensional linear evolution on observables $g$.</li>
-            <li><strong>Closed invariant subspace:</strong> for $\dot{x}_1 = \lambda_1 x_1$, $\dot{x}_2 = \lambda_2(x_2 - x_1^2)$, lifting $\mathbf{y}=[x_1, x_2, x_1^2]^\top$ closes exactly.</li>
+            <li><strong>Linearity:</strong> $\mathcal{K}$ evolves observables $g(\mathbf{x})$ linearly globally.</li>
+            <li><strong>Closure:</strong> lifting $[x_1, x_2, x_1^2]^\top$ closes quadratic dynamics exactly.</li>
           </ul>
           <details class="math-drawer">
             <summary>Exact 3×3 Lifted Linear Generator</summary>
@@ -405,16 +404,16 @@
         lectureBadges: ['Williams et al. 2015 · Finite Dictionary Projection'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Observable Dictionary &amp; Lifted Snapshot Matrices</div>
+            <div class="eq-card-label">Observable Dictionary</div>
             <div>$$\boldsymbol{\psi}(\mathbf{x}) = \begin{bmatrix} \psi_1(\mathbf{x}) & \cdots & \psi_p(\mathbf{x}) \end{bmatrix}^\top, \qquad \boldsymbol{\Psi}_{\mathbf{X}} = \begin{bmatrix} \boldsymbol{\psi}(\mathbf{x}_1) & \cdots & \boldsymbol{\psi}(\mathbf{x}_{m-1}) \end{bmatrix}$$</div>
           </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Finite Galerkin Approximation of $\mathcal{K}$</div>
+            <div class="eq-card-label">Galerkin Projection</div>
             <div>$$\mathbf{K} = \boldsymbol{\Psi}_{\mathbf{X}'} \boldsymbol{\Psi}_{\mathbf{X}}^+ = \mathbf{A}_{\mathrm{G}} \mathbf{G}^+, \qquad \mathbf{G} = \frac{1}{m}\boldsymbol{\Psi}_{\mathbf{X}}\boldsymbol{\Psi}_{\mathbf{X}}^*$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Linear special case:</strong> setting $\boldsymbol{\psi}(\mathbf{x}) = \mathbf{x}$ reduces EDMD identically to Exact DMD.</li>
-            <li><strong>Dictionary balance:</strong> richer polynomial or RBF bases capture nonlinearity; oversized $p$ causes spurious eigenvalues.</li>
+            <li><strong>Linear limit:</strong> $\boldsymbol{\psi}(\mathbf{x}) = \mathbf{x}$ recovers Exact DMD identically.</li>
+            <li><strong>Basis trade-off:</strong> rich features capture nonlinearity; oversized $p$ overfits.</li>
           </ul>
         `,
         symbols: [
@@ -436,16 +435,16 @@
         lectureBadges: ['Brunton et al. 2017 · Takens Embedding & HAVOK'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Time-Delay Hankel Matrix ($q$ Shifted Rows)</div>
+            <div class="eq-card-label">Hankel Delay Matrix</div>
             <div>$$\mathbf{H} = \begin{bmatrix} \mathbf{x}_1 & \mathbf{x}_2 & \cdots & \mathbf{x}_{m-q+1} \\ \mathbf{x}_2 & \mathbf{x}_3 & \cdots & \mathbf{x}_{m-q+2} \\ \vdots & \vdots & \ddots & \vdots \\ \mathbf{x}_q & \mathbf{x}_{q+1} & \cdots & \mathbf{x}_m \end{bmatrix} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^*$$</div>
           </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">HAVOK Linear Delay Model with Intermittency Forcing</div>
+            <div class="eq-card-label">HAVOK Model</div>
             <div>$$\frac{\mathrm{d}}{\mathrm{d}t}\mathbf{v}_{1:r-1}(t) = \mathbf{A}_H\,\mathbf{v}_{1:r-1}(t) + \mathbf{B}_H\,v_r(t)$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Standing-wave rescue:</strong> stacking $q \ge 2$ time delays restores rank for scalar or standing-wave signals.</li>
-            <li><strong>Data-driven Koopman basis:</strong> eigen-time-delay vectors $\mathbf{V}$ build closed coordinates without hand-crafted dictionaries.</li>
+            <li><strong>Rank rescue:</strong> $q \ge 2$ delays unfold scalar or standing waves.</li>
+            <li><strong>Delay basis:</strong> SVD rows $\mathbf{V}$ build data-driven Koopman coordinates.</li>
           </ul>
         `,
         symbols: [
@@ -466,16 +465,16 @@
         lectureBadges: ['Proctor et al. 2016 · Disambiguating Actuation'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Actuated Dynamics &amp; Augmented Data Matrix</div>
+            <div class="eq-card-label">Actuated Dynamics</div>
             <div>$$\mathbf{x}_{k+1} = \mathbf{A}\mathbf{x}_k + \mathbf{B}\mathbf{u}_k \;\Longrightarrow\; \mathbf{X}' = \begin{bmatrix} \mathbf{A} & \mathbf{B} \end{bmatrix}\underbrace{\begin{bmatrix} \mathbf{X} \\ \boldsymbol{\Upsilon} \end{bmatrix}}_{\boldsymbol{\Omega}}$$</div>
           </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Input-Space &amp; Output-Space SVD Separation</div>
+            <div class="eq-card-label">Dual SVD Split</div>
             <div>$$\begin{bmatrix} \mathbf{A} & \mathbf{B} \end{bmatrix} \approx \mathbf{X}'\tilde{\mathbf{V}}\tilde{\boldsymbol{\Sigma}}^{-1}\begin{bmatrix} \tilde{\mathbf{U}}_1^* & \tilde{\mathbf{U}}_2^* \end{bmatrix}, \qquad \tilde{\mathbf{A}} = \hat{\mathbf{U}}^*\mathbf{A}\hat{\mathbf{U}}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Unbiased plant poles:</strong> separating control $\boldsymbol{\Upsilon}$ recovers true autonomous eigenvalues of $\mathbf{A}$.</li>
-            <li><strong>Known vs. unknown $\mathbf{B}$:</strong> known $\mathbf{B}$ shifts $\mathbf{X}' - \mathbf{B}\boldsymbol{\Upsilon}$; unknown $\mathbf{B}$ factors augmented $\boldsymbol{\Omega}$.</li>
+            <li><strong>Plant poles:</strong> separating $\boldsymbol{\Upsilon}$ recovers true autonomous $\mathbf{A}$.</li>
+            <li><strong>Actuation $\mathbf{B}$:</strong> known $\mathbf{B}$ shifts $\mathbf{X}'$; unknown $\mathbf{B}$ factors $\boldsymbol{\Omega}$.</li>
           </ul>
         `,
         symbols: [
@@ -497,16 +496,16 @@
         lectureBadges: ['Dawson et al. 2016 · Hemati et al. 2017'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Asymmetric Noise Bias &amp; Forward-Backward DMD</div>
+            <div class="eq-card-label">Noise Bias &amp; fbDMD</div>
             <div>$$\begin{aligned} \mathbb{E}[\mathbf{A}_{\mathrm{DMD}}] &= \mathbf{A}\bigl(\mathbf{I} + \sigma_n^2 (\mathbf{X}_0\mathbf{X}_0^*)^{-1}\bigr)^{-1} \\ \mathbf{A}_{\mathrm{fb}} &= \bigl(\mathbf{A}_{\mathrm{fwd}}\,\mathbf{A}_{\mathrm{bwd}}^{-1}\bigr)^{1/2} \end{aligned}$$</div>
           </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Total Least-Squares DMD (Symmetric Debiasing)</div>
+            <div class="eq-card-label">Total Least Squares</div>
             <div>$$\mathbf{Z} = \begin{bmatrix} \mathbf{X} \\ \mathbf{X}' \end{bmatrix} \approx \mathbf{U}_Z \boldsymbol{\Sigma}_Z \mathbf{V}_Z^*, \qquad \bar{\mathbf{X}} = \mathbf{X}\mathbf{P}_r,\;\; \bar{\mathbf{X}}' = \mathbf{X}'\mathbf{P}_r$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Inward damping bias:</strong> noise in $\mathbf{X}$ pulls standard DMD eigenvalues inside the unit circle.</li>
-            <li><strong>Symmetric cancellation:</strong> fbDMD averages forward/backward bias; TLS-DMD projects both pairs onto $\mathbf{P}_r = \mathbf{V}_{Z,r}\mathbf{V}_{Z,r}^*$.</li>
+            <li><strong>Damping bias:</strong> noisy $\mathbf{X}$ pulls eigenvalues inside the unit circle.</li>
+            <li><strong>Debiasing:</strong> fbDMD averages directions; TLS projects onto $\mathbf{P}_r$.</li>
           </ul>
         `,
         symbols: [
@@ -528,35 +527,35 @@
         contentHtml: R`
           <div class="content-tabs">
             <div class="content-tab-bar" role="tablist">
-              <button type="button" class="content-tab-btn is-active" data-content-tab="spdmd" role="tab" aria-selected="true">spDMD · Sparse Modes</button>
-              <button type="button" class="content-tab-btn" data-content-tab="mrdmd" role="tab" aria-selected="false">mrDMD · Multi-Scale</button>
+              <button type="button" class="content-tab-btn is-active" data-content-tab="spdmd" role="tab" aria-selected="true">spDMD</button>
+              <button type="button" class="content-tab-btn" data-content-tab="mrdmd" role="tab" aria-selected="false">mrDMD</button>
             </div>
             <div class="content-tab-panel is-active" data-content-panel="spdmd">
               <div class="eq-card">
-                <div class="eq-card-label">$\ell_1$-Penalized Amplitude Selection (ADMM)</div>
+                <div class="eq-card-label">ADMM Sparsity</div>
                 <div>$$\min_{\mathbf{b}} \; \bigl\|\mathbf{X} - \boldsymbol{\Phi}\,\mathrm{diag}(\mathbf{b})\,\mathbf{V}_{\mathrm{and}}\bigr\|_F^2 + \gamma \sum_{j=1}^{r} |b_j|$$</div>
               </div>
               <div class="eq-card is-accent">
-                <div class="eq-card-label">Debiased Polishing on Active Support $\mathcal{S}_\gamma$</div>
+                <div class="eq-card-label">Support Polishing</div>
                 <div>$$\mathbf{b}_{\mathrm{pol}} = \arg\min_{\mathrm{supp}(\mathbf{b}) \subseteq \mathcal{S}_\gamma} \bigl\|\mathbf{X} - \boldsymbol{\Phi}\,\mathrm{diag}(\mathbf{b})\,\mathbf{V}_{\mathrm{and}}\bigr\|_F^2$$</div>
               </div>
               <ul class="point-list">
-                <li><strong>Pareto trade-off:</strong> sweeping $\gamma$ prunes noisy modes while retaining dominant coherent dynamics.</li>
-                <li><strong>Two-stage fit:</strong> ADMM selects sparse support $\mathcal{S}_\gamma$; constrained least squares removes shrinkage bias.</li>
+                <li><strong>Pareto sweep:</strong> $\gamma$ prunes weak noisy modes cleanly.</li>
+                <li><strong>Polishing:</strong> refitting on $\mathcal{S}_\gamma$ removes $\ell_1$ shrinkage bias.</li>
               </ul>
             </div>
             <div class="content-tab-panel" data-content-panel="mrdmd">
               <div class="eq-card">
-                <div class="eq-card-label">Dyadic Time-Frequency Decomposition</div>
+                <div class="eq-card-label">Dyadic Expansion</div>
                 <div>$$\mathbf{x}_{\mathrm{mr}}(t) = \sum_{\ell=1}^{L} \sum_{j=1}^{J_\ell} \sum_{k \in \mathcal{S}_{\ell,j}} b_k^{(\ell,j)}\,\boldsymbol{\phi}_k^{(\ell,j)}\,e^{\omega_k^{(\ell,j)} t}\,f^{(\ell,j)}(t)$$</div>
               </div>
               <div class="eq-card is-accent">
-                <div class="eq-card-label">Recursive Slow-Mode Peeling at Level $\ell$</div>
+                <div class="eq-card-label">Slow-Mode Peeling</div>
                 <div>$$|\omega_k^{(\ell,j)}| \lt \rho_\ell \;\Longrightarrow\; \text{subtract slow modes, split } T \to T/2$$</div>
               </div>
               <ul class="point-list">
-                <li><strong>Transient capture:</strong> dyadic windows localize short-lived bursts that global DMD smears across time.</li>
-                <li><strong>Wavelet hierarchy:</strong> each level peels modes below $\rho_\ell$ and splits the residual in half.</li>
+                <li><strong>Transients:</strong> dyadic windows localize short-lived bursts.</li>
+                <li><strong>Hierarchy:</strong> peel modes below $\rho_\ell$ and bisect $T$.</li>
               </ul>
             </div>
           </div>
@@ -579,16 +578,16 @@
         lectureBadges: ['Baddoo et al. 2023 · Matrix Manifolds'],
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Manifold-Constrained Procrustes Regression</div>
+            <div class="eq-card-label">Manifold Regression</div>
             <div>$$\mathbf{A}_{\mathrm{pi}} = \arg\min_{\mathbf{A} \in \mathcal{M}} \|\mathbf{X}' - \mathbf{A}\mathbf{X}\|_F$$</div>
           </div>
           <div class="eq-card is-accent">
-            <div class="eq-card-label">Closed-Form Solutions on Classical Manifolds $\mathcal{M}$</div>
+            <div class="eq-card-label">Classical Manifolds</div>
             <div>$$\begin{aligned} \text{Conservative } (\mathbf{A}^*\mathbf{A}=\mathbf{I}): &\quad \mathbf{A}_{\mathrm{orth}} = \mathbf{U}_P\mathbf{V}_P^*,\;\; \mathbf{X}'\mathbf{X}^* = \mathbf{U}_P\boldsymbol{\Sigma}_P\mathbf{V}_P^* \\ \text{Self-adjoint } (\mathbf{A}=\mathbf{A}^*): &\quad \mu_j \in \mathbb{R} \;\; (\text{symmetric dissipation}) \\ \text{Shift-invariant (Circulant)}: &\quad \mathbf{A}_{\mathrm{circ}} = \mathcal{F}^{-1}\mathrm{diag}(\hat{\mathbf{d}})\,\mathcal{F} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Exact conservation:</strong> restricting $\mathbf{A} \in \mathcal{M}$ enforces unitary energy, self-adjoint symmetry, or translation invariance.</li>
-            <li><strong>Data efficiency:</strong> structural manifolds cut free parameters from $n^2$ to $\mathcal{O}(n)$, preventing noise overfitting.</li>
+            <li><strong>Conservation:</strong> $\mathbf{A} \in \mathcal{M}$ enforces exact unitary, symmetric, or shift laws.</li>
+            <li><strong>Efficiency:</strong> structure cuts parameters from $n^2$ to $\mathcal{O}(n)$.</li>
           </ul>
           <details class="math-drawer">
             <summary>Locality &amp; Hamiltonian Manifolds (Banded, Skew-Symmetric)</summary>
@@ -615,13 +614,13 @@
         lectureBadges: ['Practical Checklist · Variant Diagnostics'],
         contentHtml: R`
           <ul class="point-list is-numbered">
-            <li class="is-step-active" data-workflow-step="0" tabindex="0"><strong>Assemble snapshots:</strong> build uniform $\mathbf{X}, \mathbf{X}'$ (log $\boldsymbol{\Upsilon}$ if actuated; check $\Delta t$ for Nyquist).</li>
-            <li data-workflow-step="1" tabindex="0"><strong>Lift or delay:</strong> keep $\mathbf{x}$ for linear fields; use EDMD $\boldsymbol{\psi}(\mathbf{x})$ or Hankel $\mathbf{H}$ for nonlinear/scalar data.</li>
-            <li data-workflow-step="2" tabindex="0"><strong>Select SVD rank $r$:</strong> inspect singular decay and apply Gavish-Donoho threshold $\tau$ for denoising.</li>
-            <li data-workflow-step="3" tabindex="0"><strong>Choose regression:</strong> select Exact DMD, DMDc, fbDMD/TLS for noise, or piDMD for known symmetries.</li>
-            <li data-workflow-step="4" tabindex="0"><strong>Inspect spectrum:</strong> map $\mu_j \to \omega_j = (\ln\mu_j)/\Delta t$ and check stability and conjugate pairing.</li>
-            <li data-workflow-step="5" tabindex="0"><strong>Fit amplitudes:</strong> solve Vandermonde $\mathbf{b}_{\mathrm{opt}}$ or spDMD ($\gamma$) to rank dominant modes.</li>
-            <li data-workflow-step="6" tabindex="0"><strong>Validate rollout:</strong> audit held-out error $\mathbf{e}(t)$, energy conservation, and transients (mrDMD).</li>
+            <li class="is-step-active" data-workflow-step="0" tabindex="0"><strong>Snapshots:</strong> $\mathbf{X}, \mathbf{X}'$ (Nyquist).</li>
+            <li data-workflow-step="1" tabindex="0"><strong>Lift:</strong> $\mathbf{x}$, EDMD, or Hankel.</li>
+            <li data-workflow-step="2" tabindex="0"><strong>Rank $r$:</strong> threshold $\tau$.</li>
+            <li data-workflow-step="3" tabindex="0"><strong>Regress:</strong> Exact, DMDc, TLS, piDMD.</li>
+            <li data-workflow-step="4" tabindex="0"><strong>Spectrum:</strong> check $\omega_j$ stability.</li>
+            <li data-workflow-step="5" tabindex="0"><strong>Amplitudes:</strong> $\mathbf{b}_{\mathrm{opt}}$ or spDMD.</li>
+            <li data-workflow-step="6" tabindex="0"><strong>Validate:</strong> rollout error $\mathbf{e}(t)$.</li>
           </ul>
         `,
         symbols: [

@@ -28,9 +28,9 @@
 <div class="cols cols-wide-right">
   <div>
     <ul>
-      <li><strong>Physics:</strong> a heat source scans the part while material conductivity or loading varies with parameter \(\xi\).</li>
-      <li><strong>Goal:</strong> predict one probe quantity \(s(\xi)\) accurately instead of storing the full temperature field.</li>
-      <li><strong>Challenge:</strong> every new \(\xi\) requires a costly FEM solve \(\Rightarrow\) build a fast reduced surrogate for \(s(\xi)\).</li>
+      <li><strong>Physics:</strong> scanning heat source with parametric conductivity \(\xi\).</li>
+      <li><strong>Goal:</strong> predict probe output \(s(\xi)\) directly at millisecond speed.</li>
+      <li><strong>Method:</strong> fast projection-based ROM replacing repeated FEM solves.</li>
     </ul>
   </div>
   <div><div class="diagram-wrap"><img class="slide-fig" src="figures/AI_metal3D.png" alt="Metal AM application" loading="lazy"></div></div>
@@ -80,8 +80,7 @@
   </div>
   <div><div class="diagram-wrap"><img class="slide-fig" src="demo/Output/heat2d_schematic.png" alt="Heat 2D schematic" loading="lazy"></div></div>
 </div>
-<div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;7, §5.1</span> [continuous elliptic]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;4, Def.&nbsp;1.68</span> [bounded \(L\)]</span></div>
-</div></div></section>
+<div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;7, §5.1</span> [continuous elliptic]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;4, Def.&nbsp;1.68</span> [bounded \(L\)]</span></div></div></div></section>
 <section><div class="slide-title">Weak form</div><div class="slide-body"><div class="slide-content">
 \[ \int_\Omega \kappa\,\nabla u\!\cdot\!\nabla v\,\mathrm{d}x
     = \int_\Omega f\,v\,\mathrm{d}x + \int_{\Gamma_N} g\,v\,\mathrm{d}s
@@ -112,16 +111,16 @@
 <section><div class="slide-title">Parameter \(\xi\)</div><div class="slide-body"><div class="slide-content">
 \[ A(\xi)\,u(\xi)=b(\xi),\qquad s(\xi)=L(\xi)\,u(\xi),\qquad \xi\in\Xi . \]
 <ul>
-  <li>\(\xi\): physical scenario parameter (conductivity in demo; loads or BCs in general).</li>
-  <li>Many-query workflows (design, UQ, control) evaluate thousands of \(\xi\); full FEM is too costly.</li>
-  <li><strong>Offline–online split:</strong> invest offline snapshots at \(\xi_i\) to make every online query \(s(\xi)\) millisecond-fast.</li>
+  <li>\(\xi\): scenario parameter (conductivity, loads, or BCs).</li>
+  <li><strong>Offline–online:</strong> snapshot basis offline; millisecond \(s(\xi)\) online.</li>
 </ul>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, (3.1)</span> [variational form]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;4, Def.&nbsp;1.68</span> [bounded parametric maps]</span></div></div></div></section>
 <section><div class="slide-title">Parametric output problem</div><div class="slide-body"><div class="slide-content">
 <ul>
-  <li><strong>Target:</strong> approximate the probe map \(\xi \mapsto s(\xi) = L(\xi)u(\xi)\) directly via reduced spaces \((\mathcal{S}_h, \mathcal{V}_h, W_k^{Q})\).</li>
-  <li><strong>Offline:</strong> construct trial, test, and dual bases from snapshots. <strong>Online:</strong> solve tiny projected systems per \(\xi\).</li>
+  <li><strong>Target:</strong> map \(\xi \mapsto s(\xi)=L(\xi)u(\xi)\) via \((\mathcal{S}_h, \mathcal{V}_h, W_k^{Q})\).</li>
+  <li><strong>Split:</strong> offline snapshot bases; tiny online projected solves.</li>
 </ul>
+
 <div class="pipeline-row">
   <div class="pipe-node">
     <span class="pipe-tag">Strong PDE</span>
@@ -153,27 +152,26 @@
 \[ \langle Au,v \rangle=\langle u,A^{*}v \rangle \qquad \forall u\in \mathcal{S},\ v\in \mathcal{V} . \]
 \[ A^{*}Q=L^{*},\qquad Q\in\mathcal{L}(Z',\mathcal{V}),\qquad s=Lu=Q^{*}b . \]
 <ul>
-  <li>\(A^{*}:\mathcal{V}\to\mathcal{S}'\) maps test directions to trial functionals; \(L^{*}:Z'\to\mathcal{S}'\) encodes sensor weights.</li>
-  <li>\(Q\in\mathcal{L}(Z',\mathcal{V})\): dual influence operator solving the adjoint PDE for unit output loads.</li>
-  <li>Duality identity \(s = Lu = Q^{*}b\): exact \(u\) or exact \(Q\) alone recovers the output \(s\).</li>
+  <li>\(A^{*}:\mathcal{V}\to\mathcal{S}'\) adjoint operator; \(Q\) solves dual PDE for output \(L^{*}\).</li>
+  <li>Duality \(s = Lu = Q^{*}b\): exact \(u\) or exact \(Q\) recovers \(s\).</li>
 </ul>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;4, Thm.&nbsp;1.82</span> [Riesz]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;7, Def.&nbsp;5.7</span> [adjoint \(A^*\)]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, Thm.&nbsp;3.9</span> [well-posed dual]</span></div></div></div></section>
 <section><div class="slide-title">What Zahm et al. add</div><div class="slide-body"><div class="slide-content">
 <div class="cols-equal">
   <div>
-    <div class="col-group-label">Reduced-Space Architecture</div>
+    <div class="col-group-label">Reduced Spaces</div>
     <ul>
-      <li><strong>Goal-oriented:</strong> reduced bases target \(s=Lu\) rather than full-field energy alone.</li>
-      <li><strong>Three spaces:</strong> Petrov–Galerkin \(\mathcal{S}_h\neq\mathcal{V}_h\) plus dual space \(W_k^{Q}\).</li>
-      <li><strong>Vector output:</strong> \(s\in Z\) via operator dual \(Q\in\mathcal{L}(Z',\mathcal{V})\).</li>
+      <li><strong>Goal-oriented:</strong> target \(s=Lu\) directly.</li>
+      <li><strong>Three spaces:</strong> \(\mathcal{S}_h, \mathcal{V}_h\) + dual \(W_k^{Q}\).</li>
+      <li><strong>Vector output:</strong> \(Q\in\mathcal{L}(Z',\mathcal{V})\).</li>
     </ul>
   </div>
   <div>
-    <div class="col-group-label">Certification &amp; Adaptivity</div>
+    <div class="col-group-label">Certification</div>
     <ul>
-      <li><strong>Certified bounds:</strong> computable \(\Delta(\xi)\) from primal and dual residuals.</li>
-      <li><strong>Greedy enrichment:</strong> sample snapshots at \(\arg\max_\xi\Delta(\xi)\).</li>
-      <li><strong>Estimator ladder:</strong> Petrov–Galerkin (pg) → primal–dual (pd) → saddle-point (sp).</li>
+      <li><strong>Bounds:</strong> online \(\Delta(\xi)\) from residuals.</li>
+      <li><strong>Greedy:</strong> sample at \(\arg\max_\xi\Delta(\xi)\).</li>
+      <li><strong>Ladder:</strong> pg → pd → sp.</li>
     </ul>
   </div>
 </div>
@@ -234,9 +232,8 @@
 <section><div class="slide-title">Dual problem</div><div class="slide-body"><div class="slide-content">
 \[ A^{*}Q=L^{*},\qquad s=Lu=Q^{*}Au=Q^{*}b . \]
 <ul>
-  <li><strong>Physical meaning:</strong> for the probe average on \(\omega\), \(Q\) is the thermal response to a unit source on \(\omega\).</li>
-  <li><strong>Goal sensitivity:</strong> \(Q\) identifies exactly which spatial modes of the residual \(b-Au_h\) perturb \(s\).</li>
-  <li><strong>Reduced approximation:</strong> building a dedicated dual space \(W_k^{Q}\subset\mathcal{V}\) decouples output accuracy from \(\mathcal{V}_h\).</li>
+  <li><strong>Meaning:</strong> \(Q\) is the thermal response to a unit probe source on \(\omega\).</li>
+  <li><strong>Dual space \(W_k^{Q}\):</strong> decouples output sensitivity from test space \(\mathcal{V}_h\).</li>
 </ul>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;4, Thm.&nbsp;1.82</span> [Riesz]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;7, Def.&nbsp;5.7</span> [adjoint \(A^*\)]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, Thm.&nbsp;3.9</span> [well-posedness]</span></div></div></div></section>
 <section><div class="slide-title">Primal–dual estimate</div><div class="slide-body"><div class="slide-content">
@@ -302,25 +299,24 @@
     <span class="metric-value is-accent">\(\approx 222\times\) (14.95 → 0.07 ms) &middot; err \(\sim 10^{-13}\)</span>
   </div>
 </div>
-<div class="diagram-wrap"><img class="slide-fig-wide" src="demo/Output/compare_results.png" alt="PROM vs FEM comparison" loading="lazy"></div>
-</div></div></section>
+<div class="diagram-wrap"><img class="slide-fig-wide" src="demo/Output/compare_results.png" alt="PROM vs FEM comparison" loading="lazy"></div></div></div></section>
 <section><div class="slide-title">Demo scope</div><div class="slide-body"><div class="slide-content">
 <div class="cols cols-wide-left">
   <div><div class="diagram-wrap"><img class="slide-fig" src="demo/Output/fenics_convergence.png" alt="FEM mesh convergence" loading="lazy"></div></div>
   <div>
     <ul>
-      <li><strong>Implemented:</strong> affine parametric \(A(\xi)\) and online primal–dual estimator \(s_{\mathrm{pd}}\).</li>
-      <li><strong>Full Zahm et al. framework:</strong> separate \(\mathcal{V}_h\), saddle-point \(s_{\mathrm{sp}}\), and greedy \(\Delta(\xi)\) enrichment.</li>
-      <li><strong>Mesh check:</strong> FEM reference achieves \(O(h^2)\) QoI convergence on \(\omega\).</li>
+      <li><strong>Implemented:</strong> affine \(A(\xi)\) + primal–dual \(s_{\mathrm{pd}}\).</li>
+      <li><strong>Full theory:</strong> separate \(\mathcal{V}_h\), \(s_{\mathrm{sp}}\), greedy \(\Delta(\xi)\).</li>
+      <li><strong>Verification:</strong> \(O(h^2)\) QoI convergence on \(\omega\).</li>
     </ul>
   </div>
 </div></div></div></section>
 <section><div class="slide-title">Takeaways</div><div class="slide-body"><div class="slide-content">
 <ol>
-  <li>State field \(u\) is intermediate; vector output \(s=Lu\) with certified bound \(\Delta(\xi)\) is the objective.</li>
-  <li>Weak formulation \(Au=b\) and inf–sup stability \(\alpha &gt; 0\) yield rigorous a posteriori bounds.</li>
-  <li>Primal–dual correction multiplies primal and dual errors, driving relative QoI error to \(\sim 10^{-13}\).</li>
-  <li>On 80 queries of 2D steady heat, online PROM delivers \(\approx 222\times\) speedup over full FEM.</li>
+  <li>Target output \(s=Lu\) with certified bound \(\Delta(\xi)\).</li>
+  <li>Inf–sup stability \(\alpha &gt; 0\) yields rigorous a posteriori bounds.</li>
+  <li>Primal–dual product drives QoI error to \(\sim 10^{-13}\).</li>
+  <li>80 queries: \(\approx 222\times\) online speedup over FEM.</li>
 </ol>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, §3.3</span> [Galerkin]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, §3.4</span> [PG]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;6, Thm.&nbsp;3.9</span> [BNB]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;3, Exo.&nbsp;1.42</span> [C–S]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;4, Thm.&nbsp;1.82</span> [Riesz]</span></div></div></div></section>
 <section class="center-slide"><div class="slide-title">Reference</div><div class="slide-body"><div class="slide-content">

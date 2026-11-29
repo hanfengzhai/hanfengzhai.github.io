@@ -312,7 +312,7 @@
               </div>
             </div>
           </div>
-          <p class="slide-takeaway">Empirical moduli fit Stage II-III hardening directly from stress-strain data.</p>
+          <p class="slide-takeaway">Empirical moduli fit Stage II-III curves directly.</p>
         `,
         symbols: [
           { sym: R`$h_{\alpha\beta}$`, short: 'Hardening matrix', desc: R`Incremental slip-hardening modulus relating slip rate $|\dot{\gamma}^\beta|$ to resistance rate $\dot{g}^\alpha$.` },
@@ -710,12 +710,12 @@
         overviewHint: '6-Step Model Selection Guide',
         contentHtml: R`
           <ul class="point-list is-numbered">
-            <li class="is-step-active" data-workflow-step="0" tabindex="0"><strong>Lattice:</strong> FCC, BCC, or HCP slip &amp; twin modes.</li>
-            <li data-workflow-step="1" tabindex="0"><strong>Hardening:</strong> Voce, dislocation density $\rho$, or backstress $\chi$.</li>
-            <li data-workflow-step="2" tabindex="0"><strong>Scale:</strong> local CP ($D \gg \ell$) vs. gradient GND/MSG ($D \sim \ell$).</li>
-            <li data-workflow-step="3" tabindex="0"><strong>Solver:</strong> VPSC mean-field, FFT RVE, or CPFEM part.</li>
-            <li data-workflow-step="4" tabindex="0"><strong>Calibration:</strong> uniaxial/cyclic curves and EBSD texture.</li>
-            <li data-workflow-step="5" tabindex="0"><strong>Verification:</strong> $\det\mathbf{F}^p=1$, energy balance, and convergence.</li>
+            <li class="is-step-active" data-workflow-step="0" tabindex="0"><strong>Lattice:</strong> FCC, BCC, HCP slip.</li>
+            <li data-workflow-step="1" tabindex="0"><strong>Hardening:</strong> Voce, $\rho$, or $\chi$.</li>
+            <li data-workflow-step="2" tabindex="0"><strong>Scale:</strong> local ($D \gg \ell$) vs. gradient.</li>
+            <li data-workflow-step="3" tabindex="0"><strong>Solver:</strong> VPSC, FFT, or CPFEM.</li>
+            <li data-workflow-step="4" tabindex="0"><strong>Calibrate:</strong> curves and EBSD texture.</li>
+            <li data-workflow-step="5" tabindex="0"><strong>Verify:</strong> $\det\mathbf{F}^p=1$ and energy.</li>
           </ul>
         `,
         symbols: [
