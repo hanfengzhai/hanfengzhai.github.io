@@ -307,10 +307,11 @@
         border: 1px solid #d8d0c0;
         border-radius: 0;
         box-sizing: border-box;
+        cursor: pointer;
         transition: border-color 0.16s ease;
       }
 
-      .note-page .edu-tool-card:hover .edu-tool-thumb,
+      .note-page .edu-tool-thumb:hover,
       .note-page .edu-tool-thumb:focus-visible {
         border-color: #8C1515;
         outline: none;
@@ -323,6 +324,7 @@
         margin: 0;
         object-fit: cover;
         display: block;
+        cursor: pointer;
       }
 
       .note-page .edu-tool-body {
@@ -658,7 +660,7 @@
                                     </div>
                                     <div class="edu-tools-scroll" id="edu-tools-scroll" tabindex="0" aria-label="Horizontally scrollable gallery of educational tools">
                                         <article class="edu-tool-card">
-                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/fdm-fvm-fem/" aria-label="Open FDM vs. FVM vs. FEM interactive slides">
+                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/fdm-fvm-fem/" aria-label="Open FDM vs. FVM vs. FEM interactive slides" title="Open interactive slides">
                                                 <img src="/assets/img/edu-tools/fdm-fvm-fem.svg?v=2" alt="FDM stencil, FVM flux control volume, and FEM triangular mesh schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
@@ -673,7 +675,7 @@
                                         </article>
 
                                         <article class="edu-tool-card">
-                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/linear-solvers/" aria-label="Open Linear Solvers in Numerical Linear Algebra interactive slides">
+                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/linear-solvers/" aria-label="Open Linear Solvers in Numerical Linear Algebra interactive slides" title="Open interactive slides">
                                                 <img src="/assets/img/edu-tools/linear-solvers.svg?v=2" alt="Sparse LU fill-in matrix and preconditioned Krylov conjugate gradient schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
@@ -688,7 +690,7 @@
                                         </article>
 
                                         <article class="edu-tool-card">
-                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/crystal-plasticity/" aria-label="Open Crystal Plasticity Models interactive slides">
+                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/crystal-plasticity/" aria-label="Open Crystal Plasticity Models interactive slides" title="Open interactive slides">
                                                 <img src="/assets/img/edu-tools/crystal-plasticity.svg?v=3" alt="FCC (111) slip system and multiplicative deformation decomposition schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
@@ -703,7 +705,7 @@
                                         </article>
 
                                         <article class="edu-tool-card">
-                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/dmd/" aria-label="Open Dynamic Mode Decomposition interactive slides">
+                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/dmd/" aria-label="Open Dynamic Mode Decomposition interactive slides" title="Open interactive slides">
                                                 <img src="/assets/img/edu-tools/dmd.svg?v=2" alt="Discrete unit-circle Koopman spectrum and vortex wake mode schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
@@ -718,7 +720,7 @@
                                         </article>
 
                                         <article class="edu-tool-card">
-                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/tpu-gpu-computing/" aria-label="Open CPU, GPU, TPU and Quantum Computing interactive slides">
+                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/tpu-gpu-computing/" aria-label="Open CPU, GPU, TPU and Quantum Computing interactive slides" title="Open interactive slides">
                                                 <img src="/assets/img/edu-tools/tpu-gpu-computing.svg?v=2" alt="GPU warp lanes, 4x4 TPU systolic wavefront, and quantum Bloch sphere schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
@@ -733,7 +735,7 @@
                                         </article>
 
                                         <article class="edu-tool-card">
-                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/dislocation-dynamics/" aria-label="Open Dislocation Dynamics interactive slides">
+                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/dislocation-dynamics/" aria-label="Open Dislocation Dynamics interactive slides" title="Open interactive slides">
                                                 <img src="/assets/img/edu-tools/dislocation-dynamics.svg?v=2" alt="Edge dislocation Burgers circuit, stress lobes, and 3D DDD network schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
@@ -748,7 +750,7 @@
                                         </article>
 
                                         <article class="edu-tool-card">
-                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/time-integration/" aria-label="Open Time-Integration Methods and Stability interactive slides">
+                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/time-integration/" aria-label="Open Time-Integration Methods and Stability interactive slides" title="Open interactive slides">
                                                 <img src="/assets/img/edu-tools/time-integration.svg?v=2" alt="Dahlquist complex stability regions and symplectic phase portrait schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
@@ -956,7 +958,7 @@
                 </div>
             </footer>
         </div>
-        <script src="/js/scripts.js?v=2"></script>
+        <script src="/js/scripts.js?v=3"></script>
         <script src="/js/intro-nav.js?v=5"></script>
         <script>
         (function () {

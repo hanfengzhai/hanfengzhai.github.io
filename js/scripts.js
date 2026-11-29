@@ -88,7 +88,7 @@
   // Caption
   $('.article-entry').each(function(i){
     $(this).find('img').each(function(){
-      if ($(this).parent().hasClass('fancybox')) return;
+      if ($(this).parent().hasClass('fancybox') || $(this).closest('a').length) return;
       if ($(this).closest('.scrolling-gallery, .code-list, .paper-list, .code-schematic-frame, .paper-schematic-frame, .timeline-image, .intro-header-photo, .intro-header-social, .outreach-feature, .edu-tool-thumb, .edu-tools-scroll').length) return;
       if ($(this).closest('figure').children('figcaption').length) return;
 
