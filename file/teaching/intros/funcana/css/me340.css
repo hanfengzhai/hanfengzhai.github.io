@@ -2,6 +2,7 @@
   --cardinal: #8C1515;
   --coolgrey: #4D4F53;
   --ink: #1F1F1D;
+  --ink-strong: #0F0E0D;
   --ink-muted: #585A5E;
   --sandstone: #FAF6F0;
   --sandstone-tint: #F3ECE0;
@@ -160,7 +161,7 @@
 
 .reveal .slide-title .katex {
   color: #fff;
-  font-size: 0.94em;
+  font-size: 1em;
 }
 
 .reveal .slide-body {
@@ -515,14 +516,21 @@
 /* ---------- KaTeX & Reveal Chrome ---------- */
 
 .reveal .katex {
-  font-size: 0.98em;
+  font-size: 1.14em;
 }
 
 .reveal .slide-content .katex-display {
-  font-size: 0.98em;
-  margin: 0.4em 0 0.55em;
+  font-size: 1.28em;
+  color: var(--ink-strong);
+  margin: 0.44em 0 0.58em;
+  padding: 0.14em 0;
   overflow-x: auto;
   overflow-y: hidden;
+}
+
+.reveal .slide-content .katex-display > .katex {
+  font-size: 1em;
+  white-space: nowrap;
 }
 
 .reveal .katex-error {

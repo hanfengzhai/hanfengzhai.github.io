@@ -671,13 +671,90 @@ h1.hero-title {
   margin: 0.25em 0;
 }
 
+/* Unified Equation Typography Scale (harmonized spotlight sizing, >= 15px floor) */
+.eq-math .katex,
+.eq-card .katex-display > .katex,
+.airy-banner-math .katex-display > .katex,
+.airy-banner-card .katex-display > .katex {
+  font-size: 1.24rem;
+  color: var(--ink-strong);
+}
+
+.compare-card .katex-display > .katex,
+.math-drawer-body .katex-display > .katex,
+.callout-card .katex-display > .katex,
+.bento-card .katex-display > .katex {
+  font-size: 1.18rem;
+  color: var(--ink-strong);
+}
+
 .eq-hero .katex {
-  font-size: 1.42rem;
+  font-size: 1.28rem;
   color: var(--ink-strong);
 }
 
 .eq-hero.is-compact .katex {
-  font-size: 1.24rem;
+  font-size: 1.22rem;
+}
+
+@media (min-width: 960px) {
+  .point-list .katex,
+  .slide-lead .katex,
+  .slide-takeaway .katex,
+  .hero-subtitle .katex,
+  .bento-card .katex,
+  .callout-card .katex,
+  .symbol-card .katex,
+  .outline-card .katex,
+  .airy-banner-card .katex {
+    font-size: 1.14em;
+  }
+
+  .eq-math .katex,
+  .eq-card .katex-display > .katex,
+  .airy-banner-math .katex-display > .katex,
+  .airy-banner-card .katex-display > .katex {
+    font-size: 1.42rem;
+  }
+
+  .compare-card .katex-display > .katex,
+  .math-drawer-body .katex-display > .katex,
+  .callout-card .katex-display > .katex,
+  .bento-card .katex-display > .katex {
+    font-size: 1.30rem;
+  }
+
+  .eq-hero .katex {
+    font-size: 1.44rem;
+  }
+
+  .eq-hero.is-compact .katex {
+    font-size: 1.34rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .eq-math .katex,
+  .eq-card .katex-display > .katex,
+  .airy-banner-math .katex-display > .katex,
+  .airy-banner-card .katex-display > .katex {
+    font-size: 1.52rem;
+  }
+
+  .compare-card .katex-display > .katex,
+  .math-drawer-body .katex-display > .katex,
+  .callout-card .katex-display > .katex,
+  .bento-card .katex-display > .katex {
+    font-size: 1.38rem;
+  }
+
+  .eq-hero .katex {
+    font-size: 1.54rem;
+  }
+
+  .eq-hero.is-compact .katex {
+    font-size: 1.42rem;
+  }
 }
 
 .eq-key-strip {
@@ -3195,10 +3272,20 @@ kbd {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .eq-hero .katex,
+  .eq-hero.is-compact .katex,
+  .eq-math .katex,
   .eq-card .katex,
+  .eq-card .katex-display > .katex,
+  .airy-banner-math .katex-display > .katex,
+  .airy-banner-card .katex,
+  .airy-banner-card .katex-display > .katex,
   .compare-card .katex,
-  .airy-banner-card .katex {
-    font-size: 0.96rem;
+  .compare-card .katex-display > .katex,
+  .math-drawer-body .katex-display > .katex,
+  .callout-card .katex-display > .katex,
+  .bento-card .katex-display > .katex {
+    font-size: 1.04rem;
   }
 }
 

@@ -286,12 +286,13 @@ a:hover {
 
 /* KaTeX Integration (crisp Computer Modern math, >= 15px floor, zero clipping) */
 .katex {
-  font-size: 1.05em;
+  font-size: 1.12em;
   color: inherit;
 }
 
 .katex-display {
-  margin: 0.3em 0;
+  margin: 0.38em 0;
+  color: var(--ink-strong);
   overflow-x: auto;
   overflow-y: hidden;
   max-width: 100%;

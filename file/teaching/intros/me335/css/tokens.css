@@ -286,19 +286,22 @@ a:hover {
 
 /* KaTeX Integration (crisp Computer Modern math, >= 15px floor, zero clipping) */
 .katex {
-  font-size: 1.05em;
+  font-size: 1.12em;
   color: inherit;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .katex-display {
-  margin: 0.3em 0;
+  margin: 0.36em 0;
+  color: var(--ink-strong);
   overflow-x: auto;
   overflow-y: hidden;
   max-width: 100%;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   touch-action: pan-x pan-y;
-  padding: 2px 0;
+  padding: 4px 0;
 }
 
 .katex-display > .katex {
