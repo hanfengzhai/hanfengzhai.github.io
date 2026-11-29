@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 336" width="608" height="336" role="img" aria-label="Basic Elasticity Theory schematic showing Mohr circle and Kirsch plate stress concentration">
+  <defs>
+    <pattern id="grid-basic-elasticity" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1A1917" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="mohr-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#146E66" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#146E66" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="kirsch-peak" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8C1515" stop-opacity="0.72"/>
+      <stop offset="52%" stop-color="#8C1515" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#8C1515" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="kirsch-comp" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#23538A" stop-opacity="0.56"/>
+      <stop offset="55%" stop-color="#23538A" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#23538A" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arr-load" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8C1515"/>
+    </marker>
+    <clipPath id="clip-kirsch-plate">
+      <rect x="336" y="68" width="222" height="200"/>
+    </clipPath>
+  </defs>
+
+  <rect width="608" height="336" fill="#FAF7F0"/>
+  <rect width="608" height="336" fill="url(#grid-basic-elasticity)"/>
+
+  <!-- Left: Mohr's Circle & Principal Stress Points -->
+  <circle cx="164" cy="168" r="102" fill="url(#mohr-glow)"/>
+  <line x1="36" y1="168" x2="276" y2="168" stroke="#1A1917" stroke-opacity="0.34" stroke-width="1.4"/>
+  <line x1="72" y1="54" x2="72" y2="282" stroke="#1A1917" stroke-opacity="0.34" stroke-width="1.4"/>
+  <!-- Outer Mohr Circle -->
+  <circle cx="164" cy="168" r="82" fill="#146E66" fill-opacity="0.06" stroke="#146E66" stroke-width="2.5"/>
+  <!-- Inner reference stress circle -->
+  <circle cx="164" cy="168" r="50" fill="none" stroke="#1A1917" stroke-opacity="0.13" stroke-width="1.1" stroke-dasharray="4 4"/>
+  <!-- Rotated plane diameter (2 theta) -->
+  <line x1="106" y1="226" x2="222" y2="110" stroke="#23538A" stroke-width="2.1"/>
+  <!-- Vertical drop lines to normal stress axis -->
+  <line x1="222" y1="110" x2="222" y2="168" stroke="#23538A" stroke-opacity="0.45" stroke-width="1.3" stroke-dasharray="3 3"/>
+  <line x1="106" y1="226" x2="106" y2="168" stroke="#23538A" stroke-opacity="0.45" stroke-width="1.3" stroke-dasharray="3 3"/>
+  <!-- 2-theta angle arc -->
+  <path d="M 192 168 A 28 28 0 0 0 183.8 148.2" fill="none" stroke="#9A5A12" stroke-width="2"/>
+  <!-- Center point (sigma_avg) -->
+  <circle cx="164" cy="168" r="4.5" fill="#1A1917"/>
+  <!-- Max shear crests (tau_max) -->
+  <circle cx="164" cy="86" r="5.5" fill="#9A5A12"/>
+  <circle cx="164" cy="250" r="5.5" fill="#9A5A12"/>
+  <!-- General state points (sigma_x, tau_xy) -->
+  <circle cx="222" cy="110" r="5.8" fill="#23538A"/>
+  <circle cx="106" cy="226" r="5.8" fill="#23538A"/>
+  <!-- Principal stress points sigma_1 and sigma_2 -->
+  <circle cx="246" cy="168" r="7.4" fill="#8C1515"/>
+  <circle cx="246" cy="168" r="14.5" fill="none" stroke="#8C1515" stroke-opacity="0.36" stroke-width="1.6"/>
+  <circle cx="82" cy="168" r="6.8" fill="#146E66"/>
+  <circle cx="82" cy="168" r="13.5" fill="none" stroke="#146E66" stroke-opacity="0.34" stroke-width="1.6"/>
+
+  <!-- Panel Divider -->
+  <line x1="296" y1="36" x2="296" y2="300" stroke="#1A1917" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="3 4"/>
+
+  <!-- Right: Kirsch Plate with Circular Hole & Stress Concentration -->
+  <rect x="336" y="68" width="222" height="200" fill="#FFFFFF" fill-opacity="0.72" stroke="#1A1917" stroke-opacity="0.32" stroke-width="1.5"/>
+
+  <g clip-path="url(#clip-kirsch-plate)">
+    <!-- Stress concentration lobes at crown (+/-90 deg, Kt = 3) and poles (0/180 deg) -->
+    <circle cx="447" cy="133" r="46" fill="url(#kirsch-peak)"/>
+    <circle cx="447" cy="203" r="46" fill="url(#kirsch-peak)"/>
+    <circle cx="412" cy="168" r="32" fill="url(#kirsch-comp)"/>
+    <circle cx="482" cy="168" r="32" fill="url(#kirsch-comp)"/>
+
+    <!-- Deformed elastic stress trajectories flowing around the hole -->
+    <g fill="none" stroke="#1A1917" stroke-opacity="0.24" stroke-width="1.3">
+      <path d="M 336 92 C 388 92 414 88 447 86 C 480 88 506 92 558 92"/>
+      <path d="M 336 116 C 388 116 414 106 447 104 C 480 106 506 116 558 116"/>
+      <path d="M 336 142 C 386 142 408 124 447 122 C 486 124 508 142 558 142"/>
+      <path d="M 336 194 C 386 194 408 212 447 214 C 486 212 508 194 558 194"/>
+      <path d="M 336 220 C 388 220 414 230 447 232 C 480 230 506 220 558 220"/>
+      <path d="M 336 244 C 388 244 414 248 447 250 C 480 248 506 244 558 244"/>
+    </g>
+
+    <!-- Orthogonal deformed transverse grid curves -->
+    <g fill="none" stroke="#146E66" stroke-opacity="0.24" stroke-width="1.2">
+      <path d="M 372 68 Q 368 168 372 268"/>
+      <path d="M 404 68 Q 392 168 404 268"/>
+      <path d="M 490 68 Q 502 168 490 268"/>
+      <path d="M 522 68 Q 526 168 522 268"/>
+    </g>
+
+    <!-- Iso-stress contour rings near the crown peaks -->
+    <g fill="none" stroke="#8C1515" stroke-opacity="0.58" stroke-width="1.4">
+      <ellipse cx="447" cy="132" rx="18" ry="12"/>
+      <ellipse cx="447" cy="204" rx="18" ry="12"/>
+    </g>
+  </g>
+
+  <!-- Central Circular Cutout -->
+  <circle cx="447" cy="168" r="29" fill="#FAF7F0" stroke="#1A1917" stroke-width="2.4"/>
+  <!-- Peak Kt = 3 highlight dots on crown -->
+  <circle cx="447" cy="139" r="5" fill="#8C1515"/>
+  <circle cx="447" cy="197" r="5" fill="#8C1515"/>
+  <!-- Compression poles -->
+  <circle cx="418" cy="168" r="4.2" fill="#23538A"/>
+  <circle cx="476" cy="168" r="4.2" fill="#23538A"/>
+
+  <!-- Far-field uniaxial tensile arrows -->
+  <g stroke="#8C1515" stroke-width="2">
+    <line x1="334" y1="104" x2="310" y2="104" marker-end="url(#arr-load)"/>
+    <line x1="334" y1="168" x2="310" y2="168" marker-end="url(#arr-load)"/>
+    <line x1="334" y1="232" x2="310" y2="232" marker-end="url(#arr-load)"/>
+    <line x1="560" y1="104" x2="584" y2="104" marker-end="url(#arr-load)"/>
+    <line x1="560" y1="168" x2="584" y2="168" marker-end="url(#arr-load)"/>
+    <line x1="560" y1="232" x2="584" y2="232" marker-end="url(#arr-load)"/>
+  </g>
+
+  <!-- Corner registration ticks -->
+  <g stroke="#1A1917" stroke-opacity="0.28" stroke-width="1.2" fill="none">
+    <path d="M 16 28 L 16 16 L 28 16"/>
+    <path d="M 592 28 L 592 16 L 580 16"/>
+    <path d="M 16 308 L 16 320 L 28 320"/>
+    <path d="M 592 308 L 592 320 L 580 320"/>
+  </g>
+</svg>

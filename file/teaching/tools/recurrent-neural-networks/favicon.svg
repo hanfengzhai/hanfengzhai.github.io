@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Recurrent Neural Networks icon">
+  <rect x="2" y="2" width="60" height="60" rx="5" fill="#FAF7F0" stroke="#8C1515" stroke-width="3.6"/>
+  <!-- Top memory highway (cell state c_t) -->
+  <line x1="10" y1="18" x2="54" y2="18" stroke="#146E66" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="22" cy="18" r="3.4" fill="#FAF7F0" stroke="#146E66" stroke-width="2.2"/>
+  <circle cx="42" cy="18" r="3.4" fill="#146E66"/>
+  <!-- Recurrent feedback arc over center cell -->
+  <path d="M 27 32 C 27 23 37 23 37 32" fill="none" stroke="#8C1515" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Unrolled hidden-state chain (h_{t-1} -> h_t -> h_{t+1}) -->
+  <line x1="16" y1="38" x2="48" y2="38" stroke="#23538A" stroke-width="2.8" stroke-linecap="round"/>
+  <rect x="10" y="32" width="12" height="12" rx="2.2" fill="#FAF7F0" stroke="#1A1917" stroke-width="2.2"/>
+  <rect x="26" y="32" width="12" height="12" rx="2.2" fill="#8C1515" stroke="#8C1515" stroke-width="2.2"/>
+  <rect x="42" y="32" width="12" height="12" rx="2.2" fill="#FAF7F0" stroke="#1A1917" stroke-width="2.2"/>
+  <!-- Input stems x_t -->
+  <line x1="16" y1="54" x2="16" y2="44.5" stroke="#1A1917" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="32" y1="54" x2="32" y2="44.5" stroke="#8C1515" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="48" y1="54" x2="48" y2="44.5" stroke="#1A1917" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="16" cy="54" r="2.2" fill="#1A1917"/>
+  <circle cx="32" cy="54" r="2.4" fill="#8C1515"/>
+  <circle cx="48" cy="54" r="2.2" fill="#1A1917"/>
+</svg>

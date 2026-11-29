@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 336" width="608" height="336" role="img" aria-label="Finite Difference Method schematic">
+  <defs>
+    <pattern id="grid-finite-difference-method" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1A1917" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="fdm-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8C1515" stop-opacity="0.18"/>
+      <stop offset="60%" stop-color="#146E66" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#8C1515" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="608" height="336" fill="#FAF7F0"/>
+  <rect width="608" height="336" fill="url(#grid-finite-difference-method)"/>
+
+  <!-- Left Panel: Crisp 2D 5-Point FDM Grid Stencil -->
+  <circle cx="152" cy="168" r="108" fill="url(#fdm-glow)"/>
+  <g stroke="#1A1917" stroke-opacity="0.22" stroke-width="1.3">
+    <line x1="48" y1="64" x2="256" y2="64"/>
+    <line x1="48" y1="116" x2="256" y2="116"/>
+    <line x1="48" y1="168" x2="256" y2="168"/>
+    <line x1="48" y1="220" x2="256" y2="220"/>
+    <line x1="48" y1="272" x2="256" y2="272"/>
+    <line x1="48" y1="64" x2="48" y2="272"/>
+    <line x1="100" y1="64" x2="100" y2="272"/>
+    <line x1="152" y1="64" x2="152" y2="272"/>
+    <line x1="204" y1="64" x2="204" y2="272"/>
+    <line x1="256" y1="64" x2="256" y2="272"/>
+  </g>
+  <!-- Background passive grid nodes -->
+  <g fill="#1A1917" fill-opacity="0.28">
+    <circle cx="48" cy="64" r="2.6"/><circle cx="100" cy="64" r="2.6"/><circle cx="204" cy="64" r="2.6"/><circle cx="256" cy="64" r="2.6"/>
+    <circle cx="48" cy="116" r="2.6"/><circle cx="100" cy="116" r="2.6"/><circle cx="204" cy="116" r="2.6"/><circle cx="256" cy="116" r="2.6"/>
+    <circle cx="48" cy="220" r="2.6"/><circle cx="100" cy="220" r="2.6"/><circle cx="204" cy="220" r="2.6"/><circle cx="256" cy="220" r="2.6"/>
+    <circle cx="48" cy="272" r="2.6"/><circle cx="100" cy="272" r="2.6"/><circle cx="204" cy="272" r="2.6"/><circle cx="256" cy="272" r="2.6"/>
+  </g>
+  <!-- Extended 4th-order secondary hints -->
+  <g stroke="#23538A" stroke-opacity="0.48" stroke-width="1.8" stroke-dasharray="4 3">
+    <line x1="48" y1="168" x2="100" y2="168"/>
+    <line x1="204" y1="168" x2="256" y2="168"/>
+    <line x1="152" y1="64" x2="152" y2="116"/>
+    <line x1="152" y1="220" x2="152" y2="272"/>
+  </g>
+  <g fill="#FAF7F0" stroke="#23538A" stroke-width="2">
+    <circle cx="48" cy="168" r="4.4"/>
+    <circle cx="256" cy="168" r="4.4"/>
+    <circle cx="152" cy="64" r="4.4"/>
+    <circle cx="152" cy="272" r="4.4"/>
+  </g>
+  <!-- Core 5-point stencil highlight -->
+  <rect x="92" y="108" width="120" height="120" fill="#8C1515" fill-opacity="0.045" stroke="#8C1515" stroke-opacity="0.32" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <g stroke="#8C1515" stroke-width="3.6" stroke-linecap="round">
+    <line x1="100" y1="168" x2="204" y2="168"/>
+    <line x1="152" y1="116" x2="152" y2="220"/>
+  </g>
+  <g fill="#FAF7F0" stroke="#146E66" stroke-width="2.8">
+    <circle cx="100" cy="168" r="6.8"/>
+    <circle cx="204" cy="168" r="6.8"/>
+    <circle cx="152" cy="116" r="6.8"/>
+    <circle cx="152" cy="220" r="6.8"/>
+  </g>
+  <circle cx="152" cy="168" r="9.2" fill="#8C1515"/>
+  <circle cx="152" cy="168" r="16" fill="none" stroke="#8C1515" stroke-opacity="0.32" stroke-width="1.6"/>
+
+  <!-- Panel Divider -->
+  <line x1="292" y1="34" x2="292" y2="302" stroke="#1A1917" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="3 4"/>
+
+  <!-- Right Panel: 1D Secant Approximation & Convergence -->
+  <rect x="316" y="54" width="260" height="228" fill="#FFFFFF" fill-opacity="0.74" stroke="#1A1917" stroke-opacity="0.24" stroke-width="1.3"/>
+
+  <!-- Vertical grid drops at x_{i-1}, x_i, x_{i+1} -->
+  <g stroke="#1A1917" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="3 3">
+    <line x1="364" y1="222" x2="364" y2="282"/>
+    <line x1="428" y1="152" x2="428" y2="282"/>
+    <line x1="492" y1="126" x2="492" y2="282"/>
+  </g>
+  <!-- Grid spacing bracket h -->
+  <g stroke="#1A1917" stroke-opacity="0.45" stroke-width="1.3">
+    <line x1="364" y1="268" x2="492" y2="268"/>
+    <line x1="364" y1="263" x2="364" y2="273"/>
+    <line x1="428" y1="263" x2="428" y2="273"/>
+    <line x1="492" y1="263" x2="492" y2="273"/>
+  </g>
+
+  <!-- Smooth underlying function u(x) -->
+  <path d="M 326 254 C 352 240 374 202 428 152 C 470 112 512 106 564 148" fill="none" stroke="#23538A" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Exact tangent at x_i -->
+  <line x1="354" y1="214" x2="508" y2="85" stroke="#1A1917" stroke-opacity="0.65" stroke-width="1.8" stroke-dasharray="6 4"/>
+
+  <!-- Forward secant D+ (ochre) -->
+  <line x1="428" y1="152" x2="538" y2="107" stroke="#9A5A12" stroke-width="2.3"/>
+
+  <!-- Central secant D0 (cardinal) -->
+  <line x1="350" y1="233" x2="516" y2="108" stroke="#8C1515" stroke-width="2.6"/>
+
+  <!-- Stencil nodes on the curve -->
+  <circle cx="364" cy="222" r="5.5" fill="#FAF7F0" stroke="#146E66" stroke-width="2.4"/>
+  <circle cx="492" cy="126" r="5.5" fill="#FAF7F0" stroke="#146E66" stroke-width="2.4"/>
+  <circle cx="428" cy="152" r="6.8" fill="#8C1515"/>
+
+  <!-- Mini inset convergence box (bottom-right of panel) -->
+  <rect x="468" y="190" width="96" height="68" fill="#FAF7F0" fill-opacity="0.95" stroke="#1A1917" stroke-opacity="0.24" stroke-width="1.1"/>
+  <!-- O(h) slope line -->
+  <line x1="478" y1="202" x2="554" y2="226" stroke="#9A5A12" stroke-width="1.9"/>
+  <!-- O(h^2) slope line + subtle roundoff floor upturn -->
+  <path d="M 478 206 L 526 248 L 554 222" fill="none" stroke="#8C1515" stroke-width="2.1" stroke-linejoin="round"/>
+  <circle cx="526" cy="248" r="3.4" fill="#146E66"/>
+
+  <!-- Corner registration ticks -->
+  <g stroke="#1A1917" stroke-opacity="0.28" stroke-width="1.2" fill="none">
+    <path d="M 16 28 L 16 16 L 28 16"/>
+    <path d="M 592 28 L 592 16 L 580 16"/>
+    <path d="M 16 308 L 16 320 L 28 320"/>
+    <path d="M 592 308 L 592 320 L 580 320"/>
+  </g>
+</svg>

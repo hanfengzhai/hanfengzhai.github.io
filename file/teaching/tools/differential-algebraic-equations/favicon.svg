@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Differential Algebraic Equations emblem">
+  <rect x="0" y="0" width="64" height="64" rx="6" fill="#FAF7F0"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="4" fill="none" stroke="#8C1515" stroke-width="3.6"/>
+  <!-- Constraint manifold arc x^2 + y^2 = L^2 -->
+  <path d="M 11 27 A 23 23 0 0 0 53 27" fill="none" stroke="#146E66" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <!-- Pivot support -->
+  <line x1="22" y1="15" x2="42" y2="15" stroke="#1A1917" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="32" cy="15" r="3" fill="#1A1917"/>
+  <!-- Pendulum rod -->
+  <line x1="32" y1="15" x2="46.8" y2="32.6" stroke="#1A1917" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Tangent velocity arrow -->
+  <line x1="46.8" y1="32.6" x2="36.2" y2="41.5" stroke="#23538A" stroke-width="2.4" stroke-linecap="round"/>
+  <polygon points="33.5,43.8 39.2,42.3 36.2,38.4" fill="#23538A"/>
+  <!-- Radial tension multiplier arrow -->
+  <line x1="46.8" y1="32.6" x2="38.8" y2="23.1" stroke="#8C1515" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="36.8,20.7 42.1,23.1 38.4,26.2" fill="#8C1515"/>
+  <!-- Constrained mass bob -->
+  <circle cx="46.8" cy="32.6" r="5.4" fill="#8C1515"/>
+  <circle cx="46.8" cy="32.6" r="2.1" fill="#FAF7F0"/>
+</svg>

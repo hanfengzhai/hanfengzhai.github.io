@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 336" width="608" height="336" role="img" aria-label="Finite Volume Method schematic showing polygonal control volume flux balance and piecewise-constant shock profile">
+  <defs>
+    <pattern id="grid-finite-volume-method" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1A1917" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="fvm-glow-teal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#146E66" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#146E66" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fvm-glow-cardinal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8C1515" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#8C1515" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arr-out-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="#146E66"/>
+    </marker>
+    <marker id="arr-in-cardinal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="#8C1515"/>
+    </marker>
+    <marker id="arr-flux-navy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#23538A"/>
+    </marker>
+  </defs>
+
+  <rect width="608" height="336" fill="#FAF7F0"/>
+  <rect width="608" height="336" fill="url(#grid-finite-volume-method)"/>
+
+  <!-- Left Panel: Unstructured Polygonal Control Volume & Balanced Face Fluxes -->
+  <circle cx="154" cy="168" r="112" fill="url(#fvm-glow-teal)"/>
+
+  <!-- Surrounding neighboring polygons -->
+  <g fill="none" stroke="#1A1917" stroke-opacity="0.22" stroke-width="1.3" stroke-linejoin="round">
+    <polyline points="42,96 98,108 196,96 254,78"/>
+    <polyline points="38,242 94,234 206,246 264,260"/>
+    <line x1="98" y1="108" x2="72" y2="54"/>
+    <line x1="196" y1="96" x2="218" y2="48"/>
+    <line x1="226" y1="168" x2="274" y2="164"/>
+    <line x1="206" y1="246" x2="232" y2="290"/>
+    <line x1="94" y1="234" x2="68" y2="288"/>
+    <line x1="76" y1="172" x2="34" y2="176"/>
+  </g>
+
+  <!-- Neighbor centroids & dashed dual connectors -->
+  <g stroke="#23538A" stroke-opacity="0.34" stroke-width="1.2" stroke-dasharray="4 3">
+    <line x1="150" y1="170" x2="252" y2="124"/>
+    <line x1="150" y1="170" x2="250" y2="212"/>
+    <line x1="150" y1="170" x2="54" y2="140"/>
+  </g>
+  <g fill="#FAF7F0" stroke="#23538A" stroke-width="1.8">
+    <circle cx="252" cy="124" r="4"/>
+    <circle cx="250" cy="212" r="4"/>
+    <circle cx="54" cy="140" r="4"/>
+  </g>
+
+  <!-- Central polygonal control volume -->
+  <polygon points="98,108 196,96 226,168 206,246 94,234 76,172" fill="#146E66" fill-opacity="0.15" stroke="#146E66" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Face midpoints -->
+  <g fill="#FAF7F0" stroke="#146E66" stroke-width="1.6">
+    <circle cx="147" cy="102" r="3.4"/>
+    <circle cx="211" cy="132" r="3.4"/>
+    <circle cx="216" cy="207" r="3.4"/>
+    <circle cx="150" cy="240" r="3.4"/>
+    <circle cx="85" cy="203" r="3.4"/>
+    <circle cx="87" cy="140" r="3.4"/>
+  </g>
+
+  <!-- Inflow face arrows (Cardinal) -->
+  <line x1="50" y1="126" x2="82" y2="138" stroke="#8C1515" stroke-width="2.6" marker-end="url(#arr-in-cardinal)"/>
+  <line x1="48" y1="214" x2="80" y2="205" stroke="#8C1515" stroke-width="2.6" marker-end="url(#arr-in-cardinal)"/>
+
+  <!-- Outflow face arrows (Teal) -->
+  <line x1="147" y1="102" x2="142" y2="62" stroke="#146E66" stroke-width="2.6" marker-end="url(#arr-out-teal)"/>
+  <line x1="211" y1="132" x2="249" y2="117" stroke="#146E66" stroke-width="2.6" marker-end="url(#arr-out-teal)"/>
+  <line x1="216" y1="207" x2="255" y2="217" stroke="#146E66" stroke-width="2.6" marker-end="url(#arr-out-teal)"/>
+  <line x1="150" y1="240" x2="145" y2="280" stroke="#146E66" stroke-width="2.6" marker-end="url(#arr-out-teal)"/>
+
+  <!-- Central cell average centroid -->
+  <circle cx="150" cy="170" r="7.5" fill="#8C1515"/>
+  <circle cx="150" cy="170" r="14" fill="none" stroke="#8C1515" stroke-opacity="0.32" stroke-width="1.5"/>
+
+  <!-- Vertical Swiss Divider -->
+  <line x1="296" y1="32" x2="296" y2="304" stroke="#1A1917" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="3 4"/>
+
+  <!-- Right Panel: Piecewise-Constant Cell Averages & Sharp Shock Front -->
+  <rect x="318" y="54" width="262" height="224" fill="#FFFFFF" fill-opacity="0.76" stroke="#1A1917" stroke-opacity="0.28" stroke-width="1.3"/>
+  <circle cx="468" cy="154" r="76" fill="url(#fvm-glow-cardinal)"/>
+
+  <!-- Faint horizontal reference guides inside plot -->
+  <g stroke="#1A1917" stroke-opacity="0.08" stroke-width="1">
+    <line x1="318" y1="98" x2="580" y2="98"/>
+    <line x1="318" y1="144" x2="580" y2="144"/>
+    <line x1="318" y1="190" x2="580" y2="190"/>
+    <line x1="318" y1="236" x2="580" y2="236"/>
+  </g>
+
+  <!-- 9 Finite Volume Cell Bars (Piecewise-Constant Cell Averages) -->
+  <!-- Base y = 266, cell width = 26, x starts at 332 -->
+  <g stroke-width="1.6">
+    <rect x="332" y="96" width="26" height="170" fill="#23538A" fill-opacity="0.16" stroke="#23538A"/>
+    <rect x="358" y="96" width="26" height="170" fill="#23538A" fill-opacity="0.18" stroke="#23538A"/>
+    <rect x="384" y="98" width="26" height="168" fill="#23538A" fill-opacity="0.20" stroke="#23538A"/>
+    <rect x="410" y="102" width="26" height="164" fill="#146E66" fill-opacity="0.22" stroke="#146E66"/>
+    <rect x="436" y="114" width="26" height="152" fill="#146E66" fill-opacity="0.26" stroke="#146E66"/>
+    <!-- Shock transition cell -->
+    <rect x="462" y="176" width="26" height="90" fill="#9A5A12" fill-opacity="0.22" stroke="#9A5A12"/>
+    <rect x="488" y="226" width="26" height="40" fill="#23538A" fill-opacity="0.14" stroke="#23538A"/>
+    <rect x="514" y="228" width="26" height="38" fill="#23538A" fill-opacity="0.14" stroke="#23538A"/>
+    <rect x="540" y="228" width="26" height="38" fill="#23538A" fill-opacity="0.14" stroke="#23538A"/>
+  </g>
+
+  <!-- Vertical dashed cell interfaces -->
+  <g stroke="#1A1917" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="358" y1="62" x2="358" y2="266"/>
+    <line x1="384" y1="62" x2="384" y2="266"/>
+    <line x1="410" y1="62" x2="410" y2="266"/>
+    <line x1="436" y1="62" x2="436" y2="266"/>
+    <line x1="462" y1="62" x2="462" y2="266"/>
+    <line x1="488" y1="62" x2="488" y2="266"/>
+    <line x1="514" y1="62" x2="514" y2="266"/>
+    <line x1="540" y1="62" x2="540" y2="266"/>
+  </g>
+
+  <!-- Sharp traveling shock wave curve (Cardinal) -->
+  <path d="M 326 96 L 434 96 C 454 96 468 102 474 162 C 479 218 486 228 504 228 L 572 228" fill="none" stroke="#8C1515" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Cell average dots -->
+  <g fill="#FAF7F0" stroke="#1A1917" stroke-width="1.8">
+    <circle cx="345" cy="96" r="3.4"/>
+    <circle cx="371" cy="96" r="3.4"/>
+    <circle cx="397" cy="98" r="3.4"/>
+    <circle cx="423" cy="102" r="3.4"/>
+    <circle cx="449" cy="114" r="3.4"/>
+    <circle cx="475" cy="176" r="4.2" fill="#8C1515" stroke="#8C1515"/>
+    <circle cx="501" cy="226" r="3.4"/>
+    <circle cx="527" cy="228" r="3.4"/>
+    <circle cx="553" cy="228" r="3.4"/>
+  </g>
+
+  <!-- Shock propagation direction arrow -->
+  <line x1="486" y1="126" x2="534" y2="126" stroke="#23538A" stroke-width="2.4" marker-end="url(#arr-flux-navy)"/>
+  <!-- Baseline -->
+  <line x1="324" y1="266" x2="574" y2="266" stroke="#1A1917" stroke-opacity="0.55" stroke-width="1.6"/>
+
+  <!-- Corner registration ticks -->
+  <g stroke="#1A1917" stroke-opacity="0.28" stroke-width="1.2" fill="none">
+    <path d="M 16 28 L 16 16 L 28 16"/>
+    <path d="M 592 28 L 592 16 L 580 16"/>
+    <path d="M 16 308 L 16 320 L 28 320"/>
+    <path d="M 592 308 L 592 320 L 580 320"/>
+  </g>
+</svg>

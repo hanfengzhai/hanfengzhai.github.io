@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="2" y="2" width="60" height="60" rx="4" fill="#FAF7F0" stroke="#8C1515" stroke-width="3.6"/>
+  <!-- Control volume polygon -->
+  <polygon points="22,16 43,16 50,33 41,49 21,49 14,32" fill="#146E66" fill-opacity="0.16" stroke="#146E66" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Outward & inward face flux arrows -->
+  <g stroke="#1A1917" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Left inflow arrow -->
+    <line x1="6" y1="32" x2="21" y2="32"/>
+    <polyline points="16,27.5 21.5,32 16,36.5"/>
+    <!-- Right outflow arrow -->
+    <line x1="44" y1="32" x2="58" y2="32"/>
+    <polyline points="53,27.5 58.5,32 53,36.5"/>
+    <!-- Top outward flux arrow -->
+    <line x1="32.5" y1="16" x2="32.5" y2="7"/>
+    <polyline points="28.5,11 32.5,6.5 36.5,11"/>
+    <!-- Bottom outward flux arrow -->
+    <line x1="31.5" y1="49" x2="31.5" y2="57.5"/>
+    <polyline points="27.5,53.5 31.5,58 35.5,53.5"/>
+  </g>
+  <!-- Cell centroid average marker -->
+  <circle cx="32" cy="32.5" r="5.5" fill="#8C1515"/>
+</svg>

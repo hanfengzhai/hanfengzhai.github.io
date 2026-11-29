@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect x="2" y="2" width="60" height="60" rx="6" fill="#FAF7F0" stroke="#8C1515" stroke-width="3.6"/>
+  <!-- Top input function a(x) -->
+  <path d="M 11 19 L 17 12 L 23 21 L 29 13 L 35 20 L 41 12 L 47 19 L 53 15" stroke="#23538A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Middle spectral filter bars -->
+  <line x1="12" y1="36" x2="52" y2="36" stroke="#1A1917" stroke-opacity="0.35" stroke-width="1.6"/>
+  <rect x="15" y="26" width="5" height="10" rx="1" fill="#8C1515"/>
+  <rect x="23" y="23" width="5" height="13" rx="1" fill="#8C1515"/>
+  <rect x="31" y="27" width="5" height="9" rx="1" fill="#8C1515"/>
+  <rect x="39" y="30" width="5" height="6" rx="1" fill="#1A1917" fill-opacity="0.45"/>
+  <rect x="47" y="33" width="4" height="3" rx="0.8" fill="#1A1917" fill-opacity="0.25"/>
+  <!-- Bottom smooth output u(x) -->
+  <path d="M 11 50 C 21 39 43 39 53 50" stroke="#146E66" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

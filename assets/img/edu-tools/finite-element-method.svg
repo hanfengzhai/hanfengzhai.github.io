@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 336" width="608" height="336" role="img" aria-label="Finite Element Method schematic showing 1D hat basis functions and 2D triangular mesh">
+  <defs>
+    <pattern id="grid-finite-element-method" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1A1917" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="fem-glow-left" cx="50%" cy="55%" r="52%">
+      <stop offset="0%" stop-color="#146E66" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#146E66" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fem-glow-right" cx="25%" cy="75%" r="60%">
+      <stop offset="0%" stop-color="#8C1515" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#8C1515" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="608" height="336" fill="#FAF7F0"/>
+  <rect width="608" height="336" fill="url(#grid-finite-element-method)"/>
+
+  <!-- Left Panel: 1D Overlapping Hat Basis & Piecewise-Linear Sum -->
+  <ellipse cx="154" cy="186" rx="126" ry="110" fill="url(#fem-glow-left)"/>
+
+  <!-- Faint vertical nodal projection guides -->
+  <g stroke="#1A1917" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="46" y1="146" x2="46" y2="262"/>
+    <line x1="100" y1="88" x2="100" y2="262"/>
+    <line x1="154" y1="74" x2="154" y2="262"/>
+    <line x1="208" y1="120" x2="208" y2="262"/>
+    <line x1="262" y1="142" x2="262" y2="262"/>
+  </g>
+
+  <!-- Smooth underlying target curve -->
+  <path d="M 46 146 C 74 106, 94 84, 128 74 C 160 65, 188 106, 224 128 C 242 139, 252 142, 262 142" fill="none" stroke="#1A1917" stroke-opacity="0.32" stroke-width="1.8" stroke-dasharray="5 4"/>
+
+  <!-- Piecewise-linear FEM sum u_h(x) -->
+  <polyline points="46,146 100,88 154,74 208,120 262,142" fill="none" stroke="#1A1917" stroke-width="2.6" stroke-linejoin="round"/>
+  <g fill="#FAF7F0" stroke="#1A1917" stroke-width="2.2">
+    <circle cx="46" cy="146" r="4.5"/>
+    <circle cx="100" cy="88" r="4.8" stroke="#146E66"/>
+    <circle cx="154" cy="74" r="5.2" fill="#8C1515" stroke="#8C1515"/>
+    <circle cx="208" cy="120" r="4.8" stroke="#23538A"/>
+    <circle cx="262" cy="142" r="4.5"/>
+  </g>
+
+  <!-- Overlapping 1D hat functions along baseline y = 262 -->
+  <line x1="34" y1="262" x2="274" y2="262" stroke="#1A1917" stroke-opacity="0.45" stroke-width="1.5"/>
+  <line x1="34" y1="194" x2="274" y2="194" stroke="#1A1917" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <!-- Boundary half-hats -->
+  <polygon points="46,194 100,262 46,262" fill="#9A5A12" fill-opacity="0.13" stroke="#9A5A12" stroke-width="1.7" stroke-linejoin="round"/>
+  <polygon points="208,262 262,194 262,262" fill="#9A5A12" fill-opacity="0.13" stroke="#9A5A12" stroke-width="1.7" stroke-linejoin="round"/>
+
+  <!-- Interior overlapping hats -->
+  <polygon points="46,262 100,194 154,262" fill="#146E66" fill-opacity="0.17" stroke="#146E66" stroke-width="2.1" stroke-linejoin="round"/>
+  <polygon points="154,262 208,194 262,262" fill="#23538A" fill-opacity="0.17" stroke="#23538A" stroke-width="2.1" stroke-linejoin="round"/>
+  <polygon points="100,262 154,194 208,262" fill="#8C1515" fill-opacity="0.22" stroke="#8C1515" stroke-width="2.4" stroke-linejoin="round"/>
+
+  <!-- Nodal dots along 1D mesh axis -->
+  <g stroke-width="2">
+    <circle cx="46" cy="262" r="4" fill="#FAF7F0" stroke="#9A5A12"/>
+    <circle cx="100" cy="262" r="4.4" fill="#FAF7F0" stroke="#146E66"/>
+    <circle cx="154" cy="262" r="5" fill="#8C1515" stroke="#8C1515"/>
+    <circle cx="208" cy="262" r="4.4" fill="#FAF7F0" stroke="#23538A"/>
+    <circle cx="262" cy="262" r="4" fill="#FAF7F0" stroke="#9A5A12"/>
+  </g>
+
+  <!-- Vertical Swiss Divider -->
+  <line x1="294" y1="32" x2="294" y2="304" stroke="#1A1917" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="3 4"/>
+
+  <!-- Right Panel: 2D Curved Plate-with-Hole Unstructured Triangular Mesh -->
+  <circle cx="380" cy="218" r="126" fill="url(#fem-glow-right)"/>
+
+  <!-- Inner ring triangles (highest stress near top of circular hole) -->
+  <g stroke="#1A1917" stroke-opacity="0.58" stroke-width="1.35" stroke-linejoin="round">
+    <!-- Sector 0: 0 to 22.5 deg (lower right of hole: cool navy/teal) -->
+    <polygon points="398,264 476,264 464,210" fill="#23538A" fill-opacity="0.26"/>
+    <polygon points="398,264 464,210 393,238" fill="#146E66" fill-opacity="0.26"/>
+    <!-- Sector 1: 22.5 to 45 deg (teal to ochre) -->
+    <polygon points="393,238 464,210 434,160" fill="#146E66" fill-opacity="0.24"/>
+    <polygon points="393,238 434,160 378,216" fill="#9A5A12" fill-opacity="0.24"/>
+    <!-- Sector 2: 45 to 67.5 deg (ochre to cardinal) -->
+    <polygon points="378,216 434,160 388,130" fill="#9A5A12" fill-opacity="0.30"/>
+    <polygon points="378,216 388,130 356,201" fill="#8C1515" fill-opacity="0.38"/>
+    <!-- Sector 3: 67.5 to 90 deg (peak stress concentration: cardinal) -->
+    <polygon points="356,201 388,130 330,124" fill="#8C1515" fill-opacity="0.46"/>
+    <polygon points="356,201 330,124 330,196" fill="#8C1515" fill-opacity="0.62"/>
+
+    <!-- Outer ring triangles -->
+    <polygon points="476,264 568,264 568,166" fill="#23538A" fill-opacity="0.16"/>
+    <polygon points="476,264 568,166 464,210" fill="#23538A" fill-opacity="0.20"/>
+    <polygon points="464,210 568,166 568,64" fill="#23538A" fill-opacity="0.14"/>
+    <polygon points="464,210 568,64 434,160" fill="#146E66" fill-opacity="0.18"/>
+    <polygon points="434,160 568,64 448,64" fill="#146E66" fill-opacity="0.16"/>
+    <polygon points="434,160 448,64 388,130" fill="#9A5A12" fill-opacity="0.20"/>
+    <polygon points="388,130 448,64 330,64" fill="#9A5A12" fill-opacity="0.22"/>
+    <polygon points="388,130 330,64 330,124" fill="#8C1515" fill-opacity="0.28"/>
+  </g>
+
+  <!-- Exact circular cutout arc highlight -->
+  <path d="M 330 196 A 68 68 0 0 1 398 264" fill="none" stroke="#8C1515" stroke-width="2.6"/>
+  <path d="M 330 196 L 330 64 L 568 64 L 568 264 L 398 264" fill="none" stroke="#1A1917" stroke-width="1.8"/>
+
+  <!-- Mesh vertex nodes -->
+  <g fill="#FAF7F0" stroke="#1A1917" stroke-width="1.6">
+    <circle cx="398" cy="264" r="3.4"/>
+    <circle cx="393" cy="238" r="3.4"/>
+    <circle cx="378" cy="216" r="3.6"/>
+    <circle cx="356" cy="201" r="3.8"/>
+    <circle cx="476" cy="264" r="3.4"/>
+    <circle cx="464" cy="210" r="3.4"/>
+    <circle cx="434" cy="160" r="3.6"/>
+    <circle cx="388" cy="130" r="3.6"/>
+    <circle cx="330" cy="124" r="3.4"/>
+    <circle cx="568" cy="264" r="3.2"/>
+    <circle cx="568" cy="166" r="3.2"/>
+    <circle cx="568" cy="64" r="3.2"/>
+    <circle cx="448" cy="64" r="3.2"/>
+    <circle cx="330" cy="64" r="3.2"/>
+  </g>
+  <!-- Highlighted peak-stress node at top of circular hole -->
+  <circle cx="330" cy="196" r="5.5" fill="#8C1515"/>
+  <circle cx="330" cy="196" r="10.5" fill="none" stroke="#8C1515" stroke-opacity="0.42" stroke-width="1.6"/>
+
+  <!-- Corner registration ticks -->
+  <g stroke="#1A1917" stroke-opacity="0.28" stroke-width="1.2" fill="none">
+    <path d="M 16 28 L 16 16 L 28 16"/>
+    <path d="M 592 28 L 592 16 L 580 16"/>
+    <path d="M 16 308 L 16 320 L 28 320"/>
+    <path d="M 592 308 L 592 320 L 580 320"/>
+  </g>
+</svg>
