@@ -2220,8 +2220,8 @@
         oy = box.y + padT + (availH + sc) * 0.5;
       } else {
         const padX = 34;
-        const padT = 46;
-        const padB = 42;
+        const padT = 56;
+        const padB = 58;
         const availW = Math.max(80, box.w - padX * 2);
         const availH = Math.max(60, box.h - padT - padB);
         // Domain aspect ratio is 2:1
@@ -2319,16 +2319,18 @@
           maxW: legMaxW
         });
       } else {
-        drawMathRun(ctx, 'Γ_g: Dirichlet (1,2,5,6)', box.x + 12, box.y + box.h - 16, {
+        const narrowBottom = box.w < 380;
+        drawMathRun(ctx, narrowBottom ? 'Γ_g: (1,2,5,6)' : 'Γ_g: Dirichlet (1,2,5,6)', box.x + 12, box.y + box.h - 14, {
           px: 15,
           color: pal.cardinal,
-          maxW: box.w - 24
+          maxW: narrowBottom ? Math.floor(box.w * 0.52) : (box.w - 24)
         });
-        if (box.w >= 330) {
-          drawMathRun(ctx, 'Γ_h: ∂_n T = 0', box.x + box.w - 12, box.y + box.h - 16, {
+        if (box.w >= 260) {
+          drawMathRun(ctx, 'Γ_h: ∂_n T = 0', box.x + box.w - 12, box.y + box.h - 14, {
             px: 15,
             align: 'right',
-            color: pal.teal
+            color: pal.teal,
+            maxW: narrowBottom ? Math.floor(box.w * 0.44) : undefined
           });
         }
       }

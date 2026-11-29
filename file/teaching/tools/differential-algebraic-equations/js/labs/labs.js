@@ -407,9 +407,10 @@
       K.clearCanvas(ctx, w, h, pal);
 
       const compact = w < 440;
-      const scale = compact ? Math.min(w * 0.30, h * 0.40) : Math.min(w * 0.34, h * 0.42);
+      const topMargin = compact ? 54 : 38;
+      const scale = Math.min(w * (compact ? 0.27 : 0.32), (h - topMargin - 28) * 0.46);
       const cx = w * 0.5;
-      const cy = Math.max(54, h * 0.32);
+      const cy = topMargin + scale + 4;
 
       const toX = function (x) { return cx + x * scale; };
       const toY = function (y) { return cy - y * scale; };
@@ -2725,8 +2726,8 @@
         ctx,
         { x: leftW + 8, y: 8, w: Math.max(150, w - leftW - 14), h: h - 16 },
         [
-          { label: compact ? 'Raw (α=β=0)' : 'Unstabilized (α=β=0)', xs: raw.ts, values: raw.errs, color: pal.amber, dash: [5, 4] },
-          { label: 'Baumgarte', xs: stab.ts, values: stab.errs, color: pal.teal }
+          { label: compact ? 'Raw' : 'Unstabilized (α=β=0)', xs: raw.ts, values: raw.errs, color: pal.amber, dash: [5, 4] },
+          { label: compact ? 'Stab' : 'Baumgarte', xs: stab.ts, values: stab.errs, color: pal.teal }
         ],
         pal,
         {
@@ -3535,10 +3536,10 @@
       /* Right Panel: Semi-log manifold residual */
       const series = [
         { label: compact ? 'RK4' : 'Explicit RK4', xs: rk4.ts, values: rk4.gRes, color: pal.cardinal },
-        { label: compact ? 'Radau IIA' : 'Radau IIA (stiff-acc)', xs: rad.ts, values: rad.gRes, color: pal.teal }
+        { label: compact ? 'Radau' : 'Radau IIA (stiff-acc)', xs: rad.ts, values: rad.gRes, color: pal.teal }
       ];
       if (showMidpoint) {
-        series.splice(1, 0, { label: compact ? 'Midpoint' : 'Implicit Midpoint', xs: mid.ts, values: mid.gRes, color: pal.amber, dash: [5, 3] });
+        series.splice(1, 0, { label: compact ? 'Midpt' : 'Implicit Midpoint', xs: mid.ts, values: mid.gRes, color: pal.amber, dash: [5, 3] });
       }
 
       K.drawLogPlot(
