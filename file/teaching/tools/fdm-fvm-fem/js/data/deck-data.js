@@ -12,7 +12,7 @@
       kicker: 'Educational Tools · PDE Discretization',
       tag: 'Computational Methods Studio',
       title: 'FDM vs. FVM vs. FEM',
-      subtitle: 'Three simple ways to turn a continuous physical law into numbers on a grid.',
+      subtitle: 'Solving one continuous PDE three simple ways: grid points, cell boxes, or weighted shapes.',
       author: 'Hanfeng Zhai',
       department: 'Department of Mechanical Engineering, Stanford University',
       heroAriaLabel: 'Live comparison canvas overlaying FDM nodes, FVM control volumes, and FEM hat segments',
@@ -52,24 +52,24 @@
 
     parts: {
       intro: {
-        label: 'Overview',
-        shortLabel: 'Overview',
-        legendLabel: 'Overview'
+        label: 'The Problem',
+        shortLabel: 'The Problem',
+        legendLabel: 'The Problem'
       },
       'part-1': {
-        label: 'Part I · Methods',
-        shortLabel: 'Part I · Methods',
-        legendLabel: 'Part I: Methods'
+        label: 'Part I · Three Discretization Tools',
+        shortLabel: 'Part I · Tools',
+        legendLabel: 'Part I: Tools'
       },
       'part-2': {
-        label: 'Part II · Properties',
-        shortLabel: 'Part II · Properties',
-        legendLabel: 'Part II: Properties'
+        label: 'Part II · Testing Hard Cases',
+        shortLabel: 'Part II · Tests',
+        legendLabel: 'Part II: Tests'
       },
       synthesis: {
-        label: 'Comparison',
-        shortLabel: 'Comparison',
-        legendLabel: 'Comparison'
+        label: 'Solve & Compare',
+        shortLabel: 'Compare',
+        legendLabel: 'Compare'
       }
     },
 
@@ -82,28 +82,28 @@
         labId: 'hero-three-views',
         title: 'FDM vs. FVM vs. FEM',
         plainTitle: 'FDM vs. FVM vs. FEM',
-        subtitle: 'Three simple ways to turn a continuous physical law into numbers on a grid.',
+        subtitle: 'Solving one continuous PDE three simple ways: grid points, cell boxes, or weighted shapes.',
         overviewHint: 'Title & Three Discrete Views',
         symbols: []
       },
 
-      /* 02 · Overview: Three Continuous Forms */
+      /* 02 · The Problem: The PDE We Want to Solve */
       {
         id: 'model-bvp',
         partId: 'intro',
         layout: 'split',
         labId: 'model-bvp-lab',
-        title: 'Three forms of a conservation law',
-        plainTitle: 'Three continuous forms',
-        overviewHint: 'Strong, Integral & Weak Forms',
+        title: 'The PDE we want to solve',
+        plainTitle: 'The PDE we want to solve',
+        overviewHint: 'Target BVP: Strong, Integral & Weak',
         contentHtml: R`
           <div class="eq-card">
-            <span class="eq-label">1D Conservation Law</span>
+            <span class="eq-label">Target 1D Conservation PDE</span>
             <div class="eq-math">$$\begin{aligned} \frac{dq}{dx} &= f(x), \qquad q(x) = a u - k\frac{du}{dx} \\[4pt] u(0) &= 0, \quad u(1) = 1, \quad \mathrm{Pe} = \frac{a L}{k} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Three views:</strong> point (FDM), box (FVM), or weighted average (FEM).</li>
-            <li><strong>Flow vs. diffusion:</strong> large $\mathrm{Pe}$ sharpens the right-wall bend.</li>
+            <li><strong>The task:</strong> solve $u(x)$ cleanly as large $\mathrm{Pe}$ sharpens the right-wall bend.</li>
+            <li><strong>Three routes:</strong> point (FDM), box (FVM), or weighted average (FEM).</li>
           </ul>
           <details class="math-drawer">
             <summary>Strong, Integral &amp; Weak Statements</summary>

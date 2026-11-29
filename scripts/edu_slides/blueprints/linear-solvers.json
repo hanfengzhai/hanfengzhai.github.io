@@ -27,7 +27,7 @@
     "slug": "linear-solvers",
     "brandCode": "LIN-SOLV",
     "title": "Linear Solvers",
-    "subtitle": "Direct factorizations, sparse fill-in, Krylov subspaces, and PETSc preconditioning for Ax = b.",
+    "subtitle": "Solving Ax = b at scale: how conditioning, sparsity, Krylov steps, and PETSc preconditioners make giant systems fast.",
     "author": "Hanfeng Zhai",
     "affiliation": "Department of Mechanical Engineering, Stanford University",
     "term": "Computational Methods Studio",
@@ -57,33 +57,33 @@
   },
   "parts": {
     "intro": {
-      "label": "Overview",
-      "shortLabel": "Intro",
+      "label": "The Problem",
+      "shortLabel": "Problem",
       "accent": "cardinal"
     },
     "part-1": {
-      "label": "Part I · Direct & Conditioning",
+      "label": "Part I · Conditioning & Direct Tools",
       "shortLabel": "Part I · Direct",
       "accent": "cardinal"
     },
     "part-2": {
-      "label": "Part II · Sparse & Fill-In",
+      "label": "Part II · Exploiting Sparsity",
       "shortLabel": "Part II · Sparse",
       "accent": "teal"
     },
     "part-3": {
-      "label": "Part III · Iterative & Krylov",
+      "label": "Part III · Iterative & Krylov Tools",
       "shortLabel": "Part III · Krylov",
       "accent": "amber"
     },
     "part-4": {
-      "label": "Part IV · Preconditioning",
+      "label": "Part IV · Preconditioning the Spectrum",
       "shortLabel": "Part IV · Precond",
       "accent": "blue"
     },
     "synthesis": {
-      "label": "Synthesis & PETSc",
-      "shortLabel": "Synthesis",
+      "label": "Solving in PETSc",
+      "shortLabel": "PETSc",
       "accent": "blue"
     }
   },
@@ -93,10 +93,10 @@
       "partId": "intro",
       "layout": "hero",
       "labId": "hero-sparse-krylov",
-      "focus": "Linear systems Ax = b: direct, sparse, Krylov, and preconditioning roadmap",
+      "focus": "Solving Ax = b at scale: conditioning, direct, sparse, Krylov, and preconditioning",
       "title": "Linear Solvers",
       "plainTitle": "Linear Solvers",
-      "subtitle": "Direct factorizations, sparse fill-in, Krylov subspaces, and PETSc preconditioning for Ax = b.",
+      "subtitle": "Solving Ax = b at scale: how conditioning, sparsity, Krylov steps, and PETSc preconditioners make giant systems fast.",
       "overviewHint": "Title & Live Krylov Canvas",
       "symbols": []
     },
@@ -105,30 +105,30 @@
       "partId": "intro",
       "layout": "bento",
       "labId": "complexity-scaling",
-      "focus": "Asymptotic FLOPs and memory scaling across linear solver families",
-      "title": "Solver landscape",
-      "plainTitle": "Solver landscape",
-      "lead": "Match solver to size n, sparsity, symmetry, and spectrum.",
-      "overviewHint": "Direct & Iterative Scaling",
+      "focus": "The Ax = b scaling problem and how size, sparsity, and conditioning choose the solver",
+      "title": "The problem: solving Ax = b at scale",
+      "plainTitle": "The problem: solving Ax = b",
+      "lead": "To solve Ax = b as n grows, sparsity, symmetry, and conditioning dictate which tools work.",
+      "overviewHint": "Solving Ax = b: Scaling Bottlenecks",
       "cards": [
         {
-          "kicker": "01 · Dense Direct",
-          "title": "LU, Cholesky, QR",
+          "kicker": "01 · Small & Dense",
+          "title": "Direct: LU, Cholesky, QR",
           "body": "$\\mathcal{O}(n^3)$ flops; exact to machine roundoff."
         },
         {
-          "kicker": "02 · Sparse Direct",
-          "title": "Fill-In & Ordering",
+          "kicker": "02 · Large & Sparse",
+          "title": "Exploit nnz & Reorder",
           "body": "2D $\\mathcal{O}(n^{3/2})$, 3D $\\mathcal{O}(n^2)$ via separators."
         },
         {
-          "kicker": "03 · Krylov",
-          "title": "CG, MINRES, GMRES",
+          "kicker": "03 · Too Big to Factor",
+          "title": "Krylov: CG, MINRES, GMRES",
           "body": "$\\mathcal{O}(\\mathrm{nnz})$ matvecs; speed follows spectrum."
         },
         {
-          "kicker": "04 · Preconditioning",
-          "title": "ILU, GAMG, ASM",
+          "kicker": "04 · Ill-Conditioned",
+          "title": "Precondition: ILU, GAMG, ASM",
           "body": "Cluster spectrum near $1$; optimal $\\mathcal{O}(n)$."
         }
       ],
@@ -142,6 +142,53 @@
           "sym": "$\\kappa_2(A)$",
           "short": "Condition number",
           "desc": "Spectral ratio $\\sigma_1 / \\sigma_n$ governing error sensitivity and Krylov convergence."
+        }
+      ]
+    },
+    {
+      "id": "conditioning-svd",
+      "partId": "part-1",
+      "layout": "split",
+      "labId": "conditioning-svd-lab",
+      "focus": "SVD and matrix conditioning κ₂(A) before solving Ax = b",
+      "title": "How sensitive is Ax = b? SVD & conditioning",
+      "plainTitle": "SVD & conditioning",
+      "overviewHint": "Singular Values, κ₂ & Tikhonov",
+      "cliBadges": [
+        "-ksp_compute_singularvalues"
+      ],
+      "equations": [
+        {
+          "label": "Condition Bound",
+          "accent": false,
+          "tex": "$$\\begin{aligned} A &= U\\Sigma V^\\top, \\qquad \\kappa_2(A) = \\frac{\\sigma_1}{\\sigma_n} \\\\[4pt] \\frac{\\|\\delta x\\|}{\\|x\\|} &\\le \\kappa_2(A)\\frac{\\|\\delta b\\|}{\\|b\\|} \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Digits lost",
+          "text": "$\\kappa_2(A) \\approx 10^k$ loses roughly $k$ digits."
+        },
+        {
+          "lead": "Tikhonov",
+          "text": "parameter $\\lambda$ damps noisy small singular values."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "Tikhonov Spectral Filter",
+        "note": "Minimizes $\\|Ax - b\\|_2^2 + \\lambda^2\\|x\\|_2^2$ by attenuating modes with $\\sigma_i \\ll \\lambda$.",
+        "tex": "$$x_\\lambda = \\sum_{i=1}^{n}\\frac{\\sigma_i}{\\sigma_i^2 + \\lambda^2}(u_i^\\top b)\\,v_i$$"
+      },
+      "symbols": [
+        {
+          "sym": "$U, \\Sigma, V$",
+          "short": "SVD factors",
+          "desc": "Orthogonal singular vector bases $U, V$ and diagonal singular values $\\sigma_1 \\ge \\dots \\ge \\sigma_n \\ge 0$."
+        },
+        {
+          "sym": "$\\lambda$",
+          "short": "Tikhonov parameter",
+          "desc": "Regularization weight filtering singular modes via $\\sigma_i^2 / (\\sigma_i^2 + \\lambda^2)$."
         }
       ]
     },
@@ -291,53 +338,6 @@
           "sym": "$H, G$",
           "short": "Householder & Givens",
           "desc": "Orthogonal reflector $H = I - 2vv^\\top/(v^\\top v)$ and plane rotation $G(i,j,\\theta)$."
-        }
-      ]
-    },
-    {
-      "id": "conditioning-svd",
-      "partId": "part-1",
-      "layout": "split",
-      "labId": "conditioning-svd-lab",
-      "focus": "SVD and matrix conditioning κ₂(A)",
-      "title": "SVD & conditioning",
-      "plainTitle": "SVD & conditioning",
-      "overviewHint": "Singular Values, κ₂ & Tikhonov",
-      "cliBadges": [
-        "-ksp_compute_singularvalues"
-      ],
-      "equations": [
-        {
-          "label": "Condition Bound",
-          "accent": false,
-          "tex": "$$\\begin{aligned} A &= U\\Sigma V^\\top, \\qquad \\kappa_2(A) = \\frac{\\sigma_1}{\\sigma_n} \\\\[4pt] \\frac{\\|\\delta x\\|}{\\|x\\|} &\\le \\kappa_2(A)\\frac{\\|\\delta b\\|}{\\|b\\|} \\end{aligned}$$"
-        }
-      ],
-      "cues": [
-        {
-          "lead": "Digits lost",
-          "text": "$\\kappa_2(A) \\approx 10^k$ loses roughly $k$ digits."
-        },
-        {
-          "lead": "Tikhonov",
-          "text": "parameter $\\lambda$ damps noisy small singular values."
-        }
-      ],
-      "mathDrawer": {
-        "summary": "Tikhonov Spectral Filter",
-        "note": "Minimizes $\\|Ax - b\\|_2^2 + \\lambda^2\\|x\\|_2^2$ by attenuating modes with $\\sigma_i \\ll \\lambda$.",
-        "tex": "$$x_\\lambda = \\sum_{i=1}^{n}\\frac{\\sigma_i}{\\sigma_i^2 + \\lambda^2}(u_i^\\top b)\\,v_i$$"
-      },
-      "symbols": [
-        {
-          "sym": "$U, \\Sigma, V$",
-          "short": "SVD factors",
-          "desc": "Orthogonal singular vector bases $U, V$ and diagonal singular values $\\sigma_1 \\ge \\dots \\ge \\sigma_n \\ge 0$."
-        },
-        {
-          "sym": "$\\lambda$",
-          "short": "Tikhonov parameter",
-          "desc": "Regularization weight filtering singular modes via $\\sigma_i^2 / (\\sigma_i^2 + \\lambda^2)$."
         }
       ]
     },

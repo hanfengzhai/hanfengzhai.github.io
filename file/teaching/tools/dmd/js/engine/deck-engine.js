@@ -371,7 +371,7 @@
               '<p class="signoff-sub">Inspect every spectral lab interactively, open the full notation glossary with <kbd>S</kbd>, or switch to archival paper theme with <kbd>T</kbd> for clean printing.</p>' +
               '<div class="signoff-actions">' +
                 '<button type="button" class="btn-primary" data-jump="hero">↺ Back to Start</button>' +
-                '<button type="button" class="btn-ghost" data-action="open-overview">Browse All 18 Slides</button>' +
+                '<button type="button" class="btn-ghost" data-action="open-overview">Browse All ' + total + ' Slides</button>' +
               '</div>' +
             '</div>' +
           '</div>' +

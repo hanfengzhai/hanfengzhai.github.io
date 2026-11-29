@@ -403,6 +403,13 @@
    * LAB 2: 'model-landscape' (Slide 02 Interactive 5-Tier CP Model Hierarchy)
    * ========================================================================= */
   U.registerLab('model-landscape', function (mountEl, api) {
+    function resolveTierLabel(tier) {
+      const slides = (window.CPDECK && window.CPDECK.DECK_DATA && window.CPDECK.DECK_DATA.slides) || [];
+      const idx = slides.findIndex(function (s) { return s.id === tier.targetId; });
+      const num = idx >= 0 ? (idx + 1 < 10 ? '0' + (idx + 1) : String(idx + 1)) : '--';
+      return 'Slide ' + num + ': ' + tier.topicLabel;
+    }
+
     const TIERS = [
       {
         id: 'phenom',
@@ -411,7 +418,7 @@
         shortTitle: 'Phenom.',
         sub: 'PAN / Voce',
         targetId: 'phenom-hardening',
-        targetLabel: 'Slide 08: Hardening',
+        topicLabel: 'Hardening',
         scaleText: '10 μm to 10 mm',
         scaleLog: [1.0, 4.0],
         stateVars: 'g_α (12-24)',
@@ -426,7 +433,7 @@
         shortTitle: 'Disloc.-Density',
         sub: 'Taylor / KM',
         targetId: 'taylor-passing',
-        targetLabel: 'Slide 09: Dislocations',
+        topicLabel: 'Dislocations',
         scaleText: '0.5 μm to 1 mm',
         scaleLog: [-0.3, 3.0],
         stateVars: 'ρ_α, T, ε̇',
@@ -441,7 +448,7 @@
         shortTitle: 'Non-Schmid',
         sub: 'BCC / TWIP',
         targetId: 'bcc-non-schmid',
-        targetLabel: 'Slide 11: Non-Schmid',
+        topicLabel: 'Non-Schmid',
         scaleText: '5 nm to 0.5 mm',
         scaleLog: [-2.3, 2.7],
         stateVars: 'a_i, f_tw, τ_P',
@@ -456,7 +463,7 @@
         shortTitle: 'Strain-Grad.',
         sub: 'Nye GND / MSG',
         targetId: 'gradient-gnd',
-        targetLabel: 'Slide 14: Gradient',
+        topicLabel: 'Gradient',
         scaleText: '0.1 μm to 50 μm',
         scaleLog: [-1.0, 1.7],
         stateVars: 'α = curl F^p, ρ_G',
@@ -471,7 +478,7 @@
         shortTitle: 'Homogeniz.',
         sub: 'VPSC / FFT',
         targetId: 'homogenization',
-        targetLabel: 'Slide 16: Polycrystals',
+        topicLabel: 'Polycrystals',
         scaleText: '1 μm to 100 mm',
         scaleLog: [0.0, 5.0],
         stateVars: 'Q_g, σ_g, ε_g',
@@ -488,7 +495,7 @@
         { id: 'scale', label: 'Scale', value: TIERS[0].scaleText },
         { id: 'state', label: 'State', value: TIERS[0].stateVars },
         { id: 'cost', label: 'Cost', value: TIERS[0].dofCost },
-        { id: 'target', label: 'Target', value: TIERS[0].targetLabel }
+        { id: 'target', label: 'Target', value: resolveTierLabel(TIERS[0]) }
       ]
     });
 
@@ -524,12 +531,13 @@
 
     function updateReadouts(idx) {
       const t = TIERS[idx];
+      const lbl = resolveTierLabel(t);
       dom.readouts.scale.val.textContent = t.scaleText;
       dom.readouts.state.val.innerHTML = U.formatMathHtml(t.stateVars);
       dom.readouts.cost.val.textContent = t.dofCost;
-      dom.readouts.target.val.textContent = t.targetLabel;
+      dom.readouts.target.val.textContent = lbl;
       if (jumpPillBtn) {
-        jumpPillBtn.textContent = t.targetLabel + ' ->';
+        jumpPillBtn.textContent = lbl + ' ->';
       }
     }
 
@@ -718,7 +726,7 @@
       ctx.strokeRect(barX, detailY, barW, detailH);
 
       ctx.font = U.FONT_SANS_BOLD;
-      const jumpTxt = sel.targetLabel + ' ->';
+      const jumpTxt = resolveTierLabel(sel) + ' ->';
       const measuredBtnW = ctx.measureText(jumpTxt).width + 26;
       const btnW = Math.min(250, Math.max(168, measuredBtnW));
       const btnH = Math.min(38, detailH - 12);

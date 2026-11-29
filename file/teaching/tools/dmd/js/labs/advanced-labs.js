@@ -3377,6 +3377,13 @@
    * ========================================================================== */
 
   DMD.registerLab('dmd-workflow-lab', function (mountEl, api) {
+    function resolveSlideLabel(targetId) {
+      const slides = (window.DMD && window.DMD.DECK_DATA && window.DMD.DECK_DATA.slides) || [];
+      const idx = slides.findIndex(function (s) { return s.id === targetId; });
+      const num = idx >= 0 ? (idx + 1 < 10 ? '0' + (idx + 1) : String(idx + 1)) : '--';
+      return 'Slide ' + num;
+    }
+
     const dom = UI.createLabDom(mountEl, {
       hasToolbar: true,
       touchAction: 'pan-y',
@@ -3384,7 +3391,7 @@
       readouts: [
         { id: 'step', label: 'Active Step', value: '01 / 07' },
         { id: 'variant', label: 'Recommended', value: 'Exact DMD' },
-        { id: 'target', label: 'Reference', value: 'Slide 06' }
+        { id: 'target', label: 'Reference', value: resolveSlideLabel('exact-dmd') }
       ]
     });
 
@@ -3528,12 +3535,13 @@
     function updateReadouts() {
       const rec = getRecommendation();
       const step = STEPS[state.activeStep];
+      const slideLbl = resolveSlideLabel(rec.primary.targetId);
       dom.readouts.step.val.textContent = step.code + ' · ' + step.short;
       dom.readouts.variant.val.textContent = rec.secondary.length > 0
         ? rec.primary.name + ' + ' + rec.secondary.join(' + ')
         : rec.primary.name;
-      dom.readouts.target.val.textContent = rec.primary.slideLabel;
-      jumpBtn.textContent = 'Open ' + rec.primary.slideLabel + ' →';
+      dom.readouts.target.val.textContent = slideLbl;
+      jumpBtn.textContent = 'Open ' + slideLbl + ' →';
     }
 
     function setStep(idx, broadcast) {
@@ -3729,7 +3737,7 @@
       ctx.font = UI.FONT_MONO;
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'right';
-      ctx.fillText(rec.primary.slideLabel, pad + fullW - cPadX, divY + 9);
+      ctx.fillText(resolveSlideLabel(rec.primary.targetId), pad + fullW - cPadX, divY + 9);
 
       // Operator formula line (15px mono)
       ctx.font = UI.FONT_MONO_BOLD;

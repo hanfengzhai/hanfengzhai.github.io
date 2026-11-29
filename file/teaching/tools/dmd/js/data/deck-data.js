@@ -15,11 +15,11 @@
     },
 
     parts: {
-      intro: { label: 'Overview', shortLabel: 'Intro' },
-      'part-1': { label: 'Part I · Core DMD', shortLabel: 'Part I · Core DMD' },
-      'part-2': { label: 'Part II · Koopman & Delay', shortLabel: 'Part II · Koopman' },
+      intro: { label: 'The Problem', shortLabel: 'Problem' },
+      'part-1': { label: 'Part I · Linear Snapshot Dynamics', shortLabel: 'Part I · Core DMD' },
+      'part-2': { label: 'Part II · Nonlinear Lifting (Koopman)', shortLabel: 'Part II · Koopman' },
       'part-3': { label: 'Part III · Control, Noise & Physics', shortLabel: 'Part III · Extensions' },
-      synthesis: { label: 'Workflow & Synthesis', shortLabel: 'Synthesis' }
+      synthesis: { label: 'Solving Your Dataset', shortLabel: 'Synthesis' }
     },
 
     slides: [
@@ -31,19 +31,57 @@
         labId: 'hero-dmd-field',
         title: 'Dynamic Mode Decomposition',
         plainTitle: 'Dynamic Mode Decomposition',
-        subtitle: 'A visual guide to finding patterns, frequencies, and forecasts straight from time-series data.',
+        subtitle: 'Extracting coupled spatial patterns, frequencies, and forecasts straight from snapshot data.',
         overviewHint: 'Title & Live Spectral Wavefield',
         symbols: []
       },
 
-      // 02. Pipeline Roadmap
+      // 02. The Problem: Extracting Dynamics from Snapshots (POD vs. FFT vs. DMD)
+      {
+        id: 'pod-fft-dmd',
+        partId: 'intro',
+        layout: 'compare',
+        labId: 'pod-fft-dmd-lab',
+        title: 'The problem: extracting dynamics from snapshots',
+        plainTitle: 'The problem: POD vs. FFT vs. DMD',
+        lectureBadges: ['Schmid 2010 · Spatiotemporal Decomposition'],
+        overviewHint: 'Why POD & FFT Fall Short',
+        contentHtml: R`
+          <div class="airy-banner-card">
+            <span class="eq-card-label">Target Decomposition</span>
+            <div class="airy-eq-tokens">
+              <span class="eq-token">$\mathbf{x}_k \approx \sum_{j=1}^{r} \boldsymbol{\phi}_j \mu_j^k b_j,$</span>
+              <span class="eq-token">$\mu_j = e^{(\sigma_j + i\,2\pi f_j)\Delta t}$</span>
+            </div>
+          </div>
+          <div class="compare-cols">
+            <article class="compare-card is-stress">
+              <div class="eq-card-label">Space (POD) · Time (FFT)</div>
+              <h3>Separate Views</h3>
+              <p>POD ranks spatial shapes; FFT separates frequencies on fixed waves.</p>
+            </article>
+            <article class="compare-card is-strain">
+              <div class="eq-card-label">Space + Time Together</div>
+              <h3>DMD Pairs Both</h3>
+              <p>Each spatial pattern $\boldsymbol{\phi}_j$ gets one clean frequency $f_j$ and growth rate $\sigma_j$.</p>
+            </article>
+          </div>
+        `,
+        symbols: [
+          { sym: R`$\mathbf{U}, \boldsymbol{\Sigma}, \mathbf{V}$`, short: 'POD / SVD factors', desc: R`Orthogonal spatial modes $\mathbf{U}$, singular values $\boldsymbol{\Sigma}$, and temporal histories $\mathbf{V}$.` },
+          { sym: R`$\boldsymbol{\phi}_j$`, short: 'DMD spatial mode', desc: R`Coherent spatial structure evolving with a single complex eigenvalue $\mu_j$.` },
+          { sym: R`$\sigma_j, f_j$`, short: 'Growth & frequency', desc: R`Exponential growth/decay rate $\sigma_j$ and temporal frequency $f_j$ in Hz.` }
+        ]
+      },
+
+      // 03. The DMD Solution Pipeline
       {
         id: 'roadmap',
         partId: 'intro',
         layout: 'flow',
         labId: 'dmd-pipeline-lab',
-        title: 'From snapshots to spectral dynamics',
-        plainTitle: 'From snapshots to spectral dynamics',
+        title: 'The DMD solution pipeline',
+        plainTitle: 'The DMD solution pipeline',
         overviewHint: 'Core Pipeline & Three Parts',
         contentHtml: R`
           <div class="airy-banner-card">
@@ -75,20 +113,20 @@
         ]
       },
 
-      // 03. Module Map
+      // 04. Tools We Build to Solve It
       {
         id: 'outline',
         partId: 'intro',
         layout: 'index',
         labId: null,
-        title: 'Module map',
-        plainTitle: 'Module map',
-        lead: 'Eight visual modules from basic linear snapshots to nonlinear lifting and real noisy data.',
-        overviewHint: '8 Interactive Modules',
+        title: 'Tools we build to solve it',
+        plainTitle: 'Tools we build to solve it',
+        lead: 'Eight visual tools from basic linear snapshots to nonlinear lifting and real noisy data.',
+        overviewHint: '8 Problem-Solving Tools',
         outlineItems: [
           {
-            partId: 'part-1',
-            partTag: 'Part I',
+            partId: 'intro',
+            partTag: 'The Problem',
             title: 'POD, FFT, and DMD',
             summary: R`How DMD pairs each spatial pattern with its own clean frequency and growth rate.`,
             targetId: 'pod-fft-dmd'
@@ -144,43 +182,6 @@
           }
         ],
         symbols: []
-      },
-
-      // 04. POD vs. FFT vs. DMD
-      {
-        id: 'pod-fft-dmd',
-        partId: 'part-1',
-        layout: 'compare',
-        labId: 'pod-fft-dmd-lab',
-        title: 'POD vs. FFT vs. DMD',
-        plainTitle: 'POD vs. FFT vs. DMD',
-        lectureBadges: ['Schmid 2010 · Spatiotemporal Decomposition'],
-        contentHtml: R`
-          <div class="airy-banner-card">
-            <span class="eq-card-label">DMD Factorization</span>
-            <div class="airy-eq-tokens">
-              <span class="eq-token">$\mathbf{x}_k \approx \sum_{j=1}^{r} \boldsymbol{\phi}_j \mu_j^k b_j,$</span>
-              <span class="eq-token">$\mu_j = e^{(\sigma_j + i\,2\pi f_j)\Delta t}$</span>
-            </div>
-          </div>
-          <div class="compare-cols">
-            <article class="compare-card is-stress">
-              <div class="eq-card-label">Space (POD) · Time (FFT)</div>
-              <h3>Separate Views</h3>
-              <p>POD ranks spatial shapes; FFT separates frequencies on fixed waves.</p>
-            </article>
-            <article class="compare-card is-strain">
-              <div class="eq-card-label">Space + Time Together</div>
-              <h3>DMD Pairs Both</h3>
-              <p>Each spatial pattern $\boldsymbol{\phi}_j$ gets one clean frequency and decay rate.</p>
-            </article>
-          </div>
-        `,
-        symbols: [
-          { sym: R`$\mathbf{U}, \boldsymbol{\Sigma}, \mathbf{V}$`, short: 'POD / SVD factors', desc: R`Orthogonal spatial modes $\mathbf{U}$, singular values $\boldsymbol{\Sigma}$, and temporal histories $\mathbf{V}$.` },
-          { sym: R`$\boldsymbol{\phi}_j$`, short: 'DMD spatial mode', desc: R`Coherent spatial structure evolving with a single complex eigenvalue $\mu_j$.` },
-          { sym: R`$\sigma_j, f_j$`, short: 'Growth & frequency', desc: R`Exponential growth/decay rate $\sigma_j$ and temporal frequency $f_j$ in Hz.` }
-        ]
       },
 
       // 05. Snapshot matrices and SVD rank

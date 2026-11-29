@@ -86,19 +86,19 @@
     },
 
     parts: {
-      intro: { label: 'Overview', shortLabel: 'Overview' },
-      'part-cpu': { label: 'Part I · CPUs', shortLabel: 'I · CPUs' },
-      'part-1': { label: 'Part II · GPUs & TPUs', shortLabel: 'II · GPU & TPU' },
-      'part-2': { label: 'Part III · Memory & Speed Limits', shortLabel: 'III · Memory' },
-      'part-3': { label: 'Part IV · Numbers & Physics', shortLabel: 'IV · Numbers' },
-      'part-4': { label: 'Part V · Supercomputers & Compilers', shortLabel: 'V · Scaling' },
-      'part-quantum': { label: 'Part VI · Quantum Computing', shortLabel: 'VI · Quantum' },
-      synthesis: { label: 'Synthesis & References', shortLabel: 'Synthesis' }
+      intro: { label: 'The Problem', shortLabel: 'Problem' },
+      'part-cpu': { label: 'Part I · Solving Latency (CPUs)', shortLabel: 'I · CPUs' },
+      'part-1': { label: 'Part II · Solving Parallel Math (GPUs & TPUs)', shortLabel: 'II · GPU & TPU' },
+      'part-2': { label: 'Part III · Breaking the Memory Wall', shortLabel: 'III · Memory' },
+      'part-3': { label: 'Part IV · Trading Precision for Speed', shortLabel: 'IV · Numbers' },
+      'part-4': { label: 'Part V · Scaling Beyond One Chip', shortLabel: 'V · Scaling' },
+      'part-quantum': { label: 'Part VI · Solving Exponential Spaces (Quantum)', shortLabel: 'VI · Quantum' },
+      synthesis: { label: 'Matching Problems to Chips', shortLabel: 'Synthesis' }
     },
 
     slides: [
       // ======================================================================
-      // Overview (intro): 4 slides
+      // The Problem (intro): 4 slides
       // ======================================================================
 
       // 01. Hero
@@ -109,43 +109,20 @@
         labId: 'hero-systolic-warp',
         title: 'CPU, GPU, TPU &amp; Quantum Computing',
         plainTitle: 'CPU, GPU, TPU & Quantum Computing',
-        subtitle: 'A plain-English visual guide from single CPU cores to parallel accelerators and quantum computers.',
+        subtitle: 'Matching real compute problems to CPUs, GPUs, TPUs, supercomputers, and quantum hardware.',
         overviewHint: 'Title & Live Stage',
         symbols: []
       },
 
-      // 02. Where chip space goes
-      {
-        id: 'die-budget',
-        partId: 'intro',
-        layout: 'split',
-        labId: 'die-budget-lab',
-        title: 'Where chip space goes',
-        plainTitle: 'Where chip space goes',
-        lead: 'CPUs invest silicon in smart control; GPUs and TPUs pack in math units.',
-        overviewHint: 'CPU vs. GPU vs. TPU Silicon',
-        contentHtml: R`
-          <ul class="point-list">
-            <li><strong>CPUs:</strong> big caches and control circuits finish one task fast.</li>
-            <li><strong>GPUs &amp; TPUs:</strong> thousands of math units crunch huge arrays together.</li>
-          </ul>
-        `,
-        symbols: [
-          { sym: R`$\text{CPU}$`, short: 'Central Processing Unit', desc: R`General-purpose processor built with large caches and smart branch logic to finish individual tasks quickly.` },
-          { sym: R`$\text{GPU}$`, short: 'Graphics Processing Unit', desc: R`Massively parallel chip running thousands of lightweight threads at once for graphics, physics, and AI.` },
-          { sym: R`$\text{TPU}$`, short: 'Tensor Processing Unit', desc: R`Custom AI chip centered on large matrix-multiply grids (systolic arrays) for dense linear algebra.` }
-        ]
-      },
-
-      // 03. Why computers went parallel
+      // 02. The problem: faster clocks hit a heat wall
       {
         id: 'cpu-wall',
         partId: 'intro',
         layout: 'split',
         labId: 'cpu-power-wall-lab',
-        title: 'Why computers went parallel',
-        plainTitle: 'Why computers went parallel',
-        lead: 'Faster clock speeds hit a heat limit, pushing chips toward parallel cores.',
+        title: 'The problem: faster clocks hit a heat wall',
+        plainTitle: 'The problem: the clock heat wall',
+        lead: 'Single-core clocks hit a power limit while AI and physics workloads exploded, forcing specialized parallel chips.',
         overviewHint: 'The Clock & Power Wall',
         contentHtml: R`
           <div class="eq-card">
@@ -163,58 +140,81 @@
         ]
       },
 
-      // 04. Six parts
+      // 03. The hardware answer: specialize chip area
+      {
+        id: 'die-budget',
+        partId: 'intro',
+        layout: 'split',
+        labId: 'die-budget-lab',
+        title: 'The hardware answer: specialize chip area',
+        plainTitle: 'Specializing chip area',
+        lead: 'CPUs spend silicon on fast control for sequential tasks; GPUs and TPUs pack math units for parallel workloads.',
+        overviewHint: 'CPU vs. GPU vs. TPU Silicon',
+        contentHtml: R`
+          <ul class="point-list">
+            <li><strong>CPUs:</strong> big caches and control circuits finish one task fast.</li>
+            <li><strong>GPUs &amp; TPUs:</strong> thousands of math units crunch huge arrays together.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\text{CPU}$`, short: 'Central Processing Unit', desc: R`General-purpose processor built with large caches and smart branch logic to finish individual tasks quickly.` },
+          { sym: R`$\text{GPU}$`, short: 'Graphics Processing Unit', desc: R`Massively parallel chip running thousands of lightweight threads at once for graphics, physics, and AI.` },
+          { sym: R`$\text{TPU}$`, short: 'Tensor Processing Unit', desc: R`Custom AI chip centered on large matrix-multiply grids (systolic arrays) for dense linear algebra.` }
+        ]
+      },
+
+      // 04. Six bottlenecks we solve
       {
         id: 'outline',
         partId: 'intro',
         layout: 'index',
         labId: null,
-        title: 'Six parts',
-        plainTitle: 'Six parts',
-        lead: 'Pick any section to explore how modern computing hardware works.',
-        overviewHint: '6-Part Visual Roadmap',
+        title: 'Six bottlenecks we solve',
+        plainTitle: 'Six bottlenecks we solve',
+        lead: 'Each part tackles one barrier: latency, parallel math, memory bandwidth, precision, multi-chip scale, and exponential spaces.',
+        overviewHint: '6-Part Problem Roadmap',
         outlineItems: [
           {
             partId: 'part-cpu',
             partTag: 'Part I',
-            title: 'CPUs',
+            title: 'Solving Latency (CPUs)',
             summary: 'Pipelines, fast caches, Amdahl’s limit, and speed gaps.',
             targetId: 'cpu-pipeline'
           },
           {
             partId: 'part-1',
             partTag: 'Part II',
-            title: 'GPUs & TPUs',
+            title: 'Solving Parallel Math (GPUs & TPUs)',
             summary: 'Thread teams, core limits, and systolic array math.',
             targetId: 'simt-divergence'
           },
           {
             partId: 'part-2',
             partTag: 'Part III',
-            title: 'Memory & Speed Limits',
+            title: 'Breaking the Memory Wall',
             summary: 'Memory ladders, clean reads, rooflines, and FlashAttention.',
             targetId: 'memory-ladder'
           },
           {
             partId: 'part-3',
             partTag: 'Part IV',
-            title: 'Numbers & Physics',
+            title: 'Trading Precision for Speed',
             summary: 'Decimal bit formats, sparse grids, and mixed precision.',
             targetId: 'fp-bits'
           },
           {
             partId: 'part-4',
             partTag: 'Part V',
-            title: 'Supercomputers & Compilers',
+            title: 'Scaling Beyond One Chip',
             summary: 'Chip networks, sharing updates, sharding, and fusion.',
             targetId: 'fabric-gpu-tpu'
           },
           {
             partId: 'part-quantum',
             partTag: 'Part VI',
-            title: 'Quantum Computing',
-            summary: 'Qubits, interference, entanglement, noise, and real speedups.',
-            targetId: 'quantum-qubit'
+            title: 'Solving Exponential Spaces (Quantum)',
+            summary: 'Exponential problems, qubits, interference, entanglement, and noise.',
+            targetId: 'quantum-advantage'
           }
         ],
         symbols: []
@@ -1069,10 +1069,35 @@
       },
 
       // ======================================================================
-      // Part VI · Quantum Computing (part-quantum): 5 slides
+      // Part VI · Solving Exponential Spaces (part-quantum): 5 slides
       // ======================================================================
 
-      // 38. Bits vs. qubits & superposition
+      // 38. The problem quantum solves: exponential spaces
+      {
+        id: 'quantum-advantage',
+        partId: 'part-quantum',
+        layout: 'split',
+        labId: 'quantum-speedup-lab',
+        title: 'The problem quantum solves',
+        plainTitle: 'The problem quantum solves',
+        lead: 'Classical chips choke on exponential chemistry and search spaces; quantum co-processors target those bottlenecks.',
+        overviewHint: 'Quantum vs. Classical Scaling',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Grover Search Scaling</div>
+            <div>$$\mathcal{O}(\sqrt{N}) \;\text{ vs. }\; \mathcal{O}(N)$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Hybrid future:</strong> quantum co-processors tackle chemistry and factoring; GPUs handle AI.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\mathcal{O}(\sqrt{N})$`, short: 'Quadratic speedup', desc: R`Grover search query count versus classical $\mathcal{O}(N)$ brute-force scanning.` },
+          { sym: R`$\text{NISQ}$`, short: 'Near-term quantum era', desc: R`Noisy Intermediate-Scale Quantum hardware with tens to hundreds of noisy qubits.` }
+        ]
+      },
+
+      // 39. Bits vs. qubits & superposition
       {
         id: 'quantum-qubit',
         partId: 'part-quantum',
@@ -1097,7 +1122,7 @@
         ]
       },
 
-      // 39. Quantum gates & wave interference
+      // 40. Quantum gates & wave interference
       {
         id: 'quantum-gates',
         partId: 'part-quantum',
@@ -1122,7 +1147,7 @@
         ]
       },
 
-      // 40. Entanglement & 2^n states
+      // 41. Entanglement & 2^n states
       {
         id: 'quantum-entangle',
         partId: 'part-quantum',
@@ -1147,7 +1172,7 @@
         ]
       },
 
-      // 41. Quantum noise & error correction
+      // 42. Quantum noise & error correction
       {
         id: 'quantum-noise',
         partId: 'part-quantum',
@@ -1170,31 +1195,6 @@
           { sym: R`$F$`, short: 'Circuit fidelity', desc: R`Probability that a noisy quantum circuit finishes with the correct state.` },
           { sym: R`$T_2$`, short: 'Coherence time', desc: R`How long a qubit preserves its delicate phase before environmental noise erases it.` },
           { sym: R`$\epsilon_g, D$`, short: 'Gate error & depth', desc: R`Error probability per gate ($\epsilon_g$) compounded across $D$ sequential circuit layers.` }
-        ]
-      },
-
-      // 42. Where quantum computing helps
-      {
-        id: 'quantum-advantage',
-        partId: 'part-quantum',
-        layout: 'split',
-        labId: 'quantum-speedup-lab',
-        title: 'Where quantum computing helps',
-        plainTitle: 'Where quantum computing helps',
-        lead: 'Quantum chips accelerate niche math like chemistry and search, alongside classical hardware.',
-        overviewHint: 'Quantum vs. Classical Scaling',
-        contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">Grover Search Scaling</div>
-            <div>$$\mathcal{O}(\sqrt{N}) \;\text{ vs. }\; \mathcal{O}(N)$$</div>
-          </div>
-          <ul class="point-list">
-            <li><strong>Hybrid future:</strong> quantum co-processors tackle chemistry and factoring; GPUs handle AI.</li>
-          </ul>
-        `,
-        symbols: [
-          { sym: R`$\mathcal{O}(\sqrt{N})$`, short: 'Quadratic speedup', desc: R`Grover search query count versus classical $\mathcal{O}(N)$ brute-force scanning.` },
-          { sym: R`$\text{NISQ}$`, short: 'Near-term quantum era', desc: R`Noisy Intermediate-Scale Quantum hardware with tens to hundreds of noisy qubits.` }
         ]
       },
 

@@ -31,7 +31,7 @@
     "slug": "fdm-fvm-fem",
     "brandCode": "PDE-DISC",
     "title": "FDM vs. FVM vs. FEM",
-    "subtitle": "Three discrete representations of a continuum conservation law.",
+    "subtitle": "Solving one continuous PDE three simple ways: grid points, cell boxes, or weighted shapes.",
     "author": "Hanfeng Zhai",
     "affiliation": "Department of Mechanical Engineering, Stanford University",
     "term": "Computational Methods Studio",
@@ -61,23 +61,23 @@
   },
   "parts": {
     "intro": {
-      "label": "Overview",
-      "shortLabel": "Overview",
+      "label": "The Problem",
+      "shortLabel": "The Problem",
       "accent": "cardinal"
     },
     "part-1": {
-      "label": "Part I · Methods",
-      "shortLabel": "Part I · Methods",
+      "label": "Part I · Three Discretization Tools",
+      "shortLabel": "Part I · Tools",
       "accent": "teal"
     },
     "part-2": {
-      "label": "Part II · Properties",
-      "shortLabel": "Part II · Properties",
+      "label": "Part II · Testing Hard Cases",
+      "shortLabel": "Part II · Tests",
       "accent": "amber"
     },
     "synthesis": {
-      "label": "Comparison",
-      "shortLabel": "Comparison",
+      "label": "Solve & Compare",
+      "shortLabel": "Compare",
       "accent": "blue"
     }
   },
@@ -87,10 +87,10 @@
       "partId": "intro",
       "layout": "hero",
       "labId": "hero-three-views",
-      "focus": "Three discrete views of a continuum conservation law: FDM, FVM, and FEM",
+      "focus": "Solving one continuum conservation PDE via FDM, FVM, and FEM",
       "title": "FDM vs. FVM vs. FEM",
       "plainTitle": "FDM vs. FVM vs. FEM",
-      "subtitle": "Three discrete representations of a continuum conservation law.",
+      "subtitle": "Solving one continuous PDE three simple ways: grid points, cell boxes, or weighted shapes.",
       "overviewHint": "Title & Three Discrete Views",
       "symbols": []
     },
@@ -99,25 +99,25 @@
       "partId": "intro",
       "layout": "split",
       "labId": "model-bvp-lab",
-      "focus": "Three continuous forms of the 1D conservation law (strong, integral, weak)",
-      "title": "Three forms of a conservation law",
-      "plainTitle": "Three continuous forms",
-      "overviewHint": "Strong, Integral & Weak Forms",
+      "focus": "Target 1D conservation PDE and its strong, integral, and weak forms",
+      "title": "The PDE we want to solve",
+      "plainTitle": "The PDE we want to solve",
+      "overviewHint": "Target BVP: Strong, Integral & Weak",
       "equations": [
         {
-          "label": "1D Conservation Law",
+          "label": "Target 1D Conservation PDE",
           "accent": false,
           "tex": "$$\\begin{aligned} \\frac{dq}{dx} &= f(x), \\qquad q(x) = a u - k\\frac{du}{dx} \\\\[4pt] u(0) &= 0, \\quad u(1) = 1, \\quad \\mathrm{Pe} = \\frac{a L}{k} \\end{aligned}$$"
         }
       ],
       "cues": [
         {
-          "lead": "Three forms",
-          "text": "strong PDE, integral balance, weak variational."
+          "lead": "The task",
+          "text": "compute $u(x)$ accurately across sharp $\\mathrm{Pe}$ layers."
         },
         {
-          "lead": "Péclet number",
-          "text": "large $\\mathrm{Pe}$ forms a sharp boundary layer."
+          "lead": "Three routes",
+          "text": "strong, integral, and weak forms yield FDM, FVM, FEM."
         }
       ],
       "mathDrawer": {

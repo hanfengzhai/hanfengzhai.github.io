@@ -19,11 +19,11 @@
     },
 
     parts: {
-      intro: { label: 'Overview', shortLabel: 'Intro' },
-      'part-1': { label: 'Part I · Kinematics & Slip', shortLabel: 'Part I · Slip' },
-      'part-2': { label: 'Part II · Constitutive Models', shortLabel: 'Part II · Models' },
-      'part-3': { label: 'Part III · Scale & Solvers', shortLabel: 'Part III · Solvers' },
-      synthesis: { label: 'Selection & References', shortLabel: 'Synthesis' }
+      intro: { label: 'The Problem', shortLabel: 'Problem' },
+      'part-1': { label: 'Part I · Describing Crystal Slip', shortLabel: 'Part I · Slip' },
+      'part-2': { label: 'Part II · Modeling Hardening & Lattice Physics', shortLabel: 'Part II · Hardening' },
+      'part-3': { label: 'Part III · Solving Grains to Parts', shortLabel: 'Part III · Solvers' },
+      synthesis: { label: 'Solving Your Problem', shortLabel: 'Selection' }
     },
 
     slides: [
@@ -35,21 +35,21 @@
         labId: 'hero-polycrystal',
         title: 'Crystal Plasticity Models',
         plainTitle: 'Crystal Plasticity Models',
-        subtitle: 'How atomic slip inside metal crystals adds up to real-world bending and hardening.',
+        subtitle: 'Predicting how atomic slip inside metal crystals adds up to polycrystal yield, hardening, and texture.',
         overviewHint: 'Title & Live Polycrystal',
         symbols: []
       },
 
-      // 02. Five tiers of crystal plasticity
+      // 02. The problem: predicting polycrystal plasticity
       {
         id: 'landscape',
         partId: 'intro',
         layout: 'flow',
         labId: 'model-landscape',
-        title: 'Five tiers of crystal plasticity',
-        plainTitle: 'Five tiers of crystal plasticity',
-        lead: 'Click any tier to inspect scale, state, and cost.',
-        overviewHint: 'Five-Tier Model Map',
+        title: 'The problem: predicting polycrystal plasticity',
+        plainTitle: 'The problem: polycrystal plasticity',
+        lead: 'Given macroscopic load on anisotropic grains, choose which physics tier captures yield, hardening, and texture.',
+        overviewHint: 'The Polycrystal Prediction Problem',
         contentHtml: '',
         symbols: [
           { sym: R`$\mathbf{F}=\mathbf{F}^e\mathbf{F}^p$`, short: 'Multiplicative split', desc: R`Decomposes total deformation gradient into elastic lattice stretch/rotation $\mathbf{F}^e$ and plastic slip $\mathbf{F}^p$.` },
@@ -59,16 +59,16 @@
         ]
       },
 
-      // 03. Deck map
+      // 03. How we solve it: eight building blocks
       {
         id: 'outline',
         partId: 'intro',
         layout: 'index',
         labId: null,
-        title: 'Deck map',
-        plainTitle: 'Deck map',
-        lead: 'Eight simple modules from atomic slip planes to full polycrystal solvers.',
-        overviewHint: '8 Core Modules',
+        title: 'How we solve it: eight building blocks',
+        plainTitle: 'How we solve it',
+        lead: 'Eight clear building blocks linking atomic slip planes to full polycrystal solvers.',
+        overviewHint: '8 Problem-Solving Tools',
         outlineItems: [
           {
             partId: 'part-1',

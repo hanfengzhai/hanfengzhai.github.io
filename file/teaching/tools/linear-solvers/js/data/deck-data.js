@@ -12,7 +12,7 @@
       kicker: 'Educational Tools · Numerical Linear Algebra',
       tag: 'Computational Methods Studio',
       title: 'Linear Solvers',
-      subtitle: 'How computers solve giant <span class="nowrap">$Ax = b$</span> systems fast, from direct splitting to smart shortcuts in PETSc.',
+      subtitle: 'Solving <span class="nowrap">$Ax = b$</span> at scale: how conditioning, sparsity, Krylov steps, and PETSc preconditioners make giant systems fast.',
       author: 'Hanfeng Zhai',
       department: 'Department of Mechanical Engineering, Stanford University',
       heroAriaLabel: 'Live sparse lattice and Krylov energy trajectory canvas',
@@ -52,34 +52,34 @@
 
     parts: {
       intro: {
-        label: 'Overview',
-        shortLabel: 'Intro',
-        legendLabel: 'Intro'
+        label: 'The Problem',
+        shortLabel: 'Problem',
+        legendLabel: 'Problem'
       },
       'part-1': {
-        label: 'Part I · Direct & Conditioning',
+        label: 'Part I · Conditioning & Direct Tools',
         shortLabel: 'Part I · Direct',
         legendLabel: 'Part I: Direct'
       },
       'part-2': {
-        label: 'Part II · Sparse & Fill-In',
+        label: 'Part II · Exploiting Sparsity',
         shortLabel: 'Part II · Sparse',
         legendLabel: 'Part II: Sparse'
       },
       'part-3': {
-        label: 'Part III · Iterative & Krylov',
+        label: 'Part III · Iterative & Krylov Tools',
         shortLabel: 'Part III · Krylov',
         legendLabel: 'Part III: Krylov'
       },
       'part-4': {
-        label: 'Part IV · Preconditioning',
+        label: 'Part IV · Preconditioning the Spectrum',
         shortLabel: 'Part IV · Precond',
         legendLabel: 'Part IV: Precond'
       },
       synthesis: {
-        label: 'Synthesis & PETSc',
-        shortLabel: 'Synthesis',
-        legendLabel: 'Synthesis'
+        label: 'Solving in PETSc',
+        shortLabel: 'PETSc',
+        legendLabel: 'PETSc'
       }
     },
 
@@ -92,41 +92,41 @@
         labId: 'hero-sparse-krylov',
         title: 'Linear Solvers',
         plainTitle: 'Linear Solvers',
-        subtitle: 'How computers solve giant <span class="nowrap">$Ax = b$</span> systems fast, from direct splitting to smart shortcuts in PETSc.',
+        subtitle: 'Solving <span class="nowrap">$Ax = b$</span> at scale: how conditioning, sparsity, Krylov steps, and PETSc preconditioners make giant systems fast.',
         overviewHint: 'Title & Live Krylov Canvas',
         symbols: []
       },
 
-      /* 02 · Solver Landscape (Bento) */
+      /* 02 · The Problem: Solving Ax = b at Scale (Bento) */
       {
         id: 'landscape',
         partId: 'intro',
         layout: 'bento',
         labId: 'complexity-scaling',
-        title: 'Solver landscape',
-        plainTitle: 'Solver landscape',
-        lead: 'Pick a solver by matrix size, zeros, symmetry, and conditioning.',
-        overviewHint: 'Direct & Iterative Scaling',
+        title: 'The problem: solving Ax = b at scale',
+        plainTitle: 'The problem: solving Ax = b',
+        lead: 'To solve $Ax = b$ as size $n$ grows, sparsity, symmetry, and conditioning dictate which tools work.',
+        overviewHint: 'Solving Ax = b: Scaling Bottlenecks',
         contentHtml: R`
           <article class="bento-card">
-            <span class="bento-card-kicker">01 · Dense Direct</span>
-            <h3 class="bento-card-title">LU, Cholesky, QR</h3>
+            <span class="bento-card-kicker">01 · Small &amp; Dense</span>
+            <h3 class="bento-card-title">Direct: LU, Cholesky, QR</h3>
             <p class="bento-card-body">Exact splitting for small dense systems ($\mathcal{O}(n^3)$ work).</p>
           </article>
           <article class="bento-card">
-            <span class="bento-card-kicker">02 · Sparse Direct</span>
-            <h3 class="bento-card-title">Fill-In &amp; Ordering</h3>
-            <p class="bento-card-body">Smart node order keeps factors lean: $\mathcal{O}(n^{3/2})$ in 2D, $\mathcal{O}(n^2)$ in 3D.</p>
+            <span class="bento-card-kicker">02 · Large &amp; Sparse</span>
+            <h3 class="bento-card-title">Exploit nnz &amp; Reorder</h3>
+            <p class="bento-card-body">Smart row ordering keeps factors lean: $\mathcal{O}(n^{3/2})$ in 2D, $\mathcal{O}(n^2)$ in 3D.</p>
           </article>
           <article class="bento-card">
-            <span class="bento-card-kicker">03 · Krylov</span>
-            <h3 class="bento-card-title">CG, MINRES, GMRES</h3>
+            <span class="bento-card-kicker">03 · Too Big to Factor</span>
+            <h3 class="bento-card-title">Krylov: CG, MINRES, GMRES</h3>
             <p class="bento-card-body">Improve a guess step by step with fast $\mathcal{O}(\mathrm{nnz})$ products.</p>
           </article>
           <article class="bento-card">
-            <span class="bento-card-kicker">04 · Preconditioning</span>
-            <h3 class="bento-card-title">ILU, GAMG, ASM</h3>
-            <p class="bento-card-body">Reshape the matrix so iterative solvers finish in <span class="nowrap">$\mathcal{O}(n)$.</span></p>
+            <span class="bento-card-kicker">04 · Ill-Conditioned</span>
+            <h3 class="bento-card-title">Precondition: ILU, GAMG, ASM</h3>
+            <p class="bento-card-body">Reshape the spectrum near $1$ so solvers finish in <span class="nowrap">$\mathcal{O}(n)$.</span></p>
           </article>
         `,
         symbols: [
@@ -143,7 +143,50 @@
         ]
       },
 
-      /* 03 · Part I: LU & Partial Pivoting */
+      /* 03 · Part I: SVD & Conditioning (Diagnose Ax = b first) */
+      {
+        id: 'conditioning-svd',
+        partId: 'part-1',
+        layout: 'split',
+        labId: 'conditioning-svd-lab',
+        title: 'How sensitive is Ax = b? SVD &amp; conditioning',
+        plainTitle: 'SVD & conditioning',
+        overviewHint: 'Singular Values, κ₂ & Tikhonov',
+        contentHtml: R`
+          <div class="flag-strip">
+            <code class="flag-pill is-accent">-ksp_compute_singularvalues</code>
+          </div>
+          <div class="eq-card">
+            <span class="eq-label">Condition Bound</span>
+            <div class="eq-math">$$\begin{aligned} A &= U\Sigma V^\top, \qquad \kappa_2(A) = \frac{\sigma_1}{\sigma_n} \\[4pt] \frac{\|\delta x\|}{\|x\|} &\le \kappa_2(A)\frac{\|\delta b\|}{\|b\|} \end{aligned}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Sensitivity rule:</strong> a condition number of $10^k$ roughly wipes out $k$ answer digits.</li>
+            <li><strong>Tikhonov damping:</strong> a small $\lambda$ tames tiny singular values so noise stays quiet.</li>
+          </ul>
+          <details class="math-drawer">
+            <summary>Tikhonov Spectral Filter</summary>
+            <div class="math-drawer-body">
+              <div class="eq-math">$$x_\lambda = \sum_{i=1}^{n}\frac{\sigma_i}{\sigma_i^2 + \lambda^2}(u_i^\top b)\,v_i$$</div>
+              <p>Minimizes $\|Ax - b\|_2^2 + \lambda^2\|x\|_2^2$ by attenuating modes with <span class="nowrap">$\sigma_i \ll \lambda$.</span></p>
+            </div>
+          </details>
+        `,
+        symbols: [
+          {
+            sym: R`$U, \Sigma, V$`,
+            short: 'SVD factors',
+            desc: R`Orthogonal singular vector bases $U, V$ and diagonal singular values $\sigma_1 \ge \dots \ge \sigma_n \ge 0$.`
+          },
+          {
+            sym: R`$\lambda$`,
+            short: 'Tikhonov parameter',
+            desc: R`Regularization weight filtering singular modes via $\sigma_i^2 / (\sigma_i^2 + \lambda^2)$.`
+          }
+        ]
+      },
+
+      /* 04 · Part I: LU & Partial Pivoting */
       {
         id: 'lu-pivoting',
         partId: 'part-1',
@@ -276,49 +319,6 @@
             sym: R`$H, G$`,
             short: 'Householder & Givens',
             desc: R`Orthogonal reflector $H = I - 2vv^\top/(v^\top v)$ and plane rotation $G(i,j,\theta)$.`
-          }
-        ]
-      },
-
-      /* 06 · Part I: SVD & Conditioning */
-      {
-        id: 'conditioning-svd',
-        partId: 'part-1',
-        layout: 'split',
-        labId: 'conditioning-svd-lab',
-        title: 'SVD &amp; conditioning',
-        plainTitle: 'SVD & conditioning',
-        overviewHint: 'Singular Values, κ₂ & Tikhonov',
-        contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-ksp_compute_singularvalues</code>
-          </div>
-          <div class="eq-card">
-            <span class="eq-label">Condition Bound</span>
-            <div class="eq-math">$$\begin{aligned} A &= U\Sigma V^\top, \qquad \kappa_2(A) = \frac{\sigma_1}{\sigma_n} \\[4pt] \frac{\|\delta x\|}{\|x\|} &\le \kappa_2(A)\frac{\|\delta b\|}{\|b\|} \end{aligned}$$</div>
-          </div>
-          <ul class="point-list">
-            <li><strong>Sensitivity rule:</strong> a condition number of $10^k$ roughly wipes out $k$ answer digits.</li>
-            <li><strong>Tikhonov damping:</strong> a small $\lambda$ tames tiny singular values so noise stays quiet.</li>
-          </ul>
-          <details class="math-drawer">
-            <summary>Tikhonov Spectral Filter</summary>
-            <div class="math-drawer-body">
-              <div class="eq-math">$$x_\lambda = \sum_{i=1}^{n}\frac{\sigma_i}{\sigma_i^2 + \lambda^2}(u_i^\top b)\,v_i$$</div>
-              <p>Minimizes $\|Ax - b\|_2^2 + \lambda^2\|x\|_2^2$ by attenuating modes with <span class="nowrap">$\sigma_i \ll \lambda$.</span></p>
-            </div>
-          </details>
-        `,
-        symbols: [
-          {
-            sym: R`$U, \Sigma, V$`,
-            short: 'SVD factors',
-            desc: R`Orthogonal singular vector bases $U, V$ and diagonal singular values $\sigma_1 \ge \dots \ge \sigma_n \ge 0$.`
-          },
-          {
-            sym: R`$\lambda$`,
-            short: 'Tikhonov parameter',
-            desc: R`Regularization weight filtering singular modes via $\sigma_i^2 / (\sigma_i^2 + \lambda^2)$.`
           }
         ]
       },

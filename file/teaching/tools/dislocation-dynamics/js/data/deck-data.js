@@ -8,7 +8,7 @@
     meta: {
       brandCode: 'DDD',
       title: 'Dislocation Dynamics',
-      subtitle: 'Mesoscale physics, elastic interactions, and discrete simulation of crystal plasticity.',
+      subtitle: 'Predicting how atomic line defects bend, tangle, and harden metals across 3D networks.',
       institution: 'Stanford University · Mechanical Engineering',
       kicker: 'Interactive Educational Tool',
       author: 'Hanfeng Zhai',
@@ -30,11 +30,11 @@
     },
 
     parts: {
-      intro: { label: 'Overview', shortLabel: 'Intro' },
-      'part-1': { label: 'Part I · Geometry & Fields', shortLabel: 'Part I · Fields' },
-      'part-2': { label: 'Part II · Motion & Reactions', shortLabel: 'Part II · Motion' },
-      'part-3': { label: 'Part III · DDD Algorithms', shortLabel: 'Part III · Algorithms' },
-      'part-4': { label: 'Part IV · Hardening & Continuum', shortLabel: 'Part IV · Collective' },
+      intro: { label: 'The Problem', shortLabel: 'Problem' },
+      'part-1': { label: 'Part I · Describing Lines & Stress Fields', shortLabel: 'Part I · Fields' },
+      'part-2': { label: 'Part II · Moving & Reacting Dislocations', shortLabel: 'Part II · Motion' },
+      'part-3': { label: 'Part III · Solving 3D Networks (DDD)', shortLabel: 'Part III · Algorithms' },
+      'part-4': { label: 'Part IV · Predicting Macroscopic Hardening', shortLabel: 'Part IV · Collective' },
       synthesis: { label: 'Multiscale Synthesis', shortLabel: 'Synthesis' }
     },
 
@@ -48,21 +48,21 @@
         labOpts: {},
         title: 'Dislocation Dynamics',
         plainTitle: 'Dislocation Dynamics',
-        subtitle: 'A visual guide to how atomic line defects bend, tangle, and strengthen metals.',
+        subtitle: 'Predicting how atomic line defects bend, tangle, and harden metals across 3D networks.',
         overviewHint: '3D Network & Overview',
         symbols: []
       },
 
-      // 02. Why Metals Yield Early
+      // 02. The Problem: Predicting Crystal Yield & Hardening
       {
         id: 'why-dislocations',
         partId: 'intro',
         layout: 'split',
         labId: 'slip-wave-lab',
         labOpts: {},
-        title: 'Why Metals Yield Early',
-        plainTitle: 'Why Metals Yield Early',
-        lectureBadges: ['Overview · Ideal vs. Real Yield'],
+        title: 'The problem: predicting crystal yield &amp; hardening',
+        plainTitle: 'The problem: crystal yield & hardening',
+        lectureBadges: ['The Problem · Ideal vs. Real Yield'],
         overviewHint: 'Ideal vs. Dislocation Slip',
         contentHtml: R`
           <div class="eq-card">
@@ -70,8 +70,8 @@
             <div>$$\tau_{\mathrm{th}} \approx \frac{\mu}{2\pi} \;\gg\; \tau_y \sim 10^{-4}\mu$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>All at once:</strong> sliding a whole atomic sheet together takes huge stress ($\sim \mu/2\pi$).</li>
-            <li><strong>Row by row:</strong> moving one line defect (like a rug ripple) bends metal $1000\times$ easier.</li>
+            <li><strong>Yield gap:</strong> sliding a whole sheet needs $\sim\mu/(2\pi)$, while one moving line defect bends metal $1000\times$ easier.</li>
+            <li><strong>The task:</strong> predict stress-strain hardening $\tau(\gamma)$ by evolving an interacting 3D line network.</li>
           </ul>
         `,
         symbols: [
@@ -81,42 +81,42 @@
         ]
       },
 
-      // 03. Studio Roadmap
+      // 03. Four Steps to Solve Crystal Plasticity
       {
         id: 'outline',
         partId: 'intro',
         layout: 'index',
         labId: null,
-        title: 'Studio Roadmap',
-        plainTitle: 'Studio Roadmap',
-        lead: 'Four calm modules from single-line geometry to collective hardening.',
-        overviewHint: '4 Studio Modules',
+        title: 'Four steps to solve crystal plasticity',
+        plainTitle: 'Four steps to solve plasticity',
+        lead: 'Build single-line fields, motion rules, fast 3D network solvers, and emergent hardening laws.',
+        overviewHint: '4 Problem-Solving Steps',
         outlineItems: [
           {
             partId: 'part-1',
-            partTag: 'Part I · Slides 04-14',
-            title: 'Geometry, Core & Fields',
+            partTag: 'Step 1 · Fields',
+            title: 'Describe Lines & Stress Fields',
             summary: R`What dislocations look like, their long-range stress fields, and the forces pushing them.`,
             targetId: 'burgers-vector'
           },
           {
             partId: 'part-2',
-            partTag: 'Part II · Slides 15-22',
-            title: 'Motion & Reactions',
+            partTag: 'Step 2 · Motion',
+            title: 'Move & React Dislocations',
             summary: R`How lines glide, multiply loops, squeeze past obstacles, lock into tangles, and escape.`,
             targetId: 'fcc-phonon-drag'
           },
           {
             partId: 'part-3',
-            partTag: 'Part III · Slides 23-30',
-            title: 'DDD Simulations',
+            partTag: 'Step 3 · Simulate',
+            title: 'Solve 3D Networks (DDD)',
             summary: R`How computers track 3D defect networks fast with remeshing, multipoles, and boundaries.`,
             targetId: 'nodal-kirchhoff'
           },
           {
             partId: 'part-4',
-            partTag: 'Part IV · Slides 31-36',
-            title: 'Hardening & Continuum',
+            partTag: 'Step 4 · Upscale',
+            title: 'Predict Hardening & Continuum',
             summary: R`How tangled networks explain work hardening and scale up into engineering models.`,
             targetId: 'taylor-orowan'
           }

@@ -22,7 +22,7 @@
     notesUrl: 'https://hanfengzhai.com/note',
     siteHomeUrl: 'https://hanfengzhai.com/',
     siteHomeLabel: 'Home',
-    heroSubtitle: 'How computers step physical systems forward in time without blowing up or drifting off.',
+    heroSubtitle: 'Marching y′ = f(t, y) forward in time without blowing up, stalling on stiffness, or drifting off.',
     heroCtaLabel: 'Explore Slides →',
     heroSecondaryCta: { label: 'Method Atlas', targetId: 'method-atlas' },
     heroHint: 'Move pointer across the complex z-plane to probe |R(z)| and live ODE trajectories.',
@@ -43,27 +43,27 @@
 
   const parts = {
     intro: {
-      label: 'Overview',
-      shortLabel: 'Intro'
+      label: 'The Problem',
+      shortLabel: 'Problem'
     },
     'part-1': {
-      label: 'Part I · Stability & Explicit RK',
+      label: 'Part I · Accuracy, Stability & Explicit RK',
       shortLabel: 'Part I · Stability & RK'
     },
     'part-2': {
-      label: 'Part II · Multistep & Stiff Solvers',
-      shortLabel: 'Part II · Multistep & Stiff'
+      label: 'Part II · Solving Stiff Systems',
+      shortLabel: 'Part II · Stiff Solvers'
     },
     'part-3': {
-      label: 'Part III · Structure & Multiphysics',
+      label: 'Part III · Preserving Energy & Multiphysics',
       shortLabel: 'Part III · Structure & Split'
     },
     'part-4': {
-      label: 'Part IV · PDEs & Parallel-in-Time',
+      label: 'Part IV · Marching PDEs & Parallel-in-Time',
       shortLabel: 'Part IV · PDEs & Parareal'
     },
     synthesis: {
-      label: 'Benchmarks & Synthesis',
+      label: 'Benchmarks & Selection',
       shortLabel: 'Synthesis'
     }
   };
@@ -80,7 +80,7 @@
       labConfig: {},
       title: 'Time-Integration Methods & Stability',
       plainTitle: 'Time-Integration Methods & Stability',
-      subtitle: 'How computers step physical systems forward in time without blowing up or drifting off.',
+      subtitle: 'Marching y′ = f(t, y) forward in time without blowing up, stalling on stiffness, or drifting off.',
       overviewHint: 'Title & Live Stability Gallery',
       lectureBadges: ['36 Slides · 17 Labs'],
       symbols: [
@@ -103,68 +103,7 @@
     },
 
     /* ----------------------------------------------------------------------
-       02 · Module Roadmap (6 Clickable Sections)
-       ---------------------------------------------------------------------- */
-    {
-      id: 'roadmap',
-      partId: 'intro',
-      layout: 'index',
-      labId: null,
-      labConfig: null,
-      title: 'Module Roadmap',
-      plainTitle: 'Module Roadmap',
-      lead: 'Six simple stages: stepping forward, stability, stiff problems, energy conservation, and PDE waves.',
-      overviewHint: '6 Clickable Modules',
-      lectureBadges: ['4 Parts', '36 Slides'],
-      outlineItems: [
-        {
-          partId: 'intro',
-          partTag: 'Foundations',
-          title: 'IVPs & Truncation Error',
-          summary: R`Turn continuous motion into discrete steps $\Phi_{\Delta t}$ and track how error builds.`,
-          targetId: 'ivp-map'
-        },
-        {
-          partId: 'part-1',
-          partTag: 'Part I',
-          title: 'Stability Regions & Explicit RK',
-          summary: R`When steps blow up or stay calm, plus Runge-Kutta and adaptive step sizes.`,
-          targetId: 'dahlquist-test'
-        },
-        {
-          partId: 'part-2',
-          partTag: 'Part II',
-          title: 'Multistep, BDF & Stiff Solvers',
-          summary: R`Using past steps, why fast modes stall explicit solvers, and stiff implicit tools.`,
-          targetId: 'linear-multistep'
-        },
-        {
-          partId: 'part-3',
-          partTag: 'Part III',
-          title: 'Symplectic, Structural & Splitting',
-          summary: R`Keeping orbit energy steady, structural vibrations, and splitting mixed physics.`,
-          targetId: 'hamiltonian-symplectic'
-        },
-        {
-          partId: 'part-4',
-          partTag: 'Part IV',
-          title: 'PDEs, CFL & Parallel-in-Time',
-          summary: R`Stepping PDE grids forward, the CFL speed limit, and parallel-in-time Parareal.`,
-          targetId: 'mol-spatial-spectrum'
-        },
-        {
-          partId: 'synthesis',
-          partTag: 'Synthesis',
-          title: 'Pareto Benchmark & Atlas',
-          summary: R`Speed vs. accuracy trade-offs, 16 solver families, and further reading.`,
-          targetId: 'benchmark-selector'
-        }
-      ],
-      symbols: []
-    },
-
-    /* ----------------------------------------------------------------------
-       03 · The Initial Value Problem
+       02 · The Problem: Marching y' = f(t, y) in Time
        ---------------------------------------------------------------------- */
     {
       id: 'ivp-map',
@@ -172,13 +111,13 @@
       layout: 'split',
       labId: 'ivp-discretization-lab',
       labConfig: { view: 'trajectory' },
-      title: 'The Initial Value Problem',
-      plainTitle: 'The Initial Value Problem',
-      overviewHint: 'Continuous ODE & Discrete Map',
-      lectureBadges: ['Discrete Flow'],
+      title: R`The Problem: Marching $\dot{y} = f(t, y)$`,
+      plainTitle: 'The problem: marching y\' = f(t, y)',
+      overviewHint: 'Target IVP & Discrete Flow Map',
+      lectureBadges: ['The Problem', 'Discrete Flow'],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Discrete Flow Map</div>
+          <div class="eq-card-label">Target Initial Value Problem</div>
           <div class="eq-math">$$\begin{aligned} \dot{y} &= f(t, y), \quad y(t_0) = y_0 \\ y_{n+1} &= \Phi_{\Delta t}(y_n) \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$f(t, y)$</span> vector field</span>
@@ -186,7 +125,7 @@
             <span class="eq-key-item"><span class="eq-key-sym">$\Phi_{\Delta t}$</span> discrete map</span>
           </div>
         </div>
-        <p class="slide-takeaway">A time stepper turns smooth continuous motion into a chain of small discrete jumps.</p>
+        <p class="slide-takeaway">Our task is to turn smooth motion $\dot{y} = f(t,y)$ into discrete jumps $\Phi_{\Delta t}$ without blowing up, stalling, or drifting.</p>
       `,
       symbols: [
         {
@@ -205,6 +144,67 @@
           desc: R`Temporal step size $t_{n+1} - t_n$ separating consecutive discrete states.`
         }
       ]
+    },
+
+    /* ----------------------------------------------------------------------
+       03 · Solving the Time-Stepping Challenges (6 Clickable Sections)
+       ---------------------------------------------------------------------- */
+    {
+      id: 'roadmap',
+      partId: 'intro',
+      layout: 'index',
+      labId: null,
+      labConfig: null,
+      title: 'How We Solve It: Six Stages',
+      plainTitle: 'How we solve it: six stages',
+      lead: 'Each stage tackles one failure mode: truncation error, explicit instability, stiffness, energy drift, and PDE CFL limits.',
+      overviewHint: '6 Problem-Solving Stages',
+      lectureBadges: ['4 Parts', '36 Slides'],
+      outlineItems: [
+        {
+          partId: 'part-1',
+          partTag: 'Stage 1',
+          title: 'Accuracy & Stability Limits',
+          summary: R`Local truncation error, Dahlquist plane $R(z)$, and explicit vs. implicit Euler.`,
+          targetId: 'lte-global-error'
+        },
+        {
+          partId: 'part-1',
+          partTag: 'Stage 2',
+          title: 'Higher Order & Adaptive RK',
+          summary: R`Multi-stage Runge-Kutta tableaus, embedded error pairs, and PI step control.`,
+          targetId: 'rk-stages'
+        },
+        {
+          partId: 'part-2',
+          partTag: 'Stage 3',
+          title: 'Solving Stiff Systems',
+          summary: R`Why explicit blows up, L-stability, BDF wedges, Gauss, Radau, and SDIRK.`,
+          targetId: 'stiffness-ratio'
+        },
+        {
+          partId: 'part-3',
+          partTag: 'Stage 4',
+          title: 'Preserving Energy & Splitting',
+          summary: R`Verlet shadow energy, Newmark-$\beta$, HHT-$\alpha$, Strang splitting, and IMEX.`,
+          targetId: 'hamiltonian-symplectic'
+        },
+        {
+          partId: 'part-4',
+          partTag: 'Stage 5',
+          title: 'Marching PDEs & Parareal',
+          summary: R`Method of Lines spectra, Von Neumann $G(\xi)$, CFL dispersion, and Parareal.`,
+          targetId: 'mol-spatial-spectrum'
+        },
+        {
+          partId: 'synthesis',
+          partTag: 'Stage 6',
+          title: 'Benchmarks & Method Atlas',
+          summary: R`Pareto work-precision fronts across 5 problems and 16 integrator families.`,
+          targetId: 'benchmark-selector'
+        }
+      ],
+      symbols: []
     },
 
     /* ----------------------------------------------------------------------
@@ -611,7 +611,85 @@
     },
 
     /* ----------------------------------------------------------------------
-       13 · Linear Multistep Methods
+       13 · The Stiffness Problem: Why Explicit Blows Up
+       ---------------------------------------------------------------------- */
+    {
+      id: 'stiffness-ratio',
+      partId: 'part-2',
+      layout: 'split',
+      labId: 'stiffness-lab',
+      labConfig: { view: 'explicit-blowup' },
+      title: 'The Stiffness Problem: Why Explicit Blows Up',
+      plainTitle: 'The stiffness problem',
+      overviewHint: 'Timescale Separation & Stability Bottleneck',
+      lectureBadges: ['The Problem', 'Stiffness Ratio'],
+      contentHtml: R`
+        <div class="eq-hero is-compact">
+          <div class="eq-card-label">Spectral Stiffness Ratio</div>
+          <div class="eq-math">$$\begin{aligned} \kappa_s &= \frac{\max_i |\operatorname{Re}\,\lambda_i|}{\min_i |\operatorname{Re}\,\lambda_i|} \gg 1 \\ \Delta t_{\mathrm{stab}} &\ll \Delta t_{\mathrm{acc}} \end{aligned}$$</div>
+          <div class="eq-key-strip">
+            <span class="eq-key-item"><span class="eq-key-sym">$\kappa_s$</span> timescale ratio</span>
+            <span class="eq-key-item"><span class="eq-key-sym">$\Delta t_{\mathrm{stab}}$</span> stability ceiling</span>
+          </div>
+        </div>
+        <p class="slide-takeaway">One super-fast decaying mode forces explicit solvers to crawl even when the curve looks smooth, demanding implicit tools.</p>
+        <details class="math-drawer">
+          <summary>Classic Stiff Benchmarks</summary>
+          <div class="math-drawer-body">
+            <div class="eq-math">$$\text{Curtiss-Hirschfelder: } \dot{y} = -k(y - \cos t), \qquad \text{Van der Pol: } \dot{y}_1 = y_2,\;\; \varepsilon\dot{y}_2 = (1 - y_1^2)y_2 - y_1$$</div>
+            <div class="eq-math">$$\text{Robertson: } \dot{y}_1 = -0.04y_1 + 10^4y_2y_3,\;\; \dot{y}_2 = 0.04y_1 - 10^4y_2y_3 - 3{\times}10^7y_2^2,\;\; \dot{y}_3 = 3{\times}10^7y_2^2$$</div>
+          </div>
+        </details>
+      `,
+      symbols: [
+        {
+          sym: R`$\kappa_s$`,
+          short: 'Stiffness ratio',
+          desc: R`Ratio of fastest to slowest decaying Jacobian eigenvalues ($\kappa_s \gg 1$ signals stiffness).`
+        },
+        {
+          sym: R`$\varepsilon$`,
+          short: 'Relaxation timescale',
+          desc: R`Small singular perturbation parameter in stiff Van der Pol dynamics ($\varepsilon \ll 1$).`
+        }
+      ]
+    },
+
+    /* ----------------------------------------------------------------------
+       14 · What Stiff Solvers Need: A-Stability vs. L-Stability
+       ---------------------------------------------------------------------- */
+    {
+      id: 'a-vs-l-stability',
+      partId: 'part-2',
+      layout: 'split',
+      labId: 'stiffness-lab',
+      labConfig: { view: 'a-vs-l' },
+      title: 'What Stiff Solvers Need: A- vs. L-Stability',
+      plainTitle: 'A-Stability vs. L-Stability',
+      overviewHint: 'Asymptotic Damping R(∞) = 0',
+      lectureBadges: ['L-Stability', 'R(∞) = 0'],
+      contentHtml: R`
+        <div class="eq-hero">
+          <div class="eq-card-label">Infinite-Stiffness Limit</div>
+          <div class="eq-math">$$\text{L-stable: A-stable and } \lim_{\operatorname{Re}\,z \to -\infty} R(z) = 0$$</div>
+          <div class="eq-key-strip">
+            <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{CN}$</span> $|R(\infty)| = 1$ rings</span>
+            <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{BE, BDF2}$</span> $R(\infty) = 0$ damps</span>
+          </div>
+        </div>
+        <p class="slide-takeaway">L-stable methods kill fast transients cleanly ($R(\infty) = 0$), avoiding Crank-Nicolson ringing.</p>
+      `,
+      symbols: [
+        {
+          sym: R`$R(\infty)$`,
+          short: 'Infinite-stiffness gain',
+          desc: R`Asymptotic amplification as $\operatorname{Re}(z)\to -\infty$; $R(\infty)=0$ defines L-stability.`
+        }
+      ]
+    },
+
+    /* ----------------------------------------------------------------------
+       15 · Linear Multistep Methods
        ---------------------------------------------------------------------- */
     {
       id: 'linear-multistep',
@@ -654,7 +732,7 @@
     },
 
     /* ----------------------------------------------------------------------
-       14 · Zero-Stability & Root Condition
+       16 · Zero-Stability & Root Condition
        ---------------------------------------------------------------------- */
     {
       id: 'root-condition',
@@ -694,7 +772,7 @@
     },
 
     /* ----------------------------------------------------------------------
-       15 · Backward Differentiation Formulas
+       17 · Backward Differentiation Formulas
        ---------------------------------------------------------------------- */
     {
       id: 'bdf-methods',
@@ -739,7 +817,7 @@
     },
 
     /* ----------------------------------------------------------------------
-       16 · Dahlquist's Second Barrier
+       18 · Dahlquist's Second Barrier
        ---------------------------------------------------------------------- */
     {
       id: 'dahlquist-second-barrier',
@@ -767,84 +845,6 @@
           sym: R`$\alpha$`,
           short: 'Wedge half-angle',
           desc: R`Maximum left-plane cone half-angle $\mathcal{W}_\alpha \subseteq \mathcal{S}$ ($90^\circ$ down to $17.8^\circ$ for BDF1-6).`
-        }
-      ]
-    },
-
-    /* ----------------------------------------------------------------------
-       17 · What Makes an ODE Stiff?
-       ---------------------------------------------------------------------- */
-    {
-      id: 'stiffness-ratio',
-      partId: 'part-2',
-      layout: 'split',
-      labId: 'stiffness-lab',
-      labConfig: { view: 'explicit-blowup' },
-      title: 'What Makes an ODE Stiff?',
-      plainTitle: 'What Makes an ODE Stiff?',
-      overviewHint: 'Timescale Separation & Stability Bottleneck',
-      lectureBadges: ['Stiffness Ratio'],
-      contentHtml: R`
-        <div class="eq-hero is-compact">
-          <div class="eq-card-label">Spectral Stiffness Ratio</div>
-          <div class="eq-math">$$\begin{aligned} \kappa_s &= \frac{\max_i |\operatorname{Re}\,\lambda_i|}{\min_i |\operatorname{Re}\,\lambda_i|} \gg 1 \\ \Delta t_{\mathrm{stab}} &\ll \Delta t_{\mathrm{acc}} \end{aligned}$$</div>
-          <div class="eq-key-strip">
-            <span class="eq-key-item"><span class="eq-key-sym">$\kappa_s$</span> timescale ratio</span>
-            <span class="eq-key-item"><span class="eq-key-sym">$\Delta t_{\mathrm{stab}}$</span> stability ceiling</span>
-          </div>
-        </div>
-        <p class="slide-takeaway">One super-fast decaying mode forces explicit solvers to crawl even when the curve looks smooth.</p>
-        <details class="math-drawer">
-          <summary>Classic Stiff Benchmarks</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$\text{Curtiss-Hirschfelder: } \dot{y} = -k(y - \cos t), \qquad \text{Van der Pol: } \dot{y}_1 = y_2,\;\; \varepsilon\dot{y}_2 = (1 - y_1^2)y_2 - y_1$$</div>
-            <div class="eq-math">$$\text{Robertson: } \dot{y}_1 = -0.04y_1 + 10^4y_2y_3,\;\; \dot{y}_2 = 0.04y_1 - 10^4y_2y_3 - 3{\times}10^7y_2^2,\;\; \dot{y}_3 = 3{\times}10^7y_2^2$$</div>
-          </div>
-        </details>
-      `,
-      symbols: [
-        {
-          sym: R`$\kappa_s$`,
-          short: 'Stiffness ratio',
-          desc: R`Ratio of fastest to slowest decaying Jacobian eigenvalues ($\kappa_s \gg 1$ signals stiffness).`
-        },
-        {
-          sym: R`$\varepsilon$`,
-          short: 'Relaxation timescale',
-          desc: R`Small singular perturbation parameter in stiff Van der Pol dynamics ($\varepsilon \ll 1$).`
-        }
-      ]
-    },
-
-    /* ----------------------------------------------------------------------
-       18 · A-Stability vs. L-Stability
-       ---------------------------------------------------------------------- */
-    {
-      id: 'a-vs-l-stability',
-      partId: 'part-2',
-      layout: 'split',
-      labId: 'stiffness-lab',
-      labConfig: { view: 'a-vs-l' },
-      title: 'A-Stability vs. L-Stability',
-      plainTitle: 'A-Stability vs. L-Stability',
-      overviewHint: 'Asymptotic Damping R(∞) = 0',
-      lectureBadges: ['L-Stability', 'R(∞) = 0'],
-      contentHtml: R`
-        <div class="eq-hero">
-          <div class="eq-card-label">Infinite-Stiffness Limit</div>
-          <div class="eq-math">$$\text{L-stable: A-stable and } \lim_{\operatorname{Re}\,z \to -\infty} R(z) = 0$$</div>
-          <div class="eq-key-strip">
-            <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{CN}$</span> $|R(\infty)| = 1$ rings</span>
-            <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{BE, BDF2}$</span> $R(\infty) = 0$ damps</span>
-          </div>
-        </div>
-        <p class="slide-takeaway">L-stable methods kill fast transients cleanly ($R(\infty) = 0$), avoiding Crank-Nicolson ringing.</p>
-      `,
-      symbols: [
-        {
-          sym: R`$R(\infty)$`,
-          short: 'Infinite-stiffness gain',
-          desc: R`Asymptotic amplification as $\operatorname{Re}(z)\to -\infty$; $R(\infty)=0$ defines L-stability.`
         }
       ]
     },
