@@ -516,11 +516,15 @@
 /* ---------- KaTeX & Reveal Chrome ---------- */
 
 .reveal .katex {
-  font-size: 1.14em;
+  font-size: 1.18em;
+}
+
+.reveal .katex .katex {
+  font-size: 1em;
 }
 
 .reveal .slide-content .katex-display {
-  font-size: 1.28em;
+  font-size: 1.34em;
   color: var(--ink-strong);
   margin: 0.44em 0 0.58em;
   padding: 0.14em 0;

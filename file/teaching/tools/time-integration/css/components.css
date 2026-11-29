@@ -581,15 +581,16 @@ h1.hero-title {
 }
 
 .eq-card {
-  padding: 6px 0 10px;
+  padding: 20px 24px 18px;
   border-radius: 0;
-  background: transparent;
-  border: none;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
   box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .eq-card > *,
@@ -599,14 +600,19 @@ h1.hero-title {
 }
 
 .eq-card.is-accent {
-  background: transparent;
-  border-top: 1px solid var(--border);
-  padding-top: 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  padding: 20px 24px 18px;
 }
 
 .eq-card .katex-display,
+.eq-card .katex-display > .katex {
+  text-align: center;
+  padding-left: 0;
+  margin: 0.28em 0;
+}
+
 .compare-card .katex-display,
-.eq-card .katex-display > .katex,
 .compare-card .katex-display > .katex {
   text-align: left;
   padding-left: 0;
@@ -672,11 +678,16 @@ h1.hero-title {
 }
 
 /* Unified Equation Typography Scale (harmonized spotlight sizing, >= 15px floor) */
+.katex-display > .katex {
+  font-size: 1.28rem;
+  color: var(--ink-strong);
+}
+
 .eq-math .katex,
 .eq-card .katex-display > .katex,
 .airy-banner-math .katex-display > .katex,
 .airy-banner-card .katex-display > .katex {
-  font-size: 1.24rem;
+  font-size: 1.34rem;
   color: var(--ink-strong);
 }
 
@@ -685,71 +696,45 @@ h1.hero-title {
 .callout-card .katex-display > .katex,
 .bento-card .katex-display > .katex,
 .airy-banner-card .eq-token .katex {
-  font-size: 1.18rem;
+  font-size: 1.24rem;
   color: var(--ink-strong);
 }
 
 .eq-hero .katex {
-  font-size: 1.28rem;
+  font-size: 1.36rem;
   color: var(--ink-strong);
 }
 
 .eq-hero.is-compact .katex {
-  font-size: 1.22rem;
+  font-size: 1.28rem;
 }
 
 /* Keep inline symbol keys inside .eq-hero balanced with key-strip typography */
 .eq-hero .eq-key-sym .katex,
 .eq-hero.is-compact .eq-key-sym .katex {
-  font-size: 1.12em;
+  font-size: 1.16em;
 }
 
 @media (min-width: 960px) {
-  .point-list .katex,
-  .slide-lead .katex,
-  .slide-takeaway .katex,
-  .hero-subtitle .katex,
-  .bento-card .katex,
-  .callout-card .katex,
-  .symbol-card .katex,
-  .outline-card .katex,
-  .airy-banner-card .katex,
-  .eq-key-sym .katex,
+  .katex,
   .eq-hero .eq-key-sym .katex,
   .eq-hero.is-compact .eq-key-sym .katex {
-    font-size: 1.14em;
+    font-size: 1.20em;
   }
 
-  .eq-math .katex,
-  .eq-card .katex-display > .katex,
-  .airy-banner-math .katex-display > .katex,
-  .airy-banner-card .katex-display > .katex {
-    font-size: 1.42rem;
+  .katex .katex {
+    font-size: 1em;
   }
 
-  .compare-card .katex-display > .katex,
-  .math-drawer-body .katex-display > .katex,
-  .callout-card .katex-display > .katex,
-  .bento-card .katex-display > .katex,
-  .airy-banner-card .eq-token .katex {
-    font-size: 1.30rem;
-  }
-
-  .eq-hero .katex {
+  .katex-display > .katex {
     font-size: 1.44rem;
   }
 
-  .eq-hero.is-compact .katex {
-    font-size: 1.34rem;
-  }
-}
-
-@media (min-width: 1280px) {
   .eq-math .katex,
   .eq-card .katex-display > .katex,
   .airy-banner-math .katex-display > .katex,
   .airy-banner-card .katex-display > .katex {
-    font-size: 1.52rem;
+    font-size: 1.50rem;
   }
 
   .compare-card .katex-display > .katex,
@@ -761,11 +746,50 @@ h1.hero-title {
   }
 
   .eq-hero .katex {
-    font-size: 1.54rem;
+    font-size: 1.52rem;
   }
 
   .eq-hero.is-compact .katex {
     font-size: 1.42rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .katex,
+  .eq-hero .eq-key-sym .katex,
+  .eq-hero.is-compact .eq-key-sym .katex {
+    font-size: 1.22em;
+  }
+
+  .katex .katex {
+    font-size: 1em;
+  }
+
+  .katex-display > .katex {
+    font-size: 1.54rem;
+  }
+
+  .eq-math .katex,
+  .eq-card .katex-display > .katex,
+  .airy-banner-math .katex-display > .katex,
+  .airy-banner-card .katex-display > .katex {
+    font-size: 1.62rem;
+  }
+
+  .compare-card .katex-display > .katex,
+  .math-drawer-body .katex-display > .katex,
+  .callout-card .katex-display > .katex,
+  .bento-card .katex-display > .katex,
+  .airy-banner-card .eq-token .katex {
+    font-size: 1.48rem;
+  }
+
+  .eq-hero .katex {
+    font-size: 1.66rem;
+  }
+
+  .eq-hero.is-compact .katex {
+    font-size: 1.52rem;
   }
 }
 
@@ -3087,12 +3111,12 @@ kbd {
 
   /* Compact content spacing so interactive canvases sit closer to the fold */
   .eq-card {
-    padding: 4px 0 6px;
-    gap: 4px;
+    padding: 14px 16px 12px;
+    gap: 8px;
   }
 
   .eq-card.is-accent {
-    padding-top: 10px;
+    padding: 14px 16px 12px;
   }
 
   .point-list {
@@ -3278,12 +3302,23 @@ kbd {
 }
 
 @media (max-width: 480px) {
+  .katex,
+  .eq-hero .eq-key-sym .katex,
+  .eq-hero.is-compact .eq-key-sym .katex {
+    font-size: 1.12em;
+  }
+
+  .katex .katex {
+    font-size: 1em;
+  }
+
   .kv-grid,
   .kv-grid.is-3col,
   .kv-grid[data-cols="3"] {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .katex-display > .katex,
   .eq-hero .katex,
   .eq-hero.is-compact .katex,
   .eq-math .katex,
@@ -3298,7 +3333,7 @@ kbd {
   .math-drawer-body .katex-display > .katex,
   .callout-card .katex-display > .katex,
   .bento-card .katex-display > .katex {
-    font-size: 1.04rem;
+    font-size: 1.10rem;
   }
 }
 

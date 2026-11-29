@@ -506,15 +506,16 @@ h1.hero-title {
 }
 
 .eq-card {
-  padding: 6px 0 10px;
+  padding: 20px 24px 18px;
   border-radius: 0;
-  background: transparent;
-  border: none;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
   box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .eq-card > *,
@@ -524,15 +525,19 @@ h1.hero-title {
 }
 
 .eq-card.is-accent {
-  background: transparent;
-  border: none;
-  border-top: 1px solid var(--border);
-  padding-top: 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  padding: 20px 24px 18px;
 }
 
 .eq-card .katex-display,
+.eq-card .katex-display > .katex {
+  text-align: center;
+  padding-left: 0;
+  margin: 0.28em 0;
+}
+
 .compare-card .katex-display,
-.eq-card .katex-display > .katex,
 .compare-card .katex-display > .katex {
   text-align: left;
   padding-left: 0;
@@ -540,63 +545,83 @@ h1.hero-title {
 }
 
 /* Unified Equation Typography Scale (harmonized spotlight sizing, >= 15px floor) */
+.katex-display > .katex {
+  font-size: 1.28rem;
+  color: var(--ink-strong);
+}
+
 .eq-math .katex,
 .eq-card .katex-display > .katex,
 .airy-banner-math .katex-display > .katex,
 .airy-banner-card .katex-display > .katex {
-  font-size: 1.24rem;
+  font-size: 1.34rem;
   color: var(--ink-strong);
 }
 
 .compare-card .katex-display > .katex,
 .math-drawer-body .katex-display > .katex,
 .callout-card .katex-display > .katex,
-.bento-card .katex-display > .katex {
-  font-size: 1.18rem;
+.bento-card .katex-display > .katex,
+.airy-banner-card .eq-token .katex {
+  font-size: 1.24rem;
   color: var(--ink-strong);
 }
 
 @media (min-width: 960px) {
-  .point-list .katex,
-  .slide-lead .katex,
-  .slide-takeaway .katex,
-  .hero-subtitle .katex,
-  .bento-card .katex,
-  .callout-card .katex,
-  .symbol-card .katex,
-  .outline-card .katex,
-  .airy-banner-card .katex {
-    font-size: 1.14em;
+  .katex {
+    font-size: 1.20em;
+  }
+
+  .katex .katex {
+    font-size: 1em;
+  }
+
+  .katex-display > .katex {
+    font-size: 1.44rem;
   }
 
   .eq-math .katex,
   .eq-card .katex-display > .katex,
   .airy-banner-math .katex-display > .katex,
   .airy-banner-card .katex-display > .katex {
-    font-size: 1.42rem;
+    font-size: 1.50rem;
   }
 
   .compare-card .katex-display > .katex,
   .math-drawer-body .katex-display > .katex,
   .callout-card .katex-display > .katex,
-  .bento-card .katex-display > .katex {
-    font-size: 1.30rem;
+  .bento-card .katex-display > .katex,
+  .airy-banner-card .eq-token .katex {
+    font-size: 1.38rem;
   }
 }
 
 @media (min-width: 1280px) {
+  .katex {
+    font-size: 1.22em;
+  }
+
+  .katex .katex {
+    font-size: 1em;
+  }
+
+  .katex-display > .katex {
+    font-size: 1.54rem;
+  }
+
   .eq-math .katex,
   .eq-card .katex-display > .katex,
   .airy-banner-math .katex-display > .katex,
   .airy-banner-card .katex-display > .katex {
-    font-size: 1.52rem;
+    font-size: 1.62rem;
   }
 
   .compare-card .katex-display > .katex,
   .math-drawer-body .katex-display > .katex,
   .callout-card .katex-display > .katex,
-  .bento-card .katex-display > .katex {
-    font-size: 1.38rem;
+  .bento-card .katex-display > .katex,
+  .airy-banner-card .eq-token .katex {
+    font-size: 1.48rem;
   }
 }
 
@@ -2892,12 +2917,12 @@ kbd {
   }
 
   .eq-card {
-    padding: 4px 0 6px;
-    gap: 4px;
+    padding: 14px 16px 12px;
+    gap: 8px;
   }
 
   .eq-card.is-accent {
-    padding-top: 10px;
+    padding: 14px 16px 12px;
   }
 
   .point-list {
@@ -3084,18 +3109,28 @@ kbd {
 }
 
 @media (max-width: 480px) {
+  .katex {
+    font-size: 1.12em;
+  }
+
+  .katex .katex {
+    font-size: 1em;
+  }
+
+  .katex-display > .katex,
   .eq-math .katex,
   .eq-card .katex,
   .eq-card .katex-display > .katex,
   .airy-banner-math .katex-display > .katex,
   .airy-banner-card .katex,
+  .airy-banner-card .eq-token .katex,
   .airy-banner-card .katex-display > .katex,
   .compare-card .katex,
   .compare-card .katex-display > .katex,
   .math-drawer-body .katex-display > .katex,
   .callout-card .katex-display > .katex,
   .bento-card .katex-display > .katex {
-    font-size: 1.04rem;
+    font-size: 1.10rem;
   }
 }
 

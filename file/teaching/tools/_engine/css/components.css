@@ -596,15 +596,16 @@ h1.hero-title {
 }
 
 .eq-card {
-  padding: 16px 18px 14px;
-  border-radius: 4px;
+  padding: 20px 24px 18px;
+  border-radius: 0;
   background: var(--bg-elevated);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .eq-card > *,
@@ -614,26 +615,36 @@ h1.hero-title {
 }
 
 .eq-card.is-accent {
-  padding: 16px 18px 14px;
-  gap: 8px;
-  border-radius: 4px;
-  border: 1px solid var(--border);
-  border-top-color: var(--part-border);
+  padding: 20px 24px 18px;
+  gap: 10px;
+  border-radius: 0;
+  border: 1px solid var(--border-strong);
   background: var(--bg-elevated);
 }
 
 .eq-card .katex-display,
+.eq-card .katex-display > .katex {
+  text-align: center;
+  padding-left: 0;
+  margin: 0.28em 0;
+}
+
 .compare-card .katex-display {
   text-align: left;
   padding-left: 0;
   margin: 0.38em 0;
 }
 
-.eq-card .katex-display > .katex,
 .compare-card .katex-display > .katex {
   text-align: left;
   padding-left: 0;
   margin: 0;
+}
+
+/* Global fallback display equations */
+.katex-display > .katex {
+  font-size: 1.28rem;
+  color: var(--ink-strong);
 }
 
 /* Primary display equations */
@@ -644,7 +655,7 @@ h1.hero-title {
 .airy-banner-card .katex-display > .katex,
 .banner-eq-math .katex-display > .katex,
 .banner-eq-card .katex-display > .katex {
-  font-size: 1.26rem;
+  font-size: 1.34rem;
   color: var(--ink-strong);
 }
 
@@ -655,24 +666,24 @@ h1.hero-title {
 .math-drawer-body .eq-math .katex,
 .callout-card .katex-display > .katex,
 .bento-card .katex-display > .katex,
+.airy-banner-card .eq-token .katex,
 .eq-hero.is-compact .katex {
-  font-size: 1.18rem;
+  font-size: 1.24rem;
   color: var(--ink-strong);
 }
 
 @media (min-width: 960px) {
-  /* Inline equations across text containers */
-  .point-list .katex,
-  .slide-lead .katex,
-  .slide-takeaway .katex,
-  .hero-subtitle .katex,
-  .bento-card .katex,
-  .callout-card .katex,
-  .math-drawer-body .katex,
-  .symbol-card .katex,
-  .symbol-item .katex,
-  .outline-card .katex {
-    font-size: 1.14em;
+  /* Inline equations across all text containers */
+  .katex {
+    font-size: 1.20em;
+  }
+
+  .katex .katex {
+    font-size: 1em;
+  }
+
+  .katex-display > .katex {
+    font-size: 1.44rem;
   }
 
   /* Primary display equations */
@@ -683,7 +694,7 @@ h1.hero-title {
   .airy-banner-card .katex-display > .katex,
   .banner-eq-math .katex-display > .katex,
   .banner-eq-card .katex-display > .katex {
-    font-size: 1.42rem;
+    font-size: 1.50rem;
   }
 
   /* Secondary display equations */
@@ -693,12 +704,25 @@ h1.hero-title {
   .math-drawer-body .eq-math .katex,
   .callout-card .katex-display > .katex,
   .bento-card .katex-display > .katex,
+  .airy-banner-card .eq-token .katex,
   .eq-hero.is-compact .katex {
-    font-size: 1.30rem;
+    font-size: 1.38rem;
   }
 }
 
 @media (min-width: 1280px) {
+  .katex {
+    font-size: 1.22em;
+  }
+
+  .katex .katex {
+    font-size: 1em;
+  }
+
+  .katex-display > .katex {
+    font-size: 1.54rem;
+  }
+
   .eq-hero .katex,
   .eq-math .katex,
   .eq-card .katex-display > .katex,
@@ -706,7 +730,7 @@ h1.hero-title {
   .airy-banner-card .katex-display > .katex,
   .banner-eq-math .katex-display > .katex,
   .banner-eq-card .katex-display > .katex {
-    font-size: 1.52rem;
+    font-size: 1.62rem;
   }
 
   .compare-card .katex-display > .katex,
@@ -715,8 +739,9 @@ h1.hero-title {
   .math-drawer-body .eq-math .katex,
   .callout-card .katex-display > .katex,
   .bento-card .katex-display > .katex,
+  .airy-banner-card .eq-token .katex,
   .eq-hero.is-compact .katex {
-    font-size: 1.38rem;
+    font-size: 1.48rem;
   }
 }
 
@@ -3433,6 +3458,15 @@ kbd {
 }
 
 @media (max-width: 480px) {
+  .katex {
+    font-size: 1.12em;
+  }
+
+  .katex .katex {
+    font-size: 1em;
+  }
+
+  .katex-display > .katex,
   .eq-hero .katex,
   .eq-hero.is-compact .katex,
   .eq-card .katex,
@@ -3442,6 +3476,7 @@ kbd {
   .compare-card .katex-display > .katex,
   .compare-card .eq-math .katex,
   .airy-banner-card .katex,
+  .airy-banner-card .eq-token .katex,
   .airy-banner-card .katex-display > .katex,
   .airy-banner-math .katex-display > .katex,
   .banner-eq-card .katex,
@@ -3451,7 +3486,7 @@ kbd {
   .math-drawer-body .eq-math .katex,
   .callout-card .katex-display > .katex,
   .bento-card .katex-display > .katex {
-    font-size: 1.04rem;
+    font-size: 1.10rem;
   }
 }
 

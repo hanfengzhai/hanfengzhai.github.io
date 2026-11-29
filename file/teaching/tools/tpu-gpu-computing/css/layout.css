@@ -232,8 +232,8 @@ p.slide-lead {
 
 .split-grid {
   display: grid;
-  grid-template-columns: minmax(320px, 0.76fr) minmax(520px, 1.24fr);
-  gap: 52px;
+  grid-template-columns: minmax(380px, 0.86fr) minmax(500px, 1.14fr);
+  gap: 44px;
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
@@ -243,8 +243,8 @@ p.slide-lead {
 .col-content {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  gap: 18px;
+  justify-content: center;
+  gap: 20px;
   min-width: 0;
 }
 
@@ -584,8 +584,8 @@ p.slide-lead {
   }
 
   .col-content .eq-card {
-    padding: 4px 0 8px;
-    gap: 4px;
+    padding: 16px 18px 14px;
+    gap: 8px;
   }
 
   .col-content .point-list {
