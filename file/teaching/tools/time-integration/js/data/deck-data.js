@@ -18,7 +18,7 @@
     heroKicker: '',
     author: 'Hanfeng Zhai',
     department: 'Department of Mechanical Engineering, Stanford University',
-    themeStorageKey: 'timeint_theme',
+    themeStorageKey: 'timeint_theme_v2',
     notesUrl: 'https://hanfengzhai.com/note',
     siteHomeUrl: 'https://hanfengzhai.com/note',
     siteHomeLabel: 'Home',

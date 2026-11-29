@@ -3202,3 +3202,267 @@ details.math-drawer {
     gap: 44px;
   }
 }
+
+/* ==========================================================================
+   SITE-WIDE CRYSTAL PLASTICITY VISUAL CONSISTENCY (ALL 9 INTERACTIVE DECKS)
+   ========================================================================== */
+.hero-top-pill-row,
+.hero-subtitle,
+.hero-meta-links,
+.hero-canvas-hint,
+.stanford-emblem,
+.lecture-pill,
+.slide-meta-row .meta-pill,
+.outline-jump-hint,
+.eq-hero .eq-card-label,
+.topbar-sep,
+.topbar-part-badge,
+.topbar-title,
+.chrome-icon,
+.badge-count,
+#btn-fullscreen,
+#btn-autoplay:not(.is-active),
+details.math-drawer {
+  display: none !important;
+}
+
+.deck-topbar {
+  border-bottom: none;
+  padding-left: max(36px, env(safe-area-inset-left, 0px));
+  padding-right: max(36px, env(safe-area-inset-right, 0px));
+}
+
+.topbar-actions {
+  gap: 20px;
+}
+
+.hero-author-card {
+  padding: 6px 0 0;
+  border: none;
+  border-top: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.btn-primary,
+.btn-ghost {
+  text-decoration: none;
+}
+
+.part-pill::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--part-accent, var(--ink-subtle));
+}
+
+.lab-slider::-webkit-slider-thumb {
+  border-radius: 50%;
+}
+
+.lab-slider::-moz-range-thumb {
+  border-radius: 50%;
+}
+
+.slide-inner {
+  max-width: 1360px;
+  padding: 28px 60px 22px;
+  gap: 28px;
+}
+
+.col-content {
+  gap: 22px;
+}
+
+@media (min-width: 1100px) {
+  .split-grid {
+    gap: 44px;
+  }
+}
+
+@media (max-width: 1099px) {
+  .slide-inner {
+    padding: 20px 28px 18px;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .slide-inner {
+    padding: 14px 16px 20px;
+    gap: 14px;
+  }
+}
+
+/* Unified Borderless Bottombar + TPU/GPU Ruler Progress Ticks + Borderless ← Notes */
+.deck-bottombar {
+  border-top: none;
+  padding: 0 max(36px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(36px, env(safe-area-inset-left, 0px));
+  gap: 24px;
+}
+
+.progress-fill {
+  border-radius: 0;
+  background: var(--ink-muted);
+  opacity: 1;
+}
+
+.progress-tick {
+  width: 1.5px;
+  height: 8px;
+  border-radius: 0;
+  background: var(--border-strong);
+}
+
+.progress-tick::after {
+  width: 10px;
+  height: 24px;
+}
+
+.progress-tick.is-visited {
+  background: var(--ink-muted);
+}
+
+.progress-tick.is-current,
+.progress-tick:hover {
+  width: 3px;
+  height: 15px;
+  border-radius: 0;
+  background: var(--part-accent);
+}
+
+.bottombar-site-links {
+  gap: 16px;
+}
+
+.nav-home-btn,
+.bottombar-home-link {
+  height: 30px;
+  padding: 0 2px;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  transition: color 0.14s ease;
+}
+
+.nav-home-btn:hover,
+.bottombar-home-link:hover {
+  color: var(--ink-strong);
+  background: transparent;
+  border-color: transparent;
+  text-decoration: none;
+}
+
+@media (max-width: 960px) {
+  .progress-tick {
+    width: 1px;
+    height: 7px;
+  }
+
+  .progress-tick::after {
+    width: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .deck-topbar {
+    padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .deck-bottombar {
+    padding: 4px max(12px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    gap: 8px;
+  }
+
+  .nav-home-btn,
+  .bottombar-home-link {
+    min-height: 36px;
+    height: 36px;
+    padding: 0 4px;
+  }
+}
+
+/* Unified Crystal Plasticity Spotlight Equation Card & Takeaway */
+.eq-hero {
+  padding: 24px 26px 20px;
+  border-radius: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.eq-hero .eq-math {
+  color: var(--ink-strong);
+  padding: 6px 0 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  scrollbar-width: none;
+}
+
+.eq-hero .eq-math::-webkit-scrollbar {
+  display: none;
+}
+
+.eq-hero .katex-display,
+.eq-hero .katex-display > .katex {
+  text-align: center;
+  margin: 0.25em 0;
+}
+
+.eq-card,
+.eq-card.is-accent {
+  padding: 24px 26px 20px;
+  border-radius: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+}
+
+.eq-key-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.eq-key-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.eq-key-sym {
+  color: var(--ink-strong);
+  font-weight: 500;
+}
+
+.slide-takeaway {
+  margin: 0;
+  padding: 2px 0 0;
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 44ch;
+}
+
+@media (max-width: 480px) {
+  .eq-hero,
+  .eq-card,
+  .eq-card.is-accent {
+    padding: 16px 14px;
+    gap: 10px;
+  }
+}

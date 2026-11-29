@@ -139,7 +139,7 @@
 
   function getThemeStorageKey(deck) {
     const meta = (deck && deck.meta) || {};
-    return (meta.themeStorageKey || 'tpugpu_theme') + '_v2';
+    return (meta.themeStorageKey || 'tpugpu_theme_v2') + '_v2';
   }
 
   function getAllSymbols(deck) {
@@ -282,50 +282,14 @@
     }
   }
 
-  function buildHeroLinks(links) {
-    if (!Array.isArray(links) || links.length === 0) return '';
-    const items = links.map(function (item) {
-      if (!item || !item.label) return '';
-      if (item.jump != null) {
-        return (
-          '<button type="button" class="hero-link-pill" data-jump="' + escapeHtml(item.jump) + '">' +
-            escapeHtml(item.label) +
-          '</button>'
-        );
-      }
-      const url = item.url || '#';
-      const isExternal = /^https?:\/\//i.test(url) && !item.sameTab;
-      const targetAttr = isExternal ? ' target="_blank" rel="noopener"' : '';
-      const suffix = isExternal && item.label.indexOf('↗') === -1 ? ' ↗' : '';
-      return (
-        '<a class="hero-link-pill" href="' + escapeHtml(url) + '"' + targetAttr + '>' +
-          escapeHtml(item.label) + suffix +
-        '</a>'
-      );
-    }).filter(Boolean).join('');
-    return items ? '<div class="hero-meta-links">' + items + '</div>' : '';
-  }
 
   function buildHeroSlide(slide, deck) {
     const meta = deck.meta || {};
-    const eyebrow = slide.eyebrow || meta.eyebrow || '';
-    const badge = slide.badge || meta.badge || '';
     const titleHtml = slide.title || meta.title || '';
-    const subtitle = slide.subtitle || meta.subtitle || '';
-    const heroLinks = Array.isArray(slide.heroLinks) ? slide.heroLinks : meta.heroLinks;
     const author = slide.author || meta.author || '';
     const department = slide.department || meta.department || '';
     const ctaLabel = slide.ctaLabel || meta.ctaLabel || 'Explore Slides →';
-    const secondaryCtaLabel = slide.secondaryCtaLabel || meta.secondaryCtaLabel || '';
-    const canvasHint = slide.canvasHint || meta.canvasHint || '';
     const canvasAria = slide.canvasAriaLabel || meta.canvasAriaLabel || 'Interactive canvas';
-
-    const topPillHtml = (eyebrow || badge)
-      ? '<div class="hero-top-pill-row">' +
-          (eyebrow ? '<span class="hero-course-pill"><span class="hero-course-text">' + escapeHtml(eyebrow) + '</span></span>' : '') +
-          (badge ? '<span class="hero-term-pill">' + escapeHtml(badge) + '</span>' : '') +
-        '</div>'
-      : '';
 
     const authorHtml = (author || department)
       ? '<div class="hero-author-card">' +
@@ -344,18 +308,11 @@
       labBgHtml +
       '<div class="hero-scrim" aria-hidden="true"></div>' +
       '<div class="hero-foreground">' +
-        topPillHtml +
         '<h1 class="hero-title">' + titleHtml + '</h1>' +
-        (subtitle ? '<p class="hero-subtitle">' + escapeHtml(subtitle) + '</p>' : '') +
-        buildHeroLinks(heroLinks) +
         authorHtml +
         '<div class="hero-cta-row">' +
           '<button type="button" class="btn-primary" data-action="start-deck">' + escapeHtml(ctaLabel) + '</button>' +
-          (secondaryCtaLabel
-            ? '<button type="button" class="btn-ghost" data-action="open-overview">' + escapeHtml(secondaryCtaLabel) + '</button>'
-            : '') +
         '</div>' +
-        (canvasHint ? '<p class="hero-canvas-hint">' + escapeHtml(canvasHint) + '</p>' : '') +
       '</div>'
     );
   }
@@ -536,7 +493,7 @@
     const firstSlideId = (deck.slides && deck.slides[0] && deck.slides[0].id) || '0';
     const kicker = slide.closingKicker || meta.closingKicker || meta.shortTitle || meta.title || '';
     const heading = slide.closingHeading || meta.closingHeading || 'Thank you.';
-    const sub = slide.closingSub || meta.closingSub || 'Press <kbd>S</kbd> for the full notation glossary or <kbd>T</kbd> to switch between Dark Studio and Light Paper themes.';
+    const sub = slide.closingSub || meta.closingSub || 'Press <kbd>S</kbd> for the full notation glossary or toggle dark studio mode with <kbd>T</kbd>.';
     const restartLabel = meta.closingRestartLabel || '↺ Back to Start';
     const overviewLabel = meta.closingOverviewLabel || ('Browse All ' + total + ' Slides');
 
@@ -553,6 +510,7 @@
               '<div class="signoff-actions">' +
                 '<button type="button" class="btn-primary" data-jump="' + escapeHtml(firstSlideId) + '">' + escapeHtml(restartLabel) + '</button>' +
                 '<button type="button" class="btn-ghost" data-action="open-overview">' + escapeHtml(overviewLabel) + '</button>' +
+                '<a class="btn-ghost" href="https://hanfengzhai.com/note">← Back to Notes</a>' +
               '</div>' +
             '</div>' +
           '</div>' +

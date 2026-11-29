@@ -73,12 +73,12 @@
       department: 'Department of Mechanical Engineering, Stanford University',
       ctaLabel: 'Start Exploring →',
       canvasHint: 'Move pointer across the stage to steer systolic wavefronts and warp execution lanes.',
-      themeStorageKey: 'tpugpu_theme',
+      themeStorageKey: 'tpugpu_theme_v2',
       siteHomeUrl: 'https://hanfengzhai.com/note',
       notesUrl: 'https://hanfengzhai.com/note',
       closingKicker: 'Educational Tools · Modern Computing',
       closingHeading: 'Hardware meets math.',
-      closingSub: 'Press S for the symbol glossary, G for the 46-slide grid, or T to switch between Light Paper and Dark Studio.',
+      closingSub: 'Press <kbd>S</kbd> for the symbol glossary, <kbd>G</kbd> for the 46-slide grid, or toggle dark studio mode with <kbd>T</kbd>.',
       heroLinks: [
         { label: 'All Notes & Tools', url: 'https://hanfengzhai.com/note' },
         { label: 'Large-Scale ML Notes (PDF)', url: 'https://hanfengzhai.com/file/teaching/notes/LargeScaleML_note.pdf' }

@@ -235,24 +235,8 @@
       '<div class="hero-bg-lab lab-mount" data-lab="' + slide.labId + '" aria-label="Interactive elastic continuum canvas"></div>' +
       '<div class="hero-scrim" aria-hidden="true"></div>' +
       '<div class="hero-foreground">' +
-        '<div class="hero-top-pill-row">' +
-          '<span class="hero-course-pill"><span class="hero-course-text">Stanford University · <span class="nowrap">Mechanical Engineering</span></span></span>' +
-          '<span class="hero-term-pill">' + escapeHtml(meta.term || 'Winter 2025-26') + '</span>' +
-        '</div>' +
         '<h1 class="hero-title">' + escapeHtml(slide.title) + '</h1>' +
-        '<p class="hero-subtitle">' + escapeHtml(slide.subtitle || 'An interactive course map for elasticity, plasticity, and fracture mechanics.') + '</p>' +
-        '<div class="hero-meta-links">' +
-          '<a class="hero-link-pill" href="' + escapeHtml(meta.exploreUrl || 'https://explorecourses.stanford.edu/search?q=ME340&view=catalog&filter-coursestatus-Active=on&academicYear=20252026') + '" target="_blank" rel="noopener">ME 340 Catalog ↗</a>' +
-          '<a class="hero-link-pill" href="' + escapeHtml(meta.pdfUrl || 'https://hanfengzhai.com/file/teaching/intros/ME340_Intro.pdf') + '" target="_blank" rel="noopener">Printable PDF ↗</a>' +
-          '<a class="hero-link-pill" href="' + escapeHtml(meta.notesUrl || 'https://hanfengzhai.com/file/teaching/notes/elasticity_notes.pdf') + '" target="_blank" rel="noopener">Study Notes ↗</a>' +
-        '</div>' +
         '<div class="hero-author-card">' +
-          '<div class="stanford-emblem" aria-hidden="true">' +
-            '<svg viewBox="0 0 40 40" width="36" height="36" fill="none">' +
-              '<rect x="2" y="2" width="36" height="36" rx="1" fill="none" stroke="var(--cardinal)" stroke-width="1.6"/>' +
-              '<path d="M20 8L14 18h4l-4 8h5v6h2v-6h5l-4-8h4L20 8z" fill="var(--teal)"/>' +
-            '</svg>' +
-          '</div>' +
           '<div class="hero-author-text">' +
             '<div class="hero-author-name">' + escapeHtml(meta.author || 'Hanfeng Zhai') + '</div>' +
             '<div class="hero-author-dept">' + escapeHtml(meta.department || 'Department of Mechanical Engineering, Stanford University') + '</div>' +
@@ -261,7 +245,6 @@
         '<div class="hero-cta-row">' +
           '<button type="button" class="btn-primary" data-action="start-deck">Explore Course Map →</button>' +
         '</div>' +
-        '<p class="hero-canvas-hint">Move pointer across stage to deform the elastic mesh.</p>' +
       '</div>'
     );
   }
@@ -388,10 +371,11 @@
             '<div class="closing-signoff">' +
               '<div class="signoff-kicker">Stanford ME 340</div>' +
               '<h3 class="signoff-heading">Thank you.</h3>' +
-              '<p class="signoff-sub">Explore the live mechanics canvases, open the full notation glossary with <kbd>S</kbd>, or switch to archival paper mode with <kbd>T</kbd> for printing.</p>' +
+              '<p class="signoff-sub">Explore the live mechanics canvases, open the full notation glossary with <kbd>S</kbd>, or toggle dark studio mode with <kbd>T</kbd>.</p>' +
               '<div class="signoff-actions">' +
                 '<button type="button" class="btn-primary" data-jump="hero">↺ Back to Start</button>' +
                 '<button type="button" class="btn-ghost" data-action="open-overview">Browse All 23 Slides</button>' +
+                '<a class="btn-ghost" href="https://hanfengzhai.com/note">← Back to Notes</a>' +
               '</div>' +
             '</div>' +
           '</div>' +

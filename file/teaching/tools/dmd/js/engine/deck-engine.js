@@ -218,16 +218,7 @@
       '<div class="hero-bg-lab lab-mount" data-lab="' + escapeHtml(slide.labId) + '" aria-label="Interactive spectral wavefield canvas"></div>' +
       '<div class="hero-scrim" aria-hidden="true"></div>' +
       '<div class="hero-foreground">' +
-        '<div class="hero-top-pill-row">' +
-          '<span class="hero-course-pill"><span class="hero-course-text">Educational Tools · <span class="nowrap">Applied Mathematics</span></span></span>' +
-          '<span class="hero-term-pill">' + escapeHtml(meta.badge || 'Interactive Studio') + '</span>' +
-        '</div>' +
         '<h1 class="hero-title">' + escapeHtml(slide.title) + '</h1>' +
-        '<p class="hero-subtitle">' + escapeHtml(slide.subtitle || 'Equation-free modal decomposition linking snapshot linear algebra, Koopman spectral theory, and physics-constrained forecasting.') + '</p>' +
-        '<div class="hero-meta-links">' +
-          '<a class="hero-link-pill" href="' + escapeHtml(meta.notesPageUrl || 'https://hanfengzhai.com/note') + '" target="_blank" rel="noopener">Notes Page ↗</a>' +
-          '<button type="button" class="hero-link-pill" data-action="open-overview" style="cursor:pointer">Slide Overview</button>' +
-        '</div>' +
         '<div class="hero-author-card">' +
           '<div class="hero-author-text">' +
             '<div class="hero-author-name">' + escapeHtml(meta.author || 'Hanfeng Zhai') + '</div>' +
@@ -237,7 +228,6 @@
         '<div class="hero-cta-row">' +
           '<button type="button" class="btn-primary" data-action="start-deck">Start Exploring →</button>' +
         '</div>' +
-        '<p class="hero-canvas-hint">Move pointer across the wavefield to perturb coherent spectral modes.</p>' +
       '</div>'
     );
   }

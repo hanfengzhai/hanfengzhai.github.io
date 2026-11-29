@@ -334,46 +334,13 @@
     }
   }
 
-  function buildHeroLinksHtml(links) {
-    if (!Array.isArray(links) || links.length === 0) return '';
-    const items = links.map(function (link) {
-      if (!link || !link.label) return '';
-      if (link.targetId) {
-        return (
-          '<button type="button" class="hero-link-pill" data-jump="' + escapeHtml(link.targetId) + '">' +
-            escapeHtml(link.label) +
-          '</button>'
-        );
-      }
-      const href = link.url || link.href || '';
-      if (!href) return '';
-      const hasArrow = /[↗→]$/.test(String(link.label).trim());
-      const labelText = escapeHtml(link.label) + (hasArrow ? '' : ' ↗');
-      const isInternal = href.charAt(0) === '#';
-      const targetAttrs = isInternal ? '' : ' target="_blank" rel="noopener"';
-      return '<a class="hero-link-pill" href="' + escapeHtml(href) + '"' + targetAttrs + '>' + labelText + '</a>';
-    }).filter(Boolean).join('');
-    return items ? '<div class="hero-meta-links">' + items + '</div>' : '';
-  }
 
   function buildHeroSlide(slide, deck) {
     const meta = deck.meta || {};
-    const institution = slide.institution || meta.institution || '' || '';
-    const badgeText = slide.badgeText || meta.badgeText || meta.term || '';
-    const subtitle = slide.subtitle || meta.heroSubtitle || '';
-    const links = slide.heroLinks || meta.heroLinks || [];
     const author = slide.author || meta.author || '';
     const department = slide.department || meta.department || '';
     const ctaLabel = slide.ctaLabel || meta.heroCtaLabel || 'Explore Deck →';
-    const hintText = slide.hint || meta.heroHint || '';
     const ariaLabel = slide.ariaLabel || meta.heroAriaLabel || 'Interactive canvas';
-
-    const topPillRow = (institution || badgeText)
-      ? '<div class="hero-top-pill-row">' +
-          (institution ? '<span class="hero-course-pill"><span class="hero-course-text">' + escapeHtml(institution) + '</span></span>' : '') +
-          (badgeText ? '<span class="hero-term-pill">' + escapeHtml(badgeText) + '</span>' : '') +
-        '</div>'
-      : '';
 
     const authorHtml = (author || department)
       ? '<div class="hero-author-card">' +
@@ -384,26 +351,15 @@
         '</div>'
       : '';
 
-    const secondaryCta = meta.heroSecondaryCta && meta.heroSecondaryCta.label
-      ? (meta.heroSecondaryCta.targetId
-        ? '<button type="button" class="btn-ghost" data-jump="' + escapeHtml(meta.heroSecondaryCta.targetId) + '">' + escapeHtml(meta.heroSecondaryCta.label) + '</button>'
-        : '<button type="button" class="btn-ghost" data-action="' + escapeHtml(meta.heroSecondaryCta.action || 'open-overview') + '">' + escapeHtml(meta.heroSecondaryCta.label) + '</button>')
-      : '';
-
     return (
       '<div class="hero-bg-lab lab-mount" data-lab="' + escapeHtml(slide.labId || '') + '" aria-label="' + escapeHtml(ariaLabel) + '"></div>' +
       '<div class="hero-scrim" aria-hidden="true"></div>' +
       '<div class="hero-foreground">' +
-        topPillRow +
         '<h1 class="hero-title">' + escapeHtml(slide.title || meta.title || '') + '</h1>' +
-        (subtitle ? '<p class="hero-subtitle">' + escapeHtml(subtitle) + '</p>' : '') +
-        buildHeroLinksHtml(links) +
         authorHtml +
         '<div class="hero-cta-row">' +
           '<button type="button" class="btn-primary" data-action="start-deck">' + escapeHtml(ctaLabel) + '</button>' +
-          secondaryCta +
         '</div>' +
-        (hintText ? '<p class="hero-canvas-hint">' + escapeHtml(hintText) + '</p>' : '') +
       '</div>'
     );
   }
@@ -550,7 +506,7 @@
 
     const kicker = slide.closingKicker || meta.closingKicker || meta.brandCode || '';
     const heading = slide.closingHeading || meta.closingHeading || 'Thank you.';
-    const sub = slide.closingSub || meta.closingSub || 'Explore the interactive numerical labs, open the notation glossary with <kbd>S</kbd>, or switch to archival paper mode with <kbd>T</kbd> for printing.';
+    const sub = slide.closingSub || meta.closingSub || 'Explore the interactive numerical labs, open the notation glossary with <kbd>S</kbd>, or toggle dark studio mode with <kbd>T</kbd>.';
     const startLabel = meta.closingStartLabel || '\u21BA Back to Start';
     const overviewLabel = meta.closingOverviewLabel || ('Browse All ' + total + ' Slides');
     const notesUrl = meta.notesUrl || 'https://hanfengzhai.com/note';

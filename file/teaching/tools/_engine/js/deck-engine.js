@@ -283,44 +283,12 @@
 
   function buildHeroSlide(slide, deck) {
     const meta = deck.meta || {};
-    const heroKicker = slide.kicker || meta.kicker || '';
-    const heroTag = slide.tag || meta.tag || meta.term || '';
     const heroTitle = slide.title || meta.title || '';
-    const heroSubtitle = slide.subtitle || meta.subtitle || '';
     const heroAriaLabel = slide.heroAriaLabel || meta.heroAriaLabel || 'Interactive canvas';
     const heroCtaLabel = slide.ctaLabel || meta.heroCtaLabel || 'Start Deck →';
-    const heroHint = slide.hint || meta.heroHint || '';
-    const heroLinks = Array.isArray(slide.heroLinks)
-      ? slide.heroLinks
-      : (Array.isArray(meta.heroLinks) ? meta.heroLinks : []);
 
     const bgLabHtml = slide.labId
       ? '<div class="hero-bg-lab lab-mount" data-lab="' + escapeHtml(slide.labId) + '" aria-label="' + escapeHtml(heroAriaLabel) + '"></div>'
-      : '';
-
-    const topRowHtml = (heroKicker || heroTag)
-      ? (
-        '<div class="hero-top-pill-row">' +
-          (heroKicker ? '<span class="hero-course-pill"><span class="hero-course-text">' + heroKicker + '</span></span>' : '') +
-          (heroTag ? '<span class="hero-term-pill">' + escapeHtml(heroTag) + '</span>' : '') +
-        '</div>'
-      )
-      : '';
-
-    const linksHtml = heroLinks.length
-      ? (
-        '<div class="hero-meta-links">' +
-          heroLinks.map(function (link) {
-            if (!link || !link.href) return '';
-            const href = String(link.href);
-            const isExt = link.external !== undefined
-              ? Boolean(link.external)
-              : /^https?:\/\//i.test(href);
-            const extAttrs = isExt ? ' target="_blank" rel="noopener"' : '';
-            return '<a class="hero-link-pill" href="' + escapeHtml(href) + '"' + extAttrs + '>' + escapeHtml(link.label || href) + '</a>';
-          }).join('') +
-        '</div>'
-      )
       : '';
 
     const authorHtml = (meta.author || meta.department)
@@ -334,30 +302,15 @@
       )
       : '';
 
-    const secondaryCta = slide.secondaryCta || meta.heroSecondaryCta;
-    let secondaryBtnHtml = '';
-    if (secondaryCta && secondaryCta.label) {
-      if (secondaryCta.targetId) {
-        secondaryBtnHtml = '<button type="button" class="btn-ghost" data-jump="' + escapeHtml(secondaryCta.targetId) + '">' + escapeHtml(secondaryCta.label) + '</button>';
-      } else if (secondaryCta.action) {
-        secondaryBtnHtml = '<button type="button" class="btn-ghost" data-action="' + escapeHtml(secondaryCta.action) + '">' + escapeHtml(secondaryCta.label) + '</button>';
-      }
-    }
-
     return (
       bgLabHtml +
       '<div class="hero-scrim" aria-hidden="true"></div>' +
       '<div class="hero-foreground">' +
-        topRowHtml +
         '<h1 class="hero-title">' + heroTitle + '</h1>' +
-        (heroSubtitle ? '<p class="hero-subtitle">' + heroSubtitle + '</p>' : '') +
-        linksHtml +
         authorHtml +
         '<div class="hero-cta-row">' +
           '<button type="button" class="btn-primary" data-action="start-deck">' + escapeHtml(heroCtaLabel) + '</button>' +
-          secondaryBtnHtml +
         '</div>' +
-        (heroHint ? '<p class="hero-canvas-hint">' + escapeHtml(heroHint) + '</p>' : '') +
       '</div>'
     );
   }
@@ -537,7 +490,7 @@
     const signoffKicker = slide.signoffKicker || meta.signoffKicker || meta.brandCode || meta.kicker || '';
     const signoffHeading = slide.signoffHeading || meta.signoffHeading || 'Thank you.';
     const signoffSub = slide.signoffSub || meta.signoffSub ||
-      'Explore the interactive numerical labs, open the notation glossary with <kbd>S</kbd>, or switch to archival paper mode with <kbd>T</kbd> for printing.';
+      'Explore the interactive numerical labs, open the notation glossary with <kbd>S</kbd>, or toggle dark studio mode with <kbd>T</kbd>.';
 
     return (
       '<div class="slide-inner">' +
@@ -552,6 +505,7 @@
               '<div class="signoff-actions">' +
                 '<button type="button" class="btn-primary" data-jump="' + escapeHtml(firstSlideId) + '">↺ Back to Start</button>' +
                 '<button type="button" class="btn-ghost" data-action="open-overview">Browse All ' + total + ' Slides</button>' +
+                '<a class="btn-ghost" href="https://hanfengzhai.com/note">← Back to Notes</a>' +
               '</div>' +
             '</div>' +
           '</div>' +

@@ -227,31 +227,11 @@
 
   function buildHeroSlide(slide, deck) {
     const meta = deck.meta || {};
-    const heroLinks = (Array.isArray(meta.links) && meta.links.length > 0)
-      ? meta.links
-      : DEFAULT_HERO_LINKS;
-
-    const linksHtml = heroLinks.map(function (item) {
-      if (!item || !item.url) return '';
-      const targetAttrs = item.external === false ? '' : ' target="_blank" rel="noopener"';
-      return (
-        '<a class="hero-link-pill" href="' + escapeHtml(item.url) + '"' + targetAttrs + '>' +
-          escapeHtml(formatExternalLinkLabel(item.label)) +
-        '</a>'
-      );
-    }).join('');
-
     return (
       '<div class="hero-bg-lab lab-mount" data-lab="' + escapeHtml(slide.labId || '') + '" aria-label="Interactive polycrystal slip canvas"></div>' +
       '<div class="hero-scrim" aria-hidden="true"></div>' +
       '<div class="hero-foreground">' +
-        '<div class="hero-top-pill-row">' +
-          '<span class="hero-course-pill"><span class="hero-course-text">Educational Tools · <span class="nowrap">Computational Mechanics</span></span></span>' +
-          '<span class="hero-term-pill">' + escapeHtml(meta.term || 'Interactive Studio') + '</span>' +
-        '</div>' +
         '<h1 class="hero-title">' + escapeHtml(slide.title) + '</h1>' +
-        '<p class="hero-subtitle">' + escapeHtml(slide.subtitle || 'An interactive guide to crystal plasticity models covering kinematics, slip laws, hardening formulations, and polycrystal solvers.') + '</p>' +
-        '<div class="hero-meta-links">' + linksHtml + '</div>' +
         '<div class="hero-author-card">' +
           '<div class="hero-author-text">' +
             '<div class="hero-author-name">' + escapeHtml(meta.author || 'Hanfeng Zhai') + '</div>' +
@@ -261,7 +241,6 @@
         '<div class="hero-cta-row">' +
           '<button type="button" class="btn-primary" data-action="start-deck">Explore Models →</button>' +
         '</div>' +
-        '<p class="hero-canvas-hint">Move pointer across the polycrystal to shift the loading axis and activate slip bands.</p>' +
       '</div>'
     );
   }
@@ -407,7 +386,7 @@
             '<div class="closing-signoff">' +
               '<div class="signoff-kicker">Educational Tools · Crystal Plasticity</div>' +
               '<h3 class="signoff-heading">Model Selection Ready.</h3>' +
-              '<p class="signoff-sub">Explore all ' + labCount + ' live numerical labs, open the notation drawer with <kbd>S</kbd>, or toggle archival paper mode with <kbd>T</kbd> to print.</p>' +
+              '<p class="signoff-sub">Explore all ' + labCount + ' live numerical labs, open the notation drawer with <kbd>S</kbd>, or toggle dark studio mode with <kbd>T</kbd>.</p>' +
               '<div class="signoff-actions">' +
                 '<button type="button" class="btn-primary" data-jump="hero">↺ Back to Start</button>' +
                 '<button type="button" class="btn-ghost" data-action="open-overview">Browse All ' + total + ' Slides</button>' +

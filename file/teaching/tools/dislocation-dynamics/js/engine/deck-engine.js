@@ -272,29 +272,9 @@
 
   function buildHeroSlide(slide, deck) {
     const meta = deck.meta || {};
-    const institutionText = meta.institution || '';
-    const kickerText = meta.kicker || meta.term || '';
-    const subtitleText = slide.subtitle || meta.subtitle || '';
-    const links = Array.isArray(meta.links) ? meta.links : [];
     const authorName = meta.author || '';
     const authorDept = meta.department || '';
     const ctaLabel = meta.startCtaLabel || 'Begin →';
-    const canvasHint = meta.canvasHint || '';
-
-    const topPills = (institutionText || kickerText)
-      ? '<div class="hero-top-pill-row">' +
-          (institutionText ? '<span class="hero-course-pill"><span class="hero-course-text">' + escapeHtml(institutionText) + '</span></span>' : '') +
-          (kickerText ? '<span class="hero-term-pill">' + escapeHtml(kickerText) + '</span>' : '') +
-        '</div>'
-      : '';
-
-    const linksHtml = links.length
-      ? '<div class="hero-meta-links">' +
-          links.map(function (lnk) {
-            return '<a class="hero-link-pill" href="' + escapeHtml(lnk.url) + '" target="_blank" rel="noopener">' + escapeHtml(lnk.label) + ' ↗</a>';
-          }).join('') +
-        '</div>'
-      : '';
 
     const authorHtml = (authorName || authorDept)
       ? '<div class="hero-author-card">' +
@@ -313,15 +293,11 @@
       labAttr +
       '<div class="hero-scrim" aria-hidden="true"></div>' +
       '<div class="hero-foreground">' +
-        topPills +
         '<h1 class="hero-title">' + escapeHtml(slide.title) + '</h1>' +
-        (subtitleText ? '<p class="hero-subtitle">' + escapeHtml(subtitleText) + '</p>' : '') +
-        linksHtml +
         authorHtml +
         '<div class="hero-cta-row">' +
           '<button type="button" class="btn-primary" data-action="start-deck">' + escapeHtml(ctaLabel) + '</button>' +
         '</div>' +
-        (canvasHint ? '<p class="hero-canvas-hint">' + escapeHtml(canvasHint) + '</p>' : '') +
       '</div>'
     );
   }
@@ -459,7 +435,7 @@
     const closingKicker = meta.closingKicker || meta.brandCode || '';
     const closingHeading = meta.closingHeading || 'Thank you.';
     const closingSub = meta.closingSub ||
-      'Explore the interactive labs, open the notation glossary with <kbd>S</kbd>, or switch to paper mode with <kbd>T</kbd> for printing.';
+      'Explore the interactive labs, open the notation glossary with <kbd>S</kbd>, or toggle dark studio mode with <kbd>T</kbd>.';
 
     return (
       '<div class="slide-inner">' +
@@ -474,6 +450,7 @@
               '<div class="signoff-actions">' +
                 '<button type="button" class="btn-primary" data-jump="' + escapeHtml(firstId) + '">↺ Back to Start</button>' +
                 '<button type="button" class="btn-ghost" data-action="open-overview">Browse All ' + String(total) + ' Slides</button>' +
+                '<a class="btn-ghost" href="https://hanfengzhai.com/note">← Back to Notes</a>' +
               '</div>' +
             '</div>' +
           '</div>' +

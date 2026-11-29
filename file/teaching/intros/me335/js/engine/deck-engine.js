@@ -218,18 +218,7 @@
       '<div class="hero-bg-lab lab-mount" data-lab="' + escapeHtml(slide.labId) + '" aria-label="Interactive finite element mesh canvas"></div>' +
       '<div class="hero-scrim" aria-hidden="true"></div>' +
       '<div class="hero-foreground">' +
-        '<div class="hero-top-pill-row">' +
-          '<span class="hero-course-pill"><span class="hero-course-text">Stanford University · <span class="nowrap">Mechanical Engineering</span></span></span>' +
-          '<span class="hero-term-pill">' + escapeHtml(meta.term || 'Winter 2025') + '</span>' +
-        '</div>' +
         '<h1 class="hero-title">' + escapeHtml(slide.title) + '</h1>' +
-        '<p class="hero-subtitle">' + escapeHtml(slide.subtitle || 'An interactive course map for Stanford ME 335A covering variational formulations, element assembly, constraints, and error theory.') + '</p>' +
-        '<div class="hero-meta-links">' +
-          '<a class="hero-link-pill" href="' + escapeHtml(meta.exploreUrl || 'https://explorecourses.stanford.edu/search?q=ME335A&view=catalog&filter-coursestatus-Active=on&academicYear=20242025') + '" target="_blank" rel="noopener">ME 335A Catalog ↗</a>' +
-          '<a class="hero-link-pill" href="' + escapeHtml(meta.pdfUrl || 'https://hanfengzhai.com/file/teaching/intros/ME335_Intro.pdf') + '" target="_blank" rel="noopener">Printable PDF ↗</a>' +
-          '<a class="hero-link-pill" href="' + escapeHtml(meta.notesUrl || 'https://hanfengzhai.com/file/teaching/notes/FEA_notes.pdf') + '" target="_blank" rel="noopener">Lecture Notes ↗</a>' +
-          '<a class="hero-link-pill" href="' + escapeHtml(meta.probSessAllUrl || 'https://hanfengzhai.com/file/teaching/notes/ProbSess_FEA.pdf') + '" target="_blank" rel="noopener">Problem Sessions ↗</a>' +
-        '</div>' +
         '<div class="hero-author-card">' +
           '<div class="hero-author-text">' +
             '<div class="hero-author-name">' + escapeHtml(meta.author || 'Hanfeng Zhai') + '</div>' +
@@ -239,7 +228,6 @@
         '<div class="hero-cta-row">' +
           '<button type="button" class="btn-primary" data-action="start-deck">Explore Course Map →</button>' +
         '</div>' +
-        '<p class="hero-canvas-hint">Move pointer across the stage to warm the triangulated finite element mesh.</p>' +
       '</div>'
     );
   }
@@ -370,10 +358,11 @@
             '<div class="closing-signoff">' +
               '<div class="signoff-kicker">Stanford ME 335A</div>' +
               '<h3 class="signoff-heading">Thank you.</h3>' +
-              '<p class="signoff-sub">Explore the live finite element labs, open the full notation glossary with <kbd>S</kbd>, or switch to archival paper mode with <kbd>T</kbd> for printing.</p>' +
+              '<p class="signoff-sub">Explore the live finite element labs, open the full notation glossary with <kbd>S</kbd>, or toggle dark studio mode with <kbd>T</kbd>.</p>' +
               '<div class="signoff-actions">' +
                 '<button type="button" class="btn-primary" data-jump="hero">↺ Back to Start</button>' +
                 '<button type="button" class="btn-ghost" data-action="open-overview">Browse All 23 Slides</button>' +
+                '<a class="btn-ghost" href="https://hanfengzhai.com/note">← Back to Notes</a>' +
               '</div>' +
             '</div>' +
           '</div>' +
