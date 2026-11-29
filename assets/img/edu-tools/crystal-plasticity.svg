@@ -61,24 +61,24 @@
   <!-- Intermediate plastic slip configuration -->
   <g transform="translate(410, 154)">
     <polygon points="20,0 80,0 60,60 0,60" fill="#8C1515" fill-opacity="0.13" stroke="#8C1515" stroke-width="2"/>
-    <line x1="6.7" y1="20" x2="66.7" y2="20" stroke="#8C1515" stroke-opacity="0.42" stroke-width="1.1"/>
-    <line x1="13.3" y1="40" x2="73.3" y2="40" stroke="#8C1515" stroke-opacity="0.42" stroke-width="1.1"/>
+    <line x1="13.3" y1="20" x2="73.3" y2="20" stroke="#8C1515" stroke-opacity="0.42" stroke-width="1.1"/>
+    <line x1="6.7" y1="40" x2="66.7" y2="40" stroke="#8C1515" stroke-opacity="0.42" stroke-width="1.1"/>
   </g>
 
   <!-- Elastically stretched & rotated current configuration -->
   <g transform="translate(514, 138) rotate(-14)">
     <polygon points="18,0 78,0 56,64 -4,64" fill="#23538A" fill-opacity="0.15" stroke="#23538A" stroke-width="2.2"/>
-    <line x1="12" y1="21" x2="72" y2="21" stroke="#23538A" stroke-opacity="0.42" stroke-width="1.1"/>
-    <line x1="4" y1="43" x2="64" y2="43" stroke="#23538A" stroke-opacity="0.42" stroke-width="1.1"/>
+    <line x1="10.7" y1="21.3" x2="70.7" y2="21.3" stroke="#23538A" stroke-opacity="0.42" stroke-width="1.1"/>
+    <line x1="3.3" y1="42.7" x2="63.3" y2="42.7" stroke="#23538A" stroke-opacity="0.42" stroke-width="1.1"/>
   </g>
 
   <!-- Kinematic arrows with minimal essential symbols (F, Fp, Fe) -->
   <line x1="378" y1="184" x2="408" y2="184" stroke="#8C1515" stroke-width="2.2" marker-end="url(#arr-cp-r)"/>
   <line x1="486" y1="178" x2="512" y2="168" stroke="#23538A" stroke-width="2.2" marker-end="url(#arr-cp-b)"/>
   <path d="M 344 142 Q 446 72 548 124" fill="none" stroke="#146E66" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-cp-t)"/>
-  <text x="446" y="88" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="16" font-weight="600" fill="#146E66">F</text>
-  <text x="394" y="236" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="#8C1515">Fᵖ</text>
-  <text x="504" y="236" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="#23538A">Fᵉ</text>
+  <text x="446" y="88" text-anchor="middle" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#146E66">F</text>
+  <text x="394" y="236" text-anchor="middle" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#8C1515">F<tspan dy="-4.5" font-size="11">p</tspan></text>
+  <text x="504" y="236" text-anchor="middle" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#23538A">F<tspan dy="-4.5" font-size="11">e</tspan></text>
 
   <!-- Corner registration ticks -->
   <g stroke="#1A1917" stroke-opacity="0.28" stroke-width="1.2" fill="none">

@@ -675,7 +675,7 @@
 
                                         <article class="edu-tool-card">
                                             <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/crystal-plasticity/" aria-label="Open Crystal Plasticity Models interactive slides">
-                                                <img src="/assets/img/edu-tools/crystal-plasticity.svg?v=2" alt="FCC (111) slip system and multiplicative deformation decomposition schematic" width="608" height="336" loading="lazy">
+                                                <img src="/assets/img/edu-tools/crystal-plasticity.svg?v=3" alt="FCC (111) slip system and multiplicative deformation decomposition schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
                                                 <p class="edu-tool-kicker">Crystal Mechanics</p>
@@ -937,7 +937,7 @@
                 </div>
             </footer>
         </div>
-        <script src="/js/scripts.js"></script>
+        <script src="/js/scripts.js?v=2"></script>
         <script src="/js/intro-nav.js?v=5"></script>
         <script>
         (function () {
@@ -971,6 +971,16 @@
 
           if (prevBtn) prevBtn.addEventListener('click', function () { stepScroll(-1); });
           if (nextBtn) nextBtn.addEventListener('click', function () { stepScroll(1); });
+
+          scroller.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              stepScroll(1);
+            } else if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              stepScroll(-1);
+            }
+          });
 
           scroller.addEventListener('scroll', syncScrollState, { passive: true });
           window.addEventListener('resize', syncScrollState);
