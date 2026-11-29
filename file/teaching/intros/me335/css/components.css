@@ -2918,7 +2918,8 @@ kbd {
 .math-drawer-body .katex-display > .katex,
 .mono-disclosure-body .katex-display > .katex,
 .callout-card .katex-display > .katex,
-.bento-card .katex-display > .katex {
+.bento-card .katex-display > .katex,
+.airy-banner-card .eq-token .katex {
   font-size: 1.18rem;
   color: var(--ink-strong);
 }
@@ -2948,7 +2949,8 @@ kbd {
   .math-drawer-body .katex-display > .katex,
   .mono-disclosure-body .katex-display > .katex,
   .callout-card .katex-display > .katex,
-  .bento-card .katex-display > .katex {
+  .bento-card .katex-display > .katex,
+  .airy-banner-card .eq-token .katex {
     font-size: 1.30rem;
   }
 
@@ -2966,7 +2968,8 @@ kbd {
   .math-drawer-body .katex-display > .katex,
   .mono-disclosure-body .katex-display > .katex,
   .callout-card .katex-display > .katex,
-  .bento-card .katex-display > .katex {
+  .bento-card .katex-display > .katex,
+  .airy-banner-card .eq-token .katex {
     font-size: 1.38rem;
   }
 
@@ -2986,6 +2989,7 @@ kbd {
   .eq-stack .katex-display > .katex,
   .airy-banner-math .katex-display > .katex,
   .airy-banner-card .katex,
+  .airy-banner-card .eq-token .katex,
   .airy-banner-card .katex-display > .katex,
   .compare-card .katex,
   .compare-card .katex-display > .katex,
