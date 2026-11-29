@@ -256,6 +256,7 @@
 
       .note-page .edu-tools-scroll {
         display: flex;
+        align-items: flex-start;
         gap: 28px;
         overflow-x: auto;
         overflow-y: hidden;
@@ -325,24 +326,24 @@
       }
 
       .note-page .edu-tool-body {
-        padding: 11px 0 0;
+        padding: 12px 0 0;
         display: flex;
         flex-direction: column;
-        gap: 4px;
-        flex: 1 1 auto;
+        gap: 8px;
       }
 
-      .note-page .article-entry .edu-tool-kicker {
+      .note-page .article-entry details.edu-tool-details {
         margin: 0;
-        font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 12px;
-        font-weight: 500;
-        letter-spacing: 0.03em;
-        color: #6b6357;
-        line-height: 1.3;
+        padding: 0;
+        min-height: 43px;
       }
 
-      .note-page .article-entry .edu-tool-title {
+      .note-page .article-entry details.edu-tool-details > summary.edu-tool-title {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        list-style: none;
+        cursor: pointer;
         margin: 0;
         padding: 0;
         border: 0;
@@ -351,32 +352,58 @@
         font-weight: 700;
         line-height: 1.32;
         color: #1a1815;
-      }
-
-      .note-page .article-entry .edu-tool-title a {
-        color: #1a1815;
-        text-decoration: none;
+        user-select: none;
         transition: color 0.15s ease;
       }
 
-      .note-page .article-entry .edu-tool-title a:hover {
-        color: #0645ad;
-        text-decoration: underline;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 2px;
+      .note-page .article-entry details.edu-tool-details > summary.edu-tool-title::-webkit-details-marker {
+        display: none;
       }
 
-      .note-page .article-entry .edu-tool-desc {
-        margin: 2px 0 0;
+      .note-page .article-entry details.edu-tool-details > summary.edu-tool-title::marker {
+        display: none;
+        content: "";
+      }
+
+      .note-page .article-entry details.edu-tool-details > summary.edu-tool-title::before {
+        content: "\25B8";
+        display: inline-block;
+        flex: 0 0 auto;
+        margin-top: 5px;
+        font-size: 11px;
+        line-height: 1;
+        color: #8C1515;
+        transition: transform 0.15s ease;
+      }
+
+      .note-page .article-entry details.edu-tool-details[open] > summary.edu-tool-title::before {
+        transform: rotate(90deg);
+      }
+
+      .note-page .article-entry details.edu-tool-details > summary.edu-tool-title:hover,
+      .note-page .article-entry details.edu-tool-details > summary.edu-tool-title:focus-visible {
+        color: #8C1515;
+      }
+
+      .note-page .article-entry details.edu-tool-details > summary.edu-tool-title:focus-visible {
+        outline: 2px solid #0645ad;
+        outline-offset: 2px;
+        border-radius: 0;
+      }
+
+      .note-page .article-entry details.edu-tool-details > p.edu-tool-desc {
+        margin: 8px 0 2px 3px;
+        padding: 0 0 0 11px;
+        border-left: 1px solid #d5cbb8;
         font-family: 'TeX Gyre Pagella', 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
         font-size: 13.5px;
-        line-height: 1.48;
-        color: #26221d;
+        line-height: 1.5;
+        color: #524b40;
       }
 
       .note-page .edu-tool-links {
-        margin-top: auto;
-        padding-top: 8px;
+        margin: 0;
+        padding: 0;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -391,7 +418,8 @@
       @media (prefers-reduced-motion: reduce) {
         .note-page .edu-tools-panel::after,
         .note-page .edu-tool-thumb,
-        .note-page .edu-tools-nav-btn {
+        .note-page .edu-tools-nav-btn,
+        .note-page .article-entry details.edu-tool-details > summary.edu-tool-title::before {
           transition: none;
         }
       }
@@ -634,13 +662,12 @@
                                                 <img src="/assets/img/edu-tools/fdm-fvm-fem.svg?v=2" alt="FDM stencil, FVM flux control volume, and FEM triangular mesh schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
-                                                <p class="edu-tool-kicker">PDE Discretization</p>
-                                                <h2 class="edu-tool-title"><a target="_blank" rel="noopener" href="/file/teaching/tools/fdm-fvm-fem/">FDM vs. FVM vs. FEM</a></h2>
-                                                <p class="edu-tool-desc">Strong, integral, and weak formulations, Taylor stencils, conservative face fluxes, basis functions, curved meshes, material jumps, and convergence rates.</p>
+                                                <details class="edu-tool-details">
+                                                    <summary class="edu-tool-title">FDM vs. FVM vs. FEM</summary>
+                                                    <p class="edu-tool-desc">Strong, integral, and weak formulations, Taylor stencils, conservative face fluxes, basis functions, curved meshes, material jumps, and convergence rates.</p>
+                                                </details>
                                                 <div class="edu-tool-links">
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/fdm-fvm-fem/">Interactive Slides</a>]</span>
-                                                    <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/notes/FEA_notes.pdf">FEA PDF</a>]</span>
-                                                    <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/notes/FVM.pdf">FVM PDF</a>]</span>
                                                 </div>
                                             </div>
                                         </article>
@@ -650,12 +677,12 @@
                                                 <img src="/assets/img/edu-tools/linear-solvers.svg?v=2" alt="Sparse LU fill-in matrix and preconditioned Krylov conjugate gradient schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
-                                                <p class="edu-tool-kicker">Numerical Linear Algebra</p>
-                                                <h2 class="edu-tool-title"><a target="_blank" rel="noopener" href="/file/teaching/tools/linear-solvers/">Linear Solvers in Numerical Linear Algebra</a></h2>
-                                                <p class="edu-tool-desc">Direct factorizations (LU, Cholesky, QR, SVD), sparse storage and fill-in reordering, Krylov methods, and PETSc preconditioners.</p>
+                                                <details class="edu-tool-details">
+                                                    <summary class="edu-tool-title">Linear Solvers in Numerical Linear Algebra</summary>
+                                                    <p class="edu-tool-desc">Direct factorizations (LU, Cholesky, QR, SVD), sparse storage and fill-in reordering, Krylov methods, and PETSc preconditioners.</p>
+                                                </details>
                                                 <div class="edu-tool-links">
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/linear-solvers/">Interactive Slides</a>]</span>
-                                                    <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/notes/ME300A_LinAlg.pdf">Linear Algebra PDF</a>]</span>
                                                 </div>
                                             </div>
                                         </article>
@@ -665,9 +692,10 @@
                                                 <img src="/assets/img/edu-tools/crystal-plasticity.svg?v=3" alt="FCC (111) slip system and multiplicative deformation decomposition schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
-                                                <p class="edu-tool-kicker">Crystal Mechanics</p>
-                                                <h2 class="edu-tool-title"><a target="_blank" rel="noopener" href="/file/teaching/tools/crystal-plasticity/">Crystal Plasticity Models</a></h2>
-                                                <p class="edu-tool-desc">Multiplicative kinematics, Schmid and non-Schmid slip, phenomenological and dislocation-density hardening, twinning, strain-gradient GNDs, and CPFEM/FFT solvers.</p>
+                                                <details class="edu-tool-details">
+                                                    <summary class="edu-tool-title">Crystal Plasticity Models</summary>
+                                                    <p class="edu-tool-desc">Multiplicative kinematics, Schmid and non-Schmid slip, phenomenological and dislocation-density hardening, twinning, strain-gradient GNDs, and CPFEM/FFT solvers.</p>
+                                                </details>
                                                 <div class="edu-tool-links">
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/crystal-plasticity/">Interactive Slides</a>]</span>
                                                 </div>
@@ -679,9 +707,10 @@
                                                 <img src="/assets/img/edu-tools/dmd.svg?v=2" alt="Discrete unit-circle Koopman spectrum and vortex wake mode schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
-                                                <p class="edu-tool-kicker">Data-Driven Dynamics</p>
-                                                <h2 class="edu-tool-title"><a target="_blank" rel="noopener" href="/file/teaching/tools/dmd/">Dynamic Mode Decomposition</a></h2>
-                                                <p class="edu-tool-desc">Exact DMD, spectral stability, Koopman theory, EDMD, Hankel delay embedding, DMDc, noise debiasing (fbDMD/TLS), spDMD/mrDMD, and physics-informed DMD.</p>
+                                                <details class="edu-tool-details">
+                                                    <summary class="edu-tool-title">Dynamic Mode Decomposition</summary>
+                                                    <p class="edu-tool-desc">Exact DMD, spectral stability, Koopman theory, EDMD, Hankel delay embedding, DMDc, noise debiasing (fbDMD/TLS), spDMD/mrDMD, and physics-informed DMD.</p>
+                                                </details>
                                                 <div class="edu-tool-links">
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/dmd/">Interactive Slides</a>]</span>
                                                 </div>
@@ -693,9 +722,10 @@
                                                 <img src="/assets/img/edu-tools/tpu-gpu-computing.svg?v=2" alt="GPU warp lanes, 4x4 TPU systolic wavefront, and quantum Bloch sphere schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
-                                                <p class="edu-tool-kicker">Hardware &amp; Quantum</p>
-                                                <h2 class="edu-tool-title"><a target="_blank" rel="noopener" href="/file/teaching/tools/tpu-gpu-computing/">CPU, GPU, TPU &amp; Quantum Computing</a></h2>
-                                                <p class="edu-tool-desc">Plain-language slides from CPU pipelines, caches, and Amdahl's Law through GPU thread teams, TPU systolic grids, rooflines, precision, and quantum qubits and gates.</p>
+                                                <details class="edu-tool-details">
+                                                    <summary class="edu-tool-title">CPU, GPU, TPU &amp; Quantum Computing</summary>
+                                                    <p class="edu-tool-desc">Plain-language slides from CPU pipelines, caches, and Amdahl's Law through GPU thread teams, TPU systolic grids, rooflines, precision, and quantum qubits and gates.</p>
+                                                </details>
                                                 <div class="edu-tool-links">
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/tpu-gpu-computing/">Interactive Slides</a>]</span>
                                                 </div>
@@ -707,9 +737,10 @@
                                                 <img src="/assets/img/edu-tools/dislocation-dynamics.svg?v=2" alt="Edge dislocation Burgers circuit, stress lobes, and 3D DDD network schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
-                                                <p class="edu-tool-kicker">Defect Physics</p>
-                                                <h2 class="edu-tool-title"><a target="_blank" rel="noopener" href="/file/teaching/tools/dislocation-dynamics/">Dislocation Dynamics</a></h2>
-                                                <p class="edu-tool-desc">Burgers geometry, Cai non-singular stress fields, Shockley partials, Peach-Koehler forces, Frank-Read sources, FMM/FFT stress, Nye tensor fields, and Taylor hardening.</p>
+                                                <details class="edu-tool-details">
+                                                    <summary class="edu-tool-title">Dislocation Dynamics</summary>
+                                                    <p class="edu-tool-desc">Burgers geometry, Cai non-singular stress fields, Shockley partials, Peach-Koehler forces, Frank-Read sources, FMM/FFT stress, Nye tensor fields, and Taylor hardening.</p>
+                                                </details>
                                                 <div class="edu-tool-links">
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/dislocation-dynamics/">Interactive Slides</a>]</span>
                                                 </div>
@@ -721,9 +752,10 @@
                                                 <img src="/assets/img/edu-tools/time-integration.svg?v=2" alt="Dahlquist complex stability regions and symplectic phase portrait schematic" width="608" height="336" loading="lazy">
                                             </a>
                                             <div class="edu-tool-body">
-                                                <p class="edu-tool-kicker">ODE &amp; PDE Stepping</p>
-                                                <h2 class="edu-tool-title"><a target="_blank" rel="noopener" href="/file/teaching/tools/time-integration/">Time-Integration Methods &amp; Stability</a></h2>
-                                                <p class="edu-tool-desc">Dahlquist stability regions, explicit and implicit Runge-Kutta, BDF stiffness barriers, symplectic and Newmark/HHT-&alpha; integrators, IMEX splitting, CFL analysis, and Parareal.</p>
+                                                <details class="edu-tool-details">
+                                                    <summary class="edu-tool-title">Time-Integration Methods &amp; Stability</summary>
+                                                    <p class="edu-tool-desc">Dahlquist stability regions, explicit and implicit Runge-Kutta, BDF stiffness barriers, symplectic and Newmark/HHT-&alpha; integrators, IMEX splitting, CFL analysis, and Parareal.</p>
+                                                </details>
                                                 <div class="edu-tool-links">
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/time-integration/">Interactive Slides</a>]</span>
                                                 </div>
