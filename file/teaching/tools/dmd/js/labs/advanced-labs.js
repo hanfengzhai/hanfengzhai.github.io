@@ -3296,7 +3296,7 @@
       }
       eTop = Math.ceil(eTop * 4) / 4;
 
-      const energyTitle = 'Energy E(t)/E₀';
+      const energyTitle = 'Energy';
       const mapR = UI.drawGridAxes(ctx, layout.right, pal, [0, state.steps], [0, eTop], {
         pad: { left: 52, right: 12, top: 34, bottom: 44 },
         bg: pal.surface,
