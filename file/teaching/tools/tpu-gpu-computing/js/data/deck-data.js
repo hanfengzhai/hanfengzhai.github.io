@@ -72,7 +72,7 @@
       notesUrl: 'https://hanfengzhai.com/note',
       closingKicker: 'Educational Tools · TPU & GPU Computing',
       closingHeading: 'Architecture meets math.',
-      closingSub: 'Press S for the symbol glossary, G for the 37-slide grid, or T to switch to archival paper mode.',
+      closingSub: 'Press S for the symbol glossary, G for the 37-slide grid, or T to switch between Light Paper and Dark Studio.',
       heroLinks: [
         { label: 'All Notes & Tools', url: 'https://hanfengzhai.com/note' },
         { label: 'Large-Scale ML Notes (PDF)', url: 'https://hanfengzhai.com/file/teaching/notes/LargeScaleML_note.pdf' }

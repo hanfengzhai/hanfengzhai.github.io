@@ -1680,6 +1680,9 @@
         }
       ]
     });
+    if (dom.stage) {
+      dom.stage.style.minHeight = '328px';
+    }
 
     const state = {
       cycle: 3,
@@ -1733,7 +1736,7 @@
       dom.readouts.activePes.val.textContent = snap.activeCount + ' / ' + (N * N);
       dom.readouts.wavefront.val.textContent = phaseLabel(cyc, snap.activeCount);
 
-      const fit = U.resizeCanvas(dom.canvas, 340, { breakpoint: 500, minH: 370 });
+      const fit = U.resizeCanvas(dom.canvas, 328, { breakpoint: 500, minH: 360 });
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -1743,9 +1746,10 @@
 
       U.clearCanvas(ctx, w, h, pal.canvasBg);
 
+      const compact = h < 360;
       const padX = 20;
-      const padT = 14;
-      const padB = 14;
+      const padT = compact ? 10 : 14;
+      const padB = compact ? 8 : 14;
       const innerW = w - padX * 2;
 
       const legendH = drawLegendRow(
@@ -1762,23 +1766,28 @@
         { itemGap: 18 }
       );
 
-      // Center huge spacious 4x4 PE matrix across full canvas
+      // Center spacious 4x4 PE matrix across canvas, guaranteeing all 4 rows + bottom C labels fit
       const leftFeedW = w < 460 ? 54 : 68;
-      const topFeedH = 32;
-      const botDrainH = 30;
-      const availW = innerW - leftFeedW - 12;
-      const availH = h - (padT + legendH + 10) - topFeedH - botDrainH - padB;
-      const peGap = w < 460 ? 12 : 18;
-      const maxCell = Math.min((availW - peGap * (N - 1)) / N, (availH - peGap * (N - 1)) / N);
-      const cellS = U.clamp(maxCell, 44, 78);
-      const gridSpan = cellS * N + peGap * (N - 1);
+      const topFeedH = compact ? 26 : 32;
+      const botDrainH = compact ? 28 : 32;
+      const legendGap = compact ? 4 : 10;
+      const availW = Math.max(140, innerW - leftFeedW - 12);
+      const availH = Math.max(140, h - (padT + legendH + legendGap) - topFeedH - botDrainH - padB);
+      const peGapX = w < 460 ? 12 : 18;
+      const peGapY = compact ? 10 : 16;
+      const maxCellW = (availW - peGapX * (N - 1)) / N;
+      const maxCellH = (availH - peGapY * (N - 1)) / N;
+      const cellH = U.clamp(Math.floor(maxCellH), 38, 76);
+      const cellW = U.clamp(Math.floor(Math.min(maxCellW, Math.max(cellH, 64))), 44, 78);
+      const gridW = cellW * N + peGapX * (N - 1);
+      const gridH = cellH * N + peGapY * (N - 1);
 
-      const totalBlockW = leftFeedW + gridSpan;
+      const totalBlockW = leftFeedW + gridW;
       const gx0 = padX + Math.max(leftFeedW, (innerW - totalBlockW) * 0.5 + leftFeedW);
-      const gy0 = padT + legendH + 10 + topFeedH + Math.max(0, (availH - gridSpan) * 0.5);
+      const gy0 = padT + legendH + legendGap + topFeedH + Math.max(0, (availH - gridH) * 0.5);
 
       // Left skewed activation A stream
-      drawClampedText(ctx, 'A ->', gx0 - leftFeedW * 0.55, gy0 - 16, {
+      drawClampedText(ctx, 'A ->', gx0 - leftFeedW * 0.55, gy0 - 14, {
         font: U.FONT_MONO_BOLD,
         color: pal.teal,
         align: 'center',
@@ -1787,10 +1796,10 @@
       });
 
       for (let r = 0; r < N; r++) {
-        const cy = gy0 + r * (cellS + peGap) + cellS * 0.5;
+        const cy = gy0 + r * (cellH + peGapY) + cellH * 0.5;
         const inp = snap.leftInputs[r];
         const boxW = Math.min(40, leftFeedW - 18);
-        const boxH = Math.min(30, cellS - 8);
+        const boxH = Math.min(30, cellH - 8);
         const bx = gx0 - leftFeedW + 2;
 
         if (inp) {
@@ -1827,53 +1836,53 @@
 
       // Top zero partial-sum stream
       for (let c = 0; c < N; c++) {
-        const cx = gx0 + c * (cellS + peGap) + cellS * 0.5;
-        const topY = gy0 - topFeedH + 4;
-        drawClampedText(ctx, '0', cx, topY + 5, {
+        const cx = gx0 + c * (cellW + peGapX) + cellW * 0.5;
+        const topY = gy0 - topFeedH + 2;
+        drawClampedText(ctx, '0', cx, topY + 6, {
           font: U.FONT_MONO,
           color: pal.textMuted,
           align: 'center',
           minX: gx0,
-          maxX: gx0 + gridSpan
+          maxX: gx0 + gridW
         });
-        U.drawArrow(ctx, cx, topY + 14, cx, gy0 - 3, U.withAlpha(pal.amber, 0.7), 1.5, 6);
+        U.drawArrow(ctx, cx, topY + 13, cx, gy0 - 3, U.withAlpha(pal.amber, 0.7), 1.5, 5.5);
       }
 
       // PE Grid + directional inter-PE arrows
       for (let r = 0; r < N; r++) {
         for (let c = 0; c < N; c++) {
           const pe = snap.pes[r][c];
-          const px = gx0 + c * (cellS + peGap);
-          const py = gy0 + r * (cellS + peGap);
-          const cx = px + cellS * 0.5;
-          const cy = py + cellS * 0.5;
+          const px = gx0 + c * (cellW + peGapX);
+          const py = gy0 + r * (cellH + peGapY);
+          const cx = px + cellW * 0.5;
+          const cy = py + cellH * 0.5;
 
           if (c < N - 1) {
             U.drawArrow(
               ctx,
-              px + cellS + 2,
+              px + cellW + 2,
               cy,
-              px + cellS + peGap - 2,
+              px + cellW + peGapX - 2,
               cy,
               pe.active ? pal.teal : U.withAlpha(pal.border, 0.75),
               pe.active ? 2.0 : 1,
-              Math.min(7, peGap * 0.55)
+              Math.min(7, peGapX * 0.55)
             );
           }
           if (r < N - 1) {
             U.drawArrow(
               ctx,
               cx,
-              py + cellS + 2,
+              py + cellH + 2,
               cx,
-              py + cellS + peGap - 2,
+              py + cellH + peGapY - 2,
               pe.active ? pal.amber : U.withAlpha(pal.border, 0.75),
               pe.active ? 2.0 : 1,
-              Math.min(7, peGap * 0.55)
+              Math.min(6, peGapY * 0.55)
             );
           }
 
-          U.drawRect(ctx, px, py, cellS, cellS, {
+          U.drawRect(ctx, px, py, cellW, cellH, {
             r: 2,
             fill: pe.active ? U.withAlpha(pal.teal, isLight ? 0.16 : 0.22) : pal.surface,
             stroke: pe.active ? pal.teal : pal.border,
@@ -1881,39 +1890,40 @@
           });
 
           // Stationary weight on upper line, live partial sum on lower line
-          drawClampedText(ctx, 'w=' + pe.bVal, cx, py + cellS * 0.30, {
+          drawClampedText(ctx, 'w=' + pe.bVal, cx, py + cellH * 0.30, {
             font: U.FONT_MONO,
             color: pe.active ? pal.inkStrong : pal.textMuted,
             align: 'center',
             minX: px + 2,
-            maxX: px + cellS - 2
+            maxX: px + cellW - 2
           });
 
           if (pe.active && pe.partialSum !== null) {
-            drawClampedText(ctx, '=' + pe.partialSum, cx, py + cellS * 0.72, {
+            drawClampedText(ctx, '=' + pe.partialSum, cx, py + cellH * 0.72, {
               font: U.FONT_MONO_BOLD,
               color: pal.amber,
               align: 'center',
               minX: px + 2,
-              maxX: px + cellS - 2
+              maxX: px + cellW - 2
             });
           }
         }
       }
 
-      // Bottom draining outputs C
-      const drainY = gy0 + gridSpan + 14;
+      // Bottom draining outputs C (always cleanly below row 4)
+      const drainArrowEnd = gy0 + gridH + 12;
+      const drainTextY = gy0 + gridH + 22;
       for (let c = 0; c < N; c++) {
-        const cx = gx0 + c * (cellS + peGap) + cellS * 0.5;
+        const cx = gx0 + c * (cellW + peGapX) + cellW * 0.5;
         const botPe = snap.pes[N - 1][c];
         if (botPe.active && botPe.partialSum !== null) {
-          U.drawArrow(ctx, cx, gy0 + gridSpan + 2, cx, drainY + 2, pal.amber, 2.0, 6);
-          drawClampedText(ctx, 'C=' + botPe.partialSum, cx, Math.min(h - 10, drainY + 14), {
+          U.drawArrow(ctx, cx, gy0 + gridH + 2, cx, drainArrowEnd, pal.amber, 2.0, 5.5);
+          drawClampedText(ctx, 'C=' + botPe.partialSum, cx, drainTextY, {
             font: U.FONT_MONO_BOLD,
             color: pal.amber,
             align: 'center',
             minX: gx0 - 10,
-            maxX: gx0 + gridSpan + 10
+            maxX: gx0 + gridW + 10
           });
         }
       }
