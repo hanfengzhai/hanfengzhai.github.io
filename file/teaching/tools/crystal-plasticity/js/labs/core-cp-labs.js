@@ -6,7 +6,7 @@
   if (!U) return;
 
   /* =========================================================================
-   * Shared Private Helpers (zero duplicated boilerplate across the 8 labs)
+   * Shared Private Helpers (zero duplicated boilerplate across the 10 labs)
    * ========================================================================= */
   function isDarkPalette(pal) {
     if (pal && typeof pal.isDark === 'boolean') return pal.isDark;
@@ -411,7 +411,7 @@
         shortTitle: 'Phenom.',
         sub: 'PAN / Voce',
         targetId: 'phenom-hardening',
-        targetLabel: 'Slide 07: Hardening',
+        targetLabel: 'Slide 08: Hardening',
         scaleText: '10 μm to 10 mm',
         scaleLog: [1.0, 4.0],
         stateVars: 'g_α (12-24)',
@@ -424,9 +424,9 @@
         num: '02',
         title: 'Dislocation-Density',
         shortTitle: 'Disloc.-Density',
-        sub: 'Kocks-Mecking',
-        targetId: 'dislocation-density',
-        targetLabel: 'Slide 08: Dislocations',
+        sub: 'Taylor / KM',
+        targetId: 'taylor-passing',
+        targetLabel: 'Slide 09: Dislocations',
         scaleText: '0.5 μm to 1 mm',
         scaleLog: [-0.3, 3.0],
         stateVars: 'ρ_α, T, ε̇',
@@ -441,7 +441,7 @@
         shortTitle: 'Non-Schmid',
         sub: 'BCC / TWIP',
         targetId: 'bcc-non-schmid',
-        targetLabel: 'Slide 09: Non-Schmid',
+        targetLabel: 'Slide 11: Non-Schmid',
         scaleText: '5 nm to 0.5 mm',
         scaleLog: [-2.3, 2.7],
         stateVars: 'a_i, f_tw, τ_P',
@@ -456,7 +456,7 @@
         shortTitle: 'Strain-Grad.',
         sub: 'Nye GND / MSG',
         targetId: 'gradient-gnd',
-        targetLabel: 'Slide 12: Gradient',
+        targetLabel: 'Slide 14: Gradient',
         scaleText: '0.1 μm to 50 μm',
         scaleLog: [-1.0, 1.7],
         stateVars: 'α = curl F^p, ρ_G',
@@ -471,7 +471,7 @@
         shortTitle: 'Homogeniz.',
         sub: 'VPSC / FFT',
         targetId: 'homogenization',
-        targetLabel: 'Slide 14: Homogenization',
+        targetLabel: 'Slide 16: Polycrystals',
         scaleText: '1 μm to 100 mm',
         scaleLog: [0.0, 5.0],
         stateVars: 'Q_g, σ_g, ε_g',
@@ -485,10 +485,10 @@
       hasToolbar: true,
       cursor: 'pointer',
       readouts: [
-        { id: 'scale', label: 'Length Scale', value: TIERS[0].scaleText },
-        { id: 'state', label: 'State Vars', value: TIERS[0].stateVars },
-        { id: 'cost', label: 'DOF Cost', value: TIERS[0].dofCost },
-        { id: 'target', label: 'Target Slide', value: TIERS[0].targetLabel }
+        { id: 'scale', label: 'Scale', value: TIERS[0].scaleText },
+        { id: 'state', label: 'State', value: TIERS[0].stateVars },
+        { id: 'cost', label: 'Cost', value: TIERS[0].dofCost },
+        { id: 'target', label: 'Target', value: TIERS[0].targetLabel }
       ]
     });
 
@@ -529,12 +529,12 @@
       dom.readouts.cost.val.textContent = t.dofCost;
       dom.readouts.target.val.textContent = t.targetLabel;
       if (jumpPillBtn) {
-        jumpPillBtn.textContent = 'Jump: ' + t.sub + ' ->';
+        jumpPillBtn.textContent = t.targetLabel + ' ->';
       }
     }
 
     function draw() {
-      const setup = U.setupCanvas(dom.canvas, 340, { breakpoint: 960, minH: 430 });
+      const setup = U.setupCanvas(dom.canvas, 360, { breakpoint: 960, minH: 440 });
       if (!setup) return;
       const ctx = setup.ctx;
       const w = setup.w;
@@ -548,15 +548,16 @@
       updateReadouts(activeIdx);
 
       const padX = 18;
-      const topY = 16;
       const twoRows = w < 960;
+      const extraH = !twoRows ? U.clamp(h - 340, 0, 180) : U.clamp(h - 430, 0, 120);
+      const topY = Math.round((twoRows ? 14 : 18) + extraH * 0.14);
       cardRects = [];
 
       let cardsBottomY = 0;
       if (!twoRows) {
-        const arrowGap = 22;
+        const arrowGap = 24;
         const cardW = (w - padX * 2 - arrowGap * 4) / 5;
-        const cardH = 104;
+        const cardH = Math.round(108 + extraH * 0.24);
         for (let i = 0; i < TIERS.length; i++) {
           const x = padX + i * (cardW + arrowGap);
           cardRects.push({ x: x, y: topY, w: cardW, h: cardH });
@@ -572,7 +573,7 @@
       } else {
         const gapX = 14;
         const gapY = 14;
-        const cardH = 88;
+        const cardH = Math.round(88 + extraH * 0.14);
         const wTop = (w - padX * 2 - gapX * 2) / 3;
         for (let i = 0; i < 3; i++) {
           cardRects.push({ x: padX + i * (wTop + gapX), y: topY, w: wTop, h: cardH });
@@ -604,34 +605,42 @@
         ctx.strokeRect(r.x, r.y, r.w, r.h);
 
         ctx.beginPath();
-        ctx.rect(r.x + 6, r.y + 4, r.w - 12, r.h - 8);
+        ctx.rect(r.x + 8, r.y + 6, r.w - 16, r.h - 12);
         ctx.clip();
 
         ctx.font = U.FONT_MONO_BOLD;
         ctx.fillStyle = isSel ? accent : pal.textMuted;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText('TIER ' + t.num, r.x + 10, r.y + 10);
+        ctx.fillText('TIER ' + t.num, r.x + 12, r.y + 12);
 
         ctx.font = U.FONT_SANS_BOLD;
         ctx.fillStyle = pal.text;
-        const cardTitle = ctx.measureText(t.title).width > r.w - 18 ? t.shortTitle : t.title;
-        ctx.fillText(cardTitle, r.x + 10, r.y + 34);
+        const cardTitle = ctx.measureText(t.title).width > r.w - 24 ? t.shortTitle : t.title;
+        ctx.fillText(cardTitle, r.x + 12, r.y + 38);
 
         ctx.font = U.FONT_SANS;
         ctx.fillStyle = pal.textMuted;
-        ctx.fillText(t.sub, r.x + 10, r.y + 58);
+        ctx.fillText(t.sub, r.x + 12, r.y + 64);
+
+        if (r.h >= 122) {
+          ctx.font = U.FONT_MONO;
+          ctx.fillStyle = isSel ? pal.text : pal.textMuted;
+          ctx.fillText(t.scaleText, r.x + 12, r.y + r.h - 28);
+        }
         ctx.restore();
       }
 
       // Physical Length-Scale Bar: 10^-3 um (1 nm) to 10^5 um (100 mm)
       const logMin = -3.0;
       const logMax = 5.0;
-      const scaleTop = cardsBottomY + 22;
+      const scaleTop = cardsBottomY + Math.round(22 + extraH * 0.16);
       const barX = padX + 12;
       const barW = w - (padX + 12) * 2;
       const barY = scaleTop + 26;
-      const barH = 44;
+      const barH = Math.round(50 + extraH * 0.22);
+      const sel = TIERS[activeIdx];
+      const selAccent = pal[sel.colorKey] || pal.blue;
 
       ctx.save();
       ctx.font = U.FONT_SANS_BOLD;
@@ -639,6 +648,13 @@
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillText('Physical Length Scale (log scale)', barX, scaleTop);
+
+      if (barW >= 440) {
+        ctx.font = U.FONT_MONO;
+        ctx.fillStyle = selAccent;
+        ctx.textAlign = 'right';
+        ctx.fillText(sel.title + ': ' + sel.scaleText, barX + barW, scaleTop);
+      }
 
       ctx.fillStyle = pal.surface;
       ctx.fillRect(barX, barY, barW, barH);
@@ -671,11 +687,11 @@
         if (k === 0) ctx.textAlign = 'left';
         else if (k === ticks.length - 1) ctx.textAlign = 'right';
         else ctx.textAlign = 'center';
-        ctx.fillText(ticks[k].label, tx, barY + barH + 6);
+        ctx.fillText(ticks[k].label, tx, barY + barH + 7);
       }
 
-      // Draw all 5 tier scale spans as thin bands, highlighting active tier
-      const bandStep = (barH - 10) / 5;
+      // Draw all 5 tier scale spans as clean bands, highlighting active tier
+      const bandStep = (barH - 12) / 5;
       for (let i = 0; i < TIERS.length; i++) {
         const t = TIERS[i];
         const accent = pal[t.colorKey] || pal.blue;
@@ -683,18 +699,16 @@
         const f1 = U.clamp((t.scaleLog[1] - logMin) / (logMax - logMin), 0, 1);
         const sx = barX + f0 * barW;
         const sw = Math.max(8, (f1 - f0) * barW);
-        const sy = barY + 5 + i * bandStep;
+        const sy = barY + 6 + i * bandStep;
         const isSel = i === activeIdx;
         ctx.fillStyle = isSel ? accent : U.withAlpha(accent, dark ? 0.30 : 0.25);
-        ctx.fillRect(sx, sy, sw, Math.max(4, bandStep - 2));
+        ctx.fillRect(sx, sy, sw, Math.max(5, bandStep - 3));
       }
       ctx.restore();
 
-      // Bottom detail bar + explicit clickable "Jump to slide ->" button
-      const detailY = barY + barH + 34;
-      const detailH = Math.max(44, h - detailY - 12);
-      const sel = TIERS[activeIdx];
-      const selAccent = pal[sel.colorKey] || pal.blue;
+      // Bottom detail bar + explicit clickable slide jump button
+      const detailH = Math.min(70, Math.max(48, Math.round(48 + extraH * 0.14)));
+      const detailY = Math.min(h - detailH - 12, barY + barH + Math.round(36 + extraH * 0.12));
 
       ctx.save();
       ctx.fillStyle = pal.surface;
@@ -703,9 +717,12 @@
       ctx.lineWidth = 1;
       ctx.strokeRect(barX, detailY, barW, detailH);
 
-      const btnW = Math.min(186, Math.max(146, barW * 0.26));
-      const btnH = Math.min(34, detailH - 10);
-      const btnX = barX + barW - btnW - 8;
+      ctx.font = U.FONT_SANS_BOLD;
+      const jumpTxt = sel.targetLabel + ' ->';
+      const measuredBtnW = ctx.measureText(jumpTxt).width + 26;
+      const btnW = Math.min(250, Math.max(168, measuredBtnW));
+      const btnH = Math.min(38, detailH - 12);
+      const btnX = barX + barW - btnW - 10;
       const btnY = detailY + (detailH - btnH) * 0.5;
       jumpBtnRect = { x: btnX, y: btnY, w: btnW, h: btnH };
 
@@ -719,19 +736,19 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('Jump to slide ->', btnX + btnW * 0.5, btnY + btnH * 0.5 + 0.5);
+      ctx.fillText(jumpTxt, btnX + btnW * 0.5, btnY + btnH * 0.5 + 0.5);
 
       // Clipped summary prose to the left of the jump button
-      const textMaxW = Math.max(40, btnX - barX - 18);
+      const textMaxW = Math.max(40, btnX - barX - 20);
       ctx.save();
       ctx.beginPath();
-      ctx.rect(barX + 10, detailY + 2, textMaxW, detailH - 4);
+      ctx.rect(barX + 12, detailY + 2, textMaxW, detailH - 4);
       ctx.clip();
       ctx.font = U.FONT_SANS;
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(sel.title + ': ' + sel.detail, barX + 12, detailY + detailH * 0.5 + 0.5);
+      ctx.fillText(sel.title + ': ' + sel.detail, barX + 14, detailY + detailH * 0.5 + 0.5);
       ctx.restore();
       ctx.restore();
     }
@@ -820,7 +837,7 @@
         { id: 'detFp', label: 'det(F^p)', value: '1.000' },
         { id: 'detFe', label: 'det(F^e)', value: '1.031' },
         { id: 'detF', label: 'det(F)', value: '1.031' },
-        { id: 'thetaE', label: 'Lattice θ_e', value: '+14.0°' }
+        { id: 'thetaE', label: 'Spin θ_e', value: '+14.0°' }
       ],
       sliders: [
         {
@@ -1173,7 +1190,517 @@
   });
 
   /* =========================================================================
-   * LAB 4: 'schmid-fcc-bcc' (Slide 05 Schmid Law & Interactive Stereographic Triangle)
+   * LAB 3B: 'slip-tensor-lab' (Slide 05 Plastic Velocity Gradient L^p = D^p + W^p)
+   * ========================================================================= */
+  U.registerLab('slip-tensor-lab', function (mountEl, api) {
+    let mode = 'single';
+    let phiDeg = 30;
+    let gammaDot = 1.0;
+
+    const dom = U.createLabDom(mountEl, {
+      hasToolbar: true,
+      readouts: [
+        { id: 'trLp', label: 'tr(L^p)', value: '0.000' },
+        { id: 'normDp', label: '|D^p|', value: '0.707 s⁻¹' },
+        { id: 'spinW12', label: 'Spin W^p_12', value: '+0.500 s⁻¹' }
+      ],
+      sliders: [
+        {
+          id: 'phi',
+          label: 'Slip plane angle φ',
+          min: 0,
+          max: 90,
+          step: 1,
+          value: phiDeg,
+          format: function (v) { return U.fmt(v, 0) + '°'; }
+        },
+        {
+          id: 'gammaDot',
+          label: 'Slip rate γ̇ (s^-1)',
+          min: 0.1,
+          max: 2.0,
+          step: 0.05,
+          value: gammaDot,
+          format: function (v) { return U.fmt(v, 2); }
+        }
+      ]
+    });
+
+    U.createPillGroup(
+      dom.toolbar,
+      [
+        { id: 'single', label: 'Single Slip' },
+        { id: 'double', label: 'Double Slip (Symmetric)' }
+      ],
+      'single',
+      function (id) {
+        mode = id;
+        draw();
+      }
+    );
+
+    const statusBadge = document.createElement('span');
+    statusBadge.className = 'lab-badge-status';
+    statusBadge.textContent = 'Shear + lattice spin';
+    dom.toolbar.appendChild(statusBadge);
+
+    bindSlider(dom.sliders.phi, function (v) { phiDeg = v; draw(); });
+    bindSlider(dom.sliders.gammaDot, function (v) { gammaDot = v; draw(); });
+
+    function computeTensors() {
+      const rad = (phiDeg * Math.PI) / 180;
+      const c = Math.cos(rad);
+      const s = Math.sin(rad);
+      const s1 = [c, s];
+      const m1 = [-s, c];
+      const s2 = [-c, s];
+      const m2 = [s, c];
+
+      let Lp;
+      if (mode === 'single') {
+        Lp = [
+          [gammaDot * s1[0] * m1[0], gammaDot * s1[0] * m1[1]],
+          [gammaDot * s1[1] * m1[0], gammaDot * s1[1] * m1[1]]
+        ];
+      } else {
+        const gHalf = 0.5 * gammaDot;
+        Lp = [
+          [
+            gHalf * (s1[0] * m1[0] + s2[0] * m2[0]),
+            gHalf * (s1[0] * m1[1] + s2[0] * m2[1])
+          ],
+          [
+            gHalf * (s1[1] * m1[0] + s2[1] * m2[0]),
+            gHalf * (s1[1] * m1[1] + s2[1] * m2[1])
+          ]
+        ];
+      }
+
+      const d12 = 0.5 * (Lp[0][1] + Lp[1][0]);
+      const w12 = 0.5 * (Lp[0][1] - Lp[1][0]);
+      const Dp = [
+        [Lp[0][0], d12],
+        [d12, Lp[1][1]]
+      ];
+      const Wp = [
+        [0, w12],
+        [-w12, 0]
+      ];
+      const trLp = Lp[0][0] + Lp[1][1];
+      const normDp = Math.sqrt(
+        Dp[0][0] * Dp[0][0] + 2 * Dp[0][1] * Dp[0][1] + Dp[1][1] * Dp[1][1]
+      );
+
+      return {
+        s1: s1,
+        m1: m1,
+        s2: s2,
+        m2: m2,
+        Lp: Lp,
+        Dp: Dp,
+        Wp: Wp,
+        trLp: trLp,
+        normDp: normDp,
+        w12: w12
+      };
+    }
+
+    function fmtSigned(v) {
+      if (!isFinite(v) || Math.abs(v) < 5e-4) return '0.00';
+      return (v > 0 ? '+' : '') + v.toFixed(2);
+    }
+
+    function drawMatrixCard(ctx, box, mat, symbol, subText, accentKey, maxScale, pal, dark, highlightZero) {
+      ctx.save();
+      ctx.fillStyle = highlightZero
+        ? U.withAlpha(pal.teal, dark ? 0.08 : 0.06)
+        : pal.bg;
+      ctx.fillRect(box.x, box.y, box.w, box.h);
+      ctx.strokeStyle = highlightZero ? U.withAlpha(pal.teal, 0.55) : pal.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(box.x, box.y, box.w, box.h);
+
+      const padX = 10;
+      const padY = 6;
+      const innerW = box.w - padX * 2;
+      const innerH = box.h - padY * 2;
+      const gap = 4;
+      const tileH = Math.max(24, Math.floor((innerH - gap) / 2));
+      const tileW = Math.max(58, Math.min(82, Math.floor((innerW - 86) / 2)));
+      const matW = tileW * 2 + gap;
+      const matH = tileH * 2 + gap;
+      const matX = box.x + box.w - padX - matW - 4;
+      const matY = box.y + (box.h - matH) * 0.5;
+
+      // Left matrix title and physical role
+      const labelMaxW = Math.max(30, matX - box.x - padX - 8);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(box.x + padX, box.y + 2, labelMaxW, box.h - 4);
+      ctx.clip();
+
+      ctx.font = U.FONT_TITLE;
+      ctx.fillStyle = pal[accentKey] || pal.text;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(symbol, box.x + padX, box.y + box.h * 0.36);
+
+      ctx.font = U.FONT_SANS;
+      ctx.fillStyle = highlightZero ? pal.teal : pal.textMuted;
+      ctx.fillText(subText, box.x + padX, box.y + box.h * 0.69);
+      ctx.restore();
+
+      // Square matrix brackets around 2x2 tile grid
+      const brk = 5;
+      ctx.strokeStyle = pal.axis;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(matX - 1 + brk, matY - 1);
+      ctx.lineTo(matX - 3, matY - 1);
+      ctx.lineTo(matX - 3, matY + matH + 1);
+      ctx.lineTo(matX - 1 + brk, matY + matH + 1);
+      ctx.moveTo(matX + matW + 1 - brk, matY - 1);
+      ctx.lineTo(matX + matW + 3, matY - 1);
+      ctx.lineTo(matX + matW + 3, matY + matH + 1);
+      ctx.lineTo(matX + matW + 1 - brk, matY + matH + 1);
+      ctx.stroke();
+
+      // 2x2 signed heat-tiles with >= 15px monospace values
+      const posColor = accentKey === 'amber' ? pal.amber : pal.cardinal;
+      const negColor = pal.blue;
+      const maxAlpha = dark ? 0.34 : 0.24;
+
+      ctx.font = U.FONT_MONO_BOLD;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 2; c++) {
+          const val = mat[r][c];
+          const tx = matX + c * (tileW + gap);
+          const ty = matY + r * (tileH + gap);
+          const mag = Math.abs(val);
+          const isZero = mag < 5e-4;
+
+          if (isZero) {
+            ctx.fillStyle = pal.surface2;
+          } else {
+            const norm = U.clamp(mag / Math.max(maxScale, 0.25), 0, 1);
+            const alpha = 0.08 + norm * (maxAlpha - 0.08);
+            ctx.fillStyle = U.withAlpha(val > 0 ? posColor : negColor, alpha);
+          }
+          ctx.fillRect(tx, ty, tileW, tileH);
+          ctx.strokeStyle = pal.border;
+          ctx.lineWidth = 0.8;
+          ctx.strokeRect(tx, ty, tileW, tileH);
+
+          ctx.fillStyle = isZero ? pal.textMuted : pal.text;
+          ctx.fillText(fmtSigned(val), tx + tileW * 0.5, ty + tileH * 0.5 + 0.5);
+        }
+      }
+      ctx.restore();
+    }
+
+    function draw() {
+      const setup = U.setupCanvas(dom.canvas, 340, { breakpoint: 520, minH: 580 });
+      if (!setup) return;
+      const ctx = setup.ctx;
+      const w = setup.w;
+      const h = setup.h;
+      const pal = api.getPalette();
+      const dark = isDarkPalette(pal);
+
+      U.clearCanvas(ctx, w, h, pal);
+
+      const res = computeTensors();
+      const isDouble = mode === 'double';
+
+      dom.readouts.trLp.val.textContent = U.fmt(res.trLp, 3);
+      dom.readouts.normDp.val.textContent = U.fmt(res.normDp, 3) + ' s⁻¹';
+      const wSign = res.w12 > 5e-4 ? '+' : '';
+      dom.readouts.spinW12.val.textContent = wSign + U.fmt(res.w12, 3) + ' s⁻¹';
+
+      if (isDouble) {
+        statusBadge.textContent = res.normDp < 1e-3
+          ? 'Opposite shears cancel (Lᵖ = 0)'
+          : 'Symmetric slip: Wᵖ = 0 (spin-free)';
+      } else {
+        statusBadge.textContent = 'Single slip: shear + spin';
+      }
+
+      const stacked = w < 520;
+      const leftBox = stacked
+        ? { x: 8, y: 8, w: w - 16, h: Math.floor(h * 0.47) }
+        : { x: 8, y: 8, w: Math.floor(w * 0.49) - 10, h: h - 16 };
+      const rightBox = stacked
+        ? { x: 8, y: leftBox.y + leftBox.h + 10, w: w - 16, h: h - leftBox.h - 26 }
+        : { x: leftBox.x + leftBox.w + 10, y: 8, w: w - leftBox.w - 26, h: h - 16 };
+
+      // ---------------------------------------------------------------------
+      // LEFT PANEL: Material element, slip plane (s, m), and v^p = L^p x field
+      // ---------------------------------------------------------------------
+      ctx.save();
+      ctx.fillStyle = pal.surface;
+      ctx.fillRect(leftBox.x, leftBox.y, leftBox.w, leftBox.h);
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(leftBox.x, leftBox.y, leftBox.w, leftBox.h);
+
+      const lPad = 12;
+      ctx.font = U.FONT_SANS_BOLD;
+      ctx.fillStyle = pal.text;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(isDouble ? 'Symmetric Double Slip' : 'Single Slip Velocity', leftBox.x + lPad, leftBox.y + 10);
+
+      if (leftBox.w >= 285) {
+        ctx.font = U.FONT_MONO;
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'right';
+        ctx.fillText('φ = ' + U.fmt(phiDeg, 0) + '°', leftBox.x + leftBox.w - lPad, leftBox.y + 10);
+      }
+
+      const plotTop = leftBox.y + 36;
+      const plotBot = leftBox.y + leftBox.h - 32;
+      const availW = Math.max(80, leftBox.w - 24);
+      const availH = Math.max(80, plotBot - plotTop);
+      const cx = leftBox.x + leftBox.w * 0.5;
+      const cy = plotTop + availH * 0.5;
+      const R = Math.max(34, Math.min(availW, availH) * 0.30);
+
+      // Clip interior geometry strictly inside leftBox plot region
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(leftBox.x + 2, plotTop, leftBox.w - 4, availH);
+      ctx.clip();
+
+      // Subtle reference axes
+      U.drawDashed(ctx, cx - R * 1.48, cy, cx + R * 1.48, cy, pal.grid, [4, 4], 1);
+      U.drawDashed(ctx, cx, cy - R * 1.48, cx, cy + R * 1.48, pal.grid, [4, 4], 1);
+
+      // Oriented slip plane traces through center
+      const planeSpan = R * 1.42;
+      U.drawDashed(
+        ctx,
+        cx - res.s1[0] * planeSpan,
+        cy + res.s1[1] * planeSpan,
+        cx + res.s1[0] * planeSpan,
+        cy - res.s1[1] * planeSpan,
+        U.withAlpha(pal.teal, 0.55),
+        [6, 4],
+        1.5
+      );
+      if (isDouble) {
+        U.drawDashed(
+          ctx,
+          cx - res.s2[0] * planeSpan,
+          cy + res.s2[1] * planeSpan,
+          cx + res.s2[0] * planeSpan,
+          cy - res.s2[1] * planeSpan,
+          U.withAlpha(pal.teal, 0.38),
+          [4, 4],
+          1.3
+        );
+      }
+
+      // Reference circular material element
+      ctx.fillStyle = U.withAlpha(pal.blue, dark ? 0.10 : 0.07);
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = pal.axis;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Instantaneous displaced boundary x + dt * L^p x (shows stretch + spin)
+      const dtVis = 0.21;
+      const nLoop = 64;
+      ctx.strokeStyle = U.withAlpha(pal.cardinal, 0.58);
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= nLoop; i++) {
+        const ang = (i / nLoop) * Math.PI * 2;
+        const x1 = Math.cos(ang);
+        const x2 = Math.sin(ang);
+        const v1 = res.Lp[0][0] * x1 + res.Lp[0][1] * x2;
+        const v2 = res.Lp[1][0] * x1 + res.Lp[1][1] * x2;
+        const px = cx + (x1 + dtVis * v1) * R;
+        const py = cy - (x2 + dtVis * v2) * R;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Perimeter velocity field arrows v^p = L^p x
+      const vScale = R * 0.23;
+      const nArrows = 12;
+      for (let k = 0; k < nArrows; k++) {
+        const ang = (k / nArrows) * Math.PI * 2;
+        const x1 = Math.cos(ang);
+        const x2 = Math.sin(ang);
+        const v1 = res.Lp[0][0] * x1 + res.Lp[0][1] * x2;
+        const v2 = res.Lp[1][0] * x1 + res.Lp[1][1] * x2;
+        const sx = cx + x1 * R;
+        const sy = cy - x2 * R;
+        const tx = sx + v1 * vScale;
+        const ty = sy - v2 * vScale;
+        if (Math.hypot(tx - sx, ty - sy) >= 2.2) {
+          U.drawArrow(ctx, sx, sy, tx, ty, pal.cardinal, 2.0, 8);
+        }
+      }
+
+      // Conjugate system 2 faint arrows in symmetric double slip
+      if (isDouble) {
+        const secLen = R * 0.42;
+        U.drawArrow(ctx, cx, cy, cx + res.s2[0] * secLen, cy - res.s2[1] * secLen, U.withAlpha(pal.teal, 0.48), 1.8, 7);
+        U.drawArrow(ctx, cx, cy, cx + res.m2[0] * secLen, cy - res.m2[1] * secLen, U.withAlpha(pal.amber, 0.48), 1.8, 7);
+      }
+
+      // Primary unit slip direction s (teal) and normal m (amber)
+      const vecLen = R * 0.56;
+      U.drawArrow(ctx, cx, cy, cx + res.s1[0] * vecLen, cy - res.s1[1] * vecLen, pal.teal, 2.5, 9);
+      U.drawArrow(ctx, cx, cy, cx + res.m1[0] * vecLen, cy - res.m1[1] * vecLen, pal.amber, 2.5, 9);
+
+      // Clean non-overlapping s and m vector labels (always 90 deg apart)
+      const lblR = R * 0.72;
+      ctx.font = U.FONT_MONO_BOLD;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = pal.teal;
+      ctx.fillText(isDouble ? 's₁' : 's', cx + res.s1[0] * lblR, cy - res.s1[1] * lblR);
+      ctx.fillStyle = pal.amber;
+      ctx.fillText(isDouble ? 'm₁' : 'm', cx + res.m1[0] * lblR, cy - res.m1[1] * lblR);
+
+      // Clockwise plastic spin arc indicator in top-right of plot when W^p != 0
+      if (Math.abs(res.w12) > 5e-4) {
+        const spinX = leftBox.x + leftBox.w - 30;
+        const spinY = plotTop + 26;
+        const spinR = 13;
+        ctx.strokeStyle = pal.amber;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(spinX, spinY, spinR, -Math.PI * 0.85, Math.PI * 0.35, false);
+        ctx.stroke();
+        const aEnd = Math.PI * 0.35;
+        const ax = spinX + Math.cos(aEnd) * spinR;
+        const ay = spinY + Math.sin(aEnd) * spinR;
+        const tx = -Math.sin(aEnd);
+        const ty = Math.cos(aEnd);
+        U.drawArrow(ctx, ax - tx * 8, ay - ty * 8, ax + tx * 2, ay + ty * 2, pal.amber, 2.0, 7);
+      }
+      ctx.restore();
+
+      // Compact bottom key inside leftBox (strictly >= 15px)
+      const footY = leftBox.y + leftBox.h - 16;
+      ctx.font = U.FONT_MONO;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      let kx = leftBox.x + lPad;
+      const keyItems = [
+        { label: 's', color: pal.teal },
+        { label: 'm', color: pal.amber },
+        { label: 'vᵖ', color: pal.cardinal }
+      ];
+      for (let i = 0; i < keyItems.length; i++) {
+        ctx.strokeStyle = keyItems[i].color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(kx, footY);
+        ctx.lineTo(kx + 12, footY);
+        ctx.stroke();
+        ctx.fillStyle = pal.text;
+        ctx.fillText(keyItems[i].label, kx + 16, footY + 0.5);
+        kx += 16 + ctx.measureText(keyItems[i].label).width + 14;
+      }
+      if (leftBox.w >= 250) {
+        ctx.font = U.FONT_MONO;
+        ctx.textAlign = 'right';
+        ctx.fillStyle = isDouble ? pal.teal : pal.amber;
+        ctx.fillText(isDouble ? 'Wᵖ = 0' : 'Wᵖ ≠ 0', leftBox.x + leftBox.w - lPad, footY + 0.5);
+      }
+      ctx.restore();
+
+      // ---------------------------------------------------------------------
+      // RIGHT PANEL: 2x2 Matrix Heat-Tiles for L^p, D^p, and W^p
+      // ---------------------------------------------------------------------
+      ctx.save();
+      ctx.fillStyle = pal.surface;
+      ctx.fillRect(rightBox.x, rightBox.y, rightBox.w, rightBox.h);
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(rightBox.x, rightBox.y, rightBox.w, rightBox.h);
+
+      const rPad = 12;
+      ctx.font = U.FONT_SANS_BOLD;
+      ctx.fillStyle = pal.text;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('Lᵖ = Dᵖ + Wᵖ', rightBox.x + rPad, rightBox.y + 10);
+
+      ctx.font = U.FONT_MONO;
+      ctx.fillStyle = pal.teal;
+      ctx.textAlign = 'right';
+      ctx.fillText('tr(Lᵖ) = 0', rightBox.x + rightBox.w - rPad, rightBox.y + 10);
+
+      const cardsTop = rightBox.y + 38;
+      const cardsGap = 8;
+      const cardsAvailH = Math.max(180, rightBox.h - 48);
+      const cardH = Math.floor((cardsAvailH - cardsGap * 2) / 3);
+      const cardW = rightBox.w - rPad * 2;
+      const maxScale = Math.max(gammaDot, 0.5);
+
+      drawMatrixCard(
+        ctx,
+        { x: rightBox.x + rPad, y: cardsTop, w: cardW, h: cardH },
+        res.Lp,
+        'Lᵖ',
+        'Total',
+        'cardinal',
+        maxScale,
+        pal,
+        dark,
+        false
+      );
+      drawMatrixCard(
+        ctx,
+        { x: rightBox.x + rPad, y: cardsTop + cardH + cardsGap, w: cardW, h: cardH },
+        res.Dp,
+        'Dᵖ',
+        'Stretch',
+        'teal',
+        maxScale,
+        pal,
+        dark,
+        false
+      );
+      drawMatrixCard(
+        ctx,
+        { x: rightBox.x + rPad, y: cardsTop + (cardH + cardsGap) * 2, w: cardW, h: cardH },
+        res.Wp,
+        'Wᵖ',
+        isDouble ? 'Zero spin' : 'Spin',
+        'amber',
+        maxScale,
+        pal,
+        dark,
+        isDouble
+      );
+      ctx.restore();
+    }
+
+    draw();
+    return {
+      onResize: draw,
+      onThemeChange: draw,
+      onSlideEnter: draw,
+      onSlideLeave: function () {}
+    };
+  });
+
+  /* =========================================================================
+   * LAB 4: 'schmid-fcc-bcc' (Slide 06 Schmid Law & Interactive Stereographic Triangle)
    * ========================================================================= */
   U.registerLab('schmid-fcc-bcc', function (mountEl, api) {
     let crystal = 'fcc';
@@ -1189,7 +1716,6 @@
       readouts: [
         { id: 'hkl', label: 'Loading [hkl]', value: '[123]' },
         { id: 'maxM', label: 'Max m', value: '0.467' },
-        { id: 'primary', label: 'Primary System', value: '(111)[-101]' },
         { id: 'yieldRatio', label: 'Yield σ/τ_0', value: '2.14' }
       ]
     });
@@ -1522,7 +2048,6 @@
 
       dom.readouts.hkl.val.textContent = formatMillerAxis(u, crystal);
       dom.readouts.maxM.val.textContent = U.fmt(top1.m, 3);
-      dom.readouts.primary.val.textContent = top1.sys.label;
       dom.readouts.yieldRatio.val.textContent = U.fmt(yieldRatio, 2);
 
       // Draw draggable handle on stereographic sector
@@ -1719,8 +2244,8 @@
       readouts: [
         { id: 'mVal', label: 'm', value: '0.080' },
         { id: 'nVal', label: 'n = 1/m', value: '12.5' },
-        { id: 'f1', label: 'γ̇_1 / γ̇_tot', value: '0.500' },
-        { id: 'f2', label: 'γ̇_2 / γ̇_tot', value: '0.500' }
+        { id: 'f1', label: 'γ̇_1/γ̇_tot', value: '0.500' },
+        { id: 'f2', label: 'γ̇_2/γ̇_tot', value: '0.500' }
       ],
       sliders: [
         {
@@ -2025,7 +2550,7 @@
   });
 
   /* =========================================================================
-   * LAB 6: 'hardening-laws-lab' (Slide 07 PAN vs. Voce-Kalidindi vs. Linear)
+   * LAB 6: 'hardening-laws-lab' (Slide 08 PAN vs. Voce-Kalidindi vs. Linear)
    * ========================================================================= */
   U.registerLab('hardening-laws-lab', function (mountEl, api) {
     let viewMode = 'stress';
@@ -2041,8 +2566,7 @@
       readouts: [
         { id: 'tauPan', label: 'τ_PAN(0.3)', value: '--' },
         { id: 'tauVoce', label: 'τ_Voce(0.3)', value: '--' },
-        { id: 'latRatio', label: 'Latent g_2/g_1', value: '--' },
-        { id: 'theta0', label: 'Stage II θ_0', value: '320 MPa' }
+        { id: 'latRatio', label: 'Latent g_2/g_1', value: '--' }
       ],
       sliders: [
         {
@@ -2199,7 +2723,6 @@
       dom.readouts.tauPan.val.textContent = U.fmt(res.tauPan03, 1) + ' MPa';
       dom.readouts.tauVoce.val.textContent = U.fmt(res.tauVoce03, 1) + ' MPa';
       dom.readouts.latRatio.val.textContent = U.fmt(res.latRatio03, 2);
-      dom.readouts.theta0.val.textContent = U.fmt(h0, 0) + ' MPa';
 
       const box = {
         x: 68,
@@ -2348,7 +2871,535 @@
   });
 
   /* =========================================================================
-   * LAB 7: 'kocks-mecking-lab' (Slide 08 Dislocation-Density CP: KM & Ma-Roters)
+   * LAB 6B: 'taylor-forest-lab' (Slide 09 Taylor Forest Strengthening & FCC a_ab)
+   * ========================================================================= */
+  U.registerLab('taylor-forest-lab', function (mountEl, api) {
+    let preset = 'equal';
+    let logRho = 14.0;
+    let alpha = 0.35;
+
+    // FCC Copper constants (matching kocks-mecking-lab)
+    const MU_MPA = 48000.0;      // MPa
+    const BURGERS_B = 2.56e-10;  // m
+    const MU_B = MU_MPA * BURGERS_B; // MPa * m (= 12.288e-6 MPa*m = 12.288 N/m)
+
+    // Exact Madec / Franciosi FCC {111}<110> interaction coefficients (12 systems total)
+    const INTERACTIONS = [
+      { id: 'collinear', label: 'Collinear', coeff: 0.625, mult: 1, colorKey: 'cardinal' },
+      { id: 'glissile',  label: 'Glissile',  coeff: 0.137, mult: 4, colorKey: 'amber' },
+      { id: 'self',      label: 'Self',      coeff: 0.122, mult: 1, colorKey: 'blue' },
+      { id: 'coplanar',  label: 'Coplanar',  coeff: 0.122, mult: 2, colorKey: 'teal' },
+      { id: 'lomer',     label: 'Lomer',     coeff: 0.122, mult: 2, colorKey: 'blue' },
+      { id: 'hirth',     label: 'Hirth',     coeff: 0.070, mult: 2, colorKey: 'teal' }
+    ];
+
+    const PRESETS = {
+      equal: {
+        name: 'Equal Forest',
+        weights: {
+          collinear: 1 / 12,
+          glissile: 4 / 12,
+          self: 1 / 12,
+          coplanar: 2 / 12,
+          lomer: 2 / 12,
+          hirth: 2 / 12
+        },
+        dominant: ['collinear', 'glissile'],
+        accentKey: 'amber'
+      },
+      collinear: {
+        name: 'Collinear Dominant',
+        weights: {
+          collinear: 0.75,
+          glissile: 0.25 * (4 / 11),
+          self: 0.25 * (1 / 11),
+          coplanar: 0.25 * (2 / 11),
+          lomer: 0.25 * (2 / 11),
+          hirth: 0.25 * (2 / 11)
+        },
+        dominant: ['collinear'],
+        accentKey: 'cardinal'
+      },
+      coplanar: {
+        name: 'Coplanar Soft',
+        weights: {
+          collinear: 0.0,
+          glissile: 0.0,
+          self: 0.0,
+          coplanar: 0.75,
+          lomer: 0.0,
+          hirth: 0.25
+        },
+        dominant: ['coplanar', 'hirth'],
+        accentKey: 'teal'
+      }
+    };
+
+    // Deterministic stratified 120-tree forest catalog (shuffled order -> smooth slider populate)
+    const rng = seededRng(202609);
+    const forestPts = [];
+    const fCols = 12;
+    const fRows = 10;
+    for (let r = 0; r < fRows; r++) {
+      for (let c = 0; c < fCols; c++) {
+        forestPts.push({
+          u: (c + 0.18 + 0.64 * rng()) / fCols,
+          v: (r + 0.18 + 0.64 * rng()) / fRows,
+          roll: rng(),
+          order: rng()
+        });
+      }
+    }
+    forestPts.sort(function (a, b) { return a.order - b.order; });
+
+    const dom = U.createLabDom(mountEl, {
+      hasToolbar: true,
+      readouts: [
+        { id: 'spacing', label: 'Mean Spacing L', value: '100 nm' },
+        { id: 'tauC', label: 'Passing τ_c', value: '17.2 MPa' },
+        { id: 'sqrtRho', label: '√ρ Scaling', value: '10^7.0 m⁻¹' }
+      ],
+      sliders: [
+        {
+          id: 'logRho',
+          label: 'Density log_10 ρ (m^-2)',
+          min: 11.0,
+          max: 15.0,
+          step: 0.05,
+          value: logRho,
+          format: function (v) { return U.fmt(v, 2); }
+        },
+        {
+          id: 'alpha',
+          label: 'Interaction scale α',
+          min: 0.20,
+          max: 0.50,
+          step: 0.01,
+          value: alpha,
+          format: function (v) { return U.fmt(v, 2); }
+        }
+      ]
+    });
+
+    U.createPillGroup(
+      dom.toolbar,
+      [
+        { id: 'equal', label: 'Equal Forest' },
+        { id: 'collinear', label: 'Collinear Dominant' },
+        { id: 'coplanar', label: 'Coplanar Soft' }
+      ],
+      'equal',
+      function (id) {
+        preset = id;
+        draw();
+      }
+    );
+
+    bindSlider(dom.sliders.logRho, function (v) { logRho = v; draw(); });
+    bindSlider(dom.sliders.alpha, function (v) { alpha = v; draw(); });
+
+    function computeTaylorState() {
+      const pSpec = PRESETS[preset] || PRESETS.equal;
+      let aEff = 0;
+      for (let i = 0; i < INTERACTIONS.length; i++) {
+        const it = INTERACTIONS[i];
+        aEff += (pSpec.weights[it.id] || 0) * it.coeff;
+      }
+      const rho = Math.pow(10, logRho);
+      const sqrtRho = Math.sqrt(rho);
+      const spacingL = 1 / Math.max(sqrtRho, 1e-12); // m
+      const tauC = alpha * MU_B * Math.sqrt(Math.max(aEff, 1e-9) * rho); // MPa
+      const radiusR = MU_B / Math.max(2 * tauC, 1e-12); // m
+      const rOverL = radiusR / Math.max(spacingL, 1e-15);
+      return {
+        spec: pSpec,
+        aEff: aEff,
+        rho: rho,
+        sqrtRho: sqrtRho,
+        spacingL: spacingL,
+        tauC: tauC,
+        radiusR: radiusR,
+        rOverL: rOverL
+      };
+    }
+
+    function fmtLength(meters) {
+      if (!isFinite(meters) || meters <= 0) return '--';
+      if (meters >= 1e-6) return U.fmt(meters * 1e6, 2) + ' μm';
+      return U.fmt(meters * 1e9, 0) + ' nm';
+    }
+
+    function drawForestMark(ctx, x, y, size, color, lw) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw || 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x - size, y + size * 0.55);
+      ctx.lineTo(x + size, y + size * 0.55);
+      ctx.moveTo(x, y + size * 0.55);
+      ctx.lineTo(x, y - size * 0.85);
+      ctx.stroke();
+    }
+
+    function drawBowedSegment(ctx, x0, y0, x1, y1, sinHalf, outPts) {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const d = Math.hypot(dx, dy);
+      if (d < 1e-6) return { apexX: x0, apexY: y0 };
+      const sH = U.clamp(sinHalf, 0.05, 0.90);
+      const arcR = (0.5 * d) / sH;
+      const hCenter = Math.sqrt(Math.max(0, arcR * arcR - 0.25 * d * d));
+      const mx = 0.5 * (x0 + x1);
+      const my = 0.5 * (y0 + y1);
+      // Downward normal (-uy, ux) puts circle center below chord -> arc bows upward (-y)
+      const ux = dx / d;
+      const uy = dy / d;
+      const cxArc = mx - uy * hCenter;
+      const cyArc = my + ux * hCenter;
+      const a0 = Math.atan2(y0 - cyArc, x0 - cxArc);
+      const a1 = Math.atan2(y1 - cyArc, x1 - cxArc);
+      let dA = a1 - a0;
+      if (dA < 0) dA += Math.PI * 2;
+      if (dA > Math.PI) dA -= Math.PI * 2;
+
+      const steps = 16;
+      for (let k = 0; k <= steps; k++) {
+        const ang = a0 + (dA * k) / steps;
+        const px = cxArc + arcR * Math.cos(ang);
+        const py = cyArc + arcR * Math.sin(ang);
+        if (k > 0 || outPts.length === 0) outPts.push([px, py]);
+      }
+      const midAng = a0 + dA * 0.5;
+      return {
+        apexX: cxArc + arcR * Math.cos(midAng),
+        apexY: cyArc + arcR * Math.sin(midAng),
+        cxArc: cxArc,
+        cyArc: cyArc,
+        arcR: arcR
+      };
+    }
+
+    function draw() {
+      const setup = U.setupCanvas(dom.canvas, 340, { breakpoint: 520, minH: 580 });
+      if (!setup) return;
+      const ctx = setup.ctx;
+      const w = setup.w;
+      const h = setup.h;
+      const pal = api.getPalette();
+      const dark = isDarkPalette(pal);
+
+      U.clearCanvas(ctx, w, h, pal);
+
+      const st = computeTaylorState();
+      const accent = pal[st.spec.accentKey] || pal.amber;
+
+      dom.readouts.spacing.val.textContent = fmtLength(st.spacingL);
+      dom.readouts.tauC.val.textContent =
+        (st.tauC < 10 ? U.fmt(st.tauC, 2) : U.fmt(st.tauC, 1)) + ' MPa';
+      dom.readouts.sqrtRho.val.innerHTML =
+        '10<sup>' + U.fmt(logRho * 0.5, 2) + '</sup> m<sup>-1</sup>';
+
+      const stacked = w < 520;
+      const leftBox = stacked
+        ? { x: 8, y: 8, w: w - 16, h: Math.floor(h * 0.49) }
+        : { x: 8, y: 8, w: Math.floor(w * 0.51) - 10, h: h - 16 };
+      const rightBox = stacked
+        ? { x: 8, y: leftBox.y + leftBox.h + 10, w: w - 16, h: h - leftBox.h - 26 }
+        : { x: leftBox.x + leftBox.w + 10, y: 8, w: w - leftBox.w - 26, h: h - 16 };
+
+      // ---------------------------------------------------------------------
+      // LEFT PANEL: 2D Slip-Plane Forest Cross-Section & Bowed Dislocation Line
+      // ---------------------------------------------------------------------
+      ctx.save();
+      ctx.fillStyle = pal.surface;
+      ctx.fillRect(leftBox.x, leftBox.y, leftBox.w, leftBox.h);
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(leftBox.x, leftBox.y, leftBox.w, leftBox.h);
+
+      const lPad = 12;
+      ctx.font = U.FONT_SANS_BOLD;
+      ctx.fillStyle = pal.text;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(
+        leftBox.w >= 305 ? 'Slip-Plane Forest & Bow-Out' : 'Slip-Plane Forest',
+        leftBox.x + lPad,
+        leftBox.y + 10
+      );
+
+      const planeBox = {
+        x: leftBox.x + lPad,
+        y: leftBox.y + 38,
+        w: Math.max(80, leftBox.w - lPad * 2),
+        h: Math.max(80, leftBox.h - 74)
+      };
+
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(planeBox.x, planeBox.y, planeBox.w, planeBox.h);
+      ctx.strokeStyle = pal.axis;
+      ctx.lineWidth = 1.1;
+      ctx.strokeRect(planeBox.x, planeBox.y, planeBox.w, planeBox.h);
+
+      // Clip interior slip plane rendering
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(planeBox.x + 1, planeBox.y + 1, planeBox.w - 2, planeBox.h - 2);
+      ctx.clip();
+
+      // Subtle crystallographic lattice grid on the slip plane
+      ctx.strokeStyle = pal.grid;
+      ctx.lineWidth = 1;
+      const gStep = 28;
+      for (let gx = planeBox.x + gStep; gx < planeBox.x + planeBox.w; gx += gStep) {
+        ctx.beginPath();
+        ctx.moveTo(gx, planeBox.y);
+        ctx.lineTo(gx, planeBox.y + planeBox.h);
+        ctx.stroke();
+      }
+      for (let gy = planeBox.y + gStep; gy < planeBox.y + planeBox.h; gy += gStep) {
+        ctx.beginPath();
+        ctx.moveTo(planeBox.x, gy);
+        ctx.lineTo(planeBox.x + planeBox.w, gy);
+        ctx.stroke();
+      }
+
+      // Deterministic forest intersection symbols scaled cleanly to log10(rho)
+      const densFrac = U.clamp((logRho - 11.0) / 4.0, 0, 1);
+      const nForest = Math.round(14 + 106 * densFrac);
+      const glideBandV = 0.57;
+      for (let i = 0; i < nForest && i < forestPts.length; i++) {
+        const fp = forestPts[i];
+        // Keep narrow visual clearance directly on the pinning glide band
+        if (Math.abs(fp.v - glideBandV) < 0.085) continue;
+        const fx = planeBox.x + fp.u * planeBox.w;
+        const fy = planeBox.y + fp.v * planeBox.h;
+        let markColor = U.withAlpha(pal.blue, dark ? 0.58 : 0.52);
+        if (preset === 'collinear') {
+          markColor = fp.roll < 0.72
+            ? U.withAlpha(pal.cardinal, dark ? 0.72 : 0.65)
+            : U.withAlpha(pal.blue, 0.42);
+        } else if (preset === 'coplanar') {
+          markColor = U.withAlpha(pal.teal, dark ? 0.64 : 0.58);
+        } else {
+          if (fp.roll < 0.14) markColor = U.withAlpha(pal.cardinal, 0.68);
+          else if (fp.roll < 0.48) markColor = U.withAlpha(pal.amber, 0.65);
+          else if (fp.roll < 0.78) markColor = U.withAlpha(pal.teal, 0.62);
+        }
+        drawForestMark(ctx, fx, fy, 4.2, markColor, 1.35);
+      }
+
+      // Active pinning obstacles spaced at L = 1 / sqrt(rho) across the glide plane
+      const nPins = Math.round(U.lerp(2, 6, densFrac));
+      const glideY = planeBox.y + planeBox.h * glideBandV;
+      const pinOffsets = [-0.025, 0.03, -0.02, 0.028, -0.032, 0.022];
+      const nodes = [[planeBox.x, glideY]];
+      for (let k = 0; k < nPins; k++) {
+        const px = planeBox.x + ((k + 1) / (nPins + 1)) * planeBox.w;
+        const py = glideY + pinOffsets[k % pinOffsets.length] * planeBox.h;
+        nodes.push([px, py]);
+      }
+      nodes.push([planeBox.x + planeBox.w, glideY]);
+
+      // Circular-arc bow-out curvature proportional to 1/R = 2*tau_c/(mu*b)
+      const sinHalf = U.clamp(alpha * Math.sqrt(st.aEff) * 2.15, 0.11, 0.88);
+      const linePts = [];
+      const arcs = [];
+      for (let k = 0; k < nodes.length - 1; k++) {
+        const info = drawBowedSegment(
+          ctx,
+          nodes[k][0],
+          nodes[k][1],
+          nodes[k + 1][0],
+          nodes[k + 1][1],
+          sinHalf,
+          linePts
+        );
+        arcs.push(info);
+      }
+
+      // Soft swept slip-area tint below the bowed dislocation line
+      if (linePts.length >= 2) {
+        ctx.fillStyle = U.withAlpha(accent, dark ? 0.14 : 0.10);
+        ctx.beginPath();
+        ctx.moveTo(planeBox.x, planeBox.y + planeBox.h);
+        for (let i = 0; i < linePts.length; i++) {
+          ctx.lineTo(linePts[i][0], linePts[i][1]);
+        }
+        ctx.lineTo(planeBox.x + planeBox.w, planeBox.y + planeBox.h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp mobile gliding dislocation line
+        ctx.strokeStyle = pal.text;
+        ctx.lineWidth = 2.6;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(linePts[0][0], linePts[0][1]);
+        for (let i = 1; i < linePts.length; i++) {
+          ctx.lineTo(linePts[i][0], linePts[i][1]);
+        }
+        ctx.stroke();
+      }
+
+      // Draw pinned forest obstacle nodes along the dislocation line
+      for (let k = 1; k < nodes.length - 1; k++) {
+        const nx = nodes[k][0];
+        const ny = nodes[k][1];
+        ctx.fillStyle = pal.bg;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Dimension bracket for obstacle spacing L between central pair of pins
+      const midSeg = Math.floor(arcs.length * 0.5);
+      const pA = nodes[midSeg];
+      const pB = nodes[midSeg + 1];
+      const brY = Math.min(planeBox.y + planeBox.h - 28, Math.max(pA[1], pB[1]) + 18);
+      ctx.strokeStyle = pal.textMuted;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pA[0], brY - 4);
+      ctx.lineTo(pA[0], brY + 4);
+      ctx.moveTo(pA[0], brY);
+      ctx.lineTo(pB[0], brY);
+      ctx.moveTo(pB[0], brY - 4);
+      ctx.lineTo(pB[0], brY + 4);
+      ctx.stroke();
+
+      ctx.font = U.FONT_MONO_BOLD;
+      ctx.fillStyle = pal.text;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('L', 0.5 * (pA[0] + pB[0]), brY + 5);
+
+      // Curvature indicator R cleanly above the central bowed arc
+      const midArc = arcs[midSeg];
+      if (midArc) {
+        const rLblY = Math.max(planeBox.y + 20, midArc.apexY - 10);
+        ctx.font = U.FONT_MONO_BOLD;
+        ctx.fillStyle = accent;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('R', midArc.apexX, rLblY);
+      }
+
+      // Subtle applied shear stress arrow pushing glide upward (bottom-left inside frame)
+      const arrowX = planeBox.x + 20;
+      const arrowBot = planeBox.y + planeBox.h - 10;
+      const arrowTop = Math.max(glideY + 14, arrowBot - 28);
+      if (arrowBot - arrowTop >= 14) {
+        U.drawArrow(ctx, arrowX, arrowBot, arrowX, arrowTop, pal.textMuted, 1.8, 7);
+        ctx.font = U.FONT_MONO;
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('τ', arrowX + 7, 0.5 * (arrowBot + arrowTop));
+      }
+      ctx.restore();
+
+      // Clean footer under slip-plane frame (>= 15px)
+      const fY = leftBox.y + leftBox.h - 16;
+      ctx.font = U.FONT_MONO;
+      ctx.fillStyle = pal.textMuted;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('R = ' + U.fmt(st.rOverL, 2) + ' L', leftBox.x + lPad, fY);
+      if (leftBox.w >= 260) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = accent;
+        ctx.fillText('μb = 12.3 N/m', leftBox.x + leftBox.w - lPad, fY);
+      }
+      ctx.restore();
+
+      // ---------------------------------------------------------------------
+      // RIGHT PANEL: 6 Exact Madec/Franciosi FCC Interaction Bars a_ab
+      // ---------------------------------------------------------------------
+      ctx.save();
+      ctx.fillStyle = pal.surface;
+      ctx.fillRect(rightBox.x, rightBox.y, rightBox.w, rightBox.h);
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(rightBox.x, rightBox.y, rightBox.w, rightBox.h);
+
+      const rPad = 12;
+      ctx.font = U.FONT_SANS_BOLD;
+      ctx.fillStyle = pal.text;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(
+        rightBox.w >= 265 ? 'FCC Matrix a(αβ)' : 'FCC Matrix',
+        rightBox.x + rPad,
+        rightBox.y + 10
+      );
+
+      // Right-aligned effective interaction value
+      ctx.font = U.FONT_MONO;
+      ctx.fillStyle = accent;
+      ctx.textAlign = 'right';
+      ctx.fillText('eff = ' + U.fmt(st.aEff, 3), rightBox.x + rightBox.w - rPad, rightBox.y + 10);
+
+      const listTop = rightBox.y + 42;
+      const listH = Math.max(180, rightBox.h - 56);
+      const rowH = listH / INTERACTIONS.length;
+      const barW = Math.max(70, rightBox.w - rPad * 2);
+      const maxCoeff = 0.68;
+
+      for (let i = 0; i < INTERACTIONS.length; i++) {
+        const it = INTERACTIONS[i];
+        const ry = listTop + i * rowH;
+        const isDom = st.spec.dominant.indexOf(it.id) >= 0;
+        const barColor = pal[it.colorKey] || pal.blue;
+
+        if (isDom && preset !== 'equal') {
+          ctx.fillStyle = U.withAlpha(barColor, dark ? 0.12 : 0.08);
+          ctx.fillRect(rightBox.x + 6, ry - 3, rightBox.w - 12, rowH - 3);
+        }
+
+        ctx.font = isDom ? U.FONT_SANS_BOLD : U.FONT_SANS;
+        ctx.fillStyle = isDom || preset === 'equal' ? pal.text : pal.textMuted;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(it.label, rightBox.x + rPad, ry);
+
+        ctx.font = U.FONT_MONO;
+        ctx.fillStyle = isDom || preset === 'equal' ? barColor : pal.textMuted;
+        ctx.textAlign = 'right';
+        ctx.fillText(U.fmt(it.coeff, 3), rightBox.x + rightBox.w - rPad, ry);
+
+        const trackY = ry + 20;
+        const trackH = rowH >= 40 ? 10 : 8;
+        ctx.fillStyle = U.withAlpha(pal.grid, 0.95);
+        ctx.fillRect(rightBox.x + rPad, trackY, barW, trackH);
+
+        const fillW = U.clamp(it.coeff / maxCoeff, 0, 1) * barW;
+        ctx.fillStyle = isDom || preset === 'equal'
+          ? barColor
+          : U.withAlpha(barColor, dark ? 0.36 : 0.30);
+        ctx.fillRect(rightBox.x + rPad, trackY, fillW, trackH);
+      }
+
+      // Vertical dashed marker showing weighted effective interaction a_eff across bars
+      const effX = rightBox.x + rPad + U.clamp(st.aEff / maxCoeff, 0, 1) * barW;
+      U.drawDashed(ctx, effX, listTop - 4, effX, listTop + listH - 4, accent, [4, 4], 1.5);
+      ctx.restore();
+    }
+
+    draw();
+    return {
+      onResize: draw,
+      onThemeChange: draw,
+      onSlideEnter: draw,
+      onSlideLeave: function () {}
+    };
+  });
+
+  /* =========================================================================
+   * LAB 7: 'kocks-mecking-lab' (Slide 10 Dislocation-Density CP: KM & Ma-Roters)
    * ========================================================================= */
   U.registerLab('kocks-mecking-lab', function (mountEl, api) {
     let viewMode = 'curves';
@@ -2374,10 +3425,9 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'sigY', label: 'σ_y (MPa)', value: '--' },
-        { id: 'sigSat', label: 'σ_sat (MPa)', value: '--' },
-        { id: 'rhoMax', label: 'ρ_max (m^-2)', value: '--' },
-        { id: 'homT', label: 'T / T_m', value: '0.22' }
+        { id: 'sigY', label: 'Yield σ_y', value: '--' },
+        { id: 'sigSat', label: 'Sat. σ_sat', value: '--' },
+        { id: 'rhoMax', label: 'Peak ρ', value: '--' }
       ],
       sliders: [
         {
@@ -2431,6 +3481,11 @@
         draw();
       }
     );
+
+    const homBadge = document.createElement('span');
+    homBadge.className = 'lab-badge-status';
+    homBadge.textContent = 'T / Tₘ = 0.22';
+    dom.toolbar.appendChild(homBadge);
 
     bindSlider(dom.sliders.tempK, function (v) { tempK = v; draw(); });
     bindSlider(dom.sliders.logEpsDot, function (v) { logEpsDot = v; draw(); });
@@ -2539,10 +3594,11 @@
       const res = solveKocksMecking(tempK, logEpsDot, storageK, recYcB);
       const ref300 = solveKocksMecking(300, -2.0, storageK, recYcB);
 
-      dom.readouts.sigY.val.textContent = U.fmt(res.sigY, 1);
-      dom.readouts.sigSat.val.textContent = res.sigSat >= 10000 ? U.fmtSci(res.sigSat) : U.fmt(res.sigSat, 0);
-      dom.readouts.rhoMax.val.textContent = U.fmtSci(res.rhoMax);
-      dom.readouts.homT.val.textContent = U.fmt(tempK / T_MELT, 2);
+      dom.readouts.sigY.val.textContent = U.fmt(res.sigY, 0) + ' MPa';
+      dom.readouts.sigSat.val.textContent =
+        (res.sigSat >= 10000 ? U.fmtSci(res.sigSat) : U.fmt(res.sigSat, 0)) + ' MPa';
+      dom.readouts.rhoMax.val.textContent = U.fmtSci(res.rhoMax) + ' m⁻²';
+      homBadge.textContent = 'T / Tₘ = ' + U.fmt(tempK / T_MELT, 2);
 
       if (viewMode === 'curves') {
         const stacked = w < 560;
@@ -2722,7 +3778,7 @@
   });
 
   /* =========================================================================
-   * LAB 8: 'bcc-nonschmid-lab' (Slide 09 BCC Non-Schmid & Peierls Kink-Pair)
+   * LAB 8: 'bcc-nonschmid-lab' (Slide 11 BCC Non-Schmid & Peierls Kink-Pair)
    * ========================================================================= */
   U.registerLab('bcc-nonschmid-lab', function (mountEl, api) {
     let viewMode = 'tc';
@@ -2847,10 +3903,9 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'tauP', label: 'τ_P(T)', value: '--' },
-        { id: 'tc011', label: 'T/C Ratio [011]', value: '--' },
-        { id: 'tc001', label: 'T/C Ratio [001]', value: '--' },
-        { id: 'regime', label: 'Regime', value: 'Peierls' }
+        { id: 'tauP', label: 'Peierls τ_P', value: '--' },
+        { id: 'tc011', label: 'T/C [011]', value: '--' },
+        { id: 'tc001', label: 'T/C [001]', value: '--' }
       ],
       sliders: [
         {
@@ -2896,6 +3951,11 @@
       }
     );
 
+    const regimeBadge = document.createElement('span');
+    regimeBadge.className = 'lab-badge-status';
+    regimeBadge.textContent = 'Peierls Core';
+    dom.toolbar.appendChild(regimeBadge);
+
     bindSlider(dom.sliders.tRatio, function (v) { tRatio = v; draw(); });
     bindSlider(dom.sliders.a1, function (v) { a1 = v; draw(); });
     bindSlider(dom.sliders.a2, function (v) { a2 = v; draw(); });
@@ -2924,7 +3984,7 @@
       dom.readouts.tauP.val.textContent = U.fmt(tauP, 1) + ' MPa';
       dom.readouts.tc011.val.textContent = U.fmt(sigT011 / Math.max(sigC011, 1e-6), 2);
       dom.readouts.tc001.val.textContent = U.fmt(sigT001 / Math.max(sigC001, 1e-6), 2);
-      dom.readouts.regime.val.textContent =
+      regimeBadge.textContent =
         tRatio >= 1.0 ? 'Athermal (Schmid)' : tRatio >= 0.70 ? 'Transition' : 'Peierls Core';
 
       const box = {

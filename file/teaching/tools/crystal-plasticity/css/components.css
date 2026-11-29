@@ -533,6 +533,82 @@ h1.hero-title {
   line-height: 1.48;
 }
 
+/* Prominent Hero Equation Spotlight (slow-paced, minimal-text slides) */
+.eq-hero {
+  padding: 24px 26px 20px;
+  border-radius: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.eq-hero .eq-card-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--part-accent);
+}
+
+.eq-hero .eq-math {
+  color: var(--ink-strong);
+  padding: 6px 0 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+
+.eq-hero .katex-display,
+.eq-hero .katex-display > .katex {
+  text-align: center;
+  margin: 0.25em 0;
+}
+
+.eq-hero .katex {
+  font-size: 1.42rem;
+  color: var(--ink-strong);
+}
+
+.eq-hero.is-compact .katex {
+  font-size: 1.28rem;
+}
+
+.eq-key-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.eq-key-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.eq-key-sym {
+  color: var(--ink-strong);
+  font-weight: 500;
+}
+
+.slide-takeaway {
+  margin: 0;
+  padding: 2px 0 0;
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 44ch;
+}
+
 .point-list {
   list-style: none;
   padding: 0;
@@ -965,20 +1041,31 @@ details.math-drawer > summary:hover {
 }
 
 .compare-card {
-  padding: 4px 0;
+  padding: 16px 20px;
   border-radius: 0;
-  background: transparent;
-  border: none;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
   box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
   min-width: 0;
 }
 
 .compare-card.is-strain {
-  padding-left: 28px;
-  border-left: 1px solid var(--border);
+  padding-left: 20px;
+  border-left: 1px solid var(--border-strong);
+}
+
+.compare-card .katex-display,
+.compare-card .katex-display > .katex {
+  text-align: center;
+  margin: 0.25em 0;
+}
+
+.compare-card .katex {
+  font-size: 1.28rem;
+  color: var(--ink-strong);
 }
 
 .compare-card.is-stress .eq-card-label,
@@ -2459,12 +2546,12 @@ kbd {
   }
 
   .compare-card {
-    padding: 2px 0;
-    gap: 3px;
+    padding: 12px 16px;
+    gap: 5px;
   }
 
   .compare-card.is-strain {
-    padding-left: 28px;
+    padding-left: 16px;
   }
 
   .compare-card h3,

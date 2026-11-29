@@ -56,7 +56,7 @@
 
   const state = {
     currentIndex: 0,
-    theme: 'light',
+    theme: 'dark',
     autoplay: false,
     autoplayDurationMs: 8000,
     autoplayStartMs: 0,
@@ -78,7 +78,7 @@
   };
 
   CPDECK.getThemePalette = function () {
-    return PALETTES[state.theme] || PALETTES.light;
+    return PALETTES[state.theme] || PALETTES.dark;
   };
 
   CPDECK.renderMath = function (el) {
@@ -396,6 +396,8 @@
       );
     }).join('');
 
+    const labCount = (deck.slides || []).filter(function (s) { return Boolean(s.labId); }).length;
+
     return (
       '<div class="slide-inner">' +
         buildStandardHeader(slide, idx, total, deck) +
@@ -405,7 +407,7 @@
             '<div class="closing-signoff">' +
               '<div class="signoff-kicker">Educational Tools · Crystal Plasticity</div>' +
               '<h3 class="signoff-heading">Model Selection Ready.</h3>' +
-              '<p class="signoff-sub">Explore all 16 live numerical labs, open the notation drawer with <kbd>S</kbd>, or toggle archival paper mode with <kbd>T</kbd> to print.</p>' +
+              '<p class="signoff-sub">Explore all ' + labCount + ' live numerical labs, open the notation drawer with <kbd>S</kbd>, or toggle archival paper mode with <kbd>T</kbd> to print.</p>' +
               '<div class="signoff-actions">' +
                 '<button type="button" class="btn-primary" data-jump="hero">↺ Back to Start</button>' +
                 '<button type="button" class="btn-ghost" data-action="open-overview">Browse All ' + total + ' Slides</button>' +
@@ -938,14 +940,12 @@
     }
   }
 
-  function applyTheme(theme, persist) {
-    state.theme = theme === 'dark' ? 'dark' : 'light';
+  function applyTheme(theme) {
+    state.theme = theme === 'light' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', state.theme);
-    if (persist) {
-      try {
-        localStorage.setItem('cpdeck_theme_v2', state.theme);
-      } catch (e) {}
-    }
+    try {
+      localStorage.setItem('cpdeck_theme', state.theme);
+    } catch (e) {}
 
     const icon = document.getElementById('theme-icon');
     const label = document.getElementById('theme-label');
@@ -1110,7 +1110,7 @@
     }
 
     bind('btn-theme', function (e) {
-      applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
       blurIfPointer(e);
     });
     bind('btn-autoplay', function (e) {
@@ -1203,7 +1203,7 @@
         case 't':
         case 'T':
           e.preventDefault();
-          applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
           break;
         case '?':
         case 'h':
@@ -1294,9 +1294,9 @@
       return;
     }
 
-    let savedTheme = 'light';
+    let savedTheme = 'dark';
     try {
-      const stored = localStorage.getItem('cpdeck_theme_v2');
+      const stored = localStorage.getItem('cpdeck_theme');
       if (stored === 'light' || stored === 'dark') savedTheme = stored;
     } catch (e) {}
 
@@ -1304,7 +1304,7 @@
     buildProgressTicks();
     buildOverviewGrid();
     wireControls();
-    applyTheme(savedTheme, false);
+    applyTheme(savedTheme);
 
     const startIdx = parseInitialSlide(deck.slides);
     CPDECK.goToSlide(startIdx, { initial: true });

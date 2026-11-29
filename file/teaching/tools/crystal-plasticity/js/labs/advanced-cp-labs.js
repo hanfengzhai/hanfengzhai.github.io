@@ -1138,10 +1138,9 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'meanGam', label: 'Mean γ̄', value: '--' },
-        { id: 'peakRho', label: 'Peak ρ_G (m^-2)', value: '--' },
-        { id: 'boost', label: 'Size Boost', value: '--' },
-        { id: 'bcType', label: 'BC Type', value: '--' }
+        { id: 'meanGam', label: 'Mean γ', value: '--' },
+        { id: 'peakRho', label: 'Peak ρ_G', value: '--' },
+        { id: 'boost', label: 'Size Boost', value: '--' }
       ],
       sliders: [
         {
@@ -1379,11 +1378,8 @@
       const boostRatio = state.mode === 'free' ? 1.0 : flowHardNow / FLOW_FREE_REF;
 
       dom.readouts.meanGam.val.textContent = U.fmt(bvp.meanGam * 100, 2) + '%';
-      dom.readouts.peakRho.val.textContent = bvp.peakRho > 0 ? U.fmtSci(bvp.peakRho) : '0.00';
+      dom.readouts.peakRho.val.textContent = bvp.peakRho > 0 ? U.fmtSci(bvp.peakRho) + ' m⁻²' : '0 m⁻²';
       dom.readouts.boost.val.textContent = U.fmt(boostRatio, 2) + 'x';
-      dom.readouts.bcType.val.textContent = state.mode === 'hard'
-        ? 'Hard (γ=0)'
-        : (state.mode === 'free' ? 'Free (γ\'=0)' : 'Size Law');
       statusBadge.textContent = 'Newton ' + bvp.iters + ' it (40 nodes)';
 
       if (isSize) {
@@ -1403,7 +1399,7 @@
           yTicks: 4,
           xDigits: 1,
           yDigits: 1,
-          title: 'Size Effect at γ̄ = 2% Offset',
+          title: 'Size Effect at <γ> = 2% Offset',
           xLabel: 'Specimen Thickness H / ℓ',
           yLabel: 'τf / τ0'
         });
@@ -2680,12 +2676,12 @@
   });
 
   /* =========================================================================
-   * LAB 14: Full-Field Solvers: CPFEM vs. FFT Spectral ('cpfem-vs-fft-lab')
+   * LAB 14a: Full-Field CPFEM & RVE Stress Heterogeneity ('cpfem-rve-lab')
    * ========================================================================= */
-  U.registerLab('cpfem-vs-fft-lab', function (mountEl, api) {
-    const GRID_SIZES = [16, 32, 64, 128];
+  U.registerLab('cpfem-rve-lab', function (mountEl, api) {
+    const GRID_SIZES = [16, 32, 64];
     const state = {
-      mode: 'rve',
+      mode: 'map',
       gridIdx: 1,
       contrast: 4.0
     };
@@ -2693,9 +2689,8 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'voxels', label: 'Voxels N^3', value: '--' },
+        { id: 'grid', label: 'Grid', value: '--' },
         { id: 'maxMean', label: 'Max/Mean σ', value: '--' },
-        { id: 'speedup', label: 'FFT Speedup', value: '--' },
         { id: 'contrast', label: 'Contrast', value: '--' }
       ],
       sliders: [
@@ -2703,12 +2698,12 @@
           id: 'gridIdx',
           label: 'Grid N',
           min: 0,
-          max: 3,
+          max: 2,
           step: 1,
           value: state.gridIdx,
           format: function (v) {
             const n = GRID_SIZES[Math.round(v)] || 32;
-            return n + 'x' + n + 'x' + n;
+            return n + 'x' + n;
           }
         },
         {
@@ -2726,8 +2721,8 @@
     U.createPillGroup(
       dom.toolbar,
       [
-        { id: 'rve', label: 'RVE Stress Field' },
-        { id: 'scaling', label: 'Scaling O(N log N)' }
+        { id: 'map', label: 'Stress Map + PDF' },
+        { id: 'zoom', label: 'Zoom Hot Spots' }
       ],
       state.mode,
       function (id) {
@@ -2735,7 +2730,7 @@
         draw();
       }
     );
-    const statusBadge = addStatusBadge(dom.toolbar, '14-Grain Periodic RVE');
+    const statusBadge = addStatusBadge(dom.toolbar, '14-Grain RVE');
 
     Object.keys(dom.sliders).forEach(function (key) {
       const s = dom.sliders[key];
@@ -2768,7 +2763,7 @@
     const rveCache = {};
 
     function solvePeriodicRve(gridN, contrast) {
-      const M = Math.min(gridN, 64);
+      const M = Math.min(Math.max(gridN, 16), 64);
       const cacheKey = M + '_' + contrast.toFixed(2);
       if (rveCache[cacheKey]) return rveCache[cacheKey];
 
@@ -2842,7 +2837,7 @@
         }
       }
 
-      // Compute stress field magnitude sigma_eq / sigma_mean
+      // Compute stress field magnitude sigma_eq / <sigma>
       const sig = new Float64Array(total);
       let sumSig = 0;
       for (let j = 0; j < M; j++) {
@@ -2854,20 +2849,28 @@
           const idx = j * M + i;
           const dudx = (u[j * M + ip] - u[j * M + im]) / (2 * hStep);
           const dudy = (u[jp * M + i] - u[jm * M + i]) / (2 * hStep);
-          // Enhance mild shear compatibility at triple junctions naturally via grad u
           const sVal = C[idx] * Math.hypot(1.0 + dudx, 1.35 * dudy);
           sig[idx] = sVal;
           sumSig += sVal;
         }
       }
-      const meanSig = sumSig / total;
+      const meanSig = Math.max(sumSig / total, 1e-12);
       let maxNorm = 0;
       let minNorm = 1e9;
-      for (let idx = 0; idx < total; idx++) {
-        const v = sig[idx] / meanSig;
-        sig[idx] = v;
-        if (v > maxNorm) maxNorm = v;
-        if (v < minNorm) minNorm = v;
+      let maxI = 0;
+      let maxJ = 0;
+      for (let j = 0; j < M; j++) {
+        for (let i = 0; i < M; i++) {
+          const idx = j * M + i;
+          const v = sig[idx] / meanSig;
+          sig[idx] = v;
+          if (v > maxNorm) {
+            maxNorm = v;
+            maxI = i;
+            maxJ = j;
+          }
+          if (v < minNorm) minNorm = v;
+        }
       }
 
       // Build 20-bin histogram on [0.2, max(2.4, maxNorm)]
@@ -2890,6 +2893,8 @@
         sig: sig,
         minNorm: minNorm,
         maxNorm: maxNorm,
+        maxI: maxI,
+        maxJ: maxJ,
         bins: bins,
         histMax: histMax,
         peakBin: peakBin
@@ -2898,205 +2903,7 @@
       return res;
     }
 
-    function scalingTimesSec(nSide, contrast) {
-      const vox = nSide * nSide * nSide;
-      const ref = 32 * 32 * 32;
-      const r = vox / ref;
-      const cFft = 1 + 0.14 * Math.sqrt(contrast);
-      const cFem = 1 + 0.08 * Math.sqrt(contrast);
-      const tFft = 0.36 * r * (Math.log2(vox) / Math.log2(ref)) * cFft;
-      const tFemIt = 5.4 * Math.pow(r, 1.33) * cFem;
-      const tFemDir = 82.0 * Math.pow(r, 2.0);
-      return { vox: vox, fft: tFft, femIt: tFemIt, femDir: tFemDir };
-    }
-
-    function draw() {
-      const isScaling = state.mode === 'scaling';
-      const setup = U.setupCanvas(dom.canvas, 320, isScaling ? null : { breakpoint: 540, minH: 500 });
-      if (!setup) return;
-      const ctx = setup.ctx;
-      const w = setup.w;
-      const h = setup.h;
-      const pal = api.getPalette();
-      U.clearCanvas(ctx, w, h, pal);
-
-      const nSide = GRID_SIZES[state.gridIdx] || 32;
-      const rve = solvePeriodicRve(nSide, state.contrast);
-      const sc = scalingTimesSec(nSide, state.contrast);
-      const speedup = sc.femIt / sc.fft;
-
-      dom.readouts.voxels.val.textContent = sc.vox >= 1e6
-        ? U.fmt(sc.vox / 1e6, 2) + 'M'
-        : sc.vox.toLocaleString();
-      dom.readouts.maxMean.val.textContent = U.fmt(rve.maxNorm, 2) + 'x';
-      dom.readouts.speedup.val.textContent = U.fmt(speedup, 1) + 'x';
-      dom.readouts.contrast.val.textContent = U.fmt(state.contrast, 2) + 'x';
-
-      if (isScaling) {
-        statusBadge.textContent = 'FFT ' + U.fmt(speedup, 1) + 'x vs Iter. FEM';
-
-        const xMin = 3.0; // log10(N^3): 10^3 to 10^7
-        const xMax = 7.0;
-        const yMin = -2.0; // log10(time s): 10^-2 to 10^4 s
-        const yMax = 4.0;
-        const box = { x: 66, y: 36, w: Math.max(180, w - 92), h: Math.max(150, h - 86) };
-
-        function fmtPow10(v) {
-          const iv = Math.round(v);
-          const supMap = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷' };
-          return '10' + String(iv).split('').map(function (ch) { return supMap[ch] || ch; }).join('');
-        }
-
-        U.drawPlotAxes(ctx, box, pal, {
-          xMin: xMin,
-          xMax: xMax,
-          yMin: yMin,
-          yMax: yMax,
-          xTicks: 4,
-          yTicks: 3,
-          xFmt: fmtPow10,
-          yFmt: fmtPow10,
-          title: '3D RVE Runtime Scaling',
-          xLabel: 'Total Voxels N³',
-          yLabel: 'Time (s)'
-        });
-
-        const fftPts = [];
-        const femItPts = [];
-        const femDirPts = [];
-        for (let i = 0; i <= 40; i++) {
-          const nVal = Math.pow(2, 3.8 + (3.4 * i) / 40);
-          const t = scalingTimesSec(nVal, state.contrast);
-          const lx = Math.log10(t.vox);
-          fftPts.push([lx, Math.log10(t.fft)]);
-          femItPts.push([lx, Math.log10(t.femIt)]);
-          femDirPts.push([lx, Math.log10(t.femDir)]);
-        }
-
-        U.drawPolyline(ctx, femDirPts, box, xMin, xMax, yMin, yMax, pal.cardinal, 2.3, [6, 4]);
-        U.drawPolyline(ctx, femItPts, box, xMin, xMax, yMin, yMax, pal.amber, 2.5);
-        U.drawPolyline(ctx, fftPts, box, xMin, xMax, yMin, yMax, pal.teal, 2.9);
-
-        // Live vertical marker at selected N^3
-        const curLx = Math.log10(sc.vox);
-        const cx = mapX(curLx, box, xMin, xMax);
-        U.drawDashed(ctx, cx, box.y, cx, box.y + box.h, pal.blue, [4, 4], 1.6);
-
-        const yFft = mapY(Math.log10(sc.fft), box, yMin, yMax);
-        const yFem = mapY(Math.log10(sc.femIt), box, yMin, yMax);
-        ctx.save();
-        ctx.fillStyle = pal.teal;
-        ctx.beginPath();
-        ctx.arc(cx, yFft, 5.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = pal.amber;
-        ctx.beginPath();
-        ctx.arc(cx, yFem, 5.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        U.drawLabelPill(ctx, 'N=' + nSide + ': ' + U.fmt(speedup, 1) + 'x faster', cx, 0.5 * (yFft + yFem), pal, {
-          color: pal.teal,
-          clampTo: box
-        });
-
-        drawLegendBox(
-          ctx,
-          [
-            { label: 'Direct CPFEM O(M²)', color: pal.cardinal, lw: 2.3, dash: [6, 4] },
-            { label: 'Iter. CPFEM O(M^1.33)', color: pal.amber, lw: 2.5 },
-            { label: 'DAMASK FFT O(M log M)', color: pal.teal, lw: 2.9 }
-          ],
-          box.x + 8,
-          box.y + 8,
-          pal,
-          { align: 'left', valign: 'top', clampTo: box }
-        );
-        return;
-      }
-
-      // RVE Stress Field mode: Left = Periodic 14-Grain RVE + Colorbar, Right = Stress PDF histogram
-      statusBadge.textContent = '14-Grain RVE (' + rve.M + 'x' + rve.M + ')';
-      const dual = w >= 540;
-      let rveSize, rveX, rveY, histBox;
-      if (dual) {
-        const leftAvailW = Math.floor(w * 0.50) - 62;
-        const leftAvailH = h - 54;
-        rveSize = Math.max(140, Math.min(leftAvailW, leftAvailH));
-        rveX = 14;
-        rveY = Math.round(32 + (leftAvailH - rveSize) * 0.5);
-        const rightStart = rveX + rveSize + 64;
-        histBox = {
-          x: rightStart + 44,
-          y: 36,
-          w: Math.max(130, w - (rightStart + 44) - 20),
-          h: Math.max(130, h - 86)
-        };
-      } else {
-        const topH = Math.floor(h * 0.52);
-        rveSize = Math.max(140, Math.min(w - 92, topH - 44));
-        rveX = Math.round((w - rveSize - 58) * 0.5);
-        rveY = 32;
-        histBox = {
-          x: 60,
-          y: topH + 34,
-          w: Math.max(160, w - 84),
-          h: Math.max(110, h - topH - 82)
-        };
-      }
-
-      // Title above RVE
-      ctx.save();
-      ctx.font = U.FONT_SANS_BOLD;
-      ctx.fillStyle = pal.text;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText('Periodic RVE σ / <σ> (x-load)', rveX, rveY - 8);
-
-      // Draw pixel-crisp cells
-      const M = rve.M;
-      const cellW = rveSize / M;
-      const sLo = 0.35;
-      const sHi = Math.max(1.8, rve.maxNorm);
-      for (let j = 0; j < M; j++) {
-        const py = rveY + j * cellW;
-        for (let i = 0; i < M; i++) {
-          const px = rveX + i * cellW;
-          const tNorm = (rve.sig[j * M + i] - sLo) / (sHi - sLo);
-          ctx.fillStyle = U.stressHeatColor(tNorm, pal, 0.94);
-          ctx.fillRect(px, py, Math.ceil(cellW), Math.ceil(cellW));
-        }
-      }
-
-      // Crisp grain boundary overlay
-      ctx.strokeStyle = U.withAlpha(pal.bg, 0.85);
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      for (let j = 0; j < M; j++) {
-        for (let i = 0; i < M; i++) {
-          const g0 = rve.grainId[j * M + i];
-          const gR = rve.grainId[j * M + ((i + 1) % M)];
-          const gD = rve.grainId[((j + 1) % M) * M + i];
-          if (i < M - 1 && g0 !== gR) {
-            const bx = rveX + (i + 1) * cellW;
-            ctx.moveTo(bx, rveY + j * cellW);
-            ctx.lineTo(bx, rveY + (j + 1) * cellW);
-          }
-          if (j < M - 1 && g0 !== gD) {
-            const by = rveY + (j + 1) * cellW;
-            ctx.moveTo(rveX + i * cellW, by);
-            ctx.lineTo(rveX + (i + 1) * cellW, by);
-          }
-        }
-      }
-      ctx.stroke();
-
-      ctx.strokeStyle = pal.axis;
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(rveX, rveY, rveSize, rveSize);
-
-      // Vertical colorbar beside RVE
-      const cbX = rveX + rveSize + 12;
+    function drawColorbar(ctx, cbX, rveY, rveSize, sLo, sHi, pal) {
       const cbW = 14;
       const cbSteps = 48;
       for (let k = 0; k < cbSteps; k++) {
@@ -3117,48 +2924,590 @@
       ctx.fillText('1.0', cbX + cbW + 6, rveY + rveSize * (1 - (1.0 - sLo) / (sHi - sLo)));
       ctx.textBaseline = 'bottom';
       ctx.fillText(U.fmt(sLo, 1), cbX + cbW + 6, rveY + rveSize);
-      ctx.restore();
+    }
 
-      // Right Panel: Stress distribution histogram P(sigma / sigma_mean)
-      const pMax = Math.max(0.20, Math.ceil(rve.peakBin * 1.2 * 20) / 20);
-      U.drawPlotAxes(ctx, histBox, pal, {
-        xMin: 0.2,
-        xMax: rve.histMax,
-        yMin: 0,
-        yMax: pMax * 100,
-        xTicks: histBox.w < 190 ? 3 : 4,
-        yTicks: 4,
-        xDigits: 1,
-        yDigits: 0,
-        title: 'Stress Tail PDF',
-        xLabel: 'Local σ / <σ>',
-        yLabel: '%'
-      });
+    function draw() {
+      const setup = U.setupCanvas(dom.canvas, 320, { breakpoint: 540, minH: 500 });
+      if (!setup) return;
+      const ctx = setup.ctx;
+      const w = setup.w;
+      const h = setup.h;
+      const pal = api.getPalette();
+      U.clearCanvas(ctx, w, h, pal);
 
-      const nBins = rve.bins.length;
-      const binSpan = (rve.histMax - 0.2) / nBins;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(histBox.x, histBox.y, histBox.w, histBox.h);
-      ctx.clip();
-      for (let b = 0; b < nBins; b++) {
-        const sCenter = 0.2 + (b + 0.5) * binSpan;
-        const x0 = mapX(0.2 + b * binSpan, histBox, 0.2, rve.histMax);
-        const x1 = mapX(0.2 + (b + 1) * binSpan, histBox, 0.2, rve.histMax);
-        const yTop = mapY(rve.bins[b] * 100, histBox, 0, pMax * 100);
-        const tNorm = (sCenter - sLo) / (sHi - sLo);
-        ctx.fillStyle = U.stressHeatColor(tNorm, pal, 0.85);
-        ctx.fillRect(x0 + 1, yTop, Math.max(1, x1 - x0 - 2), histBox.y + histBox.h - yTop);
+      const nSide = GRID_SIZES[state.gridIdx] || 32;
+      const rve = solvePeriodicRve(nSide, state.contrast);
+      const isZoom = state.mode === 'zoom';
+
+      dom.readouts.grid.val.textContent = rve.M + 'x' + rve.M;
+      dom.readouts.maxMean.val.textContent = U.fmt(rve.maxNorm, 2) + 'x';
+      dom.readouts.contrast.val.textContent = U.fmt(state.contrast, 2) + 'x';
+      statusBadge.textContent = isZoom
+        ? 'Hot Spot ' + U.fmt(rve.maxNorm, 2) + 'x'
+        : '14-Grain RVE';
+
+      const dual = w >= 540;
+      let rveSize, rveX, rveY, rightBox;
+      if (dual) {
+        const leftAvailW = Math.floor(w * 0.50) - 66;
+        const leftAvailH = h - 54;
+        rveSize = Math.max(140, Math.min(leftAvailW, leftAvailH));
+        rveX = 14;
+        rveY = Math.round(32 + (leftAvailH - rveSize) * 0.5);
+        const rightStart = rveX + rveSize + 68;
+        rightBox = {
+          x: rightStart + 44,
+          y: 36,
+          w: Math.max(130, w - (rightStart + 44) - 20),
+          h: Math.max(130, h - 86)
+        };
+      } else {
+        const topH = Math.floor(h * 0.52);
+        rveSize = Math.max(140, Math.min(w - 96, topH - 44));
+        rveX = Math.round((w - rveSize - 60) * 0.5);
+        rveY = 32;
+        rightBox = {
+          x: 62,
+          y: topH + 34,
+          w: Math.max(160, w - 86),
+          h: Math.max(110, h - topH - 82)
+        };
       }
+
+      const M = rve.M;
+      const sLo = 0.35;
+      const sHi = Math.max(1.8, rve.maxNorm);
+
+      if (!isZoom) {
+        // Mode 1: Full Periodic 14-Grain RVE Stress Map + Stress Tail PDF
+        ctx.save();
+        ctx.font = U.FONT_SANS_BOLD;
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Periodic RVE σ / <σ>', rveX, rveY - 8);
+
+        const cellW = rveSize / M;
+        for (let j = 0; j < M; j++) {
+          const py = rveY + j * cellW;
+          for (let i = 0; i < M; i++) {
+            const px = rveX + i * cellW;
+            const tNorm = (rve.sig[j * M + i] - sLo) / (sHi - sLo);
+            ctx.fillStyle = U.stressHeatColor(tNorm, pal, 0.94);
+            ctx.fillRect(px, py, Math.ceil(cellW), Math.ceil(cellW));
+          }
+        }
+
+        // Crisp grain boundary overlay
+        ctx.strokeStyle = U.withAlpha(pal.bg, 0.85);
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        for (let j = 0; j < M; j++) {
+          for (let i = 0; i < M; i++) {
+            const g0 = rve.grainId[j * M + i];
+            const gR = rve.grainId[j * M + ((i + 1) % M)];
+            const gD = rve.grainId[((j + 1) % M) * M + i];
+            if (i < M - 1 && g0 !== gR) {
+              const bx = rveX + (i + 1) * cellW;
+              ctx.moveTo(bx, rveY + j * cellW);
+              ctx.lineTo(bx, rveY + (j + 1) * cellW);
+            }
+            if (j < M - 1 && g0 !== gD) {
+              const by = rveY + (j + 1) * cellW;
+              ctx.moveTo(rveX + i * cellW, by);
+              ctx.lineTo(rveX + (i + 1) * cellW, by);
+            }
+          }
+        }
+        ctx.stroke();
+
+        // Subtle hot-spot square locator around peak voxel
+        const pkX = rveX + (rve.maxI + 0.5) * cellW;
+        const pkY = rveY + (rve.maxJ + 0.5) * cellW;
+        const retHalf = Math.max(6, Math.min(12, cellW * 1.4));
+        ctx.strokeStyle = pal.text;
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(
+          U.clamp(pkX - retHalf, rveX + 2, rveX + rveSize - 2 * retHalf - 2),
+          U.clamp(pkY - retHalf, rveY + 2, rveY + rveSize - 2 * retHalf - 2),
+          2 * retHalf,
+          2 * retHalf
+        );
+
+        ctx.strokeStyle = pal.axis;
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(rveX, rveY, rveSize, rveSize);
+        drawColorbar(ctx, rveX + rveSize + 12, rveY, rveSize, sLo, sHi, pal);
+        ctx.restore();
+
+        // Right Panel: Stress Tail PDF histogram P(sigma / <sigma>)
+        const pMax = Math.max(0.20, Math.ceil(rve.peakBin * 1.2 * 20) / 20);
+        U.drawPlotAxes(ctx, rightBox, pal, {
+          xMin: 0.2,
+          xMax: rve.histMax,
+          yMin: 0,
+          yMax: pMax * 100,
+          xTicks: rightBox.w < 190 ? 3 : 4,
+          yTicks: 4,
+          xDigits: 1,
+          yDigits: 0,
+          title: 'Stress Tail PDF',
+          xLabel: 'Local σ / <σ>',
+          yLabel: '%'
+        });
+
+        const nBins = rve.bins.length;
+        const binSpan = (rve.histMax - 0.2) / nBins;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rightBox.x, rightBox.y, rightBox.w, rightBox.h);
+        ctx.clip();
+        for (let b = 0; b < nBins; b++) {
+          const sCenter = 0.2 + (b + 0.5) * binSpan;
+          const x0 = mapX(0.2 + b * binSpan, rightBox, 0.2, rve.histMax);
+          const x1 = mapX(0.2 + (b + 1) * binSpan, rightBox, 0.2, rve.histMax);
+          const yTop = mapY(rve.bins[b] * 100, rightBox, 0, pMax * 100);
+          const tNorm = (sCenter - sLo) / (sHi - sLo);
+          ctx.fillStyle = U.stressHeatColor(tNorm, pal, 0.85);
+          ctx.fillRect(x0 + 1, yTop, Math.max(1, x1 - x0 - 2), rightBox.y + rightBox.h - yTop);
+        }
+        ctx.restore();
+
+        const meanX = mapX(1.0, rightBox, 0.2, rve.histMax);
+        U.drawDashed(ctx, meanX, rightBox.y, meanX, rightBox.y + rightBox.h, pal.text, [4, 4], 1.4);
+        U.drawLabelPill(ctx, 'Hot spot ' + U.fmt(rve.maxNorm, 2) + 'x', rightBox.x + rightBox.w - 6, rightBox.y + 18, pal, {
+          color: pal.cardinal,
+          align: 'right',
+          clampTo: rightBox
+        });
+      } else {
+        // Mode 2: Periodic Hot-Spot Magnification + Horizontal GB Stress Line-Cut Profile
+        const halfWin = Math.max(4, Math.round(M * 0.21));
+        const win = 2 * halfWin + 1;
+        const cellW = rveSize / win;
+
+        ctx.save();
+        ctx.font = U.FONT_SANS_BOLD;
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Hot-Spot Zoom σ / <σ>', rveX, rveY - 8);
+
+        // Draw wrapped local cells centered on peak (maxI, maxJ)
+        for (let dj = -halfWin; dj <= halfWin; dj++) {
+          const gj = ((rve.maxJ + dj) % M + M) % M;
+          const py = rveY + (dj + halfWin) * cellW;
+          for (let di = -halfWin; di <= halfWin; di++) {
+            const gi = ((rve.maxI + di) % M + M) % M;
+            const px = rveX + (di + halfWin) * cellW;
+            const tNorm = (rve.sig[gj * M + gi] - sLo) / (sHi - sLo);
+            ctx.fillStyle = U.stressHeatColor(tNorm, pal, 0.95);
+            ctx.fillRect(px, py, Math.ceil(cellW), Math.ceil(cellW));
+          }
+        }
+
+        // Grain boundaries inside magnified window
+        ctx.strokeStyle = U.withAlpha(pal.bg, 0.90);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let dj = -halfWin; dj <= halfWin; dj++) {
+          const gj = ((rve.maxJ + dj) % M + M) % M;
+          const gjD = ((rve.maxJ + dj + 1) % M + M) % M;
+          for (let di = -halfWin; di <= halfWin; di++) {
+            const gi = ((rve.maxI + di) % M + M) % M;
+            const giR = ((rve.maxI + di + 1) % M + M) % M;
+            const g0 = rve.grainId[gj * M + gi];
+            if (di < halfWin && g0 !== rve.grainId[gj * M + giR]) {
+              const bx = rveX + (di + halfWin + 1) * cellW;
+              ctx.moveTo(bx, rveY + (dj + halfWin) * cellW);
+              ctx.lineTo(bx, rveY + (dj + halfWin + 1) * cellW);
+            }
+            if (dj < halfWin && g0 !== rve.grainId[gjD * M + gi]) {
+              const by = rveY + (dj + halfWin + 1) * cellW;
+              ctx.moveTo(rveX + (di + halfWin) * cellW, by);
+              ctx.lineTo(rveX + (di + halfWin + 1) * cellW, by);
+            }
+          }
+        }
+        ctx.stroke();
+
+        // Horizontal scan line through peak voxel center
+        const scanY = rveY + (halfWin + 0.5) * cellW;
+        U.drawDashed(ctx, rveX, scanY, rveX + rveSize, scanY, pal.text, [5, 4], 1.5);
+
+        // Crisp target frame on center peak voxel
+        const ctrX = rveX + halfWin * cellW;
+        const ctrY = rveY + halfWin * cellW;
+        ctx.strokeStyle = pal.text;
+        ctx.lineWidth = 2.0;
+        ctx.strokeRect(ctrX, ctrY, cellW, cellW);
+
+        ctx.strokeStyle = pal.axis;
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(rveX, rveY, rveSize, rveSize);
+        drawColorbar(ctx, rveX + rveSize + 12, rveY, rveSize, sLo, sHi, pal);
+        ctx.restore();
+
+        // Right Panel: 1D Stress Line-Cut Profile across the hot spot and grain boundaries
+        const xSpan = halfWin / M;
+        const yMax = Math.max(2.2, Math.ceil(rve.maxNorm * 1.22 * 2) / 2);
+
+        U.drawPlotAxes(ctx, rightBox, pal, {
+          xMin: -xSpan,
+          xMax: xSpan,
+          yMin: 0,
+          yMax: yMax,
+          xTicks: rightBox.w < 260 ? 2 : 4,
+          yTicks: 4,
+          xDigits: 2,
+          yDigits: 1,
+          title: 'GB Stress Cut',
+          xLabel: 'Offset Δx / L',
+          yLabel: 'σ / <σ>'
+        });
+
+        const profPts = [];
+        const gbXs = [];
+        for (let di = -halfWin; di <= halfWin; di++) {
+          const gi = ((rve.maxI + di) % M + M) % M;
+          const sVal = rve.sig[rve.maxJ * M + gi];
+          profPts.push([di / M, sVal]);
+          if (di < halfWin) {
+            const giR = ((rve.maxI + di + 1) % M + M) % M;
+            if (rve.grainId[rve.maxJ * M + gi] !== rve.grainId[rve.maxJ * M + giR]) {
+              gbXs.push((di + 0.5) / M);
+            }
+          }
+        }
+
+        // Subtle vertical dashed lines at grain-boundary crossings along the cut
+        for (let k = 0; k < gbXs.length; k++) {
+          const gx = mapX(gbXs[k], rightBox, -xSpan, xSpan);
+          U.drawDashed(ctx, gx, rightBox.y, gx, rightBox.y + rightBox.h, pal.blue, [3, 4], 1.2);
+        }
+
+        // Mean macroscopic stress line σ / <σ> = 1.0
+        const yMean = mapY(1.0, rightBox, 0, yMax);
+        U.drawDashed(ctx, rightBox.x, yMean, rightBox.x + rightBox.w, yMean, pal.textMuted, [5, 4], 1.4);
+
+        // Shaded profile fill + crisp polyline
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rightBox.x, rightBox.y, rightBox.w, rightBox.h);
+        ctx.clip();
+        ctx.fillStyle = U.withAlpha(pal.cardinal, 0.14);
+        ctx.beginPath();
+        ctx.moveTo(mapX(profPts[0][0], rightBox, -xSpan, xSpan), rightBox.y + rightBox.h);
+        for (let i = 0; i < profPts.length; i++) {
+          ctx.lineTo(mapX(profPts[i][0], rightBox, -xSpan, xSpan), mapY(profPts[i][1], rightBox, 0, yMax));
+        }
+        ctx.lineTo(mapX(profPts[profPts.length - 1][0], rightBox, -xSpan, xSpan), rightBox.y + rightBox.h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        U.drawPolyline(ctx, profPts, rightBox, -xSpan, xSpan, 0, yMax, pal.cardinal, 2.6);
+
+        // Peak hot-spot dot at Δx = 0
+        const px0 = mapX(0, rightBox, -xSpan, xSpan);
+        const py0 = mapY(rve.maxNorm, rightBox, 0, yMax);
+        ctx.save();
+        ctx.fillStyle = pal.cardinal;
+        ctx.beginPath();
+        ctx.arc(px0, py0, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = pal.bg;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+
+        U.drawLabelPill(ctx, 'Peak ' + U.fmt(rve.maxNorm, 2) + 'x', rightBox.x + rightBox.w - 6, rightBox.y + 18, pal, {
+          color: pal.cardinal,
+          align: 'right',
+          clampTo: rightBox
+        });
+      }
+    }
+
+    draw();
+    return {
+      onResize: draw,
+      onThemeChange: draw,
+      onSlideEnter: draw,
+      onSlideLeave: function () {}
+    };
+  });
+
+  /* =========================================================================
+   * LAB 14b: FFT Spectral Solver & O(N log N) Scaling ('fft-scaling-lab')
+   * ========================================================================= */
+  U.registerLab('fft-scaling-lab', function (mountEl, api) {
+    const GRID_SIZES = [16, 32, 64, 128, 256];
+    const state = {
+      mode: 'time',
+      gridIdx: 2,
+      contrast: 4.0
+    };
+
+    const dom = U.createLabDom(mountEl, {
+      hasToolbar: true,
+      readouts: [
+        { id: 'voxels', label: 'Voxels N^3', value: '--' },
+        { id: 'speedup', label: 'FFT Speedup', value: '--' },
+        { id: 'memSaved', label: 'Memory Saved', value: '--' }
+      ],
+      sliders: [
+        {
+          id: 'gridIdx',
+          label: 'Grid N',
+          min: 0,
+          max: 4,
+          step: 1,
+          value: state.gridIdx,
+          format: function (v) {
+            const n = GRID_SIZES[Math.round(v)] || 64;
+            return n + '³';
+          }
+        },
+        {
+          id: 'contrast',
+          label: 'Contrast C_hi/C_lo',
+          min: 1.5,
+          max: 8.0,
+          step: 0.25,
+          value: state.contrast,
+          format: function (v) { return U.fmt(v, 2) + 'x'; }
+        }
+      ]
+    });
+
+    U.createPillGroup(
+      dom.toolbar,
+      [
+        { id: 'time', label: 'Wall Time' },
+        { id: 'memory', label: 'Memory Footprint' }
+      ],
+      state.mode,
+      function (id) {
+        state.mode = id;
+        draw();
+      }
+    );
+    const statusBadge = addStatusBadge(dom.toolbar, 'O(M log M)');
+
+    Object.keys(dom.sliders).forEach(function (key) {
+      const s = dom.sliders[key];
+      s.input.addEventListener('input', function () {
+        const val = parseFloat(s.input.value);
+        state[key] = key === 'gridIdx' ? Math.round(val) : val;
+        s.valEl.textContent = s.spec.format(state[key]);
+        draw();
+      });
+    });
+
+    function computeScaling(nSide, contrast) {
+      const vox = nSide * nSide * nSide;
+      const ref = 32 * 32 * 32;
+      const r = vox / ref;
+      const sqrtC = Math.sqrt(contrast);
+
+      // Wall time per loading step (seconds):
+      // DAMASK FFT: O(M log M), Krylov iterations scale weakly as sqrt(contrast)
+      // Iterative CPFEM (AMG/ILU-CG on 3D Hex8): O(M^1.33)
+      // Direct CPFEM (3D nested-dissection sparse LU): O(N^6) = O(M^2)
+      const cFft = 1 + 0.14 * sqrtC;
+      const cFem = 1 + 0.08 * sqrtC;
+      const tFft = 0.36 * r * (Math.log2(vox) / Math.log2(ref)) * cFft;
+      const tFemIt = 5.4 * Math.pow(r, 1.33) * cFem;
+      const tFemDir = 82.0 * Math.pow(r, 2.0);
+
+      // Double-precision memory footprint (GB):
+      // Matrix-free FFT: O(M) field tensors + slip state + Krylov work arrays (~640 B/vox)
+      // Iterative CPFEM: O(M) assembled CSR stiffness (243 nnz/elem * 12 B) + AMG/ILU + 8 GP states
+      // Direct CPFEM: O(N^4) = O(M^1.33) 3D nested-dissection sparse LU fill-in (~600 N^4 B)
+      const bFft = 640 * (1 + 0.04 * sqrtC);
+      const bFemIt = 2916 * (1 + 1.7 * (1 + 0.05 * sqrtC)) + 2548;
+      const memFft = (vox * bFft) / 1e9;
+      const memFemIt = (vox * bFemIt) / 1e9;
+      const memFemDir = memFemIt + (600 * nSide * vox) / 1e9;
+
+      return {
+        vox: vox,
+        fft: tFft,
+        femIt: tFemIt,
+        femDir: tFemDir,
+        memFft: memFft,
+        memFemIt: memFemIt,
+        memFemDir: memFemDir
+      };
+    }
+
+    function fmtPow10(v) {
+      const iv = Math.round(v);
+      const supMap = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸' };
+      return '10' + String(iv).split('').map(function (ch) { return supMap[ch] || ch; }).join('');
+    }
+
+    function fmtMem(gb) {
+      if (gb >= 1000) return U.fmt(gb / 1000, 1) + ' TB';
+      if (gb >= 10) return U.fmt(gb, 0) + ' GB';
+      if (gb >= 1) return U.fmt(gb, 1) + ' GB';
+      return U.fmt(gb * 1000, 0) + ' MB';
+    }
+
+    function draw() {
+      const setup = U.setupCanvas(dom.canvas, 320);
+      if (!setup) return;
+      const ctx = setup.ctx;
+      const w = setup.w;
+      const h = setup.h;
+      const pal = api.getPalette();
+      U.clearCanvas(ctx, w, h, pal);
+
+      const nSide = GRID_SIZES[state.gridIdx] || 64;
+      const sc = computeScaling(nSide, state.contrast);
+      const speedup = sc.femIt / sc.fft;
+      const memRatio = sc.memFemIt / sc.memFft;
+      const memSavedPct = 100 * (1 - sc.memFft / sc.memFemIt);
+      const memSavedGb = sc.memFemIt - sc.memFft;
+      const isMem = state.mode === 'memory';
+
+      dom.readouts.voxels.val.textContent = sc.vox >= 1e6
+        ? U.fmt(sc.vox / 1e6, 2) + 'M'
+        : sc.vox.toLocaleString();
+      dom.readouts.speedup.val.textContent = U.fmt(speedup, 1) + 'x';
+      dom.readouts.memSaved.val.textContent = Math.round(memSavedPct) + '% (' + fmtMem(memSavedGb) + ')';
+
+      statusBadge.textContent = isMem
+        ? 'FFT ' + U.fmt(memRatio, 1) + 'x Less RAM'
+        : 'FFT ' + U.fmt(speedup, 1) + 'x vs Iter. FEM';
+
+      const xMin = 3.0; // log10(N^3): 10^3 to 10^8
+      const xMax = 8.0;
+      const yMin = isMem ? -3.0 : -2.0;
+      const yMax = isMem ? 5.0 : 6.0;
+      const box = { x: 68, y: 36, w: Math.max(180, w - 94), h: Math.max(150, h - 86) };
+
+      U.drawPlotAxes(ctx, box, pal, {
+        xMin: xMin,
+        xMax: xMax,
+        yMin: yMin,
+        yMax: yMax,
+        xTicks: 5,
+        yTicks: 4,
+        xFmt: fmtPow10,
+        yFmt: fmtPow10,
+        title: isMem ? '3D RVE Memory Footprint' : '3D RVE Runtime Scaling',
+        xLabel: 'Total Voxels M = N³',
+        yLabel: isMem ? 'RAM (GB)' : 'Time (s)'
+      });
+
+      const fftPts = [];
+      const femItPts = [];
+      const femDirPts = [];
+      for (let i = 0; i <= 48; i++) {
+        const nVal = Math.pow(2, 3.6 + (4.8 * i) / 48);
+        const s = computeScaling(nVal, state.contrast);
+        const lx = Math.log10(s.vox);
+        if (isMem) {
+          fftPts.push([lx, Math.log10(s.memFft)]);
+          femItPts.push([lx, Math.log10(s.memFemIt)]);
+          femDirPts.push([lx, Math.log10(s.memFemDir)]);
+        } else {
+          fftPts.push([lx, Math.log10(s.fft)]);
+          femItPts.push([lx, Math.log10(s.femIt)]);
+          femDirPts.push([lx, Math.log10(s.femDir)]);
+        }
+      }
+
+      if (isMem) {
+        // 64 GB Workstation / GPU node RAM reference line
+        const y64 = mapY(Math.log10(64), box, yMin, yMax);
+        U.drawDashed(ctx, box.x, y64, box.x + box.w, y64, pal.textMuted, [5, 5], 1.3);
+        ctx.save();
+        ctx.font = U.FONT_MONO;
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        const labelY = Math.max(y64 + 5, box.y + 88);
+        ctx.fillText('64 GB Node RAM', box.x + 10, labelY);
+        ctx.restore();
+      }
+
+      U.drawPolyline(ctx, femDirPts, box, xMin, xMax, yMin, yMax, pal.cardinal, 2.3, [6, 4]);
+      U.drawPolyline(ctx, femItPts, box, xMin, xMax, yMin, yMax, pal.amber, 2.5);
+      U.drawPolyline(ctx, fftPts, box, xMin, xMax, yMin, yMax, pal.teal, 2.9);
+
+      // Live vertical cursor at selected N^3
+      const curLx = Math.log10(sc.vox);
+      const cx = mapX(curLx, box, xMin, xMax);
+      U.drawDashed(ctx, cx, box.y, cx, box.y + box.h, pal.blue, [4, 4], 1.6);
+
+      const yFft = mapY(Math.log10(isMem ? sc.memFft : sc.fft), box, yMin, yMax);
+      const yFem = mapY(Math.log10(isMem ? sc.memFemIt : sc.femIt), box, yMin, yMax);
+
+      // Vertical gap highlight between Iter. CPFEM and DAMASK FFT
+      ctx.save();
+      ctx.strokeStyle = U.withAlpha(pal.teal, 0.72);
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(cx, yFem);
+      ctx.lineTo(cx, yFft);
+      ctx.stroke();
+
+      ctx.fillStyle = pal.teal;
+      ctx.beginPath();
+      ctx.arc(cx, yFft, 5.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = pal.bg;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = pal.amber;
+      ctx.beginPath();
+      ctx.arc(cx, yFem, 5.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = pal.bg;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
       ctx.restore();
 
-      const meanX = mapX(1.0, histBox, 0.2, rve.histMax);
-      U.drawDashed(ctx, meanX, histBox.y, meanX, histBox.y + histBox.h, pal.text, [4, 4], 1.4);
-      U.drawLabelPill(ctx, 'Hot spot ' + U.fmt(rve.maxNorm, 2) + 'x', histBox.x + histBox.w - 6, histBox.y + 18, pal, {
-        color: pal.cardinal,
-        align: 'right',
-        clampTo: histBox
+      const pillText = isMem
+        ? 'N=' + nSide + ': ' + fmtMem(sc.memFft) + ' vs ' + fmtMem(sc.memFemIt)
+        : 'N=' + nSide + ': ' + U.fmt(speedup, 1) + 'x faster';
+      const placeRight = cx < box.x + box.w * 0.56;
+      const pillX = placeRight ? cx + 10 : cx - 10;
+      let pillY = 0.5 * (yFft + yFem);
+      // Guard against top-left legend overlap on compact stages
+      if (!placeRight && pillY < box.y + 96) {
+        pillY = Math.max(pillY, box.y + 98);
+      }
+
+      U.drawLabelPill(ctx, pillText, pillX, pillY, pal, {
+        color: pal.teal,
+        align: placeRight ? 'left' : 'right',
+        clampTo: box,
+        clampPad: 6
       });
+
+      drawLegendBox(
+        ctx,
+        isMem
+          ? [
+              { label: 'Direct CPFEM O(M^1.33)', color: pal.cardinal, lw: 2.3, dash: [6, 4] },
+              { label: 'Iter. CPFEM (CSR)', color: pal.amber, lw: 2.5 },
+              { label: 'Matrix-Free FFT O(M)', color: pal.teal, lw: 2.9 }
+            ]
+          : [
+              { label: 'Direct CPFEM O(M²)', color: pal.cardinal, lw: 2.3, dash: [6, 4] },
+              { label: 'Iter. CPFEM O(M^1.33)', color: pal.amber, lw: 2.5 },
+              { label: 'DAMASK FFT O(M log M)', color: pal.teal, lw: 2.9 }
+            ],
+        box.x + 8,
+        box.y + 8,
+        pal,
+        { align: 'left', valign: 'top', clampTo: box }
+      );
     }
 
     draw();
@@ -3598,7 +3947,7 @@
         recommended: 'VPSC + Voce',
         flowLaw: 'Power-Law',
         solver: 'Mean-Field',
-        costTier: 'Low (sec)',
+        costTier: 'Low',
         rows: [
           'FCC {111}<110>, 12 slip systems',
           'Voce + latent matrix q_αβ',
@@ -3619,7 +3968,7 @@
         recommended: 'Non-Schmid CP',
         flowLaw: 'Kocks-Mecking',
         solver: 'CPFEM / FFT',
-        costTier: 'Med (min)',
+        costTier: 'Med',
         rows: [
           'BCC {110}/{112}<111> screw core',
           'Peierls barrier + forest ρ',
@@ -3640,7 +3989,7 @@
         recommended: 'Kalidindi TWIP',
         flowLaw: 'Slip + Twin',
         solver: 'VPSC / FFT',
-        costTier: 'Med-High',
+        costTier: 'Med-Hi',
         rows: [
           'FCC {111}<112> or HCP {10-12}',
           'Polar twin + dynamic Λ path',
@@ -3659,9 +4008,9 @@
       micropillar: {
         label: 'Micropillar',
         recommended: 'SGCP / MSG',
-        flowLaw: 'GND Microforce',
+        flowLaw: 'GND Force',
         solver: 'Nonlocal FEM',
-        costTier: 'High (hr)',
+        costTier: 'High',
         rows: [
           'Single-crystal slip + Nye Λ',
           'Taylor forest sqrt(ρS + ρG)',
@@ -3682,7 +4031,7 @@
         recommended: 'Cyclic AF-CP',
         flowLaw: 'Iso + Kin χ',
         solver: 'Implicit FEM',
-        costTier: 'High (hr)',
+        costTier: 'High',
         rows: [
           'Slip-level backstress χ^α',
           'Voce iso + Armstrong-Fred.',
@@ -3701,7 +4050,7 @@
       rve_fft: {
         label: '3D RVE (FFT)',
         recommended: 'DAMASK FFT',
-        flowLaw: 'Disloc. Density',
+        flowLaw: 'Disloc. ρ',
         solver: 'Spectral FFT',
         costTier: 'Med (GPU)',
         rows: [
@@ -3739,12 +4088,15 @@
       hasToolbar: true,
       cursor: 'pointer',
       readouts: [
-        { id: 'rec', label: 'Recommended', value: '--' },
-        { id: 'flow', label: 'Flow Law', value: '--' },
+        { id: 'rec', label: 'Model', value: '--' },
+        { id: 'flow', label: 'Flow', value: '--' },
         { id: 'solver', label: 'Solver', value: '--' },
-        { id: 'cost', label: 'Cost Tier', value: '--' }
+        { id: 'cost', label: 'Cost', value: '--' }
       ]
     });
+    if (dom.readoutRow) {
+      dom.readoutRow.style.columnGap = '18px';
+    }
 
     U.createPillGroup(
       dom.toolbar,

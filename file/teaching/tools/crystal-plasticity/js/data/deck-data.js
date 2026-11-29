@@ -35,37 +35,22 @@
         labId: 'hero-polycrystal',
         title: 'Crystal Plasticity Models',
         plainTitle: 'Crystal Plasticity Models',
-        subtitle: 'Kinematics, slip kinetics, hardening laws, strain-gradient theories, homogenization, and numerical solvers.',
+        subtitle: 'From crystallographic slip to polycrystal solvers.',
         overviewHint: 'Title & Live Polycrystal',
         symbols: []
       },
 
-      // 02. Model hierarchy at a glance
+      // 02. Five tiers of crystal plasticity
       {
         id: 'landscape',
         partId: 'intro',
         layout: 'flow',
         labId: 'model-landscape',
-        title: 'Model hierarchy at a glance',
-        plainTitle: 'Model hierarchy at a glance',
-        lead: 'Five crystal plasticity tiers trade microstructural physics against computational cost.',
+        title: 'Five tiers of crystal plasticity',
+        plainTitle: 'Five tiers of crystal plasticity',
+        lead: 'Click any tier to inspect scale, state, and cost.',
         overviewHint: 'Five-Tier Model Map',
-        contentHtml: R`
-          <div class="mini-stat-grid">
-            <div class="mini-stat part-part-1">
-              <strong class="mini-stat-val">I. Kinematics &amp; Slip</strong>
-              <span class="mini-stat-label">$\mathbf{F}=\mathbf{F}^e\mathbf{F}^p$, Schmid stress $\tau^\alpha$, and rate-independent vs. viscoplastic flow.</span>
-            </div>
-            <div class="mini-stat part-part-2">
-              <strong class="mini-stat-val">II. Constitutive Families</strong>
-              <span class="mini-stat-label">Phenomenological Voce, dislocation-density CP, BCC non-Schmid, twinning, and cyclic backstress.</span>
-            </div>
-            <div class="mini-stat part-part-3">
-              <strong class="mini-stat-val">III. Scale &amp; Solvers</strong>
-              <span class="mini-stat-label">GNDs and Nye tensor, MSG continua, Taylor/VPSC homogenization, FFT/CPFEM, and implicit integration.</span>
-            </div>
-          </div>
-        `,
+        contentHtml: '',
         symbols: [
           { sym: R`$\mathbf{F}=\mathbf{F}^e\mathbf{F}^p$`, short: 'Multiplicative split', desc: R`Decomposes total deformation gradient into elastic lattice stretch/rotation $\mathbf{F}^e$ and plastic slip $\mathbf{F}^p$.` },
           { sym: R`$\tau^\alpha$`, short: 'Resolved shear stress', desc: R`Driving shear stress projected onto slip system $\alpha$ via the Schmid tensor $\mathbf{s}^\alpha \otimes \mathbf{m}^\alpha$.` },
@@ -82,124 +67,155 @@
         labId: null,
         title: 'Deck map',
         plainTitle: 'Deck map',
-        lead: 'Eight modules across kinematics, constitutive families, size effects, homogenization, and integration.',
+        lead: 'Eight modules from slip to solvers.',
         overviewHint: '8 Core Modules',
         outlineItems: [
           {
             partId: 'part-1',
             partTag: 'Part I',
-            title: 'Kinematics and Schmid slip',
-            summary: R`$\mathbf{F}=\mathbf{F}^e\mathbf{F}^p$, isochoric slip $\mathbf{L}^p$, and FCC/BCC/HCP slip systems.`,
-            targetId: 'kinematics'
+            title: 'Kinematics and slip',
+            summary: R`$\mathbf{F}=\mathbf{F}^e\mathbf{F}^p$, $\mathbf{L}^p$, Schmid law`,
+            targetId: 'kinematics-split'
           },
           {
             partId: 'part-1',
             partTag: 'Part I',
             title: 'Flow kinetics',
-            summary: R`Rate-independent yield vertices vs. regularized viscoplastic power laws.`,
+            summary: R`Yield vertices vs. power law`,
             targetId: 'rate-laws'
           },
           {
             partId: 'part-2',
             partTag: 'Part II',
             title: 'Phenomenological hardening',
-            summary: R`PAN $\operatorname{sech}^2$, Voce-Kalidindi evolution, and latent matrix $q_{\alpha\beta}$.`,
+            summary: R`Voce, PAN $\operatorname{sech}^2$, latent $q$`,
             targetId: 'phenom-hardening'
           },
           {
             partId: 'part-2',
             partTag: 'Part II',
-            title: 'Dislocation-density CP',
-            summary: R`Taylor passing stress, Kocks-Mecking storage-recovery, and Orowan activation.`,
-            targetId: 'dislocation-density'
+            title: 'Dislocation density',
+            summary: R`Taylor stress and Kocks-Mecking`,
+            targetId: 'taylor-passing'
           },
           {
             partId: 'part-2',
             partTag: 'Part II',
-            title: 'BCC, twinning, and cyclic CP',
-            summary: R`Non-Schmid screw cores, TWIP/TRIP twinning, and Armstrong-Frederick backstress.`,
+            title: 'BCC, twinning, cyclic',
+            summary: R`Non-Schmid, TWIP, kinematic $\chi^\alpha$`,
             targetId: 'bcc-non-schmid'
           },
           {
             partId: 'part-3',
             partTag: 'Part III',
-            title: 'Size effects: GNDs and MSG',
-            summary: R`Nye tensor $\boldsymbol{\Lambda}$, energetic backstress, and Gao-Huang MSG continua.`,
+            title: 'Strain gradients',
+            summary: R`Nye tensor $\boldsymbol{\Lambda}$ and MSG $\ell$`,
             targetId: 'gradient-gnd'
           },
           {
             partId: 'part-3',
             partTag: 'Part III',
             title: 'Homogenization and solvers',
-            summary: R`Sachs/Taylor/VPSC bounds, CPFEM vs. FFT spectral, and implicit updates.`,
+            summary: R`VPSC, CPFEM, FFT, implicit tangent`,
             targetId: 'homogenization'
           },
           {
             partId: 'synthesis',
             partTag: 'Synthesis',
             title: 'Selection and references',
-            summary: R`Six-step modeling checklist, foundational papers, and open-source tools.`,
+            summary: R`Six-step checklist and key papers`,
             targetId: 'selector-workflow'
           }
         ],
         symbols: []
       },
 
-      // 04. Multiplicative kinematics
+      // 04. Multiplicative split
       {
-        id: 'kinematics',
+        id: 'kinematics-split',
         partId: 'part-1',
         layout: 'split',
         labId: 'fp-fe-decomp',
-        title: 'Multiplicative kinematics',
-        plainTitle: 'Multiplicative kinematics',
+        title: 'Multiplicative split',
+        plainTitle: 'Multiplicative split',
         lectureBadges: ['Lee (1969) · Asaro (1983)'],
         overviewHint: 'F = Fe Fp Decomposition',
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">Multiplicative Split &amp; Plastic Velocity Gradient</div>
-            <div class="eq-math">$$\begin{aligned} \mathbf{F} &= \mathbf{F}^e \mathbf{F}^p, \qquad \det\mathbf{F}^p = 1 \\ \mathbf{L}^p &= \dot{\mathbf{F}}^p (\mathbf{F}^p)^{-1} = \sum_{\alpha} \dot{\gamma}^\alpha \, \mathbf{s}^\alpha \otimes \mathbf{m}^\alpha \end{aligned}$$</div>
+          <div class="eq-hero">
+            <div class="eq-card-label">Multiplicative Kinematics</div>
+            <div class="eq-math">$$\mathbf{F} = \mathbf{F}^e \mathbf{F}^p, \qquad \det\mathbf{F}^p = 1$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{F}^p$</span> plastic slip</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{F}^e$</span> lattice stretch &amp; spin</span>
+            </div>
           </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Elastic Strain &amp; 2nd Piola-Kirchhoff Stress</div>
-            <div class="eq-math">$$\mathbf{E}^e = \frac{1}{2}\bigl((\mathbf{F}^e)^\top \mathbf{F}^e - \mathbf{I}\bigr), \qquad \mathbf{S} = \mathbb{C} : \mathbf{E}^e$$</div>
-          </div>
-          <ul class="point-list">
-            <li><strong>Intermediate configuration:</strong> $\mathbf{F}^p$ shears material along fixed lattice planes ($\det\mathbf{F}^p = 1$).</li>
-            <li><strong>Lattice stretch &amp; spin:</strong> $\mathbf{F}^e$ elastically distorts and rotates the crystal lattice, driving $\mathbf{S}$.</li>
-          </ul>
+          <p class="slide-takeaway">Plastic slip shears shape; elastic deformation stretches and rotates the lattice.</p>
         `,
         symbols: [
-          { sym: R`$\mathbf{F}^e, \mathbf{F}^p$`, short: 'Elastic & plastic gradients', desc: R`Lattice stretch/rotation $\mathbf{F}^e$ and isochoric dislocation-slip deformation $\mathbf{F}^p$ ($\det\mathbf{F}^p = 1$).` },
-          { sym: R`$\mathbf{L}^p$`, short: 'Plastic velocity gradient', desc: R`Rate of plastic flow $\dot{\mathbf{F}}^p(\mathbf{F}^p)^{-1}$ summed across all crystallographic slip systems.` },
-          { sym: R`$\mathbf{s}^\alpha, \mathbf{m}^\alpha$`, short: 'Slip direction & normal', desc: R`Orthogonal unit slip direction $\mathbf{s}^\alpha$ and plane normal $\mathbf{m}^\alpha$ in the intermediate lattice.` },
+          { sym: R`$\mathbf{F}$`, short: 'Deformation gradient', desc: R`Total continuum mapping from reference to deformed crystal configuration.` },
+          { sym: R`$\mathbf{F}^p$`, short: 'Plastic deformation', desc: R`Isochoric dislocation slip gradient ($\det\mathbf{F}^p = 1$) at fixed lattice orientation.` },
+          { sym: R`$\mathbf{F}^e$`, short: 'Elastic lattice map', desc: R`Elastic lattice stretch and rigid rotation carrying stress in the crystal.` }
+        ]
+      },
+
+      // 05. Plastic velocity gradient
+      {
+        id: 'slip-velocity-grad',
+        partId: 'part-1',
+        layout: 'split',
+        labId: 'slip-tensor-lab',
+        title: 'Plastic velocity gradient',
+        plainTitle: 'Plastic velocity gradient',
+        lectureBadges: ['Asaro (1983)'],
+        overviewHint: 'Slip Dyadic Tensor Sum',
+        contentHtml: R`
+          <div class="eq-hero is-compact">
+            <div class="eq-card-label">Crystallographic Slip Sum</div>
+            <div class="eq-math">$$\mathbf{L}^p = \dot{\mathbf{F}}^p(\mathbf{F}^p)^{-1} = \sum_{\alpha} \dot{\gamma}^\alpha \, \mathbf{s}^\alpha \otimes \mathbf{m}^\alpha$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\dot{\gamma}^\alpha$</span> slip rate</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{s}^\alpha$</span> slip direction</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{m}^\alpha$</span> plane normal</span>
+            </div>
+          </div>
+          <p class="slide-takeaway">Crystal plasticity sums simple shears across active slip systems.</p>
+          <details class="math-drawer">
+            <summary>Elastic Stiffness Law</summary>
+            <div class="math-drawer-body">
+              <div class="eq-math">$$\mathbf{E}^e = \frac{1}{2}\bigl((\mathbf{F}^e)^\top \mathbf{F}^e - \mathbf{I}\bigr), \qquad \mathbf{S} = \mathbb{C} : \mathbf{E}^e$$</div>
+              <p>Green-Lagrange lattice strain $\mathbf{E}^e$ drives 2nd Piola-Kirchhoff stress $\mathbf{S}$ via anisotropic stiffness $\mathbb{C}$.</p>
+            </div>
+          </details>
+        `,
+        symbols: [
+          { sym: R`$\mathbf{L}^p$`, short: 'Plastic velocity gradient', desc: R`Rate of plastic flow $\dot{\mathbf{F}}^p(\mathbf{F}^p)^{-1}$ summed across all active slip systems.` },
+          { sym: R`$\dot{\gamma}^\alpha$`, short: 'Slip shear rate', desc: R`Crystallographic shear rate on slip system $\alpha$ in the intermediate lattice.` },
+          { sym: R`$\mathbf{s}^\alpha, \mathbf{m}^\alpha$`, short: 'Slip direction & normal', desc: R`Orthogonal unit slip direction $\mathbf{s}^\alpha$ and plane normal $\mathbf{m}^\alpha$ ($\mathbf{s}^\alpha \cdot \mathbf{m}^\alpha = 0$).` },
           { sym: R`$\mathbf{E}^e, \mathbf{S}$`, short: 'Elastic strain & 2nd PK', desc: R`Green-Lagrange elastic lattice strain $\mathbf{E}^e$ and work-conjugate 2nd Piola-Kirchhoff stress $\mathbf{S}$.` }
         ]
       },
 
-      // 05. Schmid law & crystal slip systems
+      // 06. Schmid law & slip systems
       {
         id: 'schmid-law',
         partId: 'part-1',
         layout: 'split',
         labId: 'schmid-fcc-bcc',
-        title: 'Schmid law &amp; crystal slip systems',
-        plainTitle: 'Schmid law & crystal slip systems',
+        title: 'Schmid law &amp; slip systems',
+        plainTitle: 'Schmid law & slip systems',
         lectureBadges: ['FCC · BCC · HCP'],
         overviewHint: 'Schmid Tensor & Slip Families',
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">Mandel Stress &amp; Schmid Projection</div>
-            <div class="eq-math">$$\mathbf{M} = (\mathbf{F}^e)^\top \mathbf{F}^e \mathbf{S}, \qquad \tau^\alpha = \mathbf{M} : (\mathbf{s}^\alpha \otimes \mathbf{m}^\alpha)$$</div>
+          <div class="eq-hero is-compact">
+            <div class="eq-card-label">Resolved Shear Stress</div>
+            <div class="eq-math">$$\tau^\alpha = \mathbf{M} : (\mathbf{s}^\alpha \otimes \mathbf{m}^\alpha) = \sigma \cos\phi \cos\lambda$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{M}$</span> Mandel stress</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\tau^\alpha$</span> resolved shear</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$g^\alpha$</span> critical threshold</span>
+            </div>
           </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Uniaxial Schmid Factor &amp; Activation</div>
-            <div class="eq-math">$$\tau^\alpha = \sigma \cos\phi \cos\lambda, \qquad |\tau^\alpha| \ge g^\alpha$$</div>
-          </div>
-          <ul class="point-list">
-            <li><strong>Cubic lattices:</strong> FCC uses $12$ $\{111\}\langle 110\rangle$ systems; BCC uses $\{110\}/\{112\}\langle 111\rangle$ pencil glide.</li>
-            <li><strong>Hexagonal HCP:</strong> soft basal $\{0001\}\langle 11\bar{2}0\rangle$ and prismatic slip require hard pyramidal $\langle c+a\rangle$ modes.</li>
-          </ul>
+          <p class="slide-takeaway">Slip activates when $|\tau^\alpha|$ reaches $g^\alpha$ on FCC, BCC, or HCP planes.</p>
         `,
         symbols: [
           { sym: R`$\mathbf{M}$`, short: 'Mandel stress', desc: R`Intermediate-configuration stress $\mathbf{M} = (\mathbf{F}^e)^\top\mathbf{F}^e\mathbf{S}$ work-conjugate to $\mathbf{L}^p$.` },
@@ -209,7 +225,7 @@
         ]
       },
 
-      // 06. Rate-independent vs. viscoplastic flow
+      // 07. Rate-independent vs. viscoplastic flow
       {
         id: 'rate-laws',
         partId: 'part-1',
@@ -221,24 +237,21 @@
         overviewHint: 'Yield Vertices vs. Power Law',
         contentHtml: R`
           <div class="airy-banner-card">
-            <span class="eq-card-label">Plastic Velocity Gradient</span>
+            <span class="eq-card-label">Plastic Flow</span>
             <div class="airy-eq-tokens">
-              <span class="eq-token">$\mathbf{L}^p = \sum_{\alpha} \dot{\gamma}^\alpha \mathbf{P}^\alpha,$</span>
-              <span class="eq-token">$\mathbf{P}^\alpha = \mathbf{s}^\alpha \otimes \mathbf{m}^\alpha$</span>
+              <span class="eq-token">$\mathbf{L}^p = \sum_{\alpha} \dot{\gamma}^\alpha \mathbf{P}^\alpha$</span>
             </div>
           </div>
           <div class="compare-cols">
             <article class="compare-card is-stress">
               <div class="eq-card-label">Rate-Independent (Hill-Rice)</div>
-              <h3>Yield Polyhedron &amp; Vertices</h3>
-              <div class="eq-math">$$|\tau^\alpha| \le g^\alpha, \qquad \dot{\gamma}^\alpha \ge 0, \qquad \dot{\gamma}^\alpha(|\tau^\alpha| - g^\alpha) = 0$$</div>
-              <p>Sharp yield threshold creates active-set non-uniqueness at multi-slip yield vertices.</p>
+              <div class="eq-math">$$|\tau^\alpha| \le g^\alpha,\; \dot{\gamma}^\alpha \ge 0$$</div>
+              <p>Sharp yield vertices; non-unique active set.</p>
             </article>
             <article class="compare-card is-strain">
               <div class="eq-card-label">Viscoplastic Power Law (Asaro-Needleman)</div>
-              <h3>Smooth Regularized Flow</h3>
               <div class="eq-math">$$\dot{\gamma}^\alpha = \dot{\gamma}_0 \left|\frac{\tau^\alpha}{g^\alpha}\right|^{1/m} \operatorname{sgn}(\tau^\alpha)$$</div>
-              <p>Yields unique slip rates for all systems and approaches rate independence as $m \to 0$.</p>
+              <p>Smooth unique slip; recovers yield as $m \to 0$.</p>
             </article>
           </div>
         `,
@@ -250,51 +263,56 @@
         ]
       },
 
-      // 07. Phenomenological hardening laws
+      // 08. Phenomenological hardening
       {
         id: 'phenom-hardening',
         partId: 'part-2',
         layout: 'split',
         labId: 'hardening-laws-lab',
-        title: 'Phenomenological hardening laws',
-        plainTitle: 'Phenomenological hardening laws',
-        lectureBadges: ['PAN · Voce-Kalidindi · DAMASK'],
-        overviewHint: 'PAN, Voce & Latent Matrix',
+        title: 'Phenomenological hardening',
+        plainTitle: 'Phenomenological hardening',
+        lectureBadges: ['Voce-Kalidindi · PAN · Latent q'],
+        overviewHint: 'Voce, PAN & Latent Matrix',
         contentHtml: R`
           <div class="content-tabs">
             <div class="content-tab-bar" role="tablist">
-              <button type="button" class="content-tab-btn is-active" data-content-tab="voce" role="tab" aria-selected="true">PAN &amp; Voce</button>
-              <button type="button" class="content-tab-btn" data-content-tab="latent" role="tab" aria-selected="false">Latent Matrix q</button>
+              <button type="button" class="content-tab-btn is-active" data-content-tab="voce" role="tab" aria-selected="true">Voce-Kalidindi</button>
+              <button type="button" class="content-tab-btn" data-content-tab="pan" role="tab" aria-selected="false">PAN sech²</button>
+              <button type="button" class="content-tab-btn" data-content-tab="latent" role="tab" aria-selected="false">Latent q</button>
             </div>
             <div class="content-tab-panel is-active" data-content-panel="voce">
-              <div class="eq-card">
-                <div class="eq-card-label">Peirce-Asaro-Needleman (PAN) Law</div>
-                <div class="eq-math">$$\dot{g}^\alpha = \sum_{\beta} h_{\alpha\beta} |\dot{\gamma}^\beta|, \qquad h_{\alpha\alpha} = h_0 \operatorname{sech}^2\!\left(\frac{h_0 \Gamma}{g_\infty - g_0}\right)$$</div>
-              </div>
-              <div class="eq-card is-accent">
-                <div class="eq-card-label">Voce-Kalidindi Power Law (DAMASK)</div>
+              <div class="eq-hero is-compact">
+                <div class="eq-card-label">Voce-Kalidindi Power Law</div>
                 <div class="eq-math">$$h_{\alpha\beta} = q_{\alpha\beta}\, h_0 \left|1 - \frac{g^\beta}{g_\infty}\right|^a \operatorname{sgn}\!\left(1 - \frac{g^\beta}{g_\infty}\right)$$</div>
+                <div class="eq-key-strip">
+                  <span class="eq-key-item"><span class="eq-key-sym">$h_0$</span> initial slope</span>
+                  <span class="eq-key-item"><span class="eq-key-sym">$g_\infty$</span> saturation CRSS</span>
+                  <span class="eq-key-item"><span class="eq-key-sym">$a$</span> Voce exponent</span>
+                </div>
               </div>
-              <ul class="point-list">
-                <li><strong>Saturation resistance:</strong> slip resistance rises from $g_0$ toward $g_\infty$ at initial slope $h_0$.</li>
-                <li><strong>Exponent $a$:</strong> shapes hardening curvature ($a \approx 2$ in FCC) with rapid empirical calibration.</li>
-              </ul>
+            </div>
+            <div class="content-tab-panel" data-content-panel="pan">
+              <div class="eq-hero is-compact">
+                <div class="eq-card-label">Peirce-Asaro-Needleman Law</div>
+                <div class="eq-math">$$\dot{g}^\alpha = \sum_{\beta} h_{\alpha\beta} |\dot{\gamma}^\beta|, \quad h_{\alpha\alpha} = h_0 \operatorname{sech}^2\!\left(\frac{h_0 \Gamma}{g_\infty - g_0}\right)$$</div>
+                <div class="eq-key-strip">
+                  <span class="eq-key-item"><span class="eq-key-sym">$\Gamma$</span> cumulative shear</span>
+                  <span class="eq-key-item"><span class="eq-key-sym">$g_0, g_\infty$</span> initial &amp; saturation</span>
+                </div>
+              </div>
             </div>
             <div class="content-tab-panel" data-content-panel="latent">
-              <div class="eq-card">
-                <div class="eq-card-label">Self vs. Latent Interaction Matrix $q_{\alpha\beta}$</div>
+              <div class="eq-hero is-compact">
+                <div class="eq-card-label">Self vs. Latent Interaction</div>
                 <div class="eq-math">$$q_{\alpha\beta} = \begin{cases} 1.0 & \text{coplanar } (\mathbf{m}^\alpha \parallel \mathbf{m}^\beta) \\ q \in [1.0,\, 1.4] & \text{non-coplanar (latent)} \end{cases}$$</div>
+                <div class="eq-key-strip">
+                  <span class="eq-key-item"><span class="eq-key-sym">$q_{\alpha\beta}$</span> latent ratio</span>
+                  <span class="eq-key-item"><span class="eq-key-sym">$h_{\alpha\beta}$</span> hardening matrix</span>
+                </div>
               </div>
-              <div class="eq-card is-accent">
-                <div class="eq-card-label">Bassani-Wu Cross-Hardening</div>
-                <div class="eq-math">$$h_{\alpha\alpha} = F(\gamma^\alpha)\!\left[1 + \sum_{\beta \neq \alpha} f_{\alpha\beta}\tanh\!\left(\frac{\gamma^\beta}{\gamma_0}\right)\right]$$</div>
-              </div>
-              <ul class="point-list">
-                <li><strong>Latent ratio $q$:</strong> non-coplanar forest intersections harden inactive systems faster than active glide.</li>
-                <li><strong>Stage I to II:</strong> Bassani-Wu cross-terms $f_{\alpha\beta}$ capture easy-glide transition and latent overshoot.</li>
-              </ul>
             </div>
           </div>
+          <p class="slide-takeaway">Empirical moduli fit Stage II-III hardening directly from stress-strain data.</p>
         `,
         symbols: [
           { sym: R`$h_{\alpha\beta}$`, short: 'Hardening matrix', desc: R`Incremental slip-hardening modulus relating slip rate $|\dot{\gamma}^\beta|$ to resistance rate $\dot{g}^\alpha$.` },
@@ -305,68 +323,104 @@
         ]
       },
 
-      // 08. Dislocation-density CP (Kocks-Mecking)
+      // 09. Taylor dislocation passing stress
       {
-        id: 'dislocation-density',
+        id: 'taylor-passing',
         partId: 'part-2',
         layout: 'split',
-        labId: 'kocks-mecking-lab',
-        title: 'Dislocation-density CP (Kocks-Mecking)',
-        plainTitle: 'Dislocation-density CP (Kocks-Mecking)',
-        lectureBadges: ['Physics-Based · Ma-Roters'],
-        overviewHint: 'Taylor Stress & Kocks-Mecking ODE',
+        labId: 'taylor-forest-lab',
+        title: 'Taylor dislocation passing stress',
+        plainTitle: 'Taylor dislocation passing stress',
+        lectureBadges: ['Taylor (1934) · Franciosi-Zaoui'],
+        overviewHint: 'Taylor Forest Hardening',
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">Taylor Passing Stress &amp; Kocks-Mecking Evolution</div>
-            <div class="eq-math">$$\begin{aligned} \tau_c^\alpha &= \alpha \mu b \sqrt{\sum_{\beta} a_{\alpha\beta}\rho^\beta} \\ \dot{\rho}^\alpha &= \frac{|\dot{\gamma}^\alpha|}{b}\!\left(\frac{\sqrt{\sum_{\beta} c_{\alpha\beta}\rho^\beta}}{K} - 2 y_c \rho^\alpha\right) \end{aligned}$$</div>
+          <div class="eq-hero">
+            <div class="eq-card-label">Taylor Forest Law</div>
+            <div class="eq-math">$$\tau_c^\alpha = \alpha \mu b \sqrt{\sum_{\beta} a_{\alpha\beta}\,\rho^\beta}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\rho^\beta$</span> forest density</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$a_{\alpha\beta}$</span> interaction matrix</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mu, b$</span> shear modulus &amp; Burgers</span>
+            </div>
           </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Orowan Thermally Activated Slip Rate</div>
-            <div class="eq-math">$$\dot{\gamma}^\alpha = \rho_m^\alpha b v_0 \exp\!\left[-\frac{\Delta F}{k_B T}\!\left(1 - \left(\frac{\tau_{\mathrm{eff}}^\alpha}{\tau_{\mathrm{sol}}}\right)^p\right)^q\right]\operatorname{sgn}(\tau^\alpha)$$</div>
-          </div>
-          <ul class="point-list">
-            <li><strong>Storage vs. recovery:</strong> forest trapping grows $\rho^\alpha$ while cross-slip annihilates dipoles within $y_c$.</li>
-            <li><strong>Rate &amp; temperature:</strong> thermal activation over short-range barriers predicts $T$ and $\dot{\varepsilon}$ dependence physically.</li>
-          </ul>
+          <p class="slide-takeaway">Forest dislocations resist glide in proportion to $\sqrt{\rho}$.</p>
           <details class="math-drawer">
-            <summary>6 FCC Dislocation Interaction Coefficients ($a_{\alpha\beta}$)</summary>
+            <summary>6 FCC Interaction Classes ($a_{\alpha\beta}$)</summary>
             <div class="math-drawer-body">
-              <p>FCC $\{111\}\langle 110\rangle$ slip pairs fall into six symmetric classes: <strong>self</strong>, <strong>coplanar</strong>, <strong>Hirth lock</strong>, <strong>glissile junction</strong>, <strong>Lomer lock</strong>, and <strong>collinear</strong> (strongest annihilation junction).</p>
+              <p><strong>Self:</strong> $0.122$ · <strong>Coplanar:</strong> $0.122$ · <strong>Collinear:</strong> $0.625$ · <strong>Hirth:</strong> $0.070$ · <strong>Glissile:</strong> $0.137$ · <strong>Lomer:</strong> $0.122$.</p>
             </div>
           </details>
         `,
         symbols: [
           { sym: R`$\tau_c^\alpha$`, short: 'Taylor passing stress', desc: R`Athermal forest obstacle resistance $\alpha\mu b\sqrt{\sum_\beta a_{\alpha\beta}\rho^\beta}$ on system $\alpha$.` },
-          { sym: R`$\rho^\alpha, \rho_m^\alpha$`, short: 'Dislocation densities', desc: R`Total ($\rho^\alpha$) and mobile ($\rho_m^\alpha$) dislocation line lengths per unit volume ($\mathrm{m}^{-2}$).` },
+          { sym: R`$\rho^\beta$`, short: 'Forest density', desc: R`Dislocation line length per unit volume on intersecting slip system $\beta$ ($\mathrm{m}^{-2}$).` },
           { sym: R`$a_{\alpha\beta}$`, short: 'Interaction matrix', desc: R`Dimensionless junction strength coefficients across the six FCC slip-pair interaction classes.` },
-          { sym: R`$K, y_c$`, short: 'Storage & recovery', desc: R`Mean-free-path constant $K$ and critical dipole annihilation distance $y_c$ governing Stage III saturation.` },
+          { sym: R`$\mu, b$`, short: 'Shear modulus & Burgers', desc: R`Crystal shear modulus $\mu$ and Burgers vector magnitude $b$ setting elastic line tension.` }
+        ]
+      },
+
+      // 10. Kocks-Mecking storage & recovery
+      {
+        id: 'kocks-mecking',
+        partId: 'part-2',
+        layout: 'split',
+        labId: 'kocks-mecking-lab',
+        title: 'Kocks-Mecking storage &amp; recovery',
+        plainTitle: 'Kocks-Mecking storage & recovery',
+        lectureBadges: ['Kocks-Mecking (2003) · Ma-Roters'],
+        overviewHint: 'Storage-Recovery Evolution ODE',
+        contentHtml: R`
+          <div class="eq-hero is-compact">
+            <div class="eq-card-label">Dislocation Density Evolution</div>
+            <div class="eq-math">$$\dot{\rho}^\alpha = \frac{|\dot{\gamma}^\alpha|}{b}\!\left(\frac{\sqrt{\sum_\beta c_{\alpha\beta}\rho^\beta}}{K} - 2 y_c\,\rho^\alpha\right)$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$K$</span> storage path</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$y_c$</span> annihilation distance</span>
+            </div>
+          </div>
+          <p class="slide-takeaway">Dislocation storage drives Stage II; dynamic recovery bends Stage III.</p>
+          <details class="math-drawer">
+            <summary>Orowan Thermal Activation</summary>
+            <div class="math-drawer-body">
+              <div class="eq-math">$$\dot{\gamma}^\alpha = \rho_m^\alpha b v_0 \exp\!\left[-\frac{\Delta F}{k_B T}\!\left(1 - \left(\frac{\tau_{\mathrm{eff}}^\alpha}{\tau_{\mathrm{sol}}}\right)^p\right)^q\right]\operatorname{sgn}(\tau^\alpha)$$</div>
+              <p>Thermally activated glide over short-range barriers $\Delta F$ predicts rate and temperature sensitivity.</p>
+            </div>
+          </details>
+        `,
+        symbols: [
+          { sym: R`$\rho^\alpha, \rho_m^\alpha$`, short: 'Dislocation densities', desc: R`Total ($\rho^\alpha$) and mobile ($\rho_m^\alpha$) dislocation line lengths per unit volume ($\mathrm{m}^{-2}$).` },
+          { sym: R`$K, y_c$`, short: 'Storage & recovery', desc: R`Mean-free-path storage constant $K$ and critical dipole annihilation distance $y_c$.` },
           { sym: R`$\Delta F, \tau_{\mathrm{eff}}^\alpha$`, short: 'Activation barrier & stress', desc: R`Obstacle energy barrier $\Delta F$ and effective stress $\langle |\tau^\alpha| - \tau_c^\alpha \rangle_+$ over solid-solution threshold $\tau_{\mathrm{sol}}$.` }
         ]
       },
 
-      // 09. BCC non-Schmid & kink-pair plasticity
+      // 11. BCC non-Schmid plasticity
       {
         id: 'bcc-non-schmid',
         partId: 'part-2',
         layout: 'split',
         labId: 'bcc-nonschmid-lab',
-        title: 'BCC non-Schmid &amp; kink-pair plasticity',
-        plainTitle: 'BCC non-Schmid & kink-pair plasticity',
+        title: 'BCC non-Schmid plasticity',
+        plainTitle: 'BCC non-Schmid plasticity',
         lectureBadges: ['Qin-Bassani · Vitek · KAA'],
         overviewHint: 'Non-Schmid & Kink-Pair Barrier',
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">Qin-Bassani Non-Schmid Driving Stress</div>
+          <div class="eq-hero is-compact">
+            <div class="eq-card-label">Qin-Bassani Effective Stress</div>
             <div class="eq-math">$$\tau^*_\alpha = \tau^\alpha + a_1 \tau_{\mathrm{ng}}^\alpha + a_2 \tau_{\mathrm{mr}}^\alpha + a_3 \tau_{\mathrm{cb}}^\alpha$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\tau^\alpha$</span> Schmid shear</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$a_1, a_2, a_3$</span> non-glide weights</span>
+            </div>
           </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Kocks-Argon-Ashby Kink-Pair Enthalpy</div>
-            <div class="eq-math">$$\Delta G(\tau^*_\alpha) = \Delta F_0 \left[1 - \left(\frac{\tau^*_\alpha}{\hat{\tau}_P}\right)^p\right]^q$$</div>
-          </div>
-          <ul class="point-list">
-            <li><strong>Non-planar screw core:</strong> threefold $\frac{1}{2}\langle 111\rangle$ core spreading produces tension-compression asymmetry.</li>
-            <li><strong>Peierls lattice friction:</strong> high $\hat{\tau}_P$ drives strong thermal softening below athermal temperature $T_a$.</li>
-          </ul>
+          <p class="slide-takeaway">Non-planar $\tfrac{1}{2}\langle 111\rangle$ screw cores create tension-compression asymmetry below $T_a$.</p>
+          <details class="math-drawer">
+            <summary>KAA Peierls Kink-Pair Enthalpy</summary>
+            <div class="math-drawer-body">
+              <div class="eq-math">$$\Delta G(\tau^*_\alpha) = \Delta F_0 \left[1 - \left(\frac{\tau^*_\alpha}{\hat{\tau}_P}\right)^p\right]^q$$</div>
+              <p>Double-kink nucleation over the Peierls barrier $\hat{\tau}_P$ drives strong thermal softening below $T_a$.</p>
+            </div>
+          </details>
         `,
         symbols: [
           { sym: R`$\tau^*_\alpha$`, short: 'Effective non-Schmid stress', desc: R`Effective stress combining Schmid glide stress $\tau^\alpha$ with non-glide shear projections.` },
@@ -376,29 +430,33 @@
         ]
       },
 
-      // 10. Deformation twinning & TWIP/TRIP
+      // 12. Deformation twinning & TWIP
       {
         id: 'twinning-trip',
         partId: 'part-2',
         layout: 'split',
         labId: 'twinning-twip-lab',
-        title: 'Deformation twinning &amp; TWIP/TRIP',
-        plainTitle: 'Deformation twinning & TWIP/TRIP',
+        title: 'Deformation twinning &amp; TWIP',
+        plainTitle: 'Deformation twinning & TWIP',
         lectureBadges: ['Kalidindi (1998) · Low-SFE FCC & HCP'],
         overviewHint: 'Polar Twinning & Dynamic Hall-Petch',
         contentHtml: R`
-          <div class="eq-card">
+          <div class="eq-hero is-compact">
             <div class="eq-card-label">Slip-Twin Plastic Velocity Gradient</div>
             <div class="eq-math">$$\mathbf{L}^p = (1 - f_{\mathrm{tw}})\sum_{\alpha} \dot{\gamma}^\alpha \mathbf{P}^\alpha + \sum_{\beta} \dot{f}^\beta \gamma_{\mathrm{tw}} \mathbf{P}_{\mathrm{tw}}^\beta$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$f_{\mathrm{tw}}$</span> twin fraction</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\gamma_{\mathrm{tw}}$</span> twin shear</span>
+            </div>
           </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Polar Twin Rate &amp; Dynamic Hall-Petch Path</div>
-            <div class="eq-math">$$\dot{f}^\beta = \frac{\dot{\gamma}_0}{\gamma_{\mathrm{tw}}}\left(\frac{\langle \tau^\beta \rangle_+}{s_{\mathrm{tw}}^\beta}\right)^{1/m}, \qquad \Lambda_{\mathrm{tw}} = d_{\mathrm{tw}} \frac{1 - f_{\mathrm{tw}}}{f_{\mathrm{tw}}}$$</div>
-          </div>
-          <ul class="point-list">
-            <li><strong>Unidirectional shear:</strong> Macaulay bracket $\langle \tau^\beta \rangle_+$ restricts twinning strictly to forward shear polarity.</li>
-            <li><strong>Dynamic Hall-Petch:</strong> twin lamellae shrink mean free path $\Lambda_{\mathrm{tw}}$, sustaining high TWIP/TRIP hardening.</li>
-          </ul>
+          <p class="slide-takeaway">Polar twin lamellae refine mean free path and sustain Stage B hardening.</p>
+          <details class="math-drawer">
+            <summary>Polar Twin Rate &amp; Dynamic Hall-Petch</summary>
+            <div class="math-drawer-body">
+              <div class="eq-math">$$\dot{f}^\beta = \frac{\dot{\gamma}_0}{\gamma_{\mathrm{tw}}}\left(\frac{\langle \tau^\beta \rangle_+}{s_{\mathrm{tw}}^\beta}\right)^{1/m}, \qquad \Lambda_{\mathrm{tw}} = d_{\mathrm{tw}} \frac{1 - f_{\mathrm{tw}}}{f_{\mathrm{tw}}}$$</div>
+              <p>Macaulay bracket $\langle \tau^\beta \rangle_+$ restricts twinning to forward shear while refining spacing $\Lambda_{\mathrm{tw}}$.</p>
+            </div>
+          </details>
         `,
         symbols: [
           { sym: R`$f^\beta, f_{\mathrm{tw}}$`, short: 'Twin volume fractions', desc: R`Volume fraction on twin system $\beta$ and cumulative twinned fraction $f_{\mathrm{tw}} = \sum_\beta f^\beta$.` },
@@ -408,29 +466,27 @@
         ]
       },
 
-      // 11. Cyclic plasticity & kinematic backstress
+      // 13. Cyclic plasticity & backstress
       {
         id: 'cyclic-kinematic',
         partId: 'part-2',
         layout: 'split',
         labId: 'cyclic-backstress-lab',
-        title: 'Cyclic plasticity &amp; kinematic backstress',
-        plainTitle: 'Cyclic plasticity & kinematic backstress',
+        title: 'Cyclic plasticity &amp; backstress',
+        plainTitle: 'Cyclic plasticity & backstress',
         lectureBadges: ['Armstrong-Frederick · Chaboche'],
         overviewHint: 'Backstress & Bauschinger Loops',
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">Backstress-Shifted Viscoplastic Slip Rate</div>
-            <div class="eq-math">$$\dot{\gamma}^\alpha = \dot{\gamma}_0 \left|\frac{\tau^\alpha - \chi^\alpha}{g^\alpha}\right|^{1/m} \operatorname{sgn}(\tau^\alpha - \chi^\alpha)$$</div>
-          </div>
-          <div class="eq-card is-accent">
+          <div class="eq-hero">
             <div class="eq-card-label">Armstrong-Frederick Kinematic Hardening</div>
             <div class="eq-math">$$\dot{\chi}^\alpha = c\,\dot{\gamma}^\alpha - d\,\chi^\alpha |\dot{\gamma}^\alpha|$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\chi^\alpha$</span> slip backstress</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$c$</span> kinematic modulus</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$d$</span> recovery rate</span>
+            </div>
           </div>
-          <ul class="point-list">
-            <li><strong>Bauschinger effect:</strong> polarized dislocation pile-ups build internal $\chi^\alpha$, triggering early reverse flow.</li>
-            <li><strong>Dynamic recovery $d$:</strong> saturates backstress at $c/d$, controlling loop shape and cyclic ratcheting.</li>
-          </ul>
+          <p class="slide-takeaway">Polarized pile-ups shift reverse yield ($\tau_{\mathrm{eff}}^\alpha = \tau^\alpha - \chi^\alpha$).</p>
         `,
         symbols: [
           { sym: R`$\chi^\alpha$`, short: 'Kinematic backstress', desc: R`Directional internal shear stress on system $\alpha$ shifting the elastic domain center.` },
@@ -439,7 +495,7 @@
         ]
       },
 
-      // 12. Strain-gradient CP & Nye tensor
+      // 14. Strain-gradient CP & Nye tensor
       {
         id: 'gradient-gnd',
         partId: 'part-3',
@@ -450,18 +506,22 @@
         lectureBadges: ['Arsenlis-Parks · Gurtin · Evers'],
         overviewHint: 'Nye Tensor & Higher-Order Microforce',
         contentHtml: R`
-          <div class="eq-card">
+          <div class="eq-hero">
             <div class="eq-card-label">Nye Dislocation Density Tensor</div>
-            <div class="eq-math">$$\boldsymbol{\Lambda} = -\bigl(\nabla \times (\mathbf{F}^p)^\top\bigr)^\top = \sum_{\alpha} \bigl(\rho_{\mathrm{G},\perp}^\alpha\,\mathbf{b}^\alpha \otimes \mathbf{t}^\alpha + \rho_{\mathrm{G},\odot}^\alpha\,\mathbf{b}^\alpha \otimes \mathbf{s}^\alpha\bigr)$$</div>
+            <div class="eq-math">$$\boldsymbol{\Lambda} = -\bigl(\nabla \times (\mathbf{F}^p)^\top\bigr)^\top$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\Lambda}$</span> Nye GND tensor</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\rho_G$</span> geometric dislocations</span>
+            </div>
           </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Energetic Microforce &amp; Defect Backstress</div>
-            <div class="eq-math">$$\tau^\alpha - \tau_{\mathrm{back}}^\alpha = g^\alpha(\rho_S, \rho_G), \qquad \tau_{\mathrm{back}}^\alpha = -\ell_{\mathrm{en}}^2 \mu\,\nabla \cdot (\nabla_{\mathrm{sl}}\gamma^\alpha)$$</div>
-          </div>
-          <ul class="point-list">
-            <li><strong>Geometric necessity:</strong> spatial slip gradients induce edge and screw GNDs encoded by $\boldsymbol{\Lambda}$.</li>
-            <li><strong>Micro-hard grain boundaries:</strong> blocking slip ($\dot{\gamma}^\alpha = 0$) builds pile-ups and Hall-Petch size effects.</li>
-          </ul>
+          <p class="slide-takeaway">Slip gradients accumulate GNDs; micro-hard boundaries strengthen small grains.</p>
+          <details class="math-drawer">
+            <summary>Energetic Microforce &amp; Backstress</summary>
+            <div class="math-drawer-body">
+              <div class="eq-math">$$\tau^\alpha - \tau_{\mathrm{back}}^\alpha = g^\alpha(\rho_S, \rho_G), \qquad \tau_{\mathrm{back}}^\alpha = -\ell_{\mathrm{en}}^2 \mu\,\nabla \cdot (\nabla_{\mathrm{sl}}\gamma^\alpha)$$</div>
+              <p>Quadratic defect energy induces long-range backstress $\tau_{\mathrm{back}}^\alpha$ over energetic length $\ell_{\mathrm{en}}$.</p>
+            </div>
+          </details>
         `,
         symbols: [
           { sym: R`$\boldsymbol{\Lambda}$`, short: 'Nye tensor', desc: R`Curl of plastic distortion $-(\nabla \times (\mathbf{F}^p)^\top)^\top$ measuring net Burgers vector per unit area.` },
@@ -471,7 +531,7 @@
         ]
       },
 
-      // 13. MSG continuum bridge
+      // 15. MSG continuum bridge
       {
         id: 'msg-continuum',
         partId: 'part-3',
@@ -482,18 +542,22 @@
         lectureBadges: ['Gao-Huang (1999-2000)'],
         overviewHint: 'Intrinsic Length Scale & Size Effects',
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">Mechanism-Based Strain Gradient Flow Law</div>
+          <div class="eq-hero">
+            <div class="eq-card-label">Mechanism-Based Strain Gradient</div>
             <div class="eq-math">$$\sigma_e = \sigma_Y \sqrt{f^2(\varepsilon^p) + \ell\,\eta^p}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\eta^p$</span> strain gradient</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\ell = 3\alpha^2(\mu/\sigma_Y)^2 b$</span> intrinsic length</span>
+            </div>
           </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Intrinsic Length Scale &amp; Total Dislocation Density</div>
-            <div class="eq-math">$$\ell = 3 \alpha^2 \left(\frac{\mu}{\sigma_Y}\right)^2 b, \qquad \rho_T = \rho_S + \rho_G = \frac{f^2(\varepsilon^p) + \ell\,\eta^p}{\ell b}$$</div>
-          </div>
-          <ul class="point-list">
-            <li><strong>Continuum bridge:</strong> links Taylor GND physics to $J_2$ plasticity through one intrinsic length $\ell$.</li>
-            <li><strong>Micron size effects:</strong> captures micro-torsion, thin-foil bending, and indentation hardness scaling cleanly.</li>
-          </ul>
+          <p class="slide-takeaway">One material length $\ell$ transfers crystal GND hardening to $J_2$ continua.</p>
+          <details class="math-drawer">
+            <summary>Total Density Closure</summary>
+            <div class="math-drawer-body">
+              <div class="eq-math">$$\rho_T = \rho_S + \rho_G = \frac{f^2(\varepsilon^p) + \ell\,\eta^p}{\ell b}$$</div>
+              <p>Total density $\rho_T$ couples SSD hardening $f(\varepsilon^p)$ and GND gradient $\eta^p$ via Taylor scaling.</p>
+            </div>
+          </details>
         `,
         symbols: [
           { sym: R`$\sigma_e, \sigma_Y$`, short: 'Flow & yield stress', desc: R`Size-dependent effective flow stress $\sigma_e$ and macroscopic uniaxial yield strength $\sigma_Y$.` },
@@ -503,35 +567,33 @@
         ]
       },
 
-      // 14. Mean-field polycrystal homogenization
+      // 16. Mean-field homogenization
       {
         id: 'homogenization',
         partId: 'part-3',
         layout: 'compare',
         labId: 'homogenization-lab',
-        title: 'Mean-field polycrystal homogenization',
-        plainTitle: 'Mean-field polycrystal homogenization',
+        title: 'Mean-field homogenization',
+        plainTitle: 'Mean-field homogenization',
         lectureBadges: ['Sachs · Taylor · VPSC'],
         overviewHint: 'Sachs, Taylor & VPSC Bounds',
         contentHtml: R`
           <div class="airy-banner-card">
-            <span class="eq-card-label">VPSC Eshelby Interaction</span>
+            <span class="eq-card-label">VPSC Eshelby</span>
             <div class="airy-eq-tokens">
               <span class="eq-token">$\dot{\boldsymbol{\varepsilon}}_g - \bar{\dot{\boldsymbol{\varepsilon}}} = -\tilde{\mathbf{M}} : (\boldsymbol{\sigma}_g - \bar{\boldsymbol{\sigma}})$</span>
             </div>
           </div>
           <div class="compare-cols">
             <article class="compare-card is-stress">
-              <div class="eq-card-label">Iso-Stress Lower Bound</div>
-              <h3>Sachs Model</h3>
+              <div class="eq-card-label">Sachs (Lower Bound)</div>
               <div class="eq-math">$$\boldsymbol{\sigma}_g = \bar{\boldsymbol{\sigma}}$$</div>
-              <p>Uniform stress activates the softest slip system per grain, violating intergranular compatibility.</p>
+              <p>Uniform stress; single slip per grain.</p>
             </article>
             <article class="compare-card is-strain">
-              <div class="eq-card-label">Iso-Strain Upper Bound</div>
-              <h3>Taylor Model</h3>
+              <div class="eq-card-label">Taylor (Upper Bound)</div>
               <div class="eq-math">$$\mathbf{L}_g = \bar{\mathbf{L}}$$</div>
-              <p>Uniform strain enforces compatibility via $5$ active systems; VPSC interpolates between bounds.</p>
+              <p>Uniform strain; five active slip systems.</p>
             </article>
           </div>
         `,
@@ -543,88 +605,117 @@
         ]
       },
 
-      // 15. Full-field solvers: CPFEM vs. FFT spectral
+      // 17. Full-field CPFEM
       {
-        id: 'full-field-solvers',
+        id: 'cpfem-rve',
         partId: 'part-3',
         layout: 'split',
-        labId: 'cpfem-vs-fft-lab',
-        title: 'Full-field solvers: CPFEM vs. FFT spectral',
-        plainTitle: 'Full-field solvers: CPFEM vs. FFT spectral',
-        lectureBadges: ['Abaqus/MOOSE vs. DAMASK FFT'],
-        overviewHint: 'CPFEM Weak Form vs. FFT Spectral',
+        labId: 'cpfem-rve-lab',
+        title: 'Full-field CPFEM',
+        plainTitle: 'Full-field CPFEM',
+        lectureBadges: ['Abaqus UMAT · MOOSE'],
+        overviewHint: 'Total-Lagrangian Weak Form',
         contentHtml: R`
-          <div class="eq-card">
-            <div class="eq-card-label">CPFEM Total-Lagrangian Weak Form</div>
+          <div class="eq-hero is-compact">
+            <div class="eq-card-label">Total-Lagrangian Weak Form</div>
             <div class="eq-math">$$\int_{\Omega_0} \mathbf{P} : \nabla_0 \delta\mathbf{u}\,\mathrm{d}V_0 = \int_{\partial\Omega_t} \bar{\mathbf{t}} \cdot \delta\mathbf{u}\,\mathrm{d}S_0$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{P}$</span> 1st PK stress</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\delta\mathbf{u}$</span> virtual displacement</span>
+            </div>
           </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Lippmann-Schwinger FFT Spectral Equation</div>
-            <div class="eq-math">$$\mathbf{F}(\mathbf{x}) = \bar{\mathbf{F}} - \boldsymbol{\Gamma}^0 * \bigl(\mathbf{P}(\mathbf{F}) - \mathbb{C}^0 : \mathbf{F}\bigr)$$</div>
-          </div>
-          <ul class="point-list">
-            <li><strong>CPFEM versatility:</strong> resolves arbitrary component geometries, free surfaces, and mechanical contact.</li>
-            <li><strong>FFT spectral speed:</strong> solves periodic voxel RVEs directly from 3D EBSD in $\mathcal{O}(N\log N)$.</li>
-          </ul>
+          <p class="slide-takeaway">Resolves arbitrary part geometry, free surfaces, and grain-boundary hot spots.</p>
         `,
         symbols: [
           { sym: R`$\mathbf{P}$`, short: '1st Piola-Kirchhoff stress', desc: R`Nominal stress tensor $\mathbf{P} = J\boldsymbol{\sigma}\mathbf{F}^{-\top}$ entering reference equilibrium.` },
           { sym: R`$\delta\mathbf{u}$`, short: 'Virtual displacement', desc: R`Admissible displacement variation vanishing on Dirichlet boundaries in CPFEM.` },
-          { sym: R`$\boldsymbol{\Gamma}^0, \mathbb{C}^0$`, short: 'Green operator & reference', desc: R`Periodic compatibility Green's operator $\boldsymbol{\Gamma}^0$ associated with homogeneous stiffness $\mathbb{C}^0$.` },
-          { sym: R`$\bar{\mathbf{F}}$`, short: 'Macroscopic gradient', desc: R`Volume-averaged deformation gradient prescribed across a periodic spectral RVE.` }
+          { sym: R`$\bar{\mathbf{t}}$`, short: 'Prescribed traction', desc: R`External nominal surface traction applied over the Neumann boundary $\partial\Omega_t$.` }
         ]
       },
 
-      // 16. Implicit integration & consistent tangent
+      // 18. FFT spectral solver (DAMASK)
+      {
+        id: 'fft-spectral',
+        partId: 'part-3',
+        layout: 'split',
+        labId: 'fft-scaling-lab',
+        title: 'FFT spectral solver (DAMASK)',
+        plainTitle: 'FFT spectral solver (DAMASK)',
+        lectureBadges: ['Moulinec-Suquet · DAMASK FFT'],
+        overviewHint: 'Lippmann-Schwinger Spectral RVE',
+        contentHtml: R`
+          <div class="eq-hero is-compact">
+            <div class="eq-card-label">Lippmann-Schwinger Equation</div>
+            <div class="eq-math">$$\mathbf{F}(\mathbf{x}) = \bar{\mathbf{F}} - \boldsymbol{\Gamma}^0 * \bigl(\mathbf{P}(\mathbf{F}) - \mathbb{C}^0 : \mathbf{F}\bigr)$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\Gamma}^0$</span> periodic Green operator</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbb{C}^0$</span> reference stiffness</span>
+            </div>
+          </div>
+          <p class="slide-takeaway">Solves periodic voxel RVEs in $\mathcal{O}(N\log N)$ with zero stiffness assembly.</p>
+        `,
+        symbols: [
+          { sym: R`$\boldsymbol{\Gamma}^0$`, short: 'Periodic Green operator', desc: R`Fourier-space compatibility operator enforcing periodic equilibrium on voxel grids.` },
+          { sym: R`$\mathbb{C}^0$`, short: 'Reference stiffness', desc: R`Homogeneous elastic reference medium splitting stress polarization in spectral iterations.` },
+          { sym: R`$\bar{\mathbf{F}}$`, short: 'Macroscopic gradient', desc: R`Volume-averaged deformation gradient prescribed across a periodic spectral RVE.` },
+          { sym: R`$\mathbf{P}$`, short: '1st Piola-Kirchhoff stress', desc: R`Local constitutive nominal stress evaluated pointwise at every RVE voxel.` }
+        ]
+      },
+
+      // 19. Implicit integration & tangent
       {
         id: 'time-integration',
         partId: 'part-3',
         layout: 'split',
         labId: 'cp-integrator-lab',
-        title: 'Implicit integration &amp; consistent tangent',
-        plainTitle: 'Implicit integration & consistent tangent',
+        title: 'Implicit integration &amp; tangent',
+        plainTitle: 'Implicit integration & tangent',
         lectureBadges: ['Kalidindi-Bronkhorst-Anand (1992)'],
         overviewHint: 'Exponential Map & Consistent Tangent',
         contentHtml: R`
-          <div class="eq-card">
+          <div class="eq-hero is-compact">
             <div class="eq-card-label">Volume-Preserving Exponential Map</div>
-            <div class="eq-math">$$\mathbf{F}^p_{n+1} = \exp\!\left(\Delta t \sum_{\alpha} \dot{\gamma}^\alpha_{n+1}\mathbf{P}^\alpha\right)\mathbf{F}^p_n, \qquad \det\mathbf{F}^p_{n+1} = 1$$</div>
+            <div class="eq-math">$$\mathbf{F}^p_{n+1} = \exp\!\left(\Delta t \sum_{\alpha} \dot{\gamma}^\alpha_{n+1}\,\mathbf{P}^\alpha\right)\mathbf{F}^p_n$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\exp(\cdot)$</span> preserves $\det\mathbf{F}^p = 1$</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\Delta t$</span> implicit step</span>
+            </div>
           </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Two-Level Newton Residual &amp; Consistent Tangent</div>
-            <div class="eq-math">$$\mathbf{R}_S(\mathbf{T}^*) = \mathbf{0}, \qquad \mathbb{C}^{\mathrm{alg}} = \frac{\partial \mathbf{P}_{n+1}}{\partial \mathbf{F}_{n+1}}$$</div>
-          </div>
-          <ul class="point-list">
-            <li><strong>Power-law stiffness:</strong> large exponent $1/m \in [20, 50]$ destabilizes explicit Euler under practical steps.</li>
-            <li><strong>Quadratic convergence:</strong> implicit backward Euler with exact $\mathbb{C}^{\mathrm{alg}}$ preserves fast global Newton solves.</li>
-          </ul>
+          <p class="slide-takeaway">Backward Euler stays stable and quadratically convergent at stiff $1/m$.</p>
+          <details class="math-drawer">
+            <summary>Two-Level Newton &amp; Consistent Tangent</summary>
+            <div class="math-drawer-body">
+              <div class="eq-math">$$\mathbf{R}_S(\mathbf{T}^*) = \mathbf{0}, \qquad \mathbb{C}^{\mathrm{alg}} = \frac{\partial \mathbf{P}_{n+1}}{\partial \mathbf{F}_{n+1}}$$</div>
+              <p>Inner Newton solves intermediate stress $\mathbf{T}^*$; exact tangent $\mathbb{C}^{\mathrm{alg}}$ maintains quadratic global convergence.</p>
+            </div>
+          </details>
         `,
         symbols: [
           { sym: R`$\mathbf{F}^p_{n+1}$`, short: 'Updated plastic gradient', desc: R`Implicitly updated plastic deformation gradient preserving $\det\mathbf{F}^p_{n+1} = 1$ exactly via $\exp(\cdot)$.` },
+          { sym: R`$\Delta t$`, short: 'Time increment', desc: R`Discrete time step size governing stability of explicit schemes and accuracy of implicit updates.` },
           { sym: R`$\mathbf{R}_S(\mathbf{T}^*)$`, short: 'Stress residual', desc: R`Inner-loop nonlinear residual solved via Newton-Raphson for intermediate 2nd PK stress $\mathbf{T}^*$.` },
-          { sym: R`$\mathbb{C}^{\mathrm{alg}}$`, short: 'Consistent tangent', desc: R`Algorithmic stiffness modulus $\partial\mathbf{P}_{n+1}/\partial\mathbf{F}_{n+1}$ ensuring quadratic global convergence.` },
-          { sym: R`$\Delta t$`, short: 'Time increment', desc: R`Discrete time step size governing stability of explicit schemes and accuracy of implicit updates.` }
+          { sym: R`$\mathbb{C}^{\mathrm{alg}}$`, short: 'Consistent tangent', desc: R`Algorithmic stiffness modulus $\partial\mathbf{P}_{n+1}/\partial\mathbf{F}_{n+1}$ ensuring quadratic global convergence.` }
         ]
       },
 
-      // 17. Selecting a crystal plasticity model
+      // 20. Choosing a model
       {
         id: 'selector-workflow',
         partId: 'synthesis',
         layout: 'split',
         labId: 'model-selector-lab',
-        title: 'Selecting a crystal plasticity model',
-        plainTitle: 'Selecting a crystal plasticity model',
+        title: 'Choosing a model',
+        plainTitle: 'Choosing a model',
         lectureBadges: ['6-Step Modeling Checklist'],
         overviewHint: '6-Step Model Selection Guide',
         contentHtml: R`
           <ul class="point-list is-numbered">
-            <li class="is-step-active" data-workflow-step="0" tabindex="0"><strong>Lattice &amp; modes:</strong> choose FCC, BCC, or HCP slip and twin systems.</li>
-            <li data-workflow-step="1" tabindex="0"><strong>Hardening law:</strong> phenomenological Voce vs. dislocation-density vs. kinematic backstress.</li>
-            <li data-workflow-step="2" tabindex="0"><strong>Length scale:</strong> local CP ($D \gg \ell$) vs. strain-gradient GND/MSG ($D \sim \ell$).</li>
-            <li data-workflow-step="3" tabindex="0"><strong>Spatial coupling:</strong> Taylor/VPSC mean-field vs. FFT periodic RVE vs. CPFEM part.</li>
-            <li data-workflow-step="4" tabindex="0"><strong>Calibration:</strong> fit uniaxial/cyclic curves, EBSD texture, or DDD/MD constants.</li>
-            <li data-workflow-step="5" tabindex="0"><strong>Verification:</strong> confirm $\det\mathbf{F}^p = 1$, energy balance, and step/mesh convergence.</li>
+            <li class="is-step-active" data-workflow-step="0" tabindex="0"><strong>Lattice:</strong> FCC, BCC, or HCP slip &amp; twin modes.</li>
+            <li data-workflow-step="1" tabindex="0"><strong>Hardening:</strong> Voce, dislocation density $\rho$, or backstress $\chi$.</li>
+            <li data-workflow-step="2" tabindex="0"><strong>Scale:</strong> local CP ($D \gg \ell$) vs. gradient GND/MSG ($D \sim \ell$).</li>
+            <li data-workflow-step="3" tabindex="0"><strong>Solver:</strong> VPSC mean-field, FFT RVE, or CPFEM part.</li>
+            <li data-workflow-step="4" tabindex="0"><strong>Calibration:</strong> uniaxial/cyclic curves and EBSD texture.</li>
+            <li data-workflow-step="5" tabindex="0"><strong>Verification:</strong> $\det\mathbf{F}^p=1$, energy balance, and convergence.</li>
           </ul>
         `,
         symbols: [
@@ -635,7 +726,7 @@
         ]
       },
 
-      // 18. References & open-source tools
+      // 21. References & open-source tools
       {
         id: 'references',
         partId: 'synthesis',
@@ -643,7 +734,7 @@
         labId: null,
         title: 'References &amp; open-source tools',
         plainTitle: 'References & open-source tools',
-        lead: 'Foundational crystal plasticity papers, textbooks, and open simulation platforms.',
+        lead: 'Foundational crystal plasticity papers and open-source tools.',
         overviewHint: 'Papers & Open Codes',
         symbols: []
       }

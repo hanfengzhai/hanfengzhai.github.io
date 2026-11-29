@@ -1,6 +1,6 @@
 # Crystal Plasticity Models: Interactive Slide Studio
 
-Interactive 18-slide HTML deck and numerical lab studio covering crystal plasticity models, built with KaTeX 0.16.11 and zero-build vanilla HTML, CSS, and JavaScript.
+Interactive 21-slide HTML deck and numerical lab studio covering crystal plasticity models, built with KaTeX 0.16.11 and zero-build vanilla HTML, CSS, and JavaScript.
 
 ## Topics Covered
 
@@ -11,12 +11,12 @@ Interactive 18-slide HTML deck and numerical lab studio covering crystal plastic
 
 ## Structure
 
-- `index.html`: Slide viewport, top and bottom chrome bars, symbol glossary drawer, 18-slide overview grid, and keyboard shortcuts modal.
+- `index.html`: Slide viewport, top and bottom chrome bars, symbol glossary drawer, 21-slide overview grid, and keyboard shortcuts modal.
 - `favicon.svg`: Square crystallographic slip-plane and Burgers arrow emblem.
 - `css/tokens.css`, `css/layout.css`, `css/components.css`: Swiss-editorial design tokens (dark matte charcoal and light archival vellum themes), strict ≥ 15px typography floor, responsive breakpoints, and print styles.
-- `js/engine/deck-engine.js`: Slide navigation, URL hash routing (`#1`..`#18` and `#/0`..`#/17`), KaTeX auto-rendering, symbol glossary filtering, theme persistence (`cpdeck_theme`), and lab lifecycle under `window.CPDECK`.
-- `js/data/deck-data.js`: All 18 slides, deck metadata, symbol glossary, and bibliography.
-- `js/labs/lab-utils.js`, `js/labs/core-cp-labs.js`, `js/labs/advanced-cp-labs.js`: Shared canvas helpers and 16 interactive HTML5 Canvas numerical labs.
+- `js/engine/deck-engine.js`: Slide navigation, URL hash routing (`#1`..`#21` and `#/0`..`#/20`), KaTeX auto-rendering, symbol glossary filtering, theme persistence (`cpdeck_theme`), and lab lifecycle under `window.CPDECK`.
+- `js/data/deck-data.js`: All 21 slides, deck metadata, symbol glossary, and bibliography.
+- `js/labs/lab-utils.js`, `js/labs/core-cp-labs.js`, `js/labs/advanced-cp-labs.js`: Shared canvas helpers and 19 interactive HTML5 Canvas numerical labs.
 
 ## View Locally
 
@@ -27,7 +27,7 @@ Open `index.html` directly in any modern browser, or serve the directory over a 
 - `←` / `→` / `Space` / `PageUp` / `PageDown`: Previous and next slide
 - `Home` / `End`: Jump to first or last slide
 - `S`: Open symbol glossary drawer
-- `G` or `O`: Open 18-slide overview grid
+- `G` or `O`: Open 21-slide overview grid
 - `T`: Switch dark studio and light archival paper themes
 - `A`: Toggle autoplay
 - `F`: Toggle fullscreen

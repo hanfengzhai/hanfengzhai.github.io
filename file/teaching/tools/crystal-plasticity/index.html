@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Crystal Plasticity Models</title>
   <meta name="description" content="Interactive visual guide and numerical lab studio for crystal plasticity models: multiplicative kinematics, Schmid slip, phenomenological and dislocation hardening, non-Schmid and twinning extensions, and polycrystal solvers.">
-  <meta name="theme-color" content="#F6F4EE">
+  <meta name="theme-color" content="#141413">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 
   <!-- Engineering & Technical Typography -->
@@ -17,9 +17,9 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 
   <!-- Design System -->
-  <link rel="stylesheet" href="./css/tokens.css?v=2">
-  <link rel="stylesheet" href="./css/layout.css?v=2">
-  <link rel="stylesheet" href="./css/components.css?v=2">
+  <link rel="stylesheet" href="./css/tokens.css?v=3">
+  <link rel="stylesheet" href="./css/layout.css?v=3">
+  <link rel="stylesheet" href="./css/components.css?v=3">
 </head>
 <body class="deck-body">
   <div id="app" class="deck-app">
@@ -67,9 +67,9 @@
           <span class="chrome-icon" aria-hidden="true">⊞</span>
           <span class="chrome-label">Grid</span>
         </button>
-        <button id="btn-theme" class="chrome-btn" type="button" title="Switch Light Paper / Dark Studio (T)">
-          <span id="theme-icon" class="chrome-icon" aria-hidden="true">☾</span>
-          <span id="theme-label" class="chrome-label">Studio</span>
+        <button id="btn-theme" class="chrome-btn" type="button" title="Switch Dark Studio / Light Paper (T)">
+          <span id="theme-icon" class="chrome-icon" aria-hidden="true">☀</span>
+          <span id="theme-label" class="chrome-label">Paper</span>
         </button>
         <button id="btn-fullscreen" class="chrome-btn" type="button" title="Toggle fullscreen (F)">
           <span class="chrome-icon" aria-hidden="true">⛶</span>
@@ -88,14 +88,14 @@
         <button id="btn-prev" class="nav-btn" type="button" aria-label="Previous slide (Left arrow)" title="Previous (←)">
           <span aria-hidden="true">←</span>
         </button>
-        <span id="slide-counter" class="slide-counter">01 / 18</span>
+        <span id="slide-counter" class="slide-counter">01 / 21</span>
         <button id="btn-next" class="nav-btn" type="button" aria-label="Next slide (Right arrow)" title="Next (→)">
           <span aria-hidden="true">→</span>
         </button>
       </div>
 
       <div class="progress-wrap">
-        <div id="progress-track" class="progress-track" role="slider" aria-label="Slide progress" aria-valuemin="1" aria-valuemax="18" aria-valuenow="1" tabindex="0">
+        <div id="progress-track" class="progress-track" role="slider" aria-label="Slide progress" aria-valuemin="1" aria-valuemax="21" aria-valuenow="1" tabindex="0">
           <div id="progress-fill" class="progress-fill"></div>
           <div id="progress-ticks" class="progress-ticks"></div>
         </div>
@@ -142,7 +142,7 @@
       <div class="modal-header">
         <div>
           <div class="drawer-kicker">Deck Navigator</div>
-          <h3 class="drawer-title">Crystal Plasticity Models (18 Slides)</h3>
+          <h3 class="drawer-title">Crystal Plasticity Models (21 Slides)</h3>
         </div>
         <div class="overview-legend">
           <span class="legend-dot part-intro">Intro</span>
@@ -173,9 +173,9 @@
         <div class="help-row"><span class="help-keys"><kbd>Home</kbd> / <kbd>End</kbd></span><span>First / last slide</span></div>
         <div class="help-row"><span class="help-keys"><kbd>A</kbd></span><span>Toggle autoplay mode</span></div>
         <div class="help-row"><span class="help-keys"><kbd>F</kbd></span><span>Toggle fullscreen</span></div>
-        <div class="help-row"><span class="help-keys"><kbd>G</kbd> or <kbd>O</kbd></span><span>Open 18-slide overview grid</span></div>
+        <div class="help-row"><span class="help-keys"><kbd>G</kbd> or <kbd>O</kbd></span><span>Open 21-slide overview grid</span></div>
         <div class="help-row"><span class="help-keys"><kbd>S</kbd></span><span>Open symbol glossary drawer</span></div>
-        <div class="help-row"><span class="help-keys"><kbd>T</kbd></span><span>Switch Light Paper / Dark Studio</span></div>
+        <div class="help-row"><span class="help-keys"><kbd>T</kbd></span><span>Switch Dark Studio / Light Paper</span></div>
         <div class="help-row"><span class="help-keys"><kbd>?</kbd> or <kbd>H</kbd></span><span>Show this guide</span></div>
         <div class="help-row"><span class="help-keys"><kbd>Esc</kbd></span><span>Close drawers and modals</span></div>
       </div>
@@ -186,10 +186,10 @@
   <!-- Scripts (Classic defer order so both file:// and HTTPS work with zero build step) -->
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="./js/engine/deck-engine.js?v=2"></script>
-  <script defer src="./js/data/deck-data.js?v=2"></script>
-  <script defer src="./js/labs/lab-utils.js?v=2"></script>
-  <script defer src="./js/labs/core-cp-labs.js?v=2"></script>
-  <script defer src="./js/labs/advanced-cp-labs.js?v=2"></script>
+  <script defer src="./js/engine/deck-engine.js?v=3"></script>
+  <script defer src="./js/data/deck-data.js?v=3"></script>
+  <script defer src="./js/labs/lab-utils.js?v=3"></script>
+  <script defer src="./js/labs/core-cp-labs.js?v=3"></script>
+  <script defer src="./js/labs/advanced-cp-labs.js?v=3"></script>
 </body>
 </html>
