@@ -1526,6 +1526,13 @@
     const startIdx = parseInitialSlide(deck.slides);
     EduDeck.goToSlide(startIdx, { initial: true });
 
+    window.__DECK_AI_HOST__ = {
+      getDeck: getDeck,
+      getCurrentIndex: function () { return state.currentIndex; },
+      goToSlide: function (idx) { EduDeck.goToSlide(idx); },
+      renderMath: typeof EduDeck.renderMath === 'function' ? EduDeck.renderMath : null
+    };
+
     window.addEventListener('load', function () {
       const stage = document.getElementById('stage');
       if (stage) EduDeck.renderMath(stage);

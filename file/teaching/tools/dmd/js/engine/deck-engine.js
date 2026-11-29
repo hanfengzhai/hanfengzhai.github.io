@@ -1270,6 +1270,13 @@
     const startIdx = parseInitialSlide(deck.slides);
     DMD.goToSlide(startIdx, { initial: true });
 
+    window.__DECK_AI_HOST__ = {
+      getDeck: getDeck,
+      getCurrentIndex: function () { return state.currentIndex; },
+      goToSlide: function (idx) { DMD.goToSlide(idx); },
+      renderMath: typeof DMD.renderMath === 'function' ? DMD.renderMath : null
+    };
+
     window.addEventListener('load', function () {
       const stage = document.getElementById('stage');
       if (stage) DMD.renderMath(stage);

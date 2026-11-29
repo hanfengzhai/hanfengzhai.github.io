@@ -1246,6 +1246,13 @@
     const startIdx = parseInitialSlide(deck.slides);
     ME340.goToSlide(startIdx, { initial: true });
 
+    window.__DECK_AI_HOST__ = {
+      getDeck: getDeck,
+      getCurrentIndex: function () { return state.currentIndex; },
+      goToSlide: function (idx) { ME340.goToSlide(idx); },
+      renderMath: typeof ME340.renderMath === 'function' ? ME340.renderMath : null
+    };
+
     // Re-run KaTeX on window load in case deferred CDN finished slightly later
     window.addEventListener('load', function () {
       const stage = document.getElementById('stage');

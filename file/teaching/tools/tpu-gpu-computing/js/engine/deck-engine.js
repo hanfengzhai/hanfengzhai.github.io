@@ -1497,6 +1497,13 @@
     const startIdx = parseInitialSlide(deck.slides);
     TPUGPU.goToSlide(startIdx, { initial: true });
 
+    window.__DECK_AI_HOST__ = {
+      getDeck: getDeck,
+      getCurrentIndex: function () { return state.currentIndex; },
+      goToSlide: function (idx) { TPUGPU.goToSlide(idx); },
+      renderMath: typeof TPUGPU.renderMath === 'function' ? TPUGPU.renderMath : null
+    };
+
     window.addEventListener('load', function () {
       const stage = document.getElementById('stage');
       if (stage) TPUGPU.renderMath(stage);

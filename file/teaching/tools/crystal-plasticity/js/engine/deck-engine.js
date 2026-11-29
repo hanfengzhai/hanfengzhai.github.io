@@ -1292,6 +1292,13 @@
     const startIdx = parseInitialSlide(deck.slides);
     CPDECK.goToSlide(startIdx, { initial: true });
 
+    window.__DECK_AI_HOST__ = {
+      getDeck: getDeck,
+      getCurrentIndex: function () { return state.currentIndex; },
+      goToSlide: function (idx) { CPDECK.goToSlide(idx); },
+      renderMath: typeof CPDECK.renderMath === 'function' ? CPDECK.renderMath : null
+    };
+
     window.addEventListener('load', function () {
       const stage = document.getElementById('stage');
       if (stage) CPDECK.renderMath(stage);

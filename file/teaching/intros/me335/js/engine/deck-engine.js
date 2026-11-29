@@ -1260,6 +1260,13 @@
     const startIdx = parseInitialSlide(deck.slides);
     ME335.goToSlide(startIdx, { initial: true });
 
+    window.__DECK_AI_HOST__ = {
+      getDeck: getDeck,
+      getCurrentIndex: function () { return state.currentIndex; },
+      goToSlide: function (idx) { ME335.goToSlide(idx); },
+      renderMath: typeof ME335.renderMath === 'function' ? ME335.renderMath : null
+    };
+
     window.addEventListener('load', function () {
       const stage = document.getElementById('stage');
       if (stage) ME335.renderMath(stage);

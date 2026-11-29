@@ -1434,6 +1434,13 @@
     const startIdx = parseInitialSlide(deck.slides);
     state.initialized = true;
     SLIDE_DECK.goToSlide(startIdx, { initial: true });
+
+    window.__DECK_AI_HOST__ = {
+      getDeck: getDeck,
+      getCurrentIndex: function () { return state.currentIndex; },
+      goToSlide: function (idx) { SLIDE_DECK.goToSlide(idx); },
+      renderMath: typeof SLIDE_DECK.renderMath === 'function' ? SLIDE_DECK.renderMath : null
+    };
   };
 
   document.addEventListener('DOMContentLoaded', function () {

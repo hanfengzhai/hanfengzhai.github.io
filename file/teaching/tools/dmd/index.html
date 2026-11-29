@@ -17,9 +17,10 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 
   <!-- Design System -->
-  <link rel="stylesheet" href="./css/tokens.css?v=20261129sp9">
-  <link rel="stylesheet" href="./css/layout.css?v=20261129sp9">
-  <link rel="stylesheet" href="./css/components.css?v=20261129sp9">
+  <link rel="stylesheet" href="./css/tokens.css?v=20261129sp10">
+  <link rel="stylesheet" href="./css/layout.css?v=20261129sp10">
+  <link rel="stylesheet" href="./css/components.css?v=20261129sp10">
+  <link rel="stylesheet" href="../_engine/css/ask-ai.css?v=20261129sp10">
 </head>
 <body class="deck-body">
   <div id="app" class="deck-app">
@@ -52,6 +53,9 @@
           <span class="chrome-icon" aria-hidden="true">Σ</span>
           <span class="chrome-label">Symbols</span>
           <span id="symbol-count" class="badge-count">0</span>
+        </button>
+        <button id="btn-ask-ai" class="chrome-btn" type="button" title="Ask AI about this slide (I)" aria-expanded="false" aria-controls="ask-ai-drawer">
+          <span class="chrome-label">Ask AI</span>
         </button>
         <button id="btn-autoplay" class="chrome-btn" type="button" title="Autoplay slides (A)" aria-pressed="false">
           <svg class="autoplay-ring" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
@@ -173,6 +177,7 @@
         <div class="help-row"><span class="help-keys"><kbd>F</kbd></span><span>Toggle fullscreen</span></div>
         <div class="help-row"><span class="help-keys"><kbd>G</kbd> or <kbd>O</kbd></span><span>Open 33-slide overview grid</span></div>
         <div class="help-row"><span class="help-keys"><kbd>S</kbd></span><span>Open symbol glossary drawer</span></div>
+        <div class="help-row"><span class="help-keys"><kbd>I</kbd></span><span>Open / close Ask AI assistant</span></div>
         <div class="help-row"><span class="help-keys"><kbd>T</kbd></span><span>Switch Light Paper / Dark Studio</span></div>
         <div class="help-row"><span class="help-keys"><kbd>?</kbd> or <kbd>H</kbd></span><span>Show this guide</span></div>
         <div class="help-row"><span class="help-keys"><kbd>Esc</kbd></span><span>Close drawers and modals</span></div>
@@ -184,10 +189,11 @@
   <!-- Scripts (Classic defer order so both file:// and HTTPS work with zero build step) -->
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="./js/engine/deck-engine.js?v=20261129sp9"></script>
-  <script defer src="./js/data/deck-data.js?v=20261129sp9"></script>
-  <script defer src="./js/labs/dmd-linalg.js?v=20261129sp9"></script>
-  <script defer src="./js/labs/core-labs.js?v=20261129sp9"></script>
-  <script defer src="./js/labs/advanced-labs.js?v=20261129sp9"></script>
+  <script defer src="./js/engine/deck-engine.js?v=20261129sp10"></script>
+  <script defer src="./js/data/deck-data.js?v=20261129sp10"></script>
+  <script defer src="./js/labs/dmd-linalg.js?v=20261129sp10"></script>
+  <script defer src="./js/labs/core-labs.js?v=20261129sp10"></script>
+  <script defer src="./js/labs/advanced-labs.js?v=20261129sp10"></script>
+  <script src="../_engine/js/ask-ai.js?v=20261129sp10"></script>
 </body>
 </html>
