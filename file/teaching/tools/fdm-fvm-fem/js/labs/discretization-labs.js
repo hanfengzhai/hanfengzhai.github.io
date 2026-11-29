@@ -144,9 +144,13 @@
 
       ctx.save();
       if (it.kind === 'bar' || it.kind === 'swatch') {
+        if (it.bg) {
+          ctx.fillStyle = it.bg;
+          ctx.fillRect(lx + 2, ly - 6, 13, 12);
+        }
         ctx.fillStyle = it.fill || LK.withAlpha(it.color, 0.30);
-        ctx.strokeStyle = it.color;
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = it.stroke || it.color;
+        ctx.lineWidth = it.strokeWidth !== undefined ? it.strokeWidth : 1.6;
         ctx.fillRect(lx + 2, ly - 6, 13, 12);
         ctx.strokeRect(lx + 2, ly - 6, 13, 12);
       } else if (it.kind === 'dot') {
@@ -719,10 +723,11 @@
         h: Math.max(60, h - padT - padB)
       };
 
+      const xPad = 0.025;
       const axes = LK.drawAxesFrame(ctx, plotRect, p, {
-        xMin: 0,
-        xMax: 1,
-        yMin: 0,
+        xMin: -xPad,
+        xMax: 1 + xPad,
+        yMin: -0.04,
         yMax: 1.12,
         xTicks: [0, 0.25, 0.5, 0.75, 1],
         yTicks: [0, 0.25, 0.5, 0.75, 1],
@@ -1087,9 +1092,10 @@
         h: Math.max(60, h - padT - padB)
       };
 
+      const xPad = 0.025;
       const axes = LK.drawAxesFrame(ctx, plotRect, p, {
-        xMin: 0,
-        xMax: 1,
+        xMin: -xPad,
+        xMax: 1 + xPad,
         yMin: yMin,
         yMax: yMax,
         xTicks: [0, 0.25, 0.5, 0.75, 1],
@@ -1544,7 +1550,7 @@
       const legendItems = [
         { label: 'Exact u(x)', color: p.inkStrong || p.text || '#F5F2EB', dash: [6, 4], lw: 2.0 },
         { label: state.order === 1 ? 'FEM P1 u\u2095(x)' : 'FEM P2 u\u2095(x)', color: p.cardinal || '#D14D41', lw: 2.5 },
-        { label: 'Active basis N\u2c7c', color: p.amber || '#D49B38', lw: 2.4 }
+        { label: 'Active basis N_j', color: p.amber || '#D49B38', lw: 2.4 }
       ];
 
       const yPad = computeYAxisPadding(ctx, ['0.00', '0.50', '1.00'], true);
@@ -1562,12 +1568,13 @@
 
       const topRect = { x: padL, y: padT, w: Math.max(60, w - padL - padR), h: topH };
       const botRect = { x: padL, y: padT + topH + bandGap, w: topRect.w, h: botH };
+      const xPad = 0.025;
 
       /* --- TOP BAND: Assembled solution u_h(x) vs exact u(x) --- */
       const topAxes = LK.drawAxesFrame(ctx, topRect, p, {
-        xMin: 0,
-        xMax: 1,
-        yMin: 0,
+        xMin: -xPad,
+        xMax: 1 + xPad,
+        yMin: -0.06,
         yMax: 1.12,
         xTicks: [0, 0.25, 0.5, 0.75, 1],
         yTicks: [0, 0.5, 1],
@@ -1625,11 +1632,11 @@
       ctx.restore();
 
       /* --- BOTTOM BAND: Local shape functions N_j(x) --- */
-      const botYMin = state.order === 2 ? -0.20 : 0;
+      const botYMin = state.order === 2 ? -0.22 : -0.06;
       const botYMax = 1.14;
       const botAxes = LK.drawAxesFrame(ctx, botRect, p, {
-        xMin: 0,
-        xMax: 1,
+        xMin: -xPad,
+        xMax: 1 + xPad,
         yMin: botYMin,
         yMax: botYMax,
         xTicks: [0, 0.25, 0.5, 0.75, 1],
@@ -1637,7 +1644,7 @@
         xFormat: function (v) { return fmtFixed(v, 2); },
         yFormat: function (v) { return fmtFixed(v, 0); },
         xLabel: 'Position x',
-        yLabel: 'N\u2c7c(x)',
+        yLabel: 'N_j(x)',
         yLabelOffset: yPad.yLabelOffset
       });
 
@@ -1647,9 +1654,9 @@
       ctx.fillStyle = p.textMuted || '#9E988C';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Local basis N\u2c7c(x)', botRect.x, botRect.y - 7);
+      ctx.fillText('Local basis N_j(x)', botRect.x, botRect.y - 7);
       ctx.textAlign = 'right';
-      ctx.fillText('\u03a3 N\u2c7c(x) = 1', botRect.x + botRect.w, botRect.y - 7);
+      ctx.fillText('\u03a3 N_j(x) = 1', botRect.x + botRect.w, botRect.y - 7);
       ctx.restore();
 
       ctx.save();
@@ -1825,10 +1832,32 @@
         ? (p.amber || '#D49B38')
         : (state.meshType === 'fvm' ? (p.teal || '#52A391') : (p.blue || '#6B96C2'));
 
+      const activeFillAlpha = state.meshType === 'fdm'
+        ? (isLight ? 0.17 : 0.19)
+        : (isLight ? 0.16 : 0.18);
+      const boundaryFillAlpha = state.meshType === 'fdm'
+        ? (isLight ? 0.24 : 0.26)
+        : (state.meshType === 'fvm' ? (isLight ? 0.23 : 0.25) : (isLight ? 0.22 : 0.25));
+      const edgeStrokeAlpha = state.meshType === 'fdm'
+        ? (isLight ? 0.48 : 0.44)
+        : (state.meshType === 'fvm' ? (isLight ? 0.48 : 0.45) : (isLight ? 0.48 : 0.46));
+
+      const activeFill = LK.withAlpha(cellColor, activeFillAlpha);
+      const boundaryFill = LK.withAlpha(cellColor, boundaryFillAlpha);
+      const edgeStroke = LK.withAlpha(cellColor, edgeStrokeAlpha);
+
       const legendItems = [
         { label: 'True circle r=R', color: p.inkStrong || p.text || '#F5F2EB', dash: [6, 4], lw: 2.0 },
         { label: boundaryLabel, color: p.cardinal || '#D14D41', lw: 2.8 },
-        { label: 'Active domain \u03a9\u2095', color: cellColor, kind: 'swatch' }
+        {
+          label: 'Active domain \u03a9\u2095',
+          color: cellColor,
+          kind: 'swatch',
+          bg: p.surface || '#1C1C1A',
+          fill: activeFill,
+          stroke: edgeStroke,
+          strokeWidth: 1.2
+        }
       ];
 
       const legendH = measureLegendHeight(ctx, Math.max(120, w - 24), legendItems);
@@ -1869,12 +1898,10 @@
           const yTop = toY(c.y1);
           const yBot = toY(c.y0);
 
-          ctx.fillStyle = c.isBoundary
-            ? LK.withAlpha(p.amber || '#D49B38', isLight ? 0.30 : 0.34)
-            : LK.withAlpha(p.amber || '#D49B38', isLight ? 0.12 : 0.14);
+          ctx.fillStyle = c.isBoundary ? boundaryFill : activeFill;
           ctx.fillRect(x0, yTop, x1 - x0, yBot - yTop);
 
-          ctx.strokeStyle = LK.withAlpha(p.amber || '#D49B38', isLight ? 0.42 : 0.38);
+          ctx.strokeStyle = edgeStroke;
           ctx.lineWidth = 1.0;
           ctx.strokeRect(x0 + 0.5, yTop + 0.5, Math.max(1, x1 - x0 - 1), Math.max(1, yBot - yTop - 1));
         }
@@ -1909,12 +1936,10 @@
           }
           ctx.closePath();
 
-          ctx.fillStyle = poly.isCut
-            ? LK.withAlpha(p.teal || '#52A391', isLight ? 0.28 : 0.32)
-            : LK.withAlpha(p.teal || '#52A391', isLight ? 0.11 : 0.13);
+          ctx.fillStyle = poly.isCut ? boundaryFill : activeFill;
           ctx.fill();
 
-          ctx.strokeStyle = LK.withAlpha(p.teal || '#52A391', isLight ? 0.45 : 0.42);
+          ctx.strokeStyle = edgeStroke;
           ctx.lineWidth = 1.0;
           ctx.stroke();
         }
@@ -1949,12 +1974,10 @@
           ctx.lineTo(toX(pc[0]), toY(pc[1]));
           ctx.closePath();
 
-          ctx.fillStyle = touchesHole
-            ? LK.withAlpha(p.blue || '#6B96C2', isLight ? 0.26 : 0.30)
-            : LK.withAlpha(p.blue || '#6B96C2', isLight ? 0.11 : 0.13);
+          ctx.fillStyle = touchesHole ? boundaryFill : activeFill;
           ctx.fill();
 
-          ctx.strokeStyle = LK.withAlpha(p.blue || '#6B96C2', isLight ? 0.46 : 0.44);
+          ctx.strokeStyle = edgeStroke;
           ctx.lineWidth = 1.0;
           ctx.stroke();
         }
@@ -2098,10 +2121,11 @@
         h: Math.max(60, h - padT - padB)
       };
 
+      const xPad = 0.025;
       const axes = LK.drawAxesFrame(ctx, plotRect, p, {
-        xMin: 0,
-        xMax: 1,
-        yMin: 0,
+        xMin: -xPad,
+        xMax: 1 + xPad,
+        yMin: -0.04,
         yMax: 1.12,
         xTicks: [0, 0.25, 0.5, 0.75, 1],
         yTicks: [0, 0.25, 0.5, 0.75, 1],
@@ -2405,10 +2429,25 @@
       ctx.rect(plotRect.x, plotRect.y, plotRect.w, plotRect.h);
       ctx.clip();
 
-      /* Dashed reference slope guides O(h), O(h^2), O(h^3) */
-      const drawSlopeGuide = function (orderP, anchorLogH, anchorLogE, label, lblAlignLeft) {
-        const lh0 = Math.min.apply(null, logHs);
-        const lh1 = Math.max.apply(null, logHs);
+      /* Dashed reference slope guides O(h), O(h^2), O(h^3) with collision-free badges */
+      const lhMax = Math.max.apply(null, logHs);
+      const lhMin = Math.min.apply(null, logHs);
+      const drawSlopeGuide = function (orderP, anchorLogH, anchorLogE, label, opts) {
+        const o = opts || {};
+        const placement = o.placement === 'below' ? 'below' : 'above';
+        const labelFrac = o.labelFrac !== undefined ? o.labelFrac : (placement === 'below' ? 0.72 : 0.62);
+
+        let lh0 = lhMin;
+        let lh1 = lhMax;
+        if (o.minLogE !== undefined && orderP > 0) {
+          const lhFloor = anchorLogH + (o.minLogE - anchorLogE) / orderP;
+          if (lhFloor > lh0) lh0 = Math.min(lh1 - 0.15, lhFloor);
+        }
+        if (o.maxLogE !== undefined && orderP > 0) {
+          const lhCeil = anchorLogH + (o.maxLogE - anchorLogE) / orderP;
+          if (lhCeil < lh1) lh1 = Math.max(lh0 + 0.15, lhCeil);
+        }
+
         const le0 = anchorLogE + orderP * (lh0 - anchorLogH);
         const le1 = anchorLogE + orderP * (lh1 - anchorLogH);
 
@@ -2422,29 +2461,64 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        const lx = lblAlignLeft ? toX(lh0) + 6 : toX(lh1) - 6;
-        const maxBottomY = hasMachineZero ? (plotRect.y + plotRect.h - 46) : (plotRect.y + plotRect.h - 16);
-        const ly = LK.clamp(
-          lblAlignLeft ? toYLog(le0) - 10 : toYLog(le1) - 10,
-          plotRect.y + 16,
-          maxBottomY
-        );
-        drawPillTag(ctx, label, lx, ly, p.textMuted || '#9E988C', p, lblAlignLeft ? 'left' : 'right');
+        const lhLbl = LK.lerp(lh0, lh1, labelFrac);
+        const leLbl = anchorLogE + orderP * (lhLbl - anchorLogH);
+        const pxLbl = toX(lhLbl);
+        const pyLbl = toYLog(leLbl);
+
+        ctx.font = F.mono;
+        const bw = ctx.measureText(label).width + 16;
+        const minTopY = plotRect.y + 18;
+        const maxBottomY = hasMachineZero
+          ? (plotRect.y + plotRect.h - 62)
+          : (plotRect.y + plotRect.h - 18);
+
+        let lx;
+        let ly;
+        let align;
+        if (placement === 'below') {
+          lx = Math.min(pxLbl + 10, plotRect.x + plotRect.w - bw - 8);
+          const lhAtLeft = xLogMin + ((lx - plotRect.x) / plotRect.w) * (xLogMax - xLogMin);
+          const pyLineAtLeft = toYLog(anchorLogE + orderP * (lhAtLeft - anchorLogH));
+          ly = LK.clamp(Math.max(pyLbl + 18, pyLineAtLeft + 18), minTopY, maxBottomY);
+          align = 'left';
+        } else {
+          lx = Math.max(pxLbl - 10, plotRect.x + bw + 8);
+          const lhAtRight = xLogMin + ((lx - plotRect.x) / plotRect.w) * (xLogMax - xLogMin);
+          const pyLineAtRight = toYLog(anchorLogE + orderP * (lhAtRight - anchorLogH));
+          ly = LK.clamp(Math.min(pyLbl - 16, pyLineAtRight - 18), minTopY, maxBottomY);
+          align = 'right';
+        }
+        drawPillTag(ctx, label, lx, ly, p.textMuted || '#9E988C', p, align);
         ctx.restore();
       };
 
-      const lhMax = Math.max.apply(null, logHs);
-      const lhMin = Math.min.apply(null, logHs);
       if (state.caseKey === 'smooth') {
-        const topP2 = Math.log10(Math.max(study.errors.femP1[0], 1e-15));
+        const topP2 = Math.log10(Math.max(study.errors.femP1[0], study.errors.fdm[0], 1e-15));
         const topP3 = Math.log10(Math.max(study.errors.femP2[0], 1e-15));
-        drawSlopeGuide(2, lhMax, topP2 + 0.36, 'O(h\u00b2)', false);
-        drawSlopeGuide(3, lhMax, topP3 - 0.38, 'O(h\u00b3)', false);
+        drawSlopeGuide(2, lhMax, topP2 + 0.36, 'O(h\u00b2)', {
+          placement: 'above',
+          labelFrac: 0.65,
+          maxLogE: yMaxExp - 0.12
+        });
+        drawSlopeGuide(3, lhMax, topP3 - 0.36, 'O(h\u00b3)', {
+          placement: 'below',
+          labelFrac: 0.72,
+          minLogE: yMinExp + 0.22
+        });
       } else {
+        const topP1 = Math.log10(Math.max(study.errors.femP1[0], 1e-15));
         const refP2Start = Math.log10(Math.max(study.errors.femP2[0], 1e-15));
-        const refP2End = Math.log10(Math.max(study.errors.femP2[hs.length - 1], 1e-15));
-        drawSlopeGuide(1, lhMax, refP2Start - 0.34, 'O(h)', false);
-        drawSlopeGuide(2, lhMin, refP2End - 0.45, 'O(h\u00b2)', true);
+        drawSlopeGuide(1, lhMax, topP1 + 0.30, 'O(h)', {
+          placement: 'above',
+          labelFrac: 0.48,
+          maxLogE: yMaxExp - 0.12
+        });
+        drawSlopeGuide(2, lhMax, refP2Start - 0.28, 'O(h\u00b2)', {
+          placement: 'below',
+          labelFrac: 0.62,
+          minLogE: yMinExp + (hasMachineZero ? 0.80 : 0.25)
+        });
       }
 
       /* Draw each active method curve & markers */
@@ -2656,7 +2730,7 @@
         }
       }
       const spanU = Math.max(1, maxU - minU);
-      const yMin = minU < -1e-4 ? Math.max(-1.2, Math.floor((minU - 0.10 * spanU) * 10) / 10) : -0.04;
+      const yMin = minU < -1e-4 ? Math.max(-1.2, Math.floor((minU - 0.10 * spanU) * 10) / 10) : -0.05;
       const yMax = Math.min(1.6, Math.max(1.10, Math.ceil((maxU + 0.08 * spanU) * 10) / 10));
 
       const yPad = computeYAxisPadding(ctx, [fmtFixed(yMin, 1), fmtFixed(yMax, 1), '0.5'], true);
@@ -2675,9 +2749,10 @@
         h: Math.max(60, leftZone.h - padT - padB)
       };
 
+      const xPad = 0.025;
       const axes = LK.drawAxesFrame(ctx, plotRect, p, {
-        xMin: 0,
-        xMax: 1,
+        xMin: -xPad,
+        xMax: 1 + xPad,
         yMin: yMin,
         yMax: yMax,
         xTicks: [0, 0.25, 0.5, 0.75, 1],

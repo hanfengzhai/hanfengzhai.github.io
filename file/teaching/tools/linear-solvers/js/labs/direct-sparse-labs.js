@@ -41,7 +41,9 @@
       return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
     });
     const lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
-    return lum > 0.36 ? '#141413' : '#F5F2EB';
+    const contrastDark = (lum + 0.05) / (0.0046 + 0.05);
+    const contrastLight = (0.893 + 0.05) / (lum + 0.05);
+    return contrastDark >= contrastLight ? '#0F0E0D' : '#F5F2EB';
   }
 
   function fmtNum(v, digits) {
@@ -881,7 +883,7 @@
     function drawFactorGrid(ctx, rect, M, pal, opts) {
       const n = M.length;
       const titleH = 26;
-      const rowPad = opts.rowLabels ? 36 : 8;
+      const rowPad = opts.rowPad !== undefined ? opts.rowPad : (opts.rowLabels ? 52 : 8);
       const availW = Math.max(40, rect.w - rowPad - 8);
       const availH = Math.max(40, rect.h - titleH - 26);
       const cell = Math.min(availW / n, availH / n);
@@ -1007,25 +1009,33 @@
       /* Row permutation labels on left of U */
       if (opts.rowLabels) {
         ctx.font = F.mono;
+        let maxRowLblW = 0;
+        for (let r = 0; r < n; r++) {
+          const tw = ctx.measureText('r' + opts.rowLabels[r]).width;
+          if (tw > maxRowLblW) maxRowLblW = tw;
+        }
+        const labelRightX = bx - 8;
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
         for (let r = 0; r < n; r++) {
           const isSwapRow = opts.swapped && (r === opts.activeCol || r === opts.pivotRow);
           ctx.fillStyle = isSwapRow ? (pal.amber || '#D49B38') : (pal.textMuted || '#9E988C');
-          ctx.fillText('r' + opts.rowLabels[r], bx - 8, by + (r + 0.5) * cell);
+          ctx.fillText('r' + opts.rowLabels[r], labelRightX, by + (r + 0.5) * cell);
         }
-        /* Swap bracket indicator */
+        /* Swap bracket placed 14px left of the r0..r4 text column so it never crosses r1 */
         if (opts.swapped && opts.activeCol >= 0 && opts.pivotRow !== opts.activeCol) {
           const y1 = by + (opts.activeCol + 0.5) * cell;
           const y2 = by + (opts.pivotRow + 0.5) * cell;
-          const sx = bx - 31;
+          const labelLeftX = labelRightX - maxRowLblW;
+          const sx = Math.round(labelLeftX - 14);
+          const legEnd = Math.round(labelLeftX - 7);
           ctx.strokeStyle = pal.amber || '#D49B38';
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.moveTo(sx + 5, y1);
+          ctx.moveTo(legEnd, y1);
           ctx.lineTo(sx, y1);
           ctx.lineTo(sx, y2);
-          ctx.lineTo(sx + 5, y2);
+          ctx.lineTo(legEnd, y2);
           ctx.stroke();
         }
       }
@@ -1075,11 +1085,17 @@
       LK.clearCanvas(ctx, w, h, p);
 
       const snap = getSnapshot();
-      const gap = w < 540 ? 12 : 20;
+      ctx.save();
+      ctx.font = F.mono;
+      const rLblW = Math.max(20, Math.ceil(ctx.measureText('r4').width));
+      ctx.restore();
+      const rowPadU = rLblW + 30;
+      const extraRowSpace = rowPadU - 8;
+      const gap = w < 540 ? 14 : 24;
       const padX = w < 540 ? 8 : 14;
-      const halfW = (w - padX * 2 - gap) * 0.5;
-      const leftRect = { x: padX, y: 10, w: halfW, h: h - 20 };
-      const rightRect = { x: padX + halfW + gap, y: 10, w: halfW, h: h - 20 };
+      const baseW = Math.max(120, (w - padX * 2 - gap - extraRowSpace) * 0.5);
+      const leftRect = { x: padX, y: 10, w: baseW, h: h - 20 };
+      const rightRect = { x: padX + baseW + gap, y: 10, w: baseW + extraRowSpace, h: h - 20 };
 
       const lCap = snap.activeCol >= 0
         ? ('Multipliers col ' + snap.activeCol)
@@ -1102,6 +1118,7 @@
         pivotRow: snap.pivotRow,
         swapped: snap.swapped,
         rowLabels: snap.P,
+        rowPad: rowPadU,
         caption: uCap,
         captionColor: snap.swapped ? (p.amber || '#D49B38') : (p.textMuted || '#9E988C')
       });
@@ -1379,7 +1396,7 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       const shapeTxt = isSpd
-        ? 'Convex Bowl (\u03bb\u2098\u1d62\u2099 > 0)'
+        ? 'Convex Bowl (\u03bb_min > 0)'
         : (lamMax < 0 ? 'Concave Cap (Neg. Def.)' : 'Hyperbolic Saddle');
       ctx.fillText(shapeTxt, bx + side * 0.5, by + side + 6);
       ctx.restore();
@@ -1409,6 +1426,7 @@
       ctx.textBaseline = 'top';
       ctx.fillText(opts.title, bx + side * 0.5, rect.y + 4);
 
+      const isLight = pal.theme === 'light';
       for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
           const cx = bx + c * cell;
@@ -1419,12 +1437,15 @@
           const v = M[r][c];
 
           let fill = pal.surface || '#1C1C1A';
+          let mixAlpha = 0;
           if (isBreak) {
             fill = pal.cardinal || '#D14D41';
+            mixAlpha = 1;
           } else if (!isUpper && !isUnreached) {
             const t = LK.clamp(Math.abs(v) / maxAbs, 0.08, 1);
             const col = v >= 0 ? (pal.teal || '#52A391') : (pal.blue || '#6B96C2');
-            fill = LK.mixRgb(pal.surface || '#1C1C1A', col, 0.14 + 0.70 * t);
+            mixAlpha = isLight ? (0.08 + 0.44 * t) : (0.14 + 0.70 * t);
+            fill = LK.mixRgb(pal.surface || '#1C1C1A', col, mixAlpha);
           }
 
           ctx.fillStyle = fill;
@@ -1441,7 +1462,9 @@
             const txt = fmtNum(v, cell >= 50 ? 2 : 1);
             ctx.font = F.mono;
             if (ctx.measureText(txt).width <= cell - 4) {
-              ctx.fillStyle = lumContrast(fill);
+              ctx.fillStyle = (isLight && mixAlpha < 0.65)
+                ? (pal.inkStrong || '#0F0E0D')
+                : lumContrast(fill);
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
               ctx.fillText(txt, cx + cell * 0.5, cy + cell * 0.5);
@@ -1626,7 +1649,7 @@
         : (state.ldlt.breakdown ? 'Zero Pivot' : fmtSciSafe(state.ldlt.residualError, 1));
 
       shell.setReadout([
-        { key: '\u03bb\u2098\u1d62\u2099(A)', val: fmtNum(lamMin, 3) },
+        { key: '\u03bb_min(A)', val: fmtNum(lamMin, 3) },
         statusChip,
         { key: errKey, val: errVal }
       ]);
@@ -1812,7 +1835,7 @@
     function buildGeom2x2() {
       const th = (state.thetaDeg * Math.PI) / 180;
       if (state.method === 'hh' || state.method === 'givens') {
-        const len = 1.35;
+        const len = 1.22;
         const x1 = len * Math.cos(th);
         const x2 = len * Math.sin(th);
         /* Second column orthogonal-ish so matrix is well-formed */
@@ -1822,8 +1845,8 @@
       }
       /* For CGS / MGS: a1 fixed at 14 deg, a2 separated by angle thetaDeg */
       const baseAng = 0.24;
-      const a1 = [1.32 * Math.cos(baseAng), 1.32 * Math.sin(baseAng)];
-      const a2 = [1.26 * Math.cos(baseAng + th), 1.26 * Math.sin(baseAng + th)];
+      const a1 = [1.22 * Math.cos(baseAng), 1.22 * Math.sin(baseAng)];
+      const a2 = [1.18 * Math.cos(baseAng + th), 1.18 * Math.sin(baseAng + th)];
       return [[a1[0], a2[0]], [a1[1], a2[1]]];
     }
 
@@ -1838,12 +1861,12 @@
       const A = buildGeom2x2();
       const qr = runGeomQR(A);
 
-      const pad = 14;
+      const pad = 12;
       const titleH = 26;
       const box = { x: pad, y: pad + titleH, w: w - pad * 2, h: h - pad * 2 - titleH };
       const cx = box.x + box.w * 0.5;
       const cy = box.y + box.h * 0.52;
-      const scale = Math.min(box.w, box.h) * 0.30;
+      const scale = Math.min(box.w * 0.35, box.h * 0.365);
 
       const toX = function (vx) { return cx + vx * scale; };
       const toY = function (vy) { return cy - vy * scale; };
@@ -1888,7 +1911,7 @@
         const off = extraOff || 18;
         ctx.font = F.monoBold;
         const tw = ctx.measureText(txt).width;
-        const pos = clampLabelPos(px + (vx / len) * off, py - (vy / len) * off, tw + 6, 18, box, 8);
+        const pos = clampLabelPos(px + (vx / len) * off, py - (vy / len) * off, tw + 6, 18, box, 12);
         ctx.fillStyle = color;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1951,8 +1974,8 @@
         LK.drawArrow(ctx, cx, cy, toX(hxVec[0]), toY(hxVec[1]), pal.teal || '#52A391', 2.8, 10);
 
         placeVecLabel(xVec[0], xVec[1], 'x', pal.blue || '#6B96C2', 16);
-        placeVecLabel(hxVec[0], hxVec[1] - 0.18, 'Hx', pal.teal || '#52A391', 18);
-        placeVecLabel(mir[0] * 1.40 - vn[0] * 0.24, mir[1] * 1.40 - vn[1] * 0.24, 'v\u22a5', pal.amber || '#D49B38', 10);
+        placeVecLabel(hxVec[0], hxVec[1] - 0.18, 'Hx', pal.teal || '#52A391', 16);
+        placeVecLabel(mir[0] * 1.18 - vn[0] * 0.22, mir[1] * 1.18 - vn[1] * 0.22, 'v\u22a5', pal.amber || '#D49B38', 10);
         ctx.restore();
       } else if (state.method === 'givens') {
         const xVec = [A[0][0], A[1][0]];

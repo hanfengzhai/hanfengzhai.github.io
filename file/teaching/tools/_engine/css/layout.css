@@ -98,11 +98,11 @@
   max-width: 1380px;
   width: 100%;
   margin: 0 auto;
-  padding: 28px 54px 24px;
+  padding: 28px 58px 22px;
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 26px;
 }
 
 .slide-header {
@@ -232,8 +232,8 @@ p.slide-lead {
 
 .split-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.32fr);
-  gap: 34px;
+  grid-template-columns: minmax(310px, 0.72fr) minmax(520px, 1.28fr);
+  gap: 46px;
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
@@ -518,6 +518,8 @@ p.slide-lead {
   .split-grid > .col-content {
     justify-content: center;
     justify-content: safe center;
+    gap: 20px;
+    padding-bottom: 14px;
   }
 
   .bento-grid > .bento-content {
@@ -532,8 +534,8 @@ p.slide-lead {
   .slide:not(.layout-hero) > .slide-inner {
     min-height: 100%;
     height: auto;
-    padding: 20px 44px 18px;
-    gap: 16px;
+    padding: 18px 48px 16px;
+    gap: 18px;
   }
 
   .slide-header {

@@ -39,7 +39,7 @@
           external: true
         }
       ],
-      homeHref: 'https://hanfengzhai.com/note',
+      homeHref: 'https://hanfengzhai.com/',
       homeLabel: 'Home',
       homeLabelShort: 'Home',
       overviewKicker: 'Deck Navigator',
@@ -504,7 +504,7 @@
             <div class="eq-math">$$\begin{aligned} x_k &= \arg\min_{x \in x_0 + \mathcal{K}_k} \|x - x^*\|_A \\[4pt] \frac{\|e_k\|_A}{\|e_0\|_A} &\le 2\left(\frac{\sqrt{\kappa_2(A)} - 1}{\sqrt{\kappa_2(A)} + 1}\right)^k \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>A-conjugacy:</strong> $p_i^\top A p_j = 0$ needs four vectors.</li>
+            <li><strong>A-conjugacy:</strong> $p_i^\top A p_j = 0$ stores four vectors in $\mathcal{O}(n)$ RAM.</li>
             <li><strong>Root rate:</strong> $\mathcal{O}(\sqrt{\kappa})$ steps; clustered eigenvalues finish faster.</li>
           </ul>
           <details class="math-drawer">

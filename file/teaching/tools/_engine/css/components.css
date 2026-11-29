@@ -11,7 +11,7 @@
 
 .deck-topbar {
   min-height: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
-  padding: env(safe-area-inset-top, 0px) max(28px, env(safe-area-inset-right, 0px)) 0 max(28px, env(safe-area-inset-left, 0px));
+  padding: env(safe-area-inset-top, 0px) max(36px, env(safe-area-inset-right, 0px)) 0 max(36px, env(safe-area-inset-left, 0px));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -33,12 +33,12 @@
 .topbar-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   padding: 4px 6px 4px 0;
   border: none;
   border-radius: 0;
   background: transparent;
-  color: var(--ink-muted);
+  color: var(--ink-strong);
   cursor: pointer;
   flex-shrink: 0;
   transition: color 0.14s ease;
@@ -46,7 +46,7 @@
 
 .topbar-brand:hover {
   background: transparent;
-  color: var(--ink-strong);
+  color: var(--part-accent);
 }
 
 .brand-crest {
@@ -54,6 +54,7 @@
   align-items: center;
   justify-content: center;
   color: var(--cardinal);
+  flex-shrink: 0;
 }
 
 .brand-code {
@@ -61,8 +62,9 @@
   font-size: var(--fs-sm);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: inherit;
+  white-space: nowrap;
 }
 
 .topbar-part-badge {
@@ -97,15 +99,15 @@
 .topbar-sep,
 .topbar-part-badge,
 .topbar-title,
-#btn-fullscreen,
-#btn-autoplay:not(.is-active) {
+#btn-autoplay,
+#btn-fullscreen {
   display: none;
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 20px;
   flex-shrink: 0;
 }
 
@@ -211,16 +213,17 @@
   background: transparent;
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--ink-strong);
+  color: var(--ink-subtle);
 }
 
 .part-pill::before {
   content: "";
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: var(--part-accent);
   flex-shrink: 0;
 }
@@ -620,12 +623,50 @@ h1.hero-title {
 }
 
 .eq-card .katex-display,
-.compare-card .katex-display,
+.compare-card .katex-display {
+  text-align: left;
+  padding-left: 0;
+  margin: 0.45em 0;
+}
+
 .eq-card .katex-display > .katex,
 .compare-card .katex-display > .katex {
   text-align: left;
   padding-left: 0;
-  margin: 0.35em 0;
+  margin: 0;
+}
+
+.eq-math .katex,
+.eq-card .katex-display > .katex,
+.compare-card .katex-display > .katex {
+  font-size: 1.20rem;
+}
+
+@media (min-width: 960px) {
+  .eq-math .katex,
+  .eq-card .katex-display > .katex {
+    font-size: 1.34rem;
+  }
+
+  .compare-card .katex-display > .katex {
+    font-size: 1.26rem;
+  }
+
+  .point-list .katex,
+  .slide-lead .katex {
+    font-size: 1.06em;
+  }
+}
+
+@media (min-width: 1280px) {
+  .eq-math .katex,
+  .eq-card .katex-display > .katex {
+    font-size: 1.42rem;
+  }
+
+  .compare-card .katex-display > .katex {
+    font-size: 1.32rem;
+  }
 }
 
 .eq-card-label,
@@ -657,15 +698,14 @@ h1.hero-title {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  line-height: 1.5;
 }
 
 .point-list li {
   position: relative;
-  padding-left: 18px;
+  padding-left: 16px;
   font-size: var(--fs-base);
-  line-height: 1.5;
-  color: var(--ink);
+  line-height: 1.56;
+  color: var(--ink-muted);
   overflow-wrap: break-word;
 }
 
@@ -673,11 +713,20 @@ h1.hero-title {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.6em;
+  top: 0.64em;
   width: 5px;
   height: 5px;
-  border-radius: 0;
+  border-radius: 50%;
   background: var(--part-accent);
+  opacity: 0.72;
+}
+
+.point-list:not(.is-numbered) li:only-child {
+  padding-left: 0;
+}
+
+.point-list:not(.is-numbered) li:only-child::before {
+  display: none;
 }
 
 .point-list.is-numbered {
@@ -697,6 +746,7 @@ h1.hero-title {
   height: 24px;
   border-radius: 0;
   background: transparent;
+  opacity: 1;
   border: none;
   border-bottom: 1px solid var(--border-strong);
   color: var(--part-accent);
@@ -872,6 +922,11 @@ details.math-drawer > summary:hover {
   text-align: left;
   padding-left: 0;
   margin: 0.25em 0;
+}
+
+.math-drawer-body .eq-math .katex,
+.math-drawer-body .katex-display > .katex {
+  font-size: 1.06rem;
 }
 
 .callout-card {
@@ -1661,9 +1716,9 @@ details.math-drawer > summary:hover {
   min-height: 240px;
   width: 100%;
   max-width: 100%;
-  border-radius: var(--r-sm);
+  border-radius: 6px;
   background: var(--canvas-bg);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   overflow: hidden;
   display: flex;
   align-items: stretch;
@@ -1770,8 +1825,8 @@ details.math-drawer > summary:hover {
 
 .lab-slider::-webkit-slider-runnable-track {
   height: 2px;
-  border-radius: 0;
-  background: var(--border-strong);
+  border-radius: 2px;
+  background: var(--border);
   border: none;
 }
 
@@ -1781,36 +1836,38 @@ details.math-drawer > summary:hover {
   width: 14px;
   height: 14px;
   margin-top: -6px;
-  border-radius: var(--r-sm);
-  background: var(--ink-strong);
+  border-radius: 50%;
+  background: var(--part-accent);
   border: 2px solid var(--bg);
   box-shadow: none;
-  transition: background 0.14s ease;
+  transition: transform 0.14s ease, background 0.14s ease;
 }
 
 .lab-slider::-webkit-slider-thumb:hover {
-  background: var(--part-accent);
+  transform: scale(1.12);
+  background: var(--ink-strong);
 }
 
 .lab-slider::-moz-range-track {
   height: 2px;
-  border-radius: 0;
-  background: var(--border-strong);
+  border-radius: 2px;
+  background: var(--border);
   border: none;
 }
 
 .lab-slider::-moz-range-thumb {
   width: 14px;
   height: 14px;
-  border-radius: var(--r-sm);
-  background: var(--ink-strong);
+  border-radius: 50%;
+  background: var(--part-accent);
   border: 2px solid var(--bg);
   box-shadow: none;
-  transition: background 0.14s ease;
+  transition: transform 0.14s ease, background 0.14s ease;
 }
 
 .lab-slider::-moz-range-thumb:hover {
-  background: var(--part-accent);
+  transform: scale(1.12);
+  background: var(--ink-strong);
 }
 
 /* Architectural Toolbar Buttons (.lab-btn, >= 15px) */
@@ -2132,13 +2189,13 @@ details.math-drawer > summary:hover {
 
 .deck-bottombar {
   min-height: calc(var(--bottombar-h) + env(safe-area-inset-bottom, 0px));
-  padding: 0 max(28px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(28px, env(safe-area-inset-left, 0px));
+  padding: 0 max(36px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(36px, env(safe-area-inset-left, 0px));
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
   background: var(--bg);
-  border-top: 1px solid var(--border-subtle);
+  border-top: none;
   position: relative;
   z-index: 30;
 }
@@ -2210,8 +2267,9 @@ details.math-drawer > summary:hover {
   top: 0;
   bottom: 0;
   width: 0%;
-  border-radius: 0;
-  background: var(--ink-muted);
+  border-radius: 2px;
+  background: var(--part-accent);
+  opacity: 0.7;
   pointer-events: none;
   transition: width 0.24s var(--ease-out);
 }
@@ -2230,15 +2288,15 @@ details.math-drawer > summary:hover {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 2px;
-  height: 9px;
+  width: 1.5px;
+  height: 8px;
   padding: 0;
   border-radius: 0;
   border: none;
   background: var(--border-strong);
   pointer-events: auto;
   cursor: pointer;
-  transition: height 0.14s ease, width 0.14s ease, background 0.14s ease;
+  transition: height 0.14s ease, width 0.14s ease, border-radius 0.14s ease, background 0.14s ease;
 }
 
 .progress-tick::after {
@@ -2247,7 +2305,7 @@ details.math-drawer > summary:hover {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 14px;
+  width: 12px;
   height: 26px;
 }
 
@@ -2256,15 +2314,17 @@ details.math-drawer > summary:hover {
 }
 
 .progress-tick.is-current {
-  width: 3px;
-  height: 15px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background: var(--part-accent);
   z-index: 2;
 }
 
 .progress-tick:hover {
-  width: 3px;
-  height: 15px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background: var(--part-accent);
   z-index: 3;
 }
@@ -2300,7 +2360,7 @@ details.math-drawer > summary:hover {
 .bottombar-site-links {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 16px;
   flex-shrink: 0;
 }
 
@@ -2311,27 +2371,26 @@ details.math-drawer > summary:hover {
   justify-content: center;
   gap: 6px;
   height: 30px;
-  padding: 0 10px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--border-strong);
+  padding: 0 2px;
+  border-radius: 0;
+  border: none;
   background: transparent;
-  color: var(--ink);
-  font-family: var(--font-mono);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
   font-size: var(--fs-sm);
   font-weight: 500;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  transition: color 0.14s ease;
 }
 
 .nav-home-btn:hover,
 .bottombar-home-link:hover {
   text-decoration: none;
   color: var(--ink-strong);
-  border-color: var(--ink-strong);
-  background: var(--bg-elevated);
+  background: transparent;
 }
 
 .home-link-arrow {
@@ -3027,10 +3086,15 @@ kbd {
     display: none;
   }
 
+  .bottombar-site-links {
+    gap: 10px;
+  }
+
+  .nav-home-btn,
   .bottombar-home-link {
     min-height: 36px;
     height: 36px;
-    padding: 0 9px;
+    padding: 0 4px;
     gap: 5px;
   }
 
@@ -3321,7 +3385,10 @@ kbd {
 
 @media (max-width: 480px) {
   .eq-card .katex,
+  .eq-card .katex-display > .katex,
+  .eq-math .katex,
   .compare-card .katex,
+  .compare-card .katex-display > .katex,
   .banner-eq-card .katex {
     font-size: 0.96rem;
   }

@@ -187,13 +187,10 @@
     return { x: bx, y: by, w: boxW, h: boxH };
   }
 
-  /* Word-wraps text cleanly inside maxWidth at 15px font without clipping */
-  function drawWrappedText(ctx, text, x, y, maxW, lineH, maxLines, color, font) {
+  /* Computes word-wrapped lines inside maxW at a given >= 15px font */
+  function wrapTextLines(ctx, text, maxW, maxLines, font) {
     ctx.save();
     ctx.font = font || F.sans;
-    ctx.fillStyle = color;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
     var words = String(text || '').split(/\s+/);
     var line = '';
     var lines = [];
@@ -208,18 +205,34 @@
     }
     if (line) lines.push(line);
     var count = maxLines ? Math.min(lines.length, maxLines) : lines.length;
+    var out = [];
     for (var l = 0; l < count; l++) {
-      var out = lines[l];
+      var row = lines[l];
       if (l === count - 1 && lines.length > count) {
-        while (out.length > 3 && ctx.measureText(out + '...').width > maxW) {
-          out = out.slice(0, -1);
+        while (row.length > 3 && ctx.measureText(row + '...').width > maxW) {
+          row = row.slice(0, -1);
         }
-        out += '...';
+        row += '...';
       }
-      ctx.fillText(out, x, y + l * lineH);
+      out.push(row);
     }
     ctx.restore();
-    return count * lineH;
+    return out;
+  }
+
+  /* Word-wraps text cleanly inside maxWidth at 15px font without clipping */
+  function drawWrappedText(ctx, text, x, y, maxW, lineH, maxLines, color, font) {
+    var lines = wrapTextLines(ctx, text, maxW, maxLines, font);
+    ctx.save();
+    ctx.font = font || F.sans;
+    ctx.fillStyle = color;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    for (var l = 0; l < lines.length; l++) {
+      ctx.fillText(lines[l], x, y + l * lineH);
+    }
+    ctx.restore();
+    return lines.length * lineH;
   }
 
   /* Clean horizontal comparison bar section with zero text/bar overlap */
@@ -665,7 +678,7 @@
           maxAmp = modesK.amplitudes[m0];
         }
       }
-      var yMaxB = Math.min(Math.ceil(maxAmp * 1.15 * 10) / 10, 1e6);
+      var yMaxB = Math.min(Math.ceil(maxAmp * 1.22 * 5) / 5, 1e6);
       if (yMaxB < 1.0) yMaxB = 1.0;
       var yFmtB = function (v) { return v >= 100 ? safeSci(v, 0) : safeFmt(v, 1); };
       var yTickWB = measureMaxWidth(ctx, F.mono, [yFmtB(0), yFmtB(yMaxB)]);
@@ -962,10 +975,10 @@
       ctx.strokeRect(plotBox.x + 0.5, plotBox.y + 0.5, plotBox.w - 1, plotBox.h - 1);
 
       var x0 = cache.x0;
-      var maxCoord = Math.max(1.25, Math.abs(x0[0]) * 1.32, Math.abs(x0[1]) * 1.32);
+      var maxCoord = Math.max(1.12, Math.abs(x0[0]) * 1.20, Math.abs(x0[1]) * 1.20);
       var cx = plotBox.x + plotBox.w * 0.5;
       var cy = plotBox.y + plotBox.h * 0.5;
-      var scale = Math.min(plotBox.w * 0.45, plotBox.h * 0.45) / maxCoord;
+      var scale = Math.min(plotBox.w * 0.48, plotBox.h * 0.48) / maxCoord;
 
       var toX = function (vx) { return cx + vx * scale; };
       var toY = function (vy) { return cy - vy * scale; };
@@ -1045,6 +1058,28 @@
         }
       }
 
+      function drawLabelHalo(txt, lx, ly, color, align, baseline) {
+        ctx.save();
+        ctx.font = F.monoBold;
+        var tw = ctx.measureText(txt).width;
+        var th = 16;
+        var padX = 4;
+        var padY = 2;
+        var rx = align === 'right'
+          ? (lx - tw - padX)
+          : (align === 'center' ? (lx - tw * 0.5 - padX) : (lx - padX));
+        var ry = baseline === 'bottom'
+          ? (ly - th - padY)
+          : (baseline === 'middle' ? (ly - th * 0.5 - padY) : (ly - padY));
+        ctx.fillStyle = LK.withAlpha(pal.surface || pal.canvasBg || pal.bg, 0.92);
+        ctx.fillRect(rx, ry, tw + padX * 2, th + padY * 2);
+        ctx.fillStyle = color;
+        ctx.textAlign = align;
+        ctx.textBaseline = baseline;
+        ctx.fillText(txt, lx, ly);
+        ctx.restore();
+      }
+
       var cgPts = cache.cg.iterates;
       if (cgPts && cgPts.length > 1) {
         ctx.strokeStyle = pal.teal;
@@ -1071,13 +1106,16 @@
           ctx.arc(mx, my, 4.0, 0, Math.PI * 2);
           ctx.fill();
           if (c2 === 1) {
-            ctx.font = F.monoBold;
-            ctx.fillStyle = pal.teal;
-            var x1AlignRight = mx > plotBox.x + plotBox.w - 42;
-            var x1Below = my < plotBox.y + 28;
-            ctx.textAlign = x1AlignRight ? 'right' : 'left';
-            ctx.textBaseline = x1Below ? 'top' : 'bottom';
-            ctx.fillText('x₁', x1AlignRight ? mx - 8 : mx + 8, x1Below ? my + 6 : my - 5);
+            var x1AlignRight = mx > plotBox.x + plotBox.w - 44;
+            var x1Below = my < plotBox.y + 30;
+            drawLabelHalo(
+              'x\u2081',
+              x1AlignRight ? mx - 9 : mx + 9,
+              x1Below ? my + 7 : my - 6,
+              pal.teal,
+              x1AlignRight ? 'right' : 'left',
+              x1Below ? 'top' : 'bottom'
+            );
           }
         }
       }
@@ -1094,23 +1132,19 @@
       ctx.arc(p0x, p0y, 6.2, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.font = F.monoBold;
-      ctx.fillStyle = pal.inkStrong;
-      var x0AlignRight = p0x > plotBox.x + plotBox.w - 48;
-      var x0LblY = LK.clamp(p0y, plotBox.y + 14, plotBox.y + plotBox.h - 14);
-      ctx.textAlign = x0AlignRight ? 'right' : 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('x₀', x0AlignRight ? p0x - 11 : p0x + 11, x0LblY);
+      /* Offset x0 label strictly outward along gradient +Ax0 away from contour rings */
+      var gLen = Math.hypot(Ax0[0], Ax0[1]) || 1;
+      var outDx = Ax0[0] / gLen;
+      var outDy = -Ax0[1] / gLen;
+      var x0Lx = LK.clamp(p0x + outDx * 22, plotBox.x + 20, plotBox.x + plotBox.w - 20);
+      var x0Ly = LK.clamp(p0y + outDy * 22, plotBox.y + 15, plotBox.y + plotBox.h - 15);
+      drawLabelHalo('x\u2080', x0Lx, x0Ly, pal.inkStrong, 'center', 'middle');
 
       ctx.fillStyle = pal.cardinal;
       ctx.beginPath();
       ctx.arc(cx, cy, 5.2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.font = F.monoBold;
-      ctx.fillStyle = pal.cardinal;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText('x*', cx + 8, cy + 5);
+      drawLabelHalo('x*', cx + 10, cy + 7, pal.cardinal, 'left', 'top');
 
       ctx.restore();
       ctx.restore();
@@ -1632,24 +1666,26 @@
       ]);
     }
 
-    function drawIndefiniteSpectrum(ctx, rect, pal, compact) {
+    function drawIndefiniteBlockDiagram(ctx, rect, pal) {
       var inr = cache.inertia;
+      var hasShift = state.shift > 1e-9;
+
       ctx.save();
       ctx.font = F.title;
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillText(
-        fitText(ctx, 'Symmetric Indefinite Λ(A) (n=' + cache.sys.n + ')', rect.w - 8),
+        fitText(ctx, '2\u00d72 Indefinite Block A', rect.w - 8),
         rect.x + 4,
         rect.y + 2
       );
 
       var box = {
         x: rect.x + 4,
-        y: rect.y + 30,
-        w: Math.max(80, rect.w - 8),
-        h: Math.max(96, rect.h - 34)
+        y: rect.y + 28,
+        w: Math.max(120, rect.w - 8),
+        h: Math.max(96, rect.h - 30)
       };
 
       ctx.fillStyle = pal.surface;
@@ -1658,13 +1694,167 @@
       ctx.lineWidth = 1;
       ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
 
-      /* Inertia summary line at top of card */
+      /* Bottom inertia summary footer strip */
+      var footH = 30;
+      var footY = box.y + box.h - footH;
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(box.x + 10, footY);
+      ctx.lineTo(box.x + box.w - 10, footY);
+      ctx.stroke();
+
+      var inertiaTxt = 'Inertia: (' + inr.pos + ', ' + inr.zero + ', ' + inr.neg + ')';
+      var nTxt = 'n=' + cache.sys.n;
+      ctx.font = F.mono;
+      var nW = ctx.measureText(nTxt).width;
       ctx.font = F.monoBold;
+      var inrW = ctx.measureText(inertiaTxt).width;
+      var footInnerW = box.w - 24;
+      var showN = inrW + nW + 12 <= footInnerW;
+
+      ctx.fillStyle = pal.inkStrong;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(
+        fitText(ctx, inertiaTxt, showN ? footInnerW - nW - 10 : footInnerW),
+        box.x + 12,
+        footY + footH * 0.5
+      );
+      if (showN) {
+        ctx.font = F.mono;
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'right';
+        ctx.fillText(nTxt, box.x + box.w - 12, footY + footH * 0.5);
+      }
+
+      /* Upper body: proportional 2x2 block matrix [ K B^T ; B 0/-sigma I ] + block key */
+      var bodyY = box.y + 8;
+      var bodyH = Math.max(54, footY - bodyY - 8);
+      var matSide = Math.min(bodyH - 4, Math.floor((box.w - 24) * 0.44), 124);
+      matSide = Math.max(62, matSide);
+      var matX = box.x + 18;
+      var matY = Math.round(bodyY + (bodyH - matSide) * 0.5);
+      var kW = Math.round(matSide * (NA / (NA + NB)));
+      var bW = matSide - kW;
+
+      var blocks = [
+        { x: matX, y: matY, w: kW, h: kW, label: 'K', color: pal.teal, alpha: 0.22 },
+        { x: matX + kW, y: matY, w: bW, h: kW, label: 'B\u1d40', color: pal.blue, alpha: 0.18 },
+        { x: matX, y: matY + kW, w: kW, h: bW, label: 'B', color: pal.blue, alpha: 0.18 },
+        {
+          x: matX + kW,
+          y: matY + kW,
+          w: bW,
+          h: bW,
+          label: hasShift ? '-\u03c3I' : '0',
+          color: pal.cardinal,
+          alpha: 0.16
+        }
+      ];
+
+      for (var bi = 0; bi < blocks.length; bi++) {
+        var blk = blocks[bi];
+        ctx.fillStyle = LK.withAlpha(blk.color, blk.alpha);
+        ctx.fillRect(blk.x, blk.y, blk.w, blk.h);
+        ctx.strokeStyle = LK.withAlpha(blk.color, 0.78);
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(blk.x + 0.5, blk.y + 0.5, blk.w - 1, blk.h - 1);
+
+        ctx.font = F.monoBold;
+        var bLbl = blk.label;
+        if (bLbl === '-\u03c3I' && ctx.measureText(bLbl).width > blk.w - 4) {
+          bLbl = '-\u03c3';
+        }
+        ctx.fillStyle = blk.color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(bLbl, blk.x + blk.w * 0.5, blk.y + blk.h * 0.5 + 0.5);
+      }
+
+      /* Crisp matrix brackets [ ] */
+      var brGap = 5;
+      var brHook = 5;
+      ctx.strokeStyle = pal.inkStrong;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(matX - brGap + brHook, matY);
+      ctx.lineTo(matX - brGap, matY);
+      ctx.lineTo(matX - brGap, matY + matSide);
+      ctx.lineTo(matX - brGap + brHook, matY + matSide);
+      ctx.moveTo(matX + matSide + brGap - brHook, matY);
+      ctx.lineTo(matX + matSide + brGap, matY);
+      ctx.lineTo(matX + matSide + brGap, matY + matSide);
+      ctx.lineTo(matX + matSide + brGap - brHook, matY + matSide);
+      ctx.stroke();
+
+      /* Right side block dimension legend */
+      var legX = matX + matSide + 18;
+      var legW = Math.max(48, box.x + box.w - legX - 10);
+      var keyRows = [
+        { color: pal.teal, text: NA + '\u00d7' + NA + ' SPD K' },
+        { color: pal.blue, text: NB + '\u00d7' + NA + ' B' },
+        { color: pal.cardinal, text: NB + '\u00d7' + NB + (hasShift ? ' -\u03c3I' : ' Zero') }
+      ];
+      var rowSpan = Math.min(matSide, 84);
+      var rowStep = rowSpan / keyRows.length;
+      var rowStartY = matY + (matSide - rowSpan) * 0.5 + rowStep * 0.5;
+
+      for (var ki = 0; ki < keyRows.length; ki++) {
+        var ry = rowStartY + ki * rowStep;
+        var kr = keyRows[ki];
+        ctx.fillStyle = kr.color;
+        ctx.fillRect(legX, ry - 5, 9, 9);
+        ctx.font = F.mono;
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fitText(ctx, kr.text, legW - 15), legX + 15, ry);
+      }
+
+      ctx.restore();
+    }
+
+    function drawIndefiniteSpectrum(ctx, rect, pal, compact) {
+      var inr = cache.inertia;
+      ctx.save();
+      ctx.font = F.title;
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      var inertiaTxt = 'Inertia: (' + inr.pos + ', ' + inr.zero + ', ' + inr.neg + ')';
-      ctx.fillText(fitText(ctx, inertiaTxt, box.w - 20), box.x + 12, box.y + 10);
+      var specTitle = compact
+        ? ('Symmetric Indefinite \u039b(A) (n=' + cache.sys.n + ')')
+        : 'Symmetric Indefinite \u039b(A)';
+      ctx.fillText(
+        fitText(ctx, specTitle, rect.w - 8),
+        rect.x + 4,
+        rect.y + 2
+      );
+
+      var box = {
+        x: rect.x + 4,
+        y: rect.y + 28,
+        w: Math.max(80, rect.w - 8),
+        h: Math.max(96, rect.h - 30)
+      };
+
+      ctx.fillStyle = pal.surface;
+      ctx.fillRect(box.x, box.y, box.w, box.h);
+      ctx.strokeStyle = pal.borderStrong;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
+
+      /* Inertia line only in compact/breakdown mode (spectrum mode shows it in Block Matrix card) */
+      var topOffset = 8;
+      if (compact) {
+        ctx.font = F.monoBold;
+        ctx.fillStyle = pal.inkStrong;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        var inertiaTxt = 'Inertia: (' + inr.pos + ', ' + inr.zero + ', ' + inr.neg + ')';
+        ctx.fillText(fitText(ctx, inertiaTxt, box.w - 20), box.x + 12, box.y + 10);
+        topOffset = 32;
+      }
 
       var padX = 16;
       var lineX0 = box.x + padX;
@@ -1675,8 +1865,12 @@
       var xHi = Math.max(1.0, cache.maxRe * 1.15);
       var toX = function (v) { return lineX0 + ((v - xLo) / (xHi - xLo)) * lineW; };
 
-      var axisY = box.y + (compact ? box.h * 0.58 : box.h * 0.46);
-      var tickH = Math.min(26, Math.max(14, box.h * 0.14));
+      var tickH = compact
+        ? Math.min(22, Math.max(14, box.h * 0.14))
+        : Math.min(26, Math.max(16, box.h * 0.13));
+      var axisY = compact
+        ? (box.y + Math.max(topOffset + tickH + 22, box.h * 0.58))
+        : (box.y + topOffset + 20 + tickH);
 
       /* Subtle negative and positive half-axis shading */
       var zeroX = toX(0);
@@ -1698,7 +1892,7 @@
       ctx.lineWidth = 1.6;
       ctx.setLineDash([4, 3]);
       ctx.beginPath();
-      ctx.moveTo(zeroX, axisY - tickH - 10);
+      ctx.moveTo(zeroX, axisY - tickH - 8);
       ctx.lineTo(zeroX, axisY + tickH * 0.55);
       ctx.stroke();
       ctx.setLineDash([]);
@@ -1707,7 +1901,7 @@
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('0', zeroX, axisY - tickH - 12);
+      ctx.fillText('0', zeroX, axisY - tickH - 10);
 
       /* Eigenvalue ticks & dots: negative in cardinal, positive in teal */
       var eigs = cache.eigs;
@@ -1729,50 +1923,53 @@
       }
 
       /* Endpoint labels safely below axis */
-      var lblY = axisY + tickH * 0.55 + 6;
+      var lblY = axisY + tickH * 0.50 + 5;
       ctx.font = F.mono;
       ctx.textBaseline = 'top';
       ctx.fillStyle = pal.cardinal;
       ctx.textAlign = 'left';
-      ctx.fillText('λ_min=' + safeFmt(cache.minRe, 2), lineX0, lblY);
+      ctx.fillText('\u03bb_min=' + safeFmt(cache.minRe, 2), lineX0, lblY);
 
       ctx.fillStyle = pal.teal;
       ctx.textAlign = 'right';
-      ctx.fillText('λ_max=' + safeFmt(cache.maxRe, 2), lineX1, lblY);
+      ctx.fillText('\u03bb_max=' + safeFmt(cache.maxRe, 2), lineX1, lblY);
 
-      /* Lower diagnostic band when card has sufficient height */
-      var footY = lblY + 28;
-      if (!compact && footY + 46 < box.y + box.h) {
+      /* Lower diagnostic band with interval summary & memory comparison */
+      var footY = lblY + 23;
+      if (!compact && footY + 40 < box.y + box.h) {
         ctx.strokeStyle = pal.border;
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(box.x + 12, footY - 6);
-        ctx.lineTo(box.x + box.w - 12, footY - 6);
+        ctx.moveTo(box.x + 12, footY - 3);
+        ctx.lineTo(box.x + box.w - 12, footY - 3);
         ctx.stroke();
+
+        var availFootH = box.y + box.h - footY - 6;
+        var stepLine = Math.min(24, Math.max(20, Math.floor(availFootH / 3)));
 
         ctx.font = F.mono;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillStyle = pal.cardinal;
         ctx.fillText(
-          fitText(ctx, 'λ < 0: [' + safeFmt(cache.minRe, 2) + ', ' + safeFmt(cache.maxNeg, 2) + ']', box.w - 24),
+          fitText(ctx, '\u03bb < 0: [' + safeFmt(cache.minRe, 2) + ', ' + safeFmt(cache.maxNeg, 2) + ']', box.w - 24),
           box.x + 12,
-          footY + 2
+          footY + 4
         );
         ctx.fillStyle = pal.teal;
         ctx.fillText(
-          fitText(ctx, 'λ > 0: [' + safeFmt(cache.minPos, 2) + ', ' + safeFmt(cache.maxRe, 2) + ']', box.w - 24),
+          fitText(ctx, '\u03bb > 0: [' + safeFmt(cache.minPos, 2) + ', ' + safeFmt(cache.maxRe, 2) + ']', box.w - 24),
           box.x + 12,
-          footY + 24
+          footY + 4 + stepLine
         );
 
-        if (footY + 72 < box.y + box.h) {
+        if (footY + 4 + stepLine * 2 + 16 <= box.y + box.h) {
           ctx.font = F.sans;
           ctx.fillStyle = pal.textMuted;
           ctx.fillText(
             fitText(ctx, 'MINRES: 5 vecs vs GMRES: ' + cache.gmres.basisVectors + ' vecs', box.w - 24),
             box.x + 12,
-            footY + 48
+            footY + 4 + stepLine * 2
           );
         }
       }
@@ -1828,17 +2025,20 @@
 
     function draw() {
       var pal = api.getPalette();
-      var fit = fitStageCanvas(shell.stage, shell.canvas, 385, 580, 560);
+      var fit = fitStageCanvas(shell.stage, shell.canvas, 385, 640, 560);
       if (!fit.ctx) return;
       LK.clearCanvas(fit.ctx, fit.w, fit.h, pal);
       updateReadouts();
 
-      var split = splitRect(fit.w, fit.h, fit.isStacked ? 0.48 : 0.43, fit.isStacked, 12);
+      var split = splitRect(fit.w, fit.h, fit.isStacked ? 0.50 : 0.43, fit.isStacked, 12);
+      var gap = 10;
 
       if (state.view === 'spectrum') {
-        drawIndefiniteSpectrum(fit.ctx, split.a, pal, false);
+        var topBlockH = Math.round((split.a.h - gap) * 0.47);
+        var botSpecH = split.a.h - gap - topBlockH;
+        drawIndefiniteBlockDiagram(fit.ctx, { x: split.a.x, y: split.a.y, w: split.a.w, h: topBlockH }, pal);
+        drawIndefiniteSpectrum(fit.ctx, { x: split.a.x, y: split.a.y + topBlockH + gap, w: split.a.w, h: botSpecH }, pal, false);
       } else {
-        var gap = 10;
         var topH = Math.round((split.a.h - gap) * 0.56);
         var botH = split.a.h - gap - topH;
         drawIndefiniteSpectrum(fit.ctx, { x: split.a.x, y: split.a.y, w: split.a.w, h: topH }, pal, true);
@@ -1870,6 +2070,7 @@
         xLabel: 'Iteration k',
         tol: TOL,
         tolLabel: 'tol = 1e-8',
+        tolLabelAlign: 'left',
         legendPos: 'top',
         xMin: 0,
         xMax: Math.min(MAX_ITER, maxLen),
@@ -2028,7 +2229,7 @@
 
       var series = [
         {
-          label: 'BiCGSTAB (6 vecs)',
+          label: 'BiCGSTAB',
           values: cache.bicg.residuals,
           xs: useMv ? cache.bicgMvXs : undefined,
           color: pal.teal,
@@ -2058,6 +2259,7 @@
         xLabel: useMv ? 'Cumulative Matvecs (SpMV)' : 'Iteration k',
         tol: TOL,
         tolLabel: 'tol = 1e-8',
+        tolLabelAlign: 'left',
         legendPos: 'top',
         xMin: 0,
         xMax: Math.min(useMv ? MAX_ITER * 2 : MAX_ITER, maxX),
@@ -2332,7 +2534,7 @@
         yMin: -yLim,
         yMax: yLim,
         xFormat: function (v) { return safeFmt(v, 1); },
-        yFormat: function (v) { return Math.abs(v) < 1e-9 ? '0' : safeFmt(v, 1); },
+        yFormat: function (v) { return Math.abs(v) < 1e-9 ? '0.0' : safeFmt(v, 1); },
         xLabel: 'Re(λ)',
         yLabel: 'Im(λ)',
         yLabelOffset: yLblOff
@@ -2440,6 +2642,7 @@
         xLabel: 'Iteration k',
         tol: TOL,
         tolLabel: 'tol = 1e-8',
+        tolLabelAlign: 'left',
         legendPos: 'top',
         xMin: 0,
         xMax: MAX_ITER,
@@ -2676,11 +2879,12 @@
         xLabel: 'Iteration',
         tol: TOL,
         tolLabel: 'tol = 1e-10',
+        tolLabelAlign: 'center',
         legendPos: 'top',
         xMin: 0,
         xMax: MAX_ITER,
         yMaxExp: 0,
-        yMinExp: -11
+        yMinExp: -12
       });
     }
 
@@ -3665,6 +3869,26 @@
       ]);
     }
 
+    function getSolverProfile(ksp, pc) {
+      if (ksp === 'cg') {
+        return { requires: 'SPD A & SPD PC', ram: '4 vecs \u00b7 O(n)', work: '1 SpMV + 1 PC + 2 dots' };
+      }
+      if (ksp === 'minres') {
+        return { requires: 'Sym. A & SPD PC', ram: '5 vecs \u00b7 O(n)', work: '1 SpMV + 1 PC + 2 dots' };
+      }
+      if (ksp === 'gmres') {
+        return { requires: 'General A (m=30)', ram: 'm+2 vecs \u00b7 O(mn)', work: '1 SpMV + 1 PC + k dots' };
+      }
+      if (ksp === 'bcgs') {
+        return { requires: 'General nonsym. A', ram: '6 vecs \u00b7 O(n)', work: '2 SpMVs + 2 PCs' };
+      }
+      return {
+        requires: 'Direct PC (lu/chol.)',
+        ram: 'Factor storage',
+        work: (pc === 'lu' || pc === 'cholesky') ? '1 direct solve' : '1 PC apply'
+      };
+    }
+
     function drawPipeline(ctx, rect, pal) {
       var d = cache.diag;
       var u = cache.userRes;
@@ -3709,9 +3933,9 @@
         { title: 'KSP', sub: cache.ksp, color: kspErr ? pal.cardinal : (u.converged ? pal.teal : pal.amber) }
       ];
 
-      var innerPad = 10;
-      var boxTop = cardR.y + 18;
-      var boxH = 62;
+      var innerPad = 12;
+      var boxTop = cardR.y + 12;
+      var boxH = Math.min(56, Math.max(46, Math.round(cardR.h * 0.16)));
       var arrowW = 16;
       var boxW = Math.max(66, Math.floor((cardR.w - 2 * innerPad - 2 * arrowW) / 3));
 
@@ -3728,7 +3952,7 @@
         ctx.fillStyle = st.color;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText(st.title, bx + boxW * 0.5, boxTop + 10);
+        ctx.fillText(st.title, bx + boxW * 0.5, boxTop + 7);
 
         ctx.font = F.mono;
         ctx.fillStyle = pal.inkStrong;
@@ -3737,7 +3961,7 @@
         while (sub.length > 4 && ctx.measureText(sub).width > boxW - 10) {
           sub = sub.slice(0, -1);
         }
-        ctx.fillText(sub, bx + boxW * 0.5, boxTop + boxH - 10);
+        ctx.fillText(sub, bx + boxW * 0.5, boxTop + boxH - 7);
 
         if (i < stages.length - 1) {
           var ax1 = bx + boxW + 3;
@@ -3747,10 +3971,12 @@
         }
       }
 
-      var diagY = boxTop + boxH + 18;
-      var diagH = Math.max(64, cardR.y + cardR.h - diagY - 14);
+      /* Middle: Compact auto-height diagnosis banner (never stretched into empty space) */
       var diagX = cardR.x + innerPad;
       var diagW = cardR.w - 2 * innerPad;
+      var diagY = boxTop + boxH + 12;
+      var diagLines = wrapTextLines(ctx, d.note, Math.max(80, diagW - 24), 2, F.sans);
+      var diagH = 34 + Math.max(1, diagLines.length) * 20 + 10;
 
       ctx.fillStyle = LK.withAlpha(statusColor, 0.09);
       ctx.fillRect(diagX, diagY, diagW, diagH);
@@ -3762,23 +3988,115 @@
       ctx.fillStyle = statusColor;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(d.badgeText, diagX + 12, diagY + 10);
+      ctx.fillText(fitText(ctx, d.badgeText, diagW - 24), diagX + 12, diagY + 10);
 
-      var availTextH = Math.max(20, diagH - 38);
-      var maxLines = Math.max(1, Math.floor(availTextH / 20));
-      drawWrappedText(ctx, d.note, diagX + 12, diagY + 34, diagW - 24, 20, maxLines, pal.text, F.sans);
+      ctx.font = F.sans;
+      ctx.fillStyle = pal.text;
+      for (var dl = 0; dl < diagLines.length; dl++) {
+        ctx.fillText(diagLines[dl], diagX + 12, diagY + 34 + dl * 20);
+      }
+
+      /* Bottom: Airy 3-row Solver Profile Table (+ Recommended row when suboptimal/incompatible) */
+      var tableTop = diagY + diagH + 14;
+      var tableBot = cardR.y + cardR.h - 10;
+      var tableAvailH = tableBot - tableTop;
+
+      if (tableAvailH >= 74) {
+        var prof = getSolverProfile(cache.ksp, cache.pc);
+        var rows = [
+          { key: 'Requires', val: prof.requires, accent: null },
+          { key: 'Krylov RAM', val: prof.ram, accent: null },
+          { key: 'Work / Iter', val: prof.work, accent: null }
+        ];
+        if (!cache.sameAsRec) {
+          rows.push({
+            key: 'Recommended',
+            val: '-ksp_type ' + cache.rec.ksp + ' -pc_type ' + cache.rec.pc,
+            shortVal: cache.rec.ksp + ' + ' + cache.rec.pc,
+            accent: pal.blue
+          });
+        }
+
+        var showHeader = tableAvailH >= 138;
+        var curY = tableTop;
+        if (showHeader) {
+          ctx.font = F.sansBold;
+          ctx.fillStyle = pal.inkStrong;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText('Solver Profile', diagX + 2, curY);
+
+          ctx.font = F.mono;
+          ctx.fillStyle = pal.textMuted;
+          ctx.textAlign = 'right';
+          ctx.fillText(fitText(ctx, '-ksp_type ' + cache.ksp, diagW * 0.52), diagX + diagW - 2, curY);
+
+          curY += 24;
+          ctx.strokeStyle = pal.borderStrong;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(diagX, curY);
+          ctx.lineTo(diagX + diagW, curY);
+          ctx.stroke();
+          curY += 4;
+        }
+
+        var rowsAvailH = Math.max(60, tableBot - curY);
+        var rowH = Math.min(46, Math.max(24, Math.floor(rowsAvailH / rows.length)));
+
+        for (var r = 0; r < rows.length; r++) {
+          var row = rows[r];
+          var ry = curY + r * rowH;
+          if (ry + 20 > tableBot + 2) break;
+          var rMidY = ry + rowH * 0.5;
+
+          if (row.accent) {
+            ctx.fillStyle = LK.withAlpha(row.accent, 0.08);
+            ctx.fillRect(diagX, ry + 1, diagW, rowH - 2);
+          }
+
+          if (r > 0) {
+            ctx.strokeStyle = pal.border;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(diagX, ry + 0.5);
+            ctx.lineTo(diagX + diagW, ry + 0.5);
+            ctx.stroke();
+          }
+
+          ctx.font = row.accent ? F.sansBold : F.sans;
+          var keyStr = row.key;
+          var keyW = ctx.measureText(keyStr).width;
+          ctx.fillStyle = row.accent ? row.accent : pal.textMuted;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(keyStr, diagX + 6, rMidY);
+
+          var valFont = row.accent ? F.monoBold : F.mono;
+          ctx.font = valFont;
+          var valMaxW = Math.max(48, diagW - keyW - 22);
+          var valStr = row.val;
+          if (row.shortVal && ctx.measureText(valStr).width > valMaxW) {
+            valStr = row.shortVal;
+          }
+          ctx.fillStyle = row.accent ? row.accent : pal.inkStrong;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(fitText(ctx, valStr, valMaxW), diagX + diagW - 6, rMidY);
+        }
+      }
 
       ctx.restore();
     }
 
     function draw() {
       var pal = api.getPalette();
-      var fit = fitStageCanvas(shell.stage, shell.canvas, 360, 500, 620);
+      var fit = fitStageCanvas(shell.stage, shell.canvas, 360, 580, 620);
       if (!fit.ctx) return;
       LK.clearCanvas(fit.ctx, fit.w, fit.h, pal);
       updateReadouts();
 
-      var split = splitRect(fit.w, fit.h, fit.isStacked ? 0.38 : 0.39, fit.isStacked, 14);
+      var split = splitRect(fit.w, fit.h, fit.isStacked ? 0.48 : 0.39, fit.isStacked, 14);
       drawPipeline(fit.ctx, split.a, pal);
 
       var u = cache.userRes;

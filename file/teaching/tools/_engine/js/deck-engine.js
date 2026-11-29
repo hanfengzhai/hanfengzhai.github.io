@@ -12,7 +12,7 @@
       surface: '#1C1C1A',
       surface2: '#242421',
       canvasBg: '#111110',
-      grid: 'rgba(236, 232, 224, 0.055)',
+      grid: 'rgba(236, 232, 224, 0.028)',
       axis: 'rgba(236, 232, 224, 0.42)',
       text: '#ECE8DF',
       textMuted: '#9E988C',
@@ -38,7 +38,7 @@
       surface: '#FFFFFF',
       surface2: '#EAE6DC',
       canvasBg: '#FCFBF8',
-      grid: 'rgba(26, 25, 23, 0.055)',
+      grid: 'rgba(26, 25, 23, 0.028)',
       axis: 'rgba(26, 25, 23, 0.42)',
       text: '#1A1917',
       textMuted: '#5C5850',
@@ -666,20 +666,24 @@
       notesBtn.setAttribute('href', meta.notesHref);
     }
     const homeBtn = document.getElementById('btn-site-home');
-    if (homeBtn && !notesBtn) {
+    if (homeBtn) {
       if (meta.homeHref) {
         homeBtn.setAttribute('href', meta.homeHref);
       }
       if (meta.homeLabel) {
-        homeBtn.setAttribute('title', meta.homeLabel);
-        homeBtn.setAttribute('aria-label', meta.homeLabel);
         const fullLabel = homeBtn.querySelector('.home-label-full');
         if (fullLabel) {
           fullLabel.textContent = meta.homeLabel;
+          homeBtn.setAttribute('title', meta.homeLabel);
+          homeBtn.setAttribute('aria-label', meta.homeLabel);
         } else {
           const spans = homeBtn.querySelectorAll('span:not(.home-link-arrow):not(.home-label-short)');
           if (spans.length > 0) {
             spans[spans.length - 1].textContent = meta.homeLabel;
+            homeBtn.setAttribute('title', meta.homeLabel);
+            homeBtn.setAttribute('aria-label', meta.homeLabel);
+          } else if (!homeBtn.textContent.trim()) {
+            homeBtn.textContent = meta.homeLabel;
           }
         }
       }
@@ -968,10 +972,11 @@
     const total = deck.slides.length;
     deck.slides.forEach(function (slide, i) {
       const plain = slide.plainTitle || stripTags(slide.title);
+      const pctNum = total > 1 ? (i / (total - 1)) * 100 : 0;
       const tick = document.createElement('button');
       tick.type = 'button';
       tick.className = 'progress-tick part-' + (slide.partId || 'part-1');
-      tick.style.left = (total > 1 ? (i / (total - 1)) * 100 : 0) + '%';
+      tick.style.left = pctNum + '%';
       tick.setAttribute('aria-label', 'Slide ' + (i + 1) + ': ' + plain);
       tick.addEventListener('click', function (ev) {
         ev.stopPropagation();
@@ -981,8 +986,7 @@
       tick.addEventListener('mouseenter', function () {
         if (!tooltip) return;
         tooltip.textContent = pad2(i + 1) + ' · ' + plain;
-        const pctVal = total > 1 ? (i / (total - 1)) * 100 : 0;
-        tooltip.style.left = Math.max(8, Math.min(92, pctVal)) + '%';
+        tooltip.style.left = Math.max(8, Math.min(92, pctNum)) + '%';
         tooltip.classList.add('is-visible');
       });
       tick.addEventListener('mouseleave', function () {

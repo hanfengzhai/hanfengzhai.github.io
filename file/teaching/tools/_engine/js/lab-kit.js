@@ -279,7 +279,7 @@
     const yTicks = Array.isArray(o.yTicks) ? o.yTicks : generateTicks(yMin, yMax, maxYTicks, o.yInt);
 
     /* Subtle interior grid */
-    ctx.strokeStyle = p.grid || 'rgba(236, 232, 224, 0.06)';
+    ctx.strokeStyle = p.grid || 'rgba(236, 232, 224, 0.028)';
     ctx.lineWidth = 1;
     if (o.gridX !== false) {
       xTicks.forEach(function (tv) {
@@ -617,9 +617,11 @@
     ctx.rect(plotRect.x, plotRect.y, plotRect.w, plotRect.h);
     ctx.clip();
 
+    let tolY = null;
     if (Number.isFinite(o.tol) && o.tol > 0) {
       const ty = toY(o.tol);
       if (ty >= plotRect.y && ty <= plotRect.y + plotRect.h) {
+        tolY = ty;
         ctx.save();
         ctx.strokeStyle = withAlpha(p.textMuted || '#9E988C', 0.72);
         ctx.lineWidth = 1.25;
@@ -629,27 +631,6 @@
         ctx.lineTo(plotRect.x + plotRect.w, ty);
         ctx.stroke();
         ctx.setLineDash([]);
-
-        if (o.tolLabel) {
-          ctx.font = FONTS.mono;
-          ctx.fillStyle = p.textMuted || '#9E988C';
-          const lblOnLeft = o.tolLabelAlign === 'left'
-            ? true
-            : (o.tolLabelAlign === 'right'
-              ? false
-              : Boolean(
-                inlinePos &&
-                inlinePos.x > plotRect.x + plotRect.w * 0.45 &&
-                ty >= inlinePos.y - 18 &&
-                ty <= inlinePos.y + inlinePos.h + 18
-              ));
-          ctx.textAlign = lblOnLeft ? 'left' : 'right';
-          const placeAbove = o.tolLabelPos === 'above'
-            ? true
-            : (o.tolLabelPos === 'below' ? false : (ty > plotRect.y + 24));
-          ctx.textBaseline = placeAbove ? 'bottom' : 'top';
-          ctx.fillText(o.tolLabel, lblOnLeft ? plotRect.x + 8 : plotRect.x + plotRect.w - 8, placeAbove ? ty - 5 : ty + 5);
-        }
         ctx.restore();
       }
     }
@@ -715,6 +696,50 @@
       }
       ctx.restore();
     });
+
+    if (tolY !== null && o.tolLabel) {
+      ctx.save();
+      ctx.font = FONTS.mono;
+      const textW = ctx.measureText(o.tolLabel).width;
+      const textH = 16;
+      const padX = 4;
+      const padY = 2;
+      let tx;
+      let align;
+      if (o.tolLabelAlign === 'center') {
+        align = 'center';
+        tx = plotRect.x + plotRect.w * 0.52;
+      } else {
+        const lblOnLeft = o.tolLabelAlign === 'left'
+          ? true
+          : (o.tolLabelAlign === 'right'
+            ? false
+            : Boolean(
+              inlinePos &&
+              inlinePos.x > plotRect.x + plotRect.w * 0.45 &&
+              tolY >= inlinePos.y - 18 &&
+              tolY <= inlinePos.y + inlinePos.h + 18
+            ));
+        align = lblOnLeft ? 'left' : 'right';
+        tx = lblOnLeft ? plotRect.x + 8 : plotRect.x + plotRect.w - 8;
+      }
+      const placeAbove = o.tolLabelPos === 'above'
+        ? true
+        : (o.tolLabelPos === 'below' ? false : (tolY > plotRect.y + 24));
+      const tyText = placeAbove ? tolY - 5 : tolY + 5;
+      const haloX = align === 'center'
+        ? tx - textW * 0.5 - padX
+        : (align === 'left' ? tx - padX : tx - textW - padX);
+      const haloY = placeAbove ? (tyText - textH - padY + 1) : (tyText - padY);
+      ctx.fillStyle = withAlpha(p.canvasBg || p.bg || '#111110', 0.85);
+      ctx.fillRect(haloX, haloY, textW + padX * 2, textH + padY * 2);
+
+      ctx.fillStyle = p.textMuted || '#9E988C';
+      ctx.textAlign = align;
+      ctx.textBaseline = placeAbove ? 'bottom' : 'top';
+      ctx.fillText(o.tolLabel, tx, tyText);
+      ctx.restore();
+    }
 
     ctx.restore();
 
@@ -819,7 +844,7 @@
 
     /* Optional faint cell grid when cells are wide enough */
     if (o.showGrid && cell >= 8) {
-      ctx.strokeStyle = p.grid || 'rgba(236, 232, 224, 0.05)';
+      ctx.strokeStyle = p.grid || 'rgba(236, 232, 224, 0.028)';
       ctx.lineWidth = 1;
       for (let i = 1; i < dim; i++) {
         const px = Math.round(bx + i * cell) + 0.5;
