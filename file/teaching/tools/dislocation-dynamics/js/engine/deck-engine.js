@@ -57,7 +57,7 @@
     currentIndex: 0,
     theme: 'light',
     autoplay: false,
-    autoplayDurationMs: 8000,
+    autoplayDurationMs: 10000,
     autoplayStartMs: 0,
     drawerOpen: false,
     drawerMode: 'slide',
@@ -255,7 +255,10 @@
     if (!mountEl) return;
 
     try {
-      const instance = factory(mountEl, createLabApi(slideIndex)) || {};
+      const labOpts = slide.labOpts || {};
+      const labApi = createLabApi(slideIndex);
+      labApi.opts = labOpts;
+      const instance = factory(mountEl, labApi, labOpts) || {};
       state.mountedLabs.set(slideIndex, instance);
       SLIDE_DECK.renderMath(mountEl);
       if (state.resizeObserver) {

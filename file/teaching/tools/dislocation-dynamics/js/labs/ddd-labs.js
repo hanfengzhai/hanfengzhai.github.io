@@ -449,6 +449,20 @@
     return mant.toFixed(2) + '×10^' + exp;
   }
 
+  const SUP_CHARS = {
+    '-': '⁻', '+': '⁺', '0': '⁰', '1': '¹', '2': '²',
+    '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹'
+  };
+
+  function pow10Label(exp) {
+    const s = String(exp);
+    let out = '10';
+    for (let k = 0; k < s.length; k++) {
+      out += SUP_CHARS[s[k]] || s[k];
+    }
+    return out;
+  }
+
   function drawLabelBox(ctx, text, x, y, pal, opts) {
     const o = opts || {};
     const px = Math.max(15, o.px || 15);
@@ -479,21 +493,28 @@
   }
 
   /* ==========================================================================
-   * LAB 1: ddd-mesh-lab (Slide 11 - Nodal Discretization & Adaptive Remeshing)
+   * LAB 1: ddd-mesh-lab (Nodal Discretization, Kirchhoff Conservation & Remeshing)
    * ========================================================================== */
 
-  DECK.registerLab('ddd-mesh-lab', function (mountEl, api) {
+  DECK.registerLab('ddd-mesh-lab', function (mountEl, api, opts) {
+    const o = opts || (api && api.opts) || {};
     const bag = createBag();
 
     // Copper constants
     const bMag = 0.256e-9; // m (0.256 nm)
     const T_eff_MPa_um = 148; // effective line tension T/b in MPa*um for 2 um scale
 
+    const initMode = (o.initialMode === 'triple' || o.initialMode === 'loop') ? o.initialMode : 'loop';
+    const lockMode = Boolean(o.lockMode);
+    const initLmax = (typeof o.initialLmax === 'number' && isFinite(o.initialLmax)) ? clamp(o.initialLmax, 0.12, 0.55) : 0.26;
+    const initTau = (typeof o.initialTau === 'number' && isFinite(o.initialTau)) ? clamp(o.initialTau, 10, 120) : 55;
+    const initForces = o.showForces !== undefined ? Boolean(o.showForces) : true;
+
     const state = {
-      mode: 'loop', // 'loop' | 'triple'
-      lMax: 0.26,   // um
-      tau: 55,      // MPa
-      showForces: true,
+      mode: initMode, // 'loop' | 'triple'
+      lMax: initLmax, // um
+      tau: initTau,   // MPa
+      showForces: initForces,
       nodes: [],
       segs: [],
       selectedNodeId: -1,
@@ -505,14 +526,16 @@
     const shell = el('div', 'lab-shell');
     const toolbar = el('div', 'lab-toolbar');
     const pillGroup = el('div', 'lab-pill-group');
-    const btnLoop = el('button', 'lab-pill is-active', 'Curved Loop');
-    const btnTriple = el('button', 'lab-pill', 'Triple Node');
-    const btnForces = el('button', 'lab-pill is-active', 'Force Vectors F_i');
+    const btnLoop = el('button', 'lab-pill' + (state.mode === 'loop' ? ' is-active' : ''), 'Curved Loop');
+    const btnTriple = el('button', 'lab-pill' + (state.mode === 'triple' ? ' is-active' : ''), 'Triple Node');
+    const btnForces = el('button', 'lab-pill' + (state.showForces ? ' is-active' : ''), 'Force Vectors F_i');
     btnLoop.type = 'button';
     btnTriple.type = 'button';
     btnForces.type = 'button';
-    pillGroup.appendChild(btnLoop);
-    pillGroup.appendChild(btnTriple);
+    if (!lockMode) {
+      pillGroup.appendChild(btnLoop);
+      pillGroup.appendChild(btnTriple);
+    }
     pillGroup.appendChild(btnForces);
 
     const badge = el('span', 'lab-badge-status', 'Kirchhoff |Σb_e| = 0.000');
@@ -1073,24 +1096,32 @@
         const pTop = tr.toScreen(0.18, 0.88);
         ctx.fillStyle = armColors[0];
         ctx.textAlign = 'left';
-        ctx.fillText('b₁ = [1, 0]', pTop.x, pTop.y);
+        ctx.fillText('b₁ = [1, 0]', clamp(pTop.x, pr.x + 12, pr.x + pr.w - 115), clamp(pTop.y, pr.y + 18, pr.y + pr.h - 48));
 
-        const pBL = tr.toScreen(-1.12, -0.78);
+        const lblBL = 'b₂ = [-½, +√3/2]';
+        const lblBR = 'b₃ = [-½, -√3/2]';
+        const wBL = ctx.measureText(lblBL).width;
+        const midX = pr.x + pr.w * 0.5;
+        const pBL = tr.toScreen(-1.15, -0.82);
+        const pBR = tr.toScreen(1.15, -0.82);
+        const byBot = clamp(pBL.y, pr.y + pr.h * 0.72, pr.y + pr.h - 18);
+        const xBL = Math.max(pr.x + 12, Math.min(pBL.x, midX - wBL - 12));
+        const xBR = Math.min(pr.x + pr.w - 12, Math.max(pBR.x, midX + wBL + 12));
+
         ctx.fillStyle = armColors[1];
         ctx.textAlign = 'left';
-        ctx.fillText('b₂ = [-½, +√3/2]', pBL.x, pBL.y);
+        ctx.fillText(lblBL, xBL, byBot);
 
-        const pBR = tr.toScreen(1.12, -0.78);
         ctx.fillStyle = armColors[2];
         ctx.textAlign = 'right';
-        ctx.fillText('b₃ = [-½, -√3/2]', pBR.x, pBR.y);
+        ctx.fillText(lblBR, xBR, byBot);
       } else {
         setFont(ctx, 15, true, 500);
         ctx.fillStyle = pal.textMuted;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         const pBot = tr.toScreen(0, -0.26);
-        ctx.fillText('Pinned Frank-Read span L = 1.90 μm', pBot.x, pBot.y + 6);
+        ctx.fillText('Pinned Frank-Read span L = 1.90 μm', pBot.x, Math.min(pBot.y + 6, pr.y + pr.h - 22));
       }
 
       ctx.restore(); // end clip
@@ -1105,7 +1136,7 @@
         pr.x, pr.y - 8
       );
 
-      if (pr.w >= 390) {
+      if (pr.w >= 410) {
         setFont(ctx, 15, true, 500);
         ctx.fillStyle = pal.textMuted;
         ctx.textAlign = 'right';
@@ -1143,7 +1174,10 @@
       meanL = state.segs.length ? meanL / state.segs.length : 0;
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'right';
-      ctx.fillText('mean ℓ = ' + meanL.toFixed(2) + ' | max ℓ = ' + state.lMax.toFixed(2) + ' μm', pr.x + pr.w, by);
+      const lenStr = pr.w >= 450
+        ? ('mean ℓ = ' + meanL.toFixed(2) + ' | max ℓ = ' + state.lMax.toFixed(2) + ' μm')
+        : ('ℓ̄ = ' + meanL.toFixed(2) + ' / ' + state.lMax.toFixed(2) + ' μm');
+      ctx.fillText(lenStr, pr.x + pr.w, by);
     }
 
     function setMode(m) {
@@ -1223,16 +1257,25 @@
   });
 
   /* ==========================================================================
-   * LAB 2: fmm-stress-lab (Slide 12 - Direct vs. FMM Quadtree vs. FFT Scaling)
+   * LAB 2: fmm-stress-lab (Direct vs. FMM Quadtree vs. FFT Scaling)
    * ========================================================================== */
 
-  DECK.registerLab('fmm-stress-lab', function (mountEl, api) {
+  DECK.registerLab('fmm-stress-lab', function (mountEl, api, opts) {
+    const o = opts || (api && api.opts) || {};
     const bag = createBag();
 
+    const viewMode = (o.initialView === 'quadtree' || o.initialView === 'scaling' || o.initialView === 'both')
+      ? o.initialView
+      : 'both';
+    const initTheta = (typeof o.initialTheta === 'number' && isFinite(o.initialTheta)) ? clamp(o.initialTheta, 0.25, 0.90) : 0.50;
+    const initOrderP = (typeof o.initialOrderP === 'number' && isFinite(o.initialOrderP)) ? clamp(Math.round(o.initialOrderP), 2, 8) : 4;
+    const initLogN = (typeof o.initialLogN === 'number' && isFinite(o.initialLogN)) ? clamp(o.initialLogN, 2.0, 6.0) : 4.5;
+
     const state = {
-      theta: 0.50,
-      orderP: 4,
-      logN: 4.5, // N = 10^4.5 ~ 31,623
+      view: viewMode, // 'quadtree' | 'scaling' | 'both'
+      theta: initTheta,
+      orderP: initOrderP,
+      logN: initLogN, // N = 10^4.5 ~ 31,623
       segments: [],
       root: null,
       leaves: [],
@@ -1364,7 +1407,7 @@
       const N = Math.pow(10, state.logN);
       // Relative operation counts calibrated to segment stress evaluations:
       // Direct: N^2
-      // FMM: c_FMM(theta, p) * N, where c_FMM scales with p^2 and (0.5/theta)^1.6
+      // FMM: c_FMM(theta, p) * N, where c_FMM scales with p^2 and (0.5/theta)^1.5
       const cFMM = 14 * (state.orderP * state.orderP) * Math.pow(0.5 / state.theta, 1.5);
       const opsDirect = N * N;
       const opsFMM = cFMM * N;
@@ -1377,14 +1420,20 @@
     const shell = el('div', 'lab-shell');
     const toolbar = el('div', 'lab-toolbar');
     const hintTag = el('span', 'lab-readout-key');
-    hintTag.innerHTML = formatMathHtml('MAC: s / r < θ_{MAC}  ·  Click quadtree to select target');
+    if (state.view === 'quadtree') {
+      hintTag.innerHTML = formatMathHtml('MAC: s / r < θ_{MAC}  ·  Click any cell to inspect near vs. far');
+    } else if (state.view === 'scaling') {
+      hintTag.innerHTML = formatMathHtml('Direct O(N^2) vs. FMM O(N) vs. FFT O(M log M) · Error ~ θ_{MAC}^p');
+    } else {
+      hintTag.innerHTML = formatMathHtml('MAC: s / r < θ_{MAC}  ·  Click quadtree to select target');
+    }
     const badge = el('span', 'lab-badge-status', 'Balanced FMM');
     toolbar.appendChild(hintTag);
     toolbar.appendChild(badge);
 
     const stage = el('div', 'lab-stage');
     const canvas = el('canvas', 'lab-canvas');
-    canvas.style.cursor = 'crosshair';
+    canvas.style.cursor = state.view === 'scaling' ? 'default' : 'crosshair';
     stage.appendChild(canvas);
 
     const readouts = el('div', 'lab-readout-row');
@@ -1392,10 +1441,22 @@
     const rSpeed = createReadoutChip('Speedup (Dir/FMM)', '1×');
     const rErr = createReadoutChip('Est. Error ~ θ^p', '0');
     const rSegN = createReadoutChip('Eval Size N', '3.2×10^4', true);
-    readouts.appendChild(rCells.chip);
-    readouts.appendChild(rSpeed.chip);
-    readouts.appendChild(rErr.chip);
-    readouts.appendChild(rSegN.chip);
+    const rCross = createReadoutChip('Crossover N^*', '224', true);
+
+    if (state.view === 'quadtree') {
+      readouts.appendChild(rCells.chip);
+      readouts.appendChild(rErr.chip);
+    } else if (state.view === 'scaling') {
+      readouts.appendChild(rSegN.chip);
+      readouts.appendChild(rSpeed.chip);
+      readouts.appendChild(rCross.chip);
+      readouts.appendChild(rErr.chip);
+    } else {
+      readouts.appendChild(rCells.chip);
+      readouts.appendChild(rSpeed.chip);
+      readouts.appendChild(rErr.chip);
+      readouts.appendChild(rSegN.chip);
+    }
 
     const controls = el('div', 'lab-controls-grid');
     const slTheta = createSliderControl('MAC threshold θ_{MAC}', {
@@ -1430,9 +1491,18 @@
       draw();
     });
 
-    controls.appendChild(slTheta.wrap);
-    controls.appendChild(slOrder.wrap);
-    controls.appendChild(slLogN.wrap);
+    if (state.view === 'quadtree') {
+      controls.appendChild(slTheta.wrap);
+      controls.appendChild(slOrder.wrap);
+    } else if (state.view === 'scaling') {
+      controls.appendChild(slLogN.wrap);
+      controls.appendChild(slTheta.wrap);
+      controls.appendChild(slOrder.wrap);
+    } else {
+      controls.appendChild(slTheta.wrap);
+      controls.appendChild(slOrder.wrap);
+      controls.appendChild(slLogN.wrap);
+    }
 
     shell.appendChild(toolbar);
     shell.appendChild(stage);
@@ -1449,6 +1519,7 @@
       rSpeed.valEl.textContent = m.speedup >= 1000 ? (m.speedup / 1000).toFixed(1) + 'k×' : m.speedup.toFixed(1) + '×';
       setMathText(rErr.valEl, formatSci(m.relErr));
       setMathText(rSegN.valEl, formatSci(m.N));
+      setMathText(rCross.valEl, formatSci(m.cFMM));
 
       if (m.relErr < 1e-3) {
         setStatusBadge(badge, 'High Accuracy · ε < 10^-3', 'safe');
@@ -1461,16 +1532,57 @@
 
     function getLayout(w, h) {
       const padT = 36;
-      const padB = 46;
-      const padL = 16;
-      const padR = 16;
+      const padB = state.view === 'quadtree' ? 40 : 46;
+      const padL = state.view === 'scaling' ? 62 : 16;
+      const padR = 18;
+      const availH = Math.max(120, h - padT - padB);
+
+      if (state.view === 'quadtree') {
+        const availW = Math.max(200, w - padL - padR);
+        const sideW = 224;
+        const gap = 22;
+        if (availW >= availH + sideW + gap) {
+          const qSide = Math.min(availH, availW - sideW - gap);
+          const totalW = qSide + gap + sideW;
+          const startX = padL + Math.floor((availW - totalW) * 0.5);
+          const qY = padT + Math.floor((availH - qSide) * 0.5);
+          return {
+            qRect: { x: startX, y: qY, w: qSide, h: qSide },
+            infoRect: { x: startX + qSide + gap, y: qY, w: sideW, h: qSide },
+            cRect: null
+          };
+        }
+        const qSide = Math.min(availW, availH);
+        return {
+          qRect: {
+            x: padL + Math.floor((availW - qSide) * 0.5),
+            y: padT + Math.floor((availH - qSide) * 0.5),
+            w: qSide,
+            h: qSide
+          },
+          infoRect: null,
+          cRect: null
+        };
+      }
+
+      if (state.view === 'scaling') {
+        return {
+          qRect: null,
+          infoRect: null,
+          cRect: {
+            x: padL,
+            y: padT,
+            w: Math.max(180, w - padL - padR),
+            h: availH
+          }
+        };
+      }
+
+      // Default 'both' split layout
       const gap = 36;
       const availW = Math.max(200, w - padL - padR - gap);
       const leftW = Math.floor(availW * 0.50);
       const rightW = availW - leftW;
-      const availH = Math.max(120, h - padT - padB);
-
-      // Keep quadtree square inside left area
       const qSide = Math.min(leftW, availH);
       const qRect = {
         x: padL + Math.floor((leftW - qSide) * 0.5),
@@ -1484,7 +1596,7 @@
         w: Math.max(120, rightW - 36),
         h: availH
       };
-      return { qRect: qRect, cRect: cRect };
+      return { qRect: qRect, infoRect: null, cRect: cRect };
     }
 
     function drawTreeGrid(ctx, node, qr, pal) {
@@ -1502,26 +1614,17 @@
       }
     }
 
-    function draw() {
-      const fit = fitCanvas(canvas);
-      if (!fit.ready) return;
-      const ctx = fit.ctx;
-      const w = fit.w;
-      const h = fit.h;
-      const pal = getPal(api);
-
-      fillStageBg(ctx, w, h, pal);
-      const lay = getLayout(w, h);
-      const qr = lay.qRect;
-      const cr = lay.cRect;
-
-      /* --- Left Panel: Adaptive 2D Quadtree --- */
+    function drawQuadtreePanel(ctx, qr, infoRect, pal) {
       drawPlotFrame(ctx, qr, pal, true);
       drawTreeGrid(ctx, state.root, qr, pal);
+
+      let nearSegs = 0;
+      let farSegs = 0;
 
       // Far-field multipole cells (teal)
       for (let i = 0; i < state.farCells.length; i++) {
         const c = state.farCells[i];
+        farSegs += c.segs.length;
         const rx = qr.x + c.x * qr.w;
         const ry = qr.y + c.y * qr.h;
         const rs = c.s * qr.w;
@@ -1551,6 +1654,7 @@
 
       for (let i = 0; i < state.nearCells.length; i++) {
         const c = state.nearCells[i];
+        nearSegs += c.segs.length;
         const rx = qr.x + c.x * qr.w;
         const ry = qr.y + c.y * qr.h;
         const rs = c.s * qr.w;
@@ -1585,7 +1689,7 @@
         ctx.stroke();
       }
 
-      // Target leaf highlight (gold/white crisp outline)
+      // Target leaf highlight (amber crisp outline)
       if (T) {
         const rx = qr.x + T.x * qr.w;
         const ry = qr.y + T.y * qr.h;
@@ -1597,37 +1701,137 @@
         ctx.strokeRect(rx + 1, ry + 1, rs - 2, rs - 2);
       }
 
-      // Left panel title & bottom compact legend
+      // Quadtree panel title
       setFont(ctx, 15, false, 500);
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
       ctx.fillText('Adaptive Quadtree (64 segs)', qr.x, qr.y - 8);
 
-      const ly = qr.y + qr.h + 22;
-      setFont(ctx, 15, false, 500);
-      ctx.textBaseline = 'middle';
-      const legItems = [
-        { col: pal.amber, label: 'Target' },
-        { col: pal.cardinal, label: 'Near' },
-        { col: pal.teal, label: 'Far (FMM)' }
-      ];
-      let legTotalW = 0;
-      for (let i = 0; i < legItems.length; i++) {
-        legTotalW += 14 + ctx.measureText(legItems[i].label).width + (i < legItems.length - 1 ? 12 : 0);
-      }
-      let lx = qr.x + Math.max(0, Math.floor((qr.w - legTotalW) * 0.5));
-      for (let i = 0; i < legItems.length; i++) {
-        const it = legItems[i];
-        ctx.fillStyle = it.col;
-        ctx.fillRect(lx, ly - 5, 10, 10);
+      if (infoRect) {
+        // Dedicated Swiss-editorial MAC breakdown card on the right (full-width quadtree mode)
+        drawPlotFrame(ctx, infoRect, pal, true);
+        setFont(ctx, 15, false, 500);
         ctx.fillStyle = pal.text;
         ctx.textAlign = 'left';
-        ctx.fillText(it.label, lx + 14, ly);
-        lx += 14 + ctx.measureText(it.label).width + 12;
-      }
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('MAC Partition', infoRect.x, infoRect.y - 8);
 
-      /* --- Right Panel: Log-Log Complexity Scaling --- */
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(infoRect.x + 1, infoRect.y + 1, infoRect.w - 2, infoRect.h - 2);
+        ctx.clip();
+
+        const ix = infoRect.x + 14;
+        const iw = infoRect.w - 28;
+        let iy = infoRect.y + 18;
+
+        const entries = [
+          {
+            col: pal.amber,
+            title: 'Target Leaf',
+            detail: T ? ('s = ' + T.s.toFixed(3) + ' · ' + T.segs.length + ' seg') : 'Click cell'
+          },
+          {
+            col: pal.cardinal,
+            title: 'Near (Direct)',
+            detail: state.nearCells.length + ' cells · ' + nearSegs + ' seg'
+          },
+          {
+            col: pal.teal,
+            title: 'Far (FMM M2L)',
+            detail: state.farCells.length + ' cells · ' + farSegs + ' seg'
+          }
+        ];
+
+        const rowH = Math.min(54, Math.floor((infoRect.h - 24) / (infoRect.h >= 245 ? 4.4 : 3.2)));
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i < entries.length; i++) {
+          const e = entries[i];
+          ctx.fillStyle = e.col;
+          ctx.fillRect(ix, iy - 5, 10, 10);
+          setFont(ctx, 15, false, 500);
+          ctx.fillStyle = pal.text;
+          ctx.fillText(e.title, ix + 18, iy);
+          setFont(ctx, 15, true, 400);
+          ctx.fillStyle = pal.textMuted;
+          ctx.fillText(e.detail, ix + 18, iy + 20);
+          iy += Math.max(44, rowH);
+        }
+
+        // Geometric MAC condition box when height permits
+        if (infoRect.y + infoRect.h - iy >= 64) {
+          ctx.strokeStyle = pal.border;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(ix, iy - 6);
+          ctx.lineTo(ix + iw, iy - 6);
+          ctx.stroke();
+
+          // Mini schematic: target dot -> distance r -> box of side s
+          const gy = iy + 18;
+          const bx0 = ix + 10;
+          const bx1 = ix + iw - 36;
+          ctx.fillStyle = pal.amber;
+          ctx.fillRect(bx0 - 4, gy - 4, 8, 8);
+          ctx.strokeStyle = pal.teal;
+          ctx.fillStyle = pal.tealSoft;
+          ctx.lineWidth = 1.4;
+          ctx.fillRect(bx1, gy - 12, 24, 24);
+          ctx.strokeRect(bx1, gy - 12, 24, 24);
+          ctx.strokeStyle = pal.axis;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(bx0 + 6, gy);
+          ctx.lineTo(bx1 - 4, gy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          setFont(ctx, 15, true, 500);
+          ctx.fillStyle = pal.text;
+          ctx.textAlign = 'center';
+          ctx.fillText('r', 0.5 * (bx0 + 6 + bx1 - 4), gy - 11);
+          ctx.fillStyle = pal.teal;
+          ctx.fillText('s', bx1 + 12, gy);
+
+          const relErr = Math.pow(state.theta, state.orderP);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = pal.text;
+          ctx.fillText('s / r < ' + state.theta.toFixed(2), ix, iy + 46);
+          if (infoRect.y + infoRect.h - (iy + 46) >= 34) {
+            ctx.fillStyle = pal.textMuted;
+            ctx.fillText('θᵖ ≈ ' + relErr.toExponential(1), ix, iy + 68);
+          }
+        }
+        ctx.restore();
+      } else {
+        // Compact horizontal legend below quadtree
+        const ly = qr.y + qr.h + 22;
+        setFont(ctx, 15, false, 500);
+        ctx.textBaseline = 'middle';
+        const legItems = [
+          { col: pal.amber, label: 'Target' },
+          { col: pal.cardinal, label: 'Near' },
+          { col: pal.teal, label: 'Far (FMM)' }
+        ];
+        let legTotalW = 0;
+        for (let i = 0; i < legItems.length; i++) {
+          legTotalW += 14 + ctx.measureText(legItems[i].label).width + (i < legItems.length - 1 ? 12 : 0);
+        }
+        let lx = qr.x + Math.max(0, Math.floor((qr.w - legTotalW) * 0.5));
+        for (let i = 0; i < legItems.length; i++) {
+          const it = legItems[i];
+          ctx.fillStyle = it.col;
+          ctx.fillRect(lx, ly - 5, 10, 10);
+          ctx.fillStyle = pal.text;
+          ctx.textAlign = 'left';
+          ctx.fillText(it.label, lx + 14, ly);
+          lx += 14 + ctx.measureText(it.label).width + 12;
+        }
+      }
+    }
+
+    function drawScalingPanel(ctx, cr, pal, showErrorInset) {
       drawPlotFrame(ctx, cr, pal, true);
 
       const logNMin = 2;
@@ -1642,14 +1846,6 @@
         return cr.y + cr.h - ((lgOps - logYMin) / (logYMax - logYMin)) * cr.h;
       }
 
-      // Grid & ticks with clean Unicode superscripts
-      const supDigits = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
-      function pow10Label(exp) {
-        const s = String(exp);
-        let out = '10';
-        for (let k = 0; k < s.length; k++) out += supDigits[parseInt(s[k], 10)] || s[k];
-        return out;
-      }
       setFont(ctx, 15, true, 500);
       ctx.strokeStyle = pal.grid;
       ctx.lineWidth = 1;
@@ -1721,6 +1917,30 @@
         return Math.log10(3.5 * M * Math.log2(M));
       }, pal.amber, true);
 
+      // Crossover marker where N^2 = c_FMM * N => N* = c_FMM
+      const logCross = Math.log10(cFMM);
+      if (showErrorInset && logCross >= logNMin + 0.15 && logCross <= logNMax - 0.15) {
+        const cxStar = mapX(logCross);
+        const cyStar = mapY(2 * logCross);
+        ctx.save();
+        ctx.strokeStyle = withAlpha(pal.teal, 0.55);
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cxStar, cyStar);
+        ctx.lineTo(cxStar, cr.y + cr.h);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = pal.surface;
+        ctx.strokeStyle = pal.teal;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cxStar, cyStar, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
       // Live vertical cursor at slider logN
       const curX = mapX(state.logN);
       ctx.strokeStyle = withAlpha(pal.text, 0.55);
@@ -1762,9 +1982,9 @@
         { label: 'FMM O(N)', col: pal.teal, dash: false },
         { label: 'FFT O(M log M)', col: pal.amber, dash: true }
       ];
-      const boxW = 148;
+      const boxW = 158;
       const boxH = 68;
-      ctx.fillStyle = withAlpha(pal.surface, 0.92);
+      ctx.fillStyle = withAlpha(pal.surface, 0.94);
       ctx.fillRect(legX, legY, boxW, boxH);
       ctx.strokeStyle = pal.border;
       ctx.lineWidth = 1;
@@ -1788,14 +2008,110 @@
         ctx.fillText(rows[r].label, legX + 32, ry);
       }
 
+      // Accuracy error inset ~ theta^p in bottom-right (dedicated scaling view)
+      if (showErrorInset && cr.w >= 400 && cr.h >= 205) {
+        const iw = clamp(Math.floor(cr.w * 0.36), 196, 256);
+        const ih = clamp(Math.floor(cr.h * 0.44), 118, 146);
+        const ix = cr.x + cr.w - iw - 10;
+        const iy = cr.y + cr.h - ih - 10;
+
+        ctx.fillStyle = withAlpha(pal.surface, 0.96);
+        ctx.fillRect(ix, iy, iw, ih);
+        ctx.strokeStyle = pal.axis;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(ix + 0.5, iy + 0.5, iw - 1, ih - 1);
+
+        setFont(ctx, 15, false, 500);
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Error log₁₀(θᵖ) vs p', ix + 10, iy + 14);
+
+        const ip = { x: ix + 44, y: iy + 28, w: iw - 56, h: ih - 52 };
+        drawPlotFrame(ctx, ip, pal, false);
+
+        const pMin = 2;
+        const pMax = 8;
+        const eMin = -6;
+        const eMax = 0;
+        const mapPX = function (p) { return ip.x + ((p - pMin) / (pMax - pMin)) * ip.w; };
+        const mapEY = function (le) { return ip.y + ip.h - ((clamp(le, eMin, eMax) - eMin) / (eMax - eMin)) * ip.h; };
+
+        // Y-ticks: 0, -3, -6
+        setFont(ctx, 15, true, 400);
+        const eTicks = [0, -3, -6];
+        for (let k = 0; k < eTicks.length; k++) {
+          const gy = mapEY(eTicks[k]);
+          ctx.strokeStyle = pal.grid;
+          ctx.beginPath();
+          ctx.moveTo(ip.x, gy);
+          ctx.lineTo(ip.x + ip.w, gy);
+          ctx.stroke();
+          ctx.fillStyle = pal.textMuted;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(eTicks[k]), ip.x - 5, gy);
+        }
+
+        // X-ticks: 2, 5, 8
+        const pTicks = [2, 5, 8];
+        for (let k = 0; k < pTicks.length; k++) {
+          const gx = mapPX(pTicks[k]);
+          ctx.fillStyle = pal.textMuted;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(String(pTicks[k]), gx, ip.y + ip.h + 4);
+        }
+
+        // Dashed 10^-3 accuracy target line
+        ctx.save();
+        ctx.strokeStyle = withAlpha(pal.teal, 0.72);
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 3]);
+        const yTarget = mapEY(-3);
+        ctx.beginPath();
+        ctx.moveTo(ip.x + 1, yTarget);
+        ctx.lineTo(ip.x + ip.w - 1, yTarget);
+        ctx.stroke();
+        ctx.restore();
+
+        // Error curve p * log10(theta)
+        const logTh = Math.log10(state.theta);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(ip.x + 1, ip.y + 1, ip.w - 2, ip.h - 2);
+        ctx.clip();
+        ctx.strokeStyle = pal.blue;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(mapPX(pMin), mapEY(pMin * logTh));
+        ctx.lineTo(mapPX(pMax), mapEY(pMax * logTh));
+        ctx.stroke();
+        ctx.restore();
+
+        // Active order-p dot
+        const curLe = state.orderP * logTh;
+        const dotX = mapPX(state.orderP);
+        const dotY = mapEY(curLe);
+        ctx.fillStyle = pal.amber;
+        ctx.strokeStyle = pal.bg;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (showErrorInset) {
+        drawLabelBox(ctx, 'ε ~ θᵖ = ' + m.relErr.toExponential(1), cr.x + cr.w - 10, cr.y + cr.h - 18, pal, { align: 'right', color: pal.blue, px: 15, mono: true });
+      }
+
       ctx.restore(); // end chart clip
 
-      // Right panel titles & axis label
+      // Panel titles & axis label
       setFont(ctx, 15, false, 500);
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Complexity Scaling (Ops)', cr.x, cr.y - 8);
+      ctx.fillText(showErrorInset ? 'Complexity & Accuracy Scaling (Ops)' : 'Complexity Scaling (Ops)', cr.x, cr.y - 8);
 
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'center';
@@ -1803,16 +2119,37 @@
       ctx.fillText('Segment Count N', cr.x + cr.w * 0.5, cr.y + cr.h + 24);
     }
 
+    function draw() {
+      const fit = fitCanvas(canvas);
+      if (!fit.ready) return;
+      const ctx = fit.ctx;
+      const w = fit.w;
+      const h = fit.h;
+      const pal = getPal(api);
+
+      fillStageBg(ctx, w, h, pal);
+      const lay = getLayout(w, h);
+
+      if (lay.qRect) {
+        drawQuadtreePanel(ctx, lay.qRect, lay.infoRect, pal);
+      }
+      if (lay.cRect) {
+        drawScalingPanel(ctx, lay.cRect, pal, state.view === 'scaling');
+      }
+    }
+
     bag.on(slTheta.input, 'input', slTheta.handler);
     bag.on(slOrder.input, 'input', slOrder.handler);
     bag.on(slLogN.input, 'input', slLogN.handler);
 
     bag.on(canvas, 'click', function (ev) {
+      if (state.view === 'scaling') return;
       pauseAuto(api);
       const fit = fitCanvas(canvas);
       if (!fit.ready) return;
       const lay = getLayout(fit.w, fit.h);
       const qr = lay.qRect;
+      if (!qr) return;
       const pt = getPointerPos(canvas, ev);
       if (pt.x >= qr.x && pt.x <= qr.x + qr.w && pt.y >= qr.y && pt.y <= qr.y + qr.h) {
         const wx = (pt.x - qr.x) / qr.w;
@@ -1839,10 +2176,11 @@
   });
 
   /* ==========================================================================
-   * LAB 3: ddd-sim-lab (Slide 13 - Live 2D Multi-Dislocation DDD Simulator)
+   * LAB 3: ddd-sim-lab (Live 2D Multi-Dislocation DDD Simulator)
    * ========================================================================== */
 
-  DECK.registerLab('ddd-sim-lab', function (mountEl, api) {
+  DECK.registerLab('ddd-sim-lab', function (mountEl, api, opts) {
+    const o = opts || (api && api.opts) || {};
     const bag = createBag();
 
     // Physical Cu 2D DDD parameters (length in um, stress in MPa, time in ns)
@@ -1855,25 +2193,42 @@
     const tauObs = 48;             // Pinning obstacle passing stress (MPa)
     const tauNuc = 52;             // Frank-Read source nucleation stress (MPa)
     const tNucHold = 0.45;         // Nucleation hold time (ns)
+    const dtCritNs = 0.18;         // Critical explicit stability step Δt_c (ns)
+    const drMaxUm = 0.028;         // Heun substep displacement cap (28 nm)
     const nPlanes = 6;
 
+    const initIntegrator = (o.initialIntegrator === 'euler' || o.initialIntegrator === 'heun')
+      ? o.initialIntegrator
+      : 'heun';
+    const focusMode = (o.focusMode === 'integrator' || o.focusMode === 'topology')
+      ? o.focusMode
+      : 'both';
+    const initTau = (typeof o.initialTau === 'number' && isFinite(o.initialTau))
+      ? clamp(o.initialTau, 0, 120)
+      : 65;
+    const initDt = (typeof o.initialDt === 'number' && isFinite(o.initialDt))
+      ? clamp(o.initialDt, 0.10, 2.00)
+      : 0.50;
+
     const state = {
-      integrator: 'heun', // 'heun' | 'euler'
-      tauExt: 65,         // MPa
-      dtSim: 0.08,        // ns per step
+      integrator: initIntegrator, // 'heun' | 'euler'
+      focusMode: focusMode,       // 'integrator' | 'topology' | 'both'
+      tauExt: initTau,            // MPa
+      dtSim: initDt,              // normalized Δt / Δt_c in [0.10, 2.00]
       running: true,
       simTime: 0,
       gammaP: 0,
       nucCount: 0,
       annCount: 0,
       lastSubsteps: 1,
+      lastMaxJumpNm: 0,
       unstableCount: 0,
       nextId: 1,
       dislocs: [],
       obstacles: [],
       sources: [],
       flashes: [],
-      history: [] // { t, gammaP, nd }
+      history: [] // { t, gammaP, nd, maxJumpNm, hadNuc, hadAnn }
     };
 
     function planeY(pIdx) {
@@ -1900,9 +2255,10 @@
       state.nucCount = 0;
       state.annCount = 0;
       state.lastSubsteps = 1;
+      state.lastMaxJumpNm = 0;
       state.unstableCount = 0;
       state.flashes = [];
-      state.history = [{ t: 0, gammaP: 0, nd: 28 }];
+      state.history = [{ t: 0, gammaP: 0, nd: 28, maxJumpNm: 0, hadNuc: 0, hadAnn: 0 }];
 
       // 6 obstacles (one per slip plane)
       state.obstacles = [];
@@ -1990,16 +2346,18 @@
       return vs;
     }
 
-    function advanceStep(dtStep) {
+    function advanceStep(dtRel) {
       const arr = state.dislocs;
       const n = arr.length;
       if (n === 0) return;
 
+      const dtStep = dtRel * dtCritNs; // physical time increment in ns
       const x0 = new Float64Array(n);
       for (let i = 0; i < n; i++) x0[i] = arr[i].x;
 
       let dGamma = 0;
       let instab = 0;
+      let maxSubJumpUm = 0;
 
       if (state.integrator === 'heun') {
         // Adaptive Heun subcycling
@@ -2009,8 +2367,8 @@
           const av = Math.abs(vInit[i]);
           if (av > maxV) maxV = av;
         }
-        // Choose substeps so max displacement per substep <= 0.028 um
-        const nSub = clamp(Math.ceil((maxV * dtStep) / 0.028), 1, 16);
+        // Choose substeps so max displacement per substep <= drMaxUm (28 nm)
+        const nSub = clamp(Math.ceil((maxV * dtStep) / drMaxUm), 1, 24);
         const h = dtStep / nSub;
         state.lastSubsteps = nSub;
 
@@ -2026,6 +2384,8 @@
           const v2 = computeVelocities(xPred);
           for (let i = 0; i < n; i++) {
             const dx = 0.5 * (v1[i] + v2[i]) * h;
+            const adx = Math.abs(dx);
+            if (adx > maxSubJumpUm) maxSubJumpUm = adx;
             xc[i] = wrapCoord(xc[i] + dx);
             dGamma += (b_um / (L * L)) * arr[i].sign * dx;
           }
@@ -2046,8 +2406,10 @@
         for (let i = 0; i < n; i++) {
           const rawDx = v1[i] * dtStep;
           const dx = clamp(rawDx, -0.42 * L, 0.42 * L);
-          const flipped = (arr[i].vx * v1[i] < -0.02) && (Math.abs(rawDx) > 0.045);
-          const hugeJump = Math.abs(rawDx) > 0.095;
+          const aRaw = Math.abs(rawDx);
+          if (aRaw > maxSubJumpUm) maxSubJumpUm = aRaw;
+          const flipped = (arr[i].vx * v1[i] < -0.02) && (aRaw > 0.040);
+          const hugeJump = aRaw > 0.078;
           arr[i].oscillating = flipped || hugeJump;
           if (arr[i].oscillating) instab++;
           arr[i].prevVx = arr[i].vx;
@@ -2059,10 +2421,12 @@
       }
 
       state.unstableCount = instab;
+      state.lastMaxJumpNm = maxSubJumpUm * 1000;
       state.simTime += dtStep;
       state.gammaP += dGamma;
 
       // 1. Check opposite-sign annihilation
+      let stepAnn = 0;
       const removed = new Set();
       for (let i = 0; i < arr.length; i++) {
         if (removed.has(i)) continue;
@@ -2077,6 +2441,7 @@
             const mx = wrapCoord(arr[j].x + 0.5 * dx);
             state.flashes.push({ x: mx, y: arr[i].y, t: 0, kind: 'ann' });
             state.annCount++;
+            stepAnn++;
             break;
           }
         }
@@ -2090,6 +2455,7 @@
       }
 
       // 2. Check Frank-Read dipole nucleation from sources
+      let stepNuc = 0;
       for (let s = 0; s < state.sources.length; s++) {
         const src = state.sources[s];
         const tauLoc = evalStressAt(src.x, src.y, -1);
@@ -2130,6 +2496,7 @@
               });
               state.flashes.push({ x: src.x, y: src.y, t: 0, kind: 'nuc' });
               state.nucCount++;
+              stepNuc++;
               src.timer = 0;
             }
           }
@@ -2139,7 +2506,14 @@
       }
 
       // Record time series
-      state.history.push({ t: state.simTime, gammaP: state.gammaP, nd: state.dislocs.length });
+      state.history.push({
+        t: state.simTime,
+        gammaP: state.gammaP,
+        nd: state.dislocs.length,
+        maxJumpNm: state.lastMaxJumpNm,
+        hadNuc: stepNuc,
+        hadAnn: stepAnn
+      });
       if (state.history.length > 260) {
         state.history.shift();
       }
@@ -2149,16 +2523,21 @@
     const shell = el('div', 'lab-shell');
     const toolbar = el('div', 'lab-toolbar');
     const pillGroup = el('div', 'lab-pill-group');
-    const btnHeun = el('button', 'lab-pill is-active', 'Adaptive Heun');
-    const btnEuler = el('button', 'lab-pill', 'Forward Euler');
+    const btnHeun = el('button', 'lab-pill' + (state.integrator === 'heun' ? ' is-active' : ''), 'Adaptive Heun');
+    const btnEuler = el('button', 'lab-pill' + (state.integrator === 'euler' ? ' is-active' : ''), 'Forward Euler');
     const btnPlay = el('button', 'lab-pill is-active', 'Pause');
     const btnReset = el('button', 'lab-pill', 'Reset');
     btnHeun.type = 'button';
     btnEuler.type = 'button';
     btnPlay.type = 'button';
     btnReset.type = 'button';
-    pillGroup.appendChild(btnHeun);
-    pillGroup.appendChild(btnEuler);
+    if (state.focusMode === 'integrator') {
+      pillGroup.appendChild(btnEuler);
+      pillGroup.appendChild(btnHeun);
+    } else {
+      pillGroup.appendChild(btnHeun);
+      pillGroup.appendChild(btnEuler);
+    }
     pillGroup.appendChild(btnPlay);
     pillGroup.appendChild(btnReset);
 
@@ -2175,11 +2554,28 @@
     const rNd = createReadoutChip('Active N_d', '28');
     const rGamma = createReadoutChip('Plastic γ_p', '0.000%');
     const rEvents = createReadoutChip('Nuc / Ann', '0 / 0');
+    const rNuc = createReadoutChip('Nucleations', '0');
+    const rAnn = createReadoutChip('Annihilations', '0');
     const rSub = createReadoutChip('Substeps', '1');
-    readouts.appendChild(rNd.chip);
-    readouts.appendChild(rGamma.chip);
-    readouts.appendChild(rEvents.chip);
-    readouts.appendChild(rSub.chip);
+    const rJump = createReadoutChip('Max |Δx_{sub}|', '0 nm');
+    const rOsc = createReadoutChip('Overshoot Nodes', '0');
+
+    if (state.focusMode === 'integrator') {
+      readouts.appendChild(rSub.chip);
+      readouts.appendChild(rJump.chip);
+      readouts.appendChild(rOsc.chip);
+      readouts.appendChild(rGamma.chip);
+    } else if (state.focusMode === 'topology') {
+      readouts.appendChild(rNd.chip);
+      readouts.appendChild(rNuc.chip);
+      readouts.appendChild(rAnn.chip);
+      readouts.appendChild(rGamma.chip);
+    } else {
+      readouts.appendChild(rNd.chip);
+      readouts.appendChild(rGamma.chip);
+      readouts.appendChild(rEvents.chip);
+      readouts.appendChild(rSub.chip);
+    }
 
     const controls = el('div', 'lab-controls-grid');
     const slTau = createSliderControl('Applied stress τ', {
@@ -2190,16 +2586,22 @@
       state.tauExt = v;
     });
 
-    const slDt = createSliderControl('Timestep Δt', {
-      min: 0.02, max: 0.45, step: 0.01, value: state.dtSim,
-      format: function (v) { return v.toFixed(2) + ' ns'; }
+    const slDt = createSliderControl('Timestep Δt / Δt_c', {
+      min: 0.10, max: 2.00, step: 0.05, value: state.dtSim,
+      format: function (v) { return v.toFixed(2) + '×'; }
     }, function (v) {
       pauseAuto(api);
       state.dtSim = v;
+      updateReadouts();
     });
 
-    controls.appendChild(slTau.wrap);
-    controls.appendChild(slDt.wrap);
+    if (state.focusMode === 'integrator') {
+      controls.appendChild(slDt.wrap);
+      controls.appendChild(slTau.wrap);
+    } else {
+      controls.appendChild(slTau.wrap);
+      controls.appendChild(slDt.wrap);
+    }
 
     shell.appendChild(toolbar);
     shell.appendChild(stage);
@@ -2212,14 +2614,22 @@
       rNd.valEl.textContent = String(state.dislocs.length);
       rGamma.valEl.textContent = (state.gammaP * 100).toFixed(3) + '%';
       rEvents.valEl.textContent = state.nucCount + ' / ' + state.annCount;
+      rNuc.valEl.textContent = '+' + state.nucCount + ' pairs';
+      rAnn.valEl.textContent = '-' + state.annCount + ' pairs';
       rSub.valEl.textContent = String(state.lastSubsteps);
+      rJump.valEl.textContent = Math.round(state.lastMaxJumpNm) + ' nm';
+      rOsc.valEl.textContent = String(state.unstableCount);
 
-      if (state.integrator === 'euler' && (state.unstableCount > 0 || state.dtSim >= 0.22)) {
-        setStatusBadge(badge, 'Stiff Instability (Euler Overshoot)', 'danger');
+      if (state.integrator === 'euler' && (state.unstableCount > 0 || state.dtSim >= 1.0)) {
+        setStatusBadge(badge, 'Stiff Instability · Euler Overshoot', 'danger');
       } else if (state.integrator === 'heun') {
-        setStatusBadge(badge, 'Stable · Heun (' + state.lastSubsteps + ' sub)', 'safe');
+        if (state.focusMode === 'topology') {
+          setStatusBadge(badge, 'Active Topology · ' + state.nucCount + ' nuc / ' + state.annCount + ' ann', 'safe');
+        } else {
+          setStatusBadge(badge, 'Stable · Heun (' + state.lastSubsteps + ' sub)', 'safe');
+        }
       } else {
-        setStatusBadge(badge, 'Explicit Euler · Δt = ' + state.dtSim.toFixed(2) + ' ns', 'warn');
+        setStatusBadge(badge, 'Explicit Euler · Δt = ' + state.dtSim.toFixed(2) + ' Δt_c', 'warn');
       }
     }
 
@@ -2237,11 +2647,11 @@
       const padR = 16;
       const padT = 34;
       const padB = 34;
-      const gap = 28;
+      const gap = 24;
       const availW = Math.max(240, w - padL - padR - gap);
       const availH = Math.max(140, h - padT - padB);
 
-      const leftW = Math.floor(availW * 0.56);
+      const leftW = Math.floor(availW * 0.54);
       const boxSide = Math.min(leftW, availH);
       const box = {
         x: padL + Math.floor((leftW - boxSide) * 0.5),
@@ -2250,15 +2660,20 @@
         h: boxSide
       };
 
-      const rightX = padL + leftW + gap + 46;
+      const rightX = padL + leftW + gap + 56;
       const rightW = Math.max(110, w - rightX - padR);
-      const chartGap = 32;
+      const chartGap = 34;
       const chH = Math.max(54, Math.floor((availH - chartGap) * 0.5));
       const cTop = { x: rightX, y: padT, w: rightW, h: chH };
       const cBot = { x: rightX, y: padT + chH + chartGap, w: rightW, h: availH - chH - chartGap };
 
       /* --- Left: 2D Periodic Slip-Plane Box --- */
       drawPlotFrame(ctx, box, pal, true);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(box.x + 1, box.y + 1, box.w - 2, box.h - 2);
+      ctx.clip();
 
       // Slip planes
       ctx.strokeStyle = withAlpha(pal.axis, 0.35);
@@ -2288,22 +2703,49 @@
         const sx = box.x + (sr.x / L) * box.w;
         const sy = box.y + (sr.y / L) * box.h;
         ctx.strokeStyle = pal.teal;
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = state.focusMode === 'topology' ? 2.2 : 1.8;
         ctx.strokeRect(sx - 6, sy - 6, 12, 12);
       }
 
       // Annihilation / Nucleation flash rings
+      const topoEmphasis = state.focusMode === 'topology';
       for (let f = 0; f < state.flashes.length; f++) {
         const fl = state.flashes[f];
         const fx = box.x + (fl.x / L) * box.w;
         const fy = box.y + (fl.y / L) * box.h;
         const alpha = clamp(1 - fl.t / 0.55, 0, 1);
-        const rad = 5 + fl.t * 30;
-        ctx.strokeStyle = withAlpha(fl.kind === 'nuc' ? pal.teal : pal.cardinal, alpha);
-        ctx.lineWidth = 2.0;
+        const rad = 5 + fl.t * (topoEmphasis ? 38 : 30);
+        const fCol = fl.kind === 'nuc' ? pal.teal : pal.cardinal;
+        ctx.strokeStyle = withAlpha(fCol, alpha);
+        ctx.lineWidth = topoEmphasis ? 2.4 : 2.0;
         ctx.beginPath();
         ctx.arc(fx, fy, rad, 0, Math.PI * 2);
         ctx.stroke();
+
+        if (topoEmphasis) {
+          // Inner secondary ring + crisp burst marker (+ for nucleation, x for annihilation)
+          ctx.strokeStyle = withAlpha(fCol, alpha * 0.55);
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(fx, fy, rad * 0.55, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = withAlpha(fCol, alpha);
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          if (fl.kind === 'nuc') {
+            ctx.moveTo(fx - 5, fy);
+            ctx.lineTo(fx + 5, fy);
+            ctx.moveTo(fx, fy - 5);
+            ctx.lineTo(fx, fy + 5);
+          } else {
+            ctx.moveTo(fx - 4.5, fy - 4.5);
+            ctx.lineTo(fx + 4.5, fy + 4.5);
+            ctx.moveTo(fx + 4.5, fy - 4.5);
+            ctx.lineTo(fx - 4.5, fy + 4.5);
+          }
+          ctx.stroke();
+        }
       }
 
       // Dislocations (⊥ cardinal, ⊤ blue)
@@ -2316,22 +2758,26 @@
           if (Math.abs(stepDx) < 0.45 * L) {
             const pxPrev = box.x + (wrapCoord(d.x - stepDx) / L) * box.w;
             if (Math.abs(dx - pxPrev) < box.w * 0.45) {
-              ctx.strokeStyle = withAlpha(pal.cardinal, 0.65);
-              ctx.lineWidth = 2.0;
+              ctx.strokeStyle = withAlpha(pal.cardinal, 0.72);
+              ctx.lineWidth = 2.2;
               ctx.beginPath();
               ctx.moveTo(pxPrev, dy);
               ctx.lineTo(dx, dy);
               ctx.stroke();
             }
           }
-          ctx.strokeStyle = pal.cardinal;
-          ctx.lineWidth = 1.6;
+          ctx.fillStyle = pal.cardinalSoft;
           ctx.beginPath();
-          ctx.arc(dx, dy, 11, 0, Math.PI * 2);
+          ctx.arc(dx, dy, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = pal.cardinal;
+          ctx.lineWidth = 1.8;
           ctx.stroke();
         }
         drawDislocSymbol(ctx, dx, dy, d.sign, d.sign > 0 ? pal.cardinal : pal.blue, 6.5, false);
       }
+
+      ctx.restore(); // end box clip
 
       // Left title & legend
       setFont(ctx, 15, false, 500);
@@ -2350,96 +2796,198 @@
         { col: pal.amber, txt: '■ Pin' },
         { col: pal.teal, txt: '□ Src' }
       ];
+      const legGap = box.w < 215 ? 8 : 14;
       let slx = box.x;
       for (let i = 0; i < simLeg.length; i++) {
         ctx.fillStyle = simLeg[i].col;
         ctx.fillText(simLeg[i].txt, slx, legY);
-        slx += ctx.measureText(simLeg[i].txt).width + 14;
+        slx += ctx.measureText(simLeg[i].txt).width + legGap;
       }
 
-      /* --- Right Top: Plastic Shear γ_p(t) --- */
-      drawPlotFrame(ctx, cTop, pal, true);
-      setFont(ctx, 15, false, 500);
-      ctx.fillStyle = pal.text;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText('Plastic Shear γp(t)', cTop.x, cTop.y - 7);
-
       const hist = state.history;
-      if (hist.length > 1) {
-        let maxG = 0.0005;
-        let minG = 0;
-        for (let i = 0; i < hist.length; i++) {
-          if (hist[i].gammaP > maxG) maxG = hist[i].gammaP;
-          if (hist[i].gammaP < minG) minG = hist[i].gammaP;
-        }
-        const spanG = Math.max(1e-5, maxG - minG);
 
-        ctx.strokeStyle = pal.teal;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        for (let i = 0; i < hist.length; i++) {
-          const px = cTop.x + (i / Math.max(1, hist.length - 1)) * cTop.w;
-          const py = cTop.y + cTop.h - 6 - ((hist[i].gammaP - minG) / spanG) * (cTop.h - 14);
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+      function drawGammaChart(rect) {
+        drawPlotFrame(ctx, rect, pal, true);
+        setFont(ctx, 15, false, 500);
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Plastic Shear γp(t)', rect.x, rect.y - 7);
+
+        if (hist.length > 1) {
+          let maxG = 0.0005;
+          let minG = 0;
+          for (let i = 0; i < hist.length; i++) {
+            if (hist[i].gammaP > maxG) maxG = hist[i].gammaP;
+            if (hist[i].gammaP < minG) minG = hist[i].gammaP;
+          }
+          const spanG = Math.max(1e-5, maxG - minG);
+
+          ctx.strokeStyle = pal.teal;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let i = 0; i < hist.length; i++) {
+            const px = rect.x + (i / Math.max(1, hist.length - 1)) * rect.w;
+            const py = rect.y + rect.h - 6 - ((hist[i].gammaP - minG) / spanG) * (rect.h - 14);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          setFont(ctx, 15, true, 500);
+          ctx.fillStyle = pal.textMuted;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'top';
+          ctx.fillText((maxG * 100).toFixed(2) + '%', rect.x - 6, rect.y);
+          ctx.textBaseline = 'bottom';
+          ctx.fillText((minG * 100).toFixed(2) + '%', rect.x - 6, rect.y + rect.h);
         }
+      }
+
+      if (state.focusMode === 'integrator') {
+        /* --- Integrator Focus Top: Max Substep Jump |Δx| vs Cap Δr_max --- */
+        drawPlotFrame(ctx, cTop, pal, true);
+        setFont(ctx, 15, false, 500);
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Max Substep |Δx| [nm]', cTop.x, cTop.y - 7);
+
+        const capNm = drMaxUm * 1000;
+        let maxNm = 120;
+        for (let i = 0; i < hist.length; i++) {
+          if (hist[i].maxJumpNm * 1.12 > maxNm) maxNm = hist[i].maxJumpNm * 1.12;
+        }
+        maxNm = Math.ceil(maxNm / 40) * 40;
+
+        // Stability cap dashed horizontal line Δr_max = 28 nm
+        const yCap = cTop.y + cTop.h - clamp(capNm / maxNm, 0, 1) * (cTop.h - 10) - 4;
+        ctx.save();
+        ctx.strokeStyle = pal.teal;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cTop.x + 1, yCap);
+        ctx.lineTo(cTop.x + cTop.w - 1, yCap);
         ctx.stroke();
+        ctx.restore();
+
+        if (hist.length > 1) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(cTop.x + 1, cTop.y + 1, cTop.w - 2, cTop.h - 2);
+          ctx.clip();
+          for (let i = 1; i < hist.length; i++) {
+            const x1 = cTop.x + ((i - 1) / Math.max(1, hist.length - 1)) * cTop.w;
+            const y1 = cTop.y + cTop.h - 4 - clamp(hist[i - 1].maxJumpNm / maxNm, 0, 1) * (cTop.h - 10);
+            const x2 = cTop.x + (i / Math.max(1, hist.length - 1)) * cTop.w;
+            const y2 = cTop.y + cTop.h - 4 - clamp(hist[i].maxJumpNm / maxNm, 0, 1) * (cTop.h - 10);
+            ctx.strokeStyle = hist[i].maxJumpNm > capNm * 1.35 ? pal.cardinal : pal.teal;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        if (cTop.w >= 135) {
+          setFont(ctx, 15, true, 500);
+          ctx.fillStyle = pal.teal;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('Δrmax 28', cTop.x + cTop.w - 6, Math.max(cTop.y + 18, yCap - 3));
+        }
 
         setFont(ctx, 15, true, 500);
         ctx.fillStyle = pal.textMuted;
         ctx.textAlign = 'right';
         ctx.textBaseline = 'top';
-        ctx.fillText((maxG * 100).toFixed(2) + '%', cTop.x - 5, cTop.y);
+        ctx.fillText(String(Math.round(maxNm)), cTop.x - 6, cTop.y);
         ctx.textBaseline = 'bottom';
-        ctx.fillText((minG * 100).toFixed(2) + '%', cTop.x - 5, cTop.y + cTop.h);
-      }
+        ctx.fillText('0', cTop.x - 6, cTop.y + cTop.h);
 
-      /* --- Right Bottom: Dislocation Count N_d(t) --- */
-      drawPlotFrame(ctx, cBot, pal, true);
-      setFont(ctx, 15, false, 500);
-      ctx.fillStyle = pal.text;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText('Dislocation Count Nd(t)', cBot.x, cBot.y - 7);
+        /* --- Integrator Focus Bottom: Plastic Shear γp(t) --- */
+        drawGammaChart(cBot);
+        setFont(ctx, 15, true, 500);
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('t = ' + state.simTime.toFixed(1) + ' ns', cBot.x + cBot.w * 0.5, cBot.y + cBot.h + 6);
+      } else {
+        /* --- Standard / Topology Focus Top: Plastic Shear γp(t) --- */
+        drawGammaChart(cTop);
 
-      const ndMin = 0;
-      const ndMax = 60;
-      // Dashed initial count N_0 = 28
-      const y28 = cBot.y + cBot.h - ((28 - ndMin) / (ndMax - ndMin)) * cBot.h;
-      ctx.strokeStyle = withAlpha(pal.axis, 0.45);
-      ctx.lineWidth = 1;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(cBot.x + 1, y28);
-      ctx.lineTo(cBot.x + cBot.w - 1, y28);
-      ctx.stroke();
-      ctx.setLineDash([]);
+        /* --- Standard / Topology Focus Bottom: Dislocation Count Nd(t) --- */
+        drawPlotFrame(ctx, cBot, pal, true);
+        setFont(ctx, 15, false, 500);
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Dislocation Count Nd(t)', cBot.x, cBot.y - 7);
 
-      if (hist.length > 1) {
-        ctx.strokeStyle = pal.amber;
-        ctx.lineWidth = 2.2;
+        const ndMin = 0;
+        const ndMax = 60;
+        // Dashed initial count N_0 = 28
+        const y28 = cBot.y + cBot.h - ((28 - ndMin) / (ndMax - ndMin)) * cBot.h;
+        ctx.strokeStyle = withAlpha(pal.axis, 0.45);
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
         ctx.beginPath();
-        for (let i = 0; i < hist.length; i++) {
-          const px = cBot.x + (i / Math.max(1, hist.length - 1)) * cBot.w;
-          const py = cBot.y + cBot.h - clamp((hist[i].nd - ndMin) / (ndMax - ndMin), 0, 1) * cBot.h;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
+        ctx.moveTo(cBot.x + 1, y28);
+        ctx.lineTo(cBot.x + cBot.w - 1, y28);
         ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (hist.length > 1) {
+          // Topology event markers along bottom edge (teal = nucleation, cardinal = annihilation)
+          if (topoEmphasis) {
+            for (let i = 0; i < hist.length; i++) {
+              const px = cBot.x + (i / Math.max(1, hist.length - 1)) * cBot.w;
+              if (hist[i].hadNuc > 0) {
+                ctx.strokeStyle = pal.teal;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(px, cBot.y + cBot.h - 1);
+                ctx.lineTo(px, cBot.y + cBot.h - 11);
+                ctx.stroke();
+              }
+              if (hist[i].hadAnn > 0) {
+                ctx.strokeStyle = pal.cardinal;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(px, cBot.y + 1);
+                ctx.lineTo(px, cBot.y + 11);
+                ctx.stroke();
+              }
+            }
+          }
+
+          ctx.strokeStyle = pal.amber;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let i = 0; i < hist.length; i++) {
+            const px = cBot.x + (i / Math.max(1, hist.length - 1)) * cBot.w;
+            const py = cBot.y + cBot.h - clamp((hist[i].nd - ndMin) / (ndMax - ndMin), 0, 1) * cBot.h;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        setFont(ctx, 15, true, 500);
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
+        ctx.fillText('60', cBot.x - 6, cBot.y);
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('0', cBot.x - 6, cBot.y + cBot.h);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('t = ' + state.simTime.toFixed(1) + ' ns', cBot.x + cBot.w * 0.5, cBot.y + cBot.h + 6);
       }
-
-      setFont(ctx, 15, true, 500);
-      ctx.fillStyle = pal.textMuted;
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'top';
-      ctx.fillText('60', cBot.x - 5, cBot.y);
-      ctx.textBaseline = 'bottom';
-      ctx.fillText('0', cBot.x - 5, cBot.y + cBot.h);
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillText('t = ' + state.simTime.toFixed(1) + ' ns', cBot.x + cBot.w * 0.5, cBot.y + cBot.h + 6);
     }
 
     function setIntegrator(mode) {
@@ -2502,10 +3050,11 @@
   });
 
   /* ==========================================================================
-   * LAB 4: image-stress-lab (Slide 14 - Free Surfaces, Coatings & Image Forces)
+   * LAB 4: image-stress-lab (Free Surfaces, Coatings & Image Forces)
    * ========================================================================== */
 
-  DECK.registerLab('image-stress-lab', function (mountEl, api) {
+  DECK.registerLab('image-stress-lab', function (mountEl, api, opts) {
+    const o = opts || (api && api.opts) || {};
     const bag = createBag();
 
     const mu1 = 48; // GPa (Cu)
@@ -2518,11 +3067,17 @@
       compliant: { label: 'Compliant (μ_2=0.3μ_1)', muRatio: 0.3 }
     };
 
+    const initBC = (o.initialBoundary && BOUNDARIES[o.initialBoundary]) ? o.initialBoundary : 'free';
+    const lockBoundary = Boolean(o.lockBoundary);
+    const initType = (o.initialType === 'edge' || o.initialType === 'screw') ? o.initialType : 'screw';
+    const initD = (typeof o.initialD === 'number' && isFinite(o.initialD)) ? clamp(o.initialD, 3, 40) : 14.0;
+    const initImg = o.initialImageOn !== undefined ? Boolean(o.initialImageOn) : true;
+
     const state = {
-      bc: 'free',      // 'free' | 'stiff' | 'compliant'
-      type: 'screw',   // 'screw' | 'edge'
-      imageOn: true,
-      dOverB: 14.0,    // [3, 40]
+      bc: initBC,      // 'free' | 'stiff' | 'compliant'
+      type: initType,  // 'screw' | 'edge'
+      imageOn: initImg,
+      dOverB: initD,   // [3, 40]
       dragging: false
     };
 
@@ -2540,25 +3095,27 @@
     const toolbar = el('div', 'lab-toolbar');
 
     const pillBC = el('div', 'lab-pill-group');
-    const btnFree = el('button', 'lab-pill is-active', 'Free Surface (μ_2=0)');
-    const btnStiff = el('button', 'lab-pill', 'Stiff (2.5μ_1)');
-    const btnComp = el('button', 'lab-pill', 'Compliant (0.3μ_1)');
+    const btnFree = el('button', 'lab-pill' + (state.bc === 'free' ? ' is-active' : ''), 'Free Surface (μ_2=0)');
+    const btnStiff = el('button', 'lab-pill' + (state.bc === 'stiff' ? ' is-active' : ''), 'Stiff (2.5μ_1)');
+    const btnComp = el('button', 'lab-pill' + (state.bc === 'compliant' ? ' is-active' : ''), 'Compliant (0.3μ_1)');
     btnFree.type = btnStiff.type = btnComp.type = 'button';
     pillBC.appendChild(btnFree);
     pillBC.appendChild(btnStiff);
     pillBC.appendChild(btnComp);
 
     const pillRight = el('div', 'lab-pill-group');
-    const btnScrew = el('button', 'lab-pill is-active', 'Screw');
-    const btnEdge = el('button', 'lab-pill', 'Edge');
-    const btnImg = el('button', 'lab-pill is-active', 'Image: ON');
+    const btnScrew = el('button', 'lab-pill' + (state.type === 'screw' ? ' is-active' : ''), 'Screw');
+    const btnEdge = el('button', 'lab-pill' + (state.type === 'edge' ? ' is-active' : ''), 'Edge');
+    const btnImg = el('button', 'lab-pill' + (state.imageOn ? ' is-active' : ''), state.imageOn ? 'Image: ON' : 'Image: OFF');
     btnScrew.type = btnEdge.type = btnImg.type = 'button';
     pillRight.appendChild(btnScrew);
     pillRight.appendChild(btnEdge);
     pillRight.appendChild(btnImg);
 
     const badge = el('span', 'lab-badge-status', 'BC Satisfied · t(0,y) = 0');
-    toolbar.appendChild(pillBC);
+    if (!lockBoundary) {
+      toolbar.appendChild(pillBC);
+    }
     toolbar.appendChild(pillRight);
     toolbar.appendChild(badge);
 
@@ -2840,7 +3397,10 @@
         } else {
           drawDislocSymbol(ctx, imgX, y0, K < 0 ? -1 : 1, imgCol, 8, true);
         }
-        drawLabelBox(ctx, 'Image (-d, Kb)', clamp(imgX, pr.x + 76, g.ifaceX - 72), y0 + 26, pal, { align: 'center', color: imgCol, px: 15, mono: true });
+        const minImgX = pr.x + 74;
+        const maxImgX = g.ifaceX - 74;
+        const imgLblX = minImgX <= maxImgX ? clamp(imgX, minImgX, maxImgX) : 0.5 * (pr.x + g.ifaceX);
+        drawLabelBox(ctx, 'Image (-d, Kb)', imgLblX, y0 + 26, pal, { align: 'center', color: imgCol, px: 15, mono: true });
       }
 
       // Real dislocation at x = +d
@@ -2855,7 +3415,10 @@
       ctx.moveTo(realX, brY - 4);
       ctx.lineTo(realX, brY + 4);
       ctx.stroke();
-      drawLabelBox(ctx, 'd = ' + state.dOverB.toFixed(1) + 'b', 0.5 * (g.ifaceX + realX), brY - 14, pal, { align: 'center', px: 15, mono: true });
+      const dLblMin = g.ifaceX + 48;
+      const dLblMax = pr.x + pr.w - 48;
+      const dLblX = dLblMin <= dLblMax ? clamp(0.5 * (g.ifaceX + realX), dLblMin, dLblMax) : 0.5 * (g.ifaceX + realX);
+      drawLabelBox(ctx, 'd = ' + state.dOverB.toFixed(1) + 'b', dLblX, brY - 14, pal, { align: 'center', px: 15, mono: true });
 
       // Image force arrow acting on real dislocation
       if (state.imageOn) {
@@ -2899,16 +3462,23 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Bi-Material Interface & Image Stress Field', pr.x, pr.y - 8);
+      const headTitle = (lockBoundary && state.bc === 'free')
+        ? 'Free Surface & Image Stress Field'
+        : 'Bi-Material Interface & Image Stress Field';
+      ctx.fillText(headTitle, pr.x, pr.y - 8);
+
+      if (pr.w >= 470) {
+        setFont(ctx, 15, true, 500);
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'right';
+        ctx.fillText(pr.w >= 590 ? 'Drag dislocation horizontally' : 'Drag horizontally', pr.x + pr.w, pr.y - 8);
+      }
 
       setFont(ctx, 15, true, 500);
       ctx.fillStyle = pal.textMuted;
-      ctx.textAlign = 'right';
-      ctx.fillText('Drag dislocation horizontally', pr.x + pr.w, pr.y - 8);
-
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('x = 0 (Interface)', g.ifaceX, pr.y + pr.h + 8);
+      ctx.fillText(state.bc === 'free' ? 'x = 0 (Free Surface)' : 'x = 0 (Interface)', g.ifaceX, pr.y + pr.h + 8);
     }
 
     function setBC(bc) {
@@ -2991,10 +3561,11 @@
   });
 
   /* ==========================================================================
-   * LAB 5: hardening-lab (Slide 15 - Kocks-Mecking & Link-Length Statistics)
+   * LAB 5: hardening-lab (Taylor Scaling, Kocks-Mecking & Link-Length Statistics)
    * ========================================================================== */
 
-  DECK.registerLab('hardening-lab', function (mountEl, api) {
+  DECK.registerLab('hardening-lab', function (mountEl, api, opts) {
+    const o = opts || (api && api.opts) || {};
     const bag = createBag();
 
     // Cu physical constants
@@ -3003,14 +3574,17 @@
     const mu_b_MPa_m = mu_GPa * 1e3 * (b_nm * 1e-9); // 1.2288e-5 MPa*m
     const tau0 = 12.0; // MPa
 
+    const initMode = (o.initialMode === 'taylor' || o.initialMode === 'km' || o.initialMode === 'links')
+      ? o.initialMode
+      : 'km';
+    const lockMode = Boolean(o.lockMode);
+
     const state = {
-      mode: 'km',      // 'km' | 'links'
-      // Mode 1: Kocks-Mecking
-      k1_e8: 3.6,      // 10^8 m^-1
-      k2: 12.0,        // dimensionless
-      alpha: 0.30,     // Taylor factor
-      logRho0: 11.5,   // log10(m^-2)
-      // Mode 2: Link-Length Statistics P(l)
+      mode: initMode, // 'taylor' | 'km' | 'links'
+      k1_e8: 3.6,     // 10^8 m^-1
+      k2: 12.0,       // dimensionless
+      alpha: 0.30,    // Taylor factor
+      logRho0: 11.5,  // log10(m^-2)
       stressRatio: 0.85, // tau / tau_f
       lBar: 140          // nm
     };
@@ -3019,14 +3593,29 @@
     const shell = el('div', 'lab-shell');
     const toolbar = el('div', 'lab-toolbar');
     const pillGroup = el('div', 'lab-pill-group');
-    const btnKM = el('button', 'lab-pill is-active', 'Kocks-Mecking & Taylor');
-    const btnLinks = el('button', 'lab-pill', 'Link-Length P(ℓ)');
-    btnKM.type = btnLinks.type = 'button';
+    const btnTaylor = el('button', 'lab-pill' + (state.mode === 'taylor' ? ' is-active' : ''), 'Taylor τ(√ρ)');
+    const btnKM = el('button', 'lab-pill' + (state.mode === 'km' ? ' is-active' : ''), 'Kocks-Mecking Θ(τ)');
+    const btnLinks = el('button', 'lab-pill' + (state.mode === 'links' ? ' is-active' : ''), 'Link-Length P(ℓ)');
+    btnTaylor.type = btnKM.type = btnLinks.type = 'button';
+    pillGroup.appendChild(btnTaylor);
     pillGroup.appendChild(btnKM);
     pillGroup.appendChild(btnLinks);
 
+    const modeTitleTag = el('span', 'lab-readout-key');
+    if (state.mode === 'taylor') {
+      modeTitleTag.innerHTML = formatMathHtml('Taylor Forest Hardening · τ_f(ρ) = τ_0 + αμb√ρ');
+    } else if (state.mode === 'km') {
+      modeTitleTag.innerHTML = formatMathHtml('Kocks-Mecking Evolution · dρ/dγ = k_1√ρ - k_2ρ');
+    } else {
+      modeTitleTag.innerHTML = formatMathHtml('Link-Length Statistics · Active (2-exp) vs. Inactive (1-exp)');
+    }
+
     const badge = el('span', 'lab-badge-status', 'Voce Saturation Law');
-    toolbar.appendChild(pillGroup);
+    if (lockMode) {
+      toolbar.appendChild(modeTitleTag);
+    } else {
+      toolbar.appendChild(pillGroup);
+    }
     toolbar.appendChild(badge);
 
     const stage = el('div', 'lab-stage');
@@ -3044,8 +3633,8 @@
     readouts.appendChild(r3.chip);
     readouts.appendChild(r4.chip);
 
-    // Mode 1 controls
-    const ctrlKM = el('div', 'lab-controls-grid');
+    // Unified control grid (sliders shown/ordered dynamically per mode)
+    const controls = el('div', 'lab-controls-grid');
     const slK1 = createSliderControl('Storage k_1', {
       min: 1.0, max: 8.0, step: 0.1, value: state.k1_e8,
       format: function (v) { return v.toFixed(1) + '×10⁸ m⁻¹'; }
@@ -3083,14 +3672,6 @@
       updateReadouts();
       draw();
     });
-    ctrlKM.appendChild(slK1.wrap);
-    ctrlKM.appendChild(slK2.wrap);
-    ctrlKM.appendChild(slAlpha.wrap);
-    ctrlKM.appendChild(slRho0.wrap);
-
-    // Mode 2 controls
-    const ctrlLinks = el('div', 'lab-controls-grid');
-    ctrlLinks.style.display = 'none';
     const slStressR = createSliderControl('Resolved stress τ / τ_f', {
       min: 0.20, max: 1.50, step: 0.02, value: state.stressRatio,
       format: function (v) { return v.toFixed(2); }
@@ -3109,14 +3690,53 @@
       updateReadouts();
       draw();
     });
-    ctrlLinks.appendChild(slStressR.wrap);
-    ctrlLinks.appendChild(slLbar.wrap);
+
+    controls.appendChild(slK1.wrap);
+    controls.appendChild(slK2.wrap);
+    controls.appendChild(slAlpha.wrap);
+    controls.appendChild(slRho0.wrap);
+    controls.appendChild(slStressR.wrap);
+    controls.appendChild(slLbar.wrap);
+
+    function syncControlsForMode() {
+      const m = state.mode;
+      if (m === 'taylor') {
+        slAlpha.wrap.style.display = '';
+        slAlpha.wrap.style.order = '1';
+        slRho0.wrap.style.display = '';
+        slRho0.wrap.style.order = '2';
+        slK1.wrap.style.display = '';
+        slK1.wrap.style.order = '3';
+        slK2.wrap.style.display = 'none';
+        slStressR.wrap.style.display = 'none';
+        slLbar.wrap.style.display = 'none';
+      } else if (m === 'km') {
+        slK1.wrap.style.display = '';
+        slK1.wrap.style.order = '1';
+        slK2.wrap.style.display = '';
+        slK2.wrap.style.order = '2';
+        slAlpha.wrap.style.display = '';
+        slAlpha.wrap.style.order = '3';
+        slRho0.wrap.style.display = lockMode ? 'none' : '';
+        slRho0.wrap.style.order = '4';
+        slStressR.wrap.style.display = 'none';
+        slLbar.wrap.style.display = 'none';
+      } else {
+        slK1.wrap.style.display = 'none';
+        slK2.wrap.style.display = 'none';
+        slAlpha.wrap.style.display = 'none';
+        slRho0.wrap.style.display = 'none';
+        slStressR.wrap.style.display = '';
+        slStressR.wrap.style.order = '1';
+        slLbar.wrap.style.display = '';
+        slLbar.wrap.style.order = '2';
+      }
+    }
 
     shell.appendChild(toolbar);
     shell.appendChild(stage);
     shell.appendChild(readouts);
-    shell.appendChild(ctrlKM);
-    shell.appendChild(ctrlLinks);
+    shell.appendChild(controls);
     mountEl.innerHTML = '';
     mountEl.appendChild(shell);
 
@@ -3141,7 +3761,7 @@
         const tau = tau0 + state.alpha * mu_b_MPa_m * sq;
         const dr = drho(rho);
         const theta = (0.5 * state.alpha * mu_b_MPa_m / sq) * dr;
-        pts.push({ g: g, rho: rho, tau: tau, theta: theta });
+        pts.push({ g: g, rho: rho, sqRho: sq, tau: tau, theta: theta });
 
         if (i < steps) {
           const r1 = drho(rho);
@@ -3171,7 +3791,21 @@
     }
 
     function updateReadouts() {
-      if (state.mode === 'km') {
+      if (state.mode === 'taylor') {
+        const km = integrateKM();
+        const idx15 = Math.round((0.15 / 0.35) * (km.pts.length - 1));
+        const pt15 = km.pts[idx15];
+        const slopeUm = state.alpha * mu_b_MPa_m * 1e6; // MPa * um
+        setMathText(r1.keyEl, 'Initial τ_f(ρ_0)');
+        r1.valEl.textContent = km.pts[0].tau.toFixed(1) + ' MPa';
+        setMathText(r2.keyEl, 'Stage II Θ_{II}');
+        r2.valEl.textContent = km.theta0.toFixed(0) + ' MPa';
+        setMathText(r3.keyEl, 'Slope αμb');
+        r3.valEl.textContent = slopeUm.toFixed(2) + ' MPa·μm';
+        setMathText(r4.keyEl, 'Op. τ(γ=0.15)');
+        r4.valEl.textContent = pt15.tau.toFixed(1) + ' MPa';
+        setStatusBadge(badge, 'Taylor Scaling · Cu μ=48 GPa', 'safe');
+      } else if (state.mode === 'km') {
         const km = integrateKM();
         const idx20 = Math.round((0.20 / 0.35) * (km.pts.length - 1));
         const tau20 = km.pts[idx20].tau;
@@ -3183,7 +3817,7 @@
         r3.valEl.textContent = km.theta0.toFixed(0) + ' MPa';
         setMathText(r4.keyEl, 'Flow τ(γ=0.20)');
         r4.valEl.textContent = tau20.toFixed(1) + ' MPa';
-        setStatusBadge(badge, 'Cu · μ=48 GPa, b=0.256 nm', 'safe');
+        setStatusBadge(badge, 'Voce Saturation · Θ(τ_{sat}) = 0', 'safe');
       } else {
         const lp = getLinkParams();
         setMathText(r1.keyEl, 'Mean ℓ̄');
@@ -3204,11 +3838,11 @@
       }
     }
 
-    function drawKM(ctx, w, h, pal) {
-      const padL = 56;
+    function drawTaylor(ctx, w, h, pal) {
+      const padL = 58;
       const padR = 18;
       const padT = 36;
-      const padB = 42;
+      const padB = 44;
       const gap = 64;
       const panelW = Math.max(120, Math.floor((w - padL - padR - gap) * 0.5));
       const panelH = Math.max(110, h - padT - padB);
@@ -3216,13 +3850,20 @@
       const rR = { x: padL + panelW + gap, y: padT, w: w - (padL + panelW + gap) - padR, h: panelH };
 
       const km = integrateKM();
-      const maxTau = Math.max(140, Math.ceil((Math.max(km.tauSat, km.pts[0].tau) * 1.15) / 25) * 25);
-      const maxTheta = Math.max(400, Math.ceil((Math.max(km.theta0, Math.abs(km.pts[0].theta)) * 1.15) / 100) * 100);
+      const idxOp = Math.round((0.15 / 0.35) * (km.pts.length - 1));
+      const pt0 = km.pts[0];
+      const ptOp = km.pts[idxOp];
+      const ptEnd = km.pts[km.pts.length - 1];
 
-      /* --- Left Panel: τ(γ) --- */
+      const maxTau = Math.max(140, Math.ceil((Math.max(km.tauSat, pt0.tau, ptEnd.tau) * 1.18) / 25) * 25);
+      // sqrt(rho) in um^-1 (= 10^6 m^-1)
+      const maxSqRaw = Math.max(Math.sqrt(km.rhoSat), pt0.sqRho, ptEnd.sqRho) * 1e-6;
+      const sqMax = Math.max(12, Math.ceil((maxSqRaw * 1.15) / 5) * 5);
+
+      /* --- Left Panel: τ(γ) with Initial ρ_0 and Stage II Slope --- */
       drawPlotFrame(ctx, rL, pal, true);
       function mapGX(g) { return rL.x + (g / 0.35) * rL.w; }
-      function mapTY(t) { return rL.y + rL.h - (t / maxTau) * rL.h; }
+      function mapTY(t) { return rL.y + rL.h - (clamp(t, 0, maxTau) / maxTau) * rL.h; }
 
       setFont(ctx, 15, true, 500);
       const gTicks = [0, 0.1, 0.2, 0.3];
@@ -3239,9 +3880,8 @@
         ctx.fillText(gTicks[i].toFixed(1), px, rL.y + rL.h + 6);
       }
 
-      const nTY = 4;
-      for (let i = 0; i <= nTY; i++) {
-        const tv = (i / nTY) * maxTau;
+      for (let i = 0; i <= 4; i++) {
+        const tv = (i / 4) * maxTau;
         const py = mapTY(tv);
         ctx.strokeStyle = pal.grid;
         ctx.beginPath();
@@ -3254,19 +3894,24 @@
         ctx.fillText(String(Math.round(tv)), rL.x - 6, py);
       }
 
-      // Dashed Voce saturation line
-      const ySat = mapTY(km.tauSat);
       ctx.save();
-      ctx.strokeStyle = pal.teal;
+      ctx.beginPath();
+      ctx.rect(rL.x + 1, rL.y + 1, rL.w - 2, rL.h - 2);
+      ctx.clip();
+
+      // Dashed Stage II athermal tangent line: tau(0) + theta0 * gamma
+      ctx.save();
+      ctx.strokeStyle = pal.amber;
       ctx.lineWidth = 1.6;
       ctx.setLineDash([6, 4]);
       ctx.beginPath();
-      ctx.moveTo(rL.x + 1, ySat);
-      ctx.lineTo(rL.x + rL.w - 1, ySat);
+      const gEndTan = Math.min(0.35, (maxTau - pt0.tau) / Math.max(1, km.theta0));
+      ctx.moveTo(mapGX(0), mapTY(pt0.tau));
+      ctx.lineTo(mapGX(gEndTan), mapTY(pt0.tau + km.theta0 * gEndTan));
       ctx.stroke();
       ctx.restore();
 
-      // Curve τ(γ)
+      // Solid τ(γ) flow curve
       ctx.strokeStyle = pal.cardinal;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
@@ -3278,19 +3923,384 @@
       }
       ctx.stroke();
 
-      drawLabelBox(ctx, 'τsat = ' + km.tauSat.toFixed(0) + ' MPa', rL.x + rL.w - 8, clamp(ySat - 16, rL.y + 18, rL.y + rL.h - 24), pal, { align: 'right', color: pal.teal, px: 15, mono: true });
+      // Vertical dashed drop from operating point γ = 0.15
+      const opGX = mapGX(ptOp.g);
+      const opTY = mapTY(ptOp.tau);
+      ctx.save();
+      ctx.strokeStyle = withAlpha(pal.amber, 0.55);
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(opGX, opTY);
+      ctx.lineTo(opGX, rL.y + rL.h);
+      ctx.stroke();
+      ctx.restore();
+
+      // Initial point (blue) & operating point (amber)
+      ctx.fillStyle = pal.blue;
+      ctx.beginPath();
+      ctx.arc(mapGX(0) + 2, mapTY(pt0.tau), 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = pal.amber;
+      ctx.strokeStyle = pal.bg;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(opGX, opTY, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      const stLabelY = mapTY(ptEnd.tau) < rL.y + rL.h * 0.55 ? (rL.y + rL.h - 18) : (rL.y + 18);
+      drawLabelBox(ctx, 'Stage II Θ = ' + km.theta0.toFixed(0) + ' MPa', rL.x + rL.w - 8, stLabelY, pal, { align: 'right', color: pal.amber, px: 15, mono: true });
+      ctx.restore();
 
       setFont(ctx, 15, false, 500);
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Taylor Flow Stress τ(γ) [MPa]', rL.x, rL.y - 8);
+      ctx.fillText('Flow Stress τ(γ) [MPa]', rL.x, rL.y - 8);
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.fillText('Shear Strain γ', rL.x + rL.w * 0.5, rL.y + rL.h + 24);
 
-      /* --- Right Panel: Kocks-Mecking Θ(τ) --- */
+      /* --- Right Panel: Straight Taylor Scaling τ_f vs. √ρ --- */
+      drawPlotFrame(ctx, rR, pal, true);
+      function mapSqX(sqUm) { return rR.x + (clamp(sqUm, 0, sqMax) / sqMax) * rR.w; }
+      function mapRY(t) { return rR.y + rR.h - (clamp(t, 0, maxTau) / maxTau) * rR.h; }
+
+      setFont(ctx, 15, true, 500);
+      const nSqTicks = 4;
+      for (let i = 0; i <= nSqTicks; i++) {
+        const sv = (i / nSqTicks) * sqMax;
+        const px = mapSqX(sv);
+        ctx.strokeStyle = pal.grid;
+        ctx.beginPath();
+        ctx.moveTo(px, rR.y);
+        ctx.lineTo(px, rR.y + rR.h);
+        ctx.stroke();
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(sv.toFixed(0), px, rR.y + rR.h + 6);
+      }
+      for (let i = 0; i <= 4; i++) {
+        const tv = (i / 4) * maxTau;
+        const py = mapRY(tv);
+        ctx.strokeStyle = pal.grid;
+        ctx.beginPath();
+        ctx.moveTo(rR.x, py);
+        ctx.lineTo(rR.x + rR.w, py);
+        ctx.stroke();
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(Math.round(tv)), rR.x - 6, py);
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(rR.x + 1, rR.y + 1, rR.w - 2, rR.h - 2);
+      ctx.clip();
+
+      // Dashed friction stress τ_0
+      const yT0 = mapRY(tau0);
+      ctx.save();
+      ctx.strokeStyle = withAlpha(pal.textMuted, 0.50);
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(rR.x + 1, yT0);
+      ctx.lineTo(rR.x + rR.w - 1, yT0);
+      ctx.stroke();
+      ctx.restore();
+
+      // Full straight Taylor line: τ_f(√ρ) = τ_0 + α μ b √ρ
+      const tauAtSqMax = tau0 + state.alpha * mu_b_MPa_m * (sqMax * 1e6);
+      ctx.save();
+      ctx.strokeStyle = pal.teal;
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(mapSqX(0), mapRY(tau0));
+      ctx.lineTo(mapSqX(sqMax), mapRY(tauAtSqMax));
+      ctx.stroke();
+      ctx.restore();
+
+      // Evolved trajectory segment from √ρ_0 to √ρ(0.35)
+      ctx.strokeStyle = pal.cardinal;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(mapSqX(pt0.sqRho * 1e-6), mapRY(pt0.tau));
+      ctx.lineTo(mapSqX(ptEnd.sqRho * 1e-6), mapRY(ptEnd.tau));
+      ctx.stroke();
+
+      // Crosshairs to live operating point at γ = 0.15
+      const opSX = mapSqX(ptOp.sqRho * 1e-6);
+      const opSY = mapRY(ptOp.tau);
+      ctx.save();
+      ctx.strokeStyle = withAlpha(pal.amber, 0.55);
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(opSX, opSY);
+      ctx.lineTo(opSX, rR.y + rR.h);
+      ctx.moveTo(rR.x, opSY);
+      ctx.lineTo(opSX, opSY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Dots: initial √ρ_0 (blue) & live operating point (amber)
+      ctx.fillStyle = pal.blue;
+      ctx.beginPath();
+      ctx.arc(mapSqX(pt0.sqRho * 1e-6), mapRY(pt0.tau), 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = pal.amber;
+      ctx.strokeStyle = pal.bg;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(opSX, opSY, 5.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      drawLabelBox(ctx, 'slope = αμb', rR.x + 10, rR.y + 18, pal, { align: 'left', color: pal.teal, px: 15, mono: true });
+      drawLabelBox(ctx, 'τ₀ = 12', rR.x + rR.w - 8, clamp(yT0 - 14, rR.y + 42, rR.y + rR.h - 16), pal, { align: 'right', color: pal.textMuted, px: 15, mono: true });
+      ctx.restore();
+
+      setFont(ctx, 15, false, 500);
+      ctx.fillStyle = pal.text;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('Taylor Law τf vs. √ρ [MPa]', rR.x, rR.y - 8);
+      ctx.fillStyle = pal.textMuted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('√ρ [μm⁻¹]', rR.x + rR.w * 0.5, rR.y + rR.h + 24);
+    }
+
+    function drawKM(ctx, w, h, pal) {
+      const padL = 58;
+      const padR = 18;
+      const padT = 36;
+      const padB = 42;
+      const gap = 64;
+      const panelW = Math.max(120, Math.floor((w - padL - padR - gap) * 0.5));
+      const panelH = Math.max(110, h - padT - padB);
+      const rL = { x: padL, y: padT, w: panelW, h: panelH };
+      const rR = { x: padL + panelW + gap, y: padT, w: w - (padL + panelW + gap) - padR, h: panelH };
+
+      const km = integrateKM();
+      const maxTau = Math.max(140, Math.ceil((Math.max(km.tauSat, km.pts[0].tau) * 1.15) / 25) * 25);
+      const maxTheta = Math.max(400, Math.ceil((Math.max(km.theta0, Math.abs(km.pts[0].theta)) * 1.15) / 100) * 100);
+      const maxRhoRaw = Math.max(km.rhoSat, km.pts[0].rho, km.pts[km.pts.length - 1].rho) * 1.18;
+      const rhoExp = Math.floor(Math.log10(Math.max(1e10, maxRhoRaw)));
+      const rhoScale = Math.pow(10, rhoExp);
+      const maxRhoNice = Math.ceil((maxRhoRaw / rhoScale) * 2) * 0.5;
+      const maxRho = maxRhoNice * rhoScale;
+
+      const stackedLeft = panelH >= 200;
+
+      if (stackedLeft) {
+        const vGap = 36;
+        const subH = Math.floor((panelH - vGap) * 0.5);
+        const rLTop = { x: rL.x, y: rL.y, w: rL.w, h: subH };
+        const rLBot = { x: rL.x, y: rL.y + subH + vGap, w: rL.w, h: panelH - subH - vGap };
+
+        const mapGX = function (g) { return rL.x + (g / 0.35) * rL.w; };
+        const mapTY = function (t) { return rLTop.y + rLTop.h - (clamp(t, 0, maxTau) / maxTau) * rLTop.h; };
+        const mapRY = function (r) { return rLBot.y + rLBot.h - (clamp(r, 0, maxRho) / maxRho) * rLBot.h; };
+
+        /* --- Left Top: τ(γ) saturating to τ_sat --- */
+        drawPlotFrame(ctx, rLTop, pal, true);
+        setFont(ctx, 15, true, 500);
+        const gTicks = [0, 0.1, 0.2, 0.3];
+        for (let i = 0; i < gTicks.length; i++) {
+          const px = mapGX(gTicks[i]);
+          ctx.strokeStyle = pal.grid;
+          ctx.beginPath();
+          ctx.moveTo(px, rLTop.y);
+          ctx.lineTo(px, rLTop.y + rLTop.h);
+          ctx.stroke();
+        }
+        for (let i = 0; i <= 2; i++) {
+          const tv = (i / 2) * maxTau;
+          const py = mapTY(tv);
+          ctx.strokeStyle = pal.grid;
+          ctx.beginPath();
+          ctx.moveTo(rLTop.x, py);
+          ctx.lineTo(rLTop.x + rLTop.w, py);
+          ctx.stroke();
+          ctx.fillStyle = pal.textMuted;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(Math.round(tv)), rLTop.x - 6, py);
+        }
+
+        const ySatT = mapTY(km.tauSat);
+        ctx.save();
+        ctx.strokeStyle = pal.teal;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(rLTop.x + 1, ySatT);
+        ctx.lineTo(rLTop.x + rLTop.w - 1, ySatT);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = pal.cardinal;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i < km.pts.length; i++) {
+          const px = mapGX(km.pts[i].g);
+          const py = mapTY(km.pts[i].tau);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const satTLblY = ySatT > rLTop.y + rLTop.h * 0.60 ? (rLTop.y + 15) : (rLTop.y + rLTop.h - 15);
+        drawLabelBox(ctx, 'τsat = ' + km.tauSat.toFixed(0), rLTop.x + rLTop.w - 8, satTLblY, pal, { align: 'right', color: pal.teal, px: 15, mono: true, padY: 2 });
+
+        setFont(ctx, 15, false, 500);
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Flow Stress τ(γ) [MPa]', rLTop.x, rLTop.y - 7);
+
+        /* --- Left Bottom: ρ(γ) saturating to ρ_sat --- */
+        drawPlotFrame(ctx, rLBot, pal, true);
+        setFont(ctx, 15, true, 500);
+        for (let i = 0; i < gTicks.length; i++) {
+          const px = mapGX(gTicks[i]);
+          ctx.strokeStyle = pal.grid;
+          ctx.beginPath();
+          ctx.moveTo(px, rLBot.y);
+          ctx.lineTo(px, rLBot.y + rLBot.h);
+          ctx.stroke();
+          ctx.fillStyle = pal.textMuted;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(gTicks[i].toFixed(1), px, rLBot.y + rLBot.h + 6);
+        }
+        for (let i = 0; i <= 2; i++) {
+          const rv = (i / 2) * maxRhoNice;
+          const py = mapRY(rv * rhoScale);
+          ctx.strokeStyle = pal.grid;
+          ctx.beginPath();
+          ctx.moveTo(rLBot.x, py);
+          ctx.lineTo(rLBot.x + rLBot.w, py);
+          ctx.stroke();
+          ctx.fillStyle = pal.textMuted;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(rv.toFixed(1), rLBot.x - 6, py);
+        }
+
+        const ySatR = mapRY(km.rhoSat);
+        ctx.save();
+        ctx.strokeStyle = pal.teal;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(rLBot.x + 1, ySatR);
+        ctx.lineTo(rLBot.x + rLBot.w - 1, ySatR);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = pal.blue;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i < km.pts.length; i++) {
+          const px = mapGX(km.pts[i].g);
+          const py = mapRY(km.pts[i].rho);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const satRLblY = ySatR > rLBot.y + rLBot.h * 0.60 ? (rLBot.y + 15) : (rLBot.y + rLBot.h - 15);
+        drawLabelBox(ctx, 'ρsat = ' + (km.rhoSat / rhoScale).toFixed(1), rLBot.x + rLBot.w - 8, satRLblY, pal, { align: 'right', color: pal.teal, px: 15, mono: true, padY: 2 });
+
+        setFont(ctx, 15, false, 500);
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Density ρ(γ) [' + pow10Label(rhoExp) + ' m⁻²]', rLBot.x, rLBot.y - 7);
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Shear Strain γ', rLBot.x + rLBot.w * 0.5, rLBot.y + rLBot.h + 24);
+      } else {
+        /* --- Compact Fallback Left Panel: τ(γ) --- */
+        drawPlotFrame(ctx, rL, pal, true);
+        const mapGX = function (g) { return rL.x + (g / 0.35) * rL.w; };
+        const mapTY = function (t) { return rL.y + rL.h - (t / maxTau) * rL.h; };
+
+        setFont(ctx, 15, true, 500);
+        const gTicks = [0, 0.1, 0.2, 0.3];
+        for (let i = 0; i < gTicks.length; i++) {
+          const px = mapGX(gTicks[i]);
+          ctx.strokeStyle = pal.grid;
+          ctx.beginPath();
+          ctx.moveTo(px, rL.y);
+          ctx.lineTo(px, rL.y + rL.h);
+          ctx.stroke();
+          ctx.fillStyle = pal.textMuted;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(gTicks[i].toFixed(1), px, rL.y + rL.h + 6);
+        }
+        for (let i = 0; i <= 4; i++) {
+          const tv = (i / 4) * maxTau;
+          const py = mapTY(tv);
+          ctx.strokeStyle = pal.grid;
+          ctx.beginPath();
+          ctx.moveTo(rL.x, py);
+          ctx.lineTo(rL.x + rL.w, py);
+          ctx.stroke();
+          ctx.fillStyle = pal.textMuted;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(Math.round(tv)), rL.x - 6, py);
+        }
+
+        const ySat = mapTY(km.tauSat);
+        ctx.save();
+        ctx.strokeStyle = pal.teal;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(rL.x + 1, ySat);
+        ctx.lineTo(rL.x + rL.w - 1, ySat);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = pal.cardinal;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i < km.pts.length; i++) {
+          const px = mapGX(km.pts[i].g);
+          const py = mapTY(km.pts[i].tau);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        drawLabelBox(ctx, 'τsat = ' + km.tauSat.toFixed(0) + ' MPa', rL.x + rL.w - 8, clamp(ySat - 16, rL.y + 18, rL.y + rL.h - 24), pal, { align: 'right', color: pal.teal, px: 15, mono: true });
+
+        setFont(ctx, 15, false, 500);
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Taylor Flow Stress τ(γ) [MPa]', rL.x, rL.y - 8);
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Shear Strain γ', rL.x + rL.w * 0.5, rL.y + rL.h + 24);
+      }
+
+      /* --- Right Panel: Linear Kocks-Mecking Plot Θ(τ) --- */
       drawPlotFrame(ctx, rR, pal, true);
       function mapTX(t) { return rR.x + (t / maxTau) * rR.w; }
       function mapThY(th) { return rR.y + rR.h - (clamp(th, 0, maxTheta) / maxTheta) * rR.h; }
@@ -3362,8 +4372,8 @@
       ctx.arc(mapTX(km.tauSat), mapThY(0), 5, 0, Math.PI * 2);
       ctx.fill();
 
-      drawLabelBox(ctx, 'Θ₀', mapTX(tau0) + 8, clamp(mapThY(km.theta0), rR.y + 16, rR.y + rR.h - 32), pal, { align: 'left', color: pal.amber, px: 15, mono: true });
-      drawLabelBox(ctx, 'Θ = 0 at τsat', clamp(mapTX(km.tauSat) - 8, rR.x + 120, rR.x + rR.w - 6), rR.y + rR.h - 18, pal, { align: 'right', color: pal.cardinal, px: 15, mono: true });
+      drawLabelBox(ctx, 'Θ₀', mapTX(tau0) + 8, clamp(mapThY(km.theta0), rR.y + 16, rR.y + rR.h - 42), pal, { align: 'left', color: pal.amber, px: 15, mono: true });
+      drawLabelBox(ctx, 'Θ = 0 at τsat', clamp(mapTX(km.tauSat) - 8, rR.x + 122, rR.x + rR.w - 6), rR.y + rR.h - 18, pal, { align: 'right', color: pal.cardinal, px: 15, mono: true });
 
       setFont(ctx, 15, false, 500);
       ctx.fillStyle = pal.text;
@@ -3400,7 +4410,7 @@
       function mapY(lnVal) { return rL.y + rL.h - ((lnVal - lnMin) / (lnMax - lnMin)) * rL.h; }
 
       setFont(ctx, 15, true, 500);
-      const tickStep = rL.w < 300 ? 2 : 1;
+      const tickStep = rL.w < 340 ? 2 : 1;
       for (let u = 0; u <= 5; u++) {
         const px = mapX(u);
         ctx.strokeStyle = pal.grid;
@@ -3624,7 +4634,7 @@
       ctx.textBaseline = 'bottom';
       ctx.fillText('Network Links by Activity', rR.x, rR.y - 8);
 
-      // Compact legend below right panel (drawn line swatches, zero em dashes)
+      // Compact legend below right panel (drawn line swatches)
       const bly = rR.y + rR.h + 22;
       setFont(ctx, 15, false, 500);
       ctx.textBaseline = 'middle';
@@ -3634,6 +4644,7 @@
         { col: pal.cardinal, txt: 'Long' },
         { col: pal.blue, txt: 'Inactive' }
       ];
+      const lGap = rR.w < 215 ? 7 : 12;
       let blx = rR.x;
       for (let i = 0; i < linkLeg.length; i++) {
         const item = linkLeg[i];
@@ -3645,7 +4656,7 @@
         ctx.stroke();
         ctx.fillStyle = pal.text;
         ctx.fillText(item.txt, blx + 16, bly);
-        blx += 16 + ctx.measureText(item.txt).width + 12;
+        blx += 16 + ctx.measureText(item.txt).width + lGap;
       }
     }
 
@@ -3654,21 +4665,23 @@
       if (!fit.ready) return;
       const pal = getPal(api);
       fillStageBg(fit.ctx, fit.w, fit.h, pal);
-      if (state.mode === 'km') drawKM(fit.ctx, fit.w, fit.h, pal);
+      if (state.mode === 'taylor') drawTaylor(fit.ctx, fit.w, fit.h, pal);
+      else if (state.mode === 'km') drawKM(fit.ctx, fit.w, fit.h, pal);
       else drawLinks(fit.ctx, fit.w, fit.h, pal);
     }
 
     function setMode(m) {
       pauseAuto(api);
       state.mode = m;
+      btnTaylor.classList.toggle('is-active', m === 'taylor');
       btnKM.classList.toggle('is-active', m === 'km');
       btnLinks.classList.toggle('is-active', m === 'links');
-      ctrlKM.style.display = m === 'km' ? '' : 'none';
-      ctrlLinks.style.display = m === 'links' ? '' : 'none';
+      syncControlsForMode();
       updateReadouts();
       draw();
     }
 
+    bag.on(btnTaylor, 'click', function () { setMode('taylor'); });
     bag.on(btnKM, 'click', function () { setMode('km'); });
     bag.on(btnLinks, 'click', function () { setMode('links'); });
     bag.on(slK1.input, 'input', slK1.handler);
@@ -3679,6 +4692,7 @@
     bag.on(slLbar.input, 'input', slLbar.handler);
 
     bag.observe(stage, draw);
+    syncControlsForMode();
     updateReadouts();
     draw();
 
@@ -3693,22 +4707,28 @@
   });
 
   /* ==========================================================================
-   * LAB 6: nye-tensor-lab (Slide 16 - Discrete-to-Continuum Nye Tensor & GND/SSD)
+   * LAB 6: nye-tensor-lab (Discrete-to-Continuum Nye Tensor & GND/SSD)
    * ========================================================================== */
 
-  DECK.registerLab('nye-tensor-lab', function (mountEl, api) {
+  DECK.registerLab('nye-tensor-lab', function (mountEl, api, opts) {
+    const o = opts || (api && api.opts) || {};
     const bag = createBag();
 
     const L_um = 5.0; // 5 um domain -> 1 dislocation = 1/(25 um^2) = 0.04e12 m^-2
     const gridN = 64;
 
+    const initField = (o.initialField === 'rho' || o.initialField === 'nye') ? o.initialField : 'nye';
+    const lockField = Boolean(o.lockField);
+    const initFssd = (typeof o.initialFssd === 'number' && isFinite(o.initialFssd)) ? clamp(o.initialFssd, 0, 0.85) : 0.50;
+    const initSigma = (typeof o.initialSigma === 'number' && isFinite(o.initialSigma)) ? clamp(o.initialSigma, 0.04, 0.25) : 0.11;
+
     const state = {
-      fieldMode: 'nye',   // 'nye' | 'rho'
-      injectSign: 1,      // +1 or -1
-      sigmaFrac: 0.11,    // sigma_c / L in [0.04, 0.25]
-      fSSD: 0.50,         // SSD dipole fraction [0, 0.85]
+      fieldMode: initField, // 'nye' | 'rho'
+      injectSign: 1,        // +1 or -1
+      sigmaFrac: initSigma, // sigma_c / L in [0.04, 0.25]
+      fSSD: initFssd,       // SSD dipole fraction [0, 0.85]
       gndList: [],
-      ssdPairs: [],       // fixed deterministic pool of 45 dipole pairs
+      ssdPairs: [],         // fixed deterministic pool of 36 dipole pairs
       userAdded: [],
       // Computed continuum grids
       alphaGrid: new Float32Array(gridN * gridN),
@@ -3817,8 +4837,8 @@
     const toolbar = el('div', 'lab-toolbar');
 
     const pillView = el('div', 'lab-pill-group');
-    const btnNye = el('button', 'lab-pill is-active', 'Nye α_{xz} (GND)');
-    const btnRho = el('button', 'lab-pill', 'Scalar ρ_{tot} (GND+SSD)');
+    const btnNye = el('button', 'lab-pill' + (state.fieldMode === 'nye' ? ' is-active' : ''), 'Nye α_{xz} (GND)');
+    const btnRho = el('button', 'lab-pill' + (state.fieldMode === 'rho' ? ' is-active' : ''), 'Scalar ρ_{tot} (GND+SSD)');
     btnNye.type = btnRho.type = 'button';
     pillView.appendChild(btnNye);
     pillView.appendChild(btnRho);
@@ -3833,7 +4853,9 @@
     pillInj.appendChild(btnClear);
 
     const badge = el('span', 'lab-badge-status', 'Dipole Cancellation Active');
-    toolbar.appendChild(pillView);
+    if (!lockField) {
+      toolbar.appendChild(pillView);
+    }
     toolbar.appendChild(pillInj);
     toolbar.appendChild(badge);
 
@@ -3872,7 +4894,9 @@
     });
 
     controls.appendChild(slSig.wrap);
-    controls.appendChild(slFssd.wrap);
+    if (!lockField) {
+      controls.appendChild(slFssd.wrap);
+    }
 
     shell.appendChild(toolbar);
     shell.appendChild(stage);
@@ -3890,7 +4914,11 @@
 
       const cancelPct = Math.round((1 - m.ratio) * 100);
       if (state.fieldMode === 'nye') {
-        setStatusBadge(badge, 'Nye α_{xz} · ' + cancelPct + '% SSD Cancelled', 'safe');
+        if (lockField) {
+          setStatusBadge(badge, 'Kröner-Nye α_{xz} · Net Bending Wall', 'safe');
+        } else {
+          setStatusBadge(badge, 'Nye α_{xz} · ' + cancelPct + '% SSD Cancelled', 'safe');
+        }
       } else {
         setStatusBadge(badge, 'Scalar ρ_{tot} · Retains All Dipoles', 'warn');
       }
@@ -3898,7 +4926,7 @@
 
     function getLayout(w, h) {
       const padL = 16;
-      const padR = 68; // room for colorbar & labels
+      const padR = 72; // room for colorbar & labels
       const padT = 36;
       const padB = 34;
       const gap = 26;
@@ -3989,13 +5017,13 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Discrete (' + cachedList.length + ') · Click', rL.x, rL.y - 8);
+      ctx.fillText(rL.w >= 195 ? ('Discrete (' + cachedList.length + ') · Click') : ('Discrete (' + cachedList.length + ')'), rL.x, rL.y - 8);
 
       setFont(ctx, 15, true, 500);
       ctx.fillStyle = pal.amber;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('○ Kernel σc = ' + state.sigmaFrac.toFixed(2) + 'L', rL.x, rL.y + rL.h + 8);
+      ctx.fillText(rL.w >= 200 ? ('○ Kernel σc = ' + state.sigmaFrac.toFixed(2) + 'L') : ('○ σc = ' + state.sigmaFrac.toFixed(2) + 'L'), rL.x, rL.y + rL.h + 8);
 
       /* --- Right Panel: Coarse-Grained Field --- */
       const isNye = state.fieldMode === 'nye';
@@ -4035,7 +5063,6 @@
       drawPlotFrame(ctx, rR, pal, true);
       ctx.drawImage(offCanvas, rR.x + 1, rR.y + 1, rR.w - 2, rR.h - 2);
 
-      // Subtle contour overlay of GND bending wall peak on Nye map
       setFont(ctx, 15, false, 500);
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
@@ -4046,7 +5073,10 @@
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(isNye ? 'Dipoles (+b/-b) cancel' : 'Dipoles (+b/-b) add', rR.x, rR.y + rR.h + 8);
+      const botRightTxt = rR.w >= 205
+        ? (isNye ? 'Dipoles (+b/-b) cancel' : 'Dipoles (+b/-b) add')
+        : (isNye ? 'Dipoles cancel' : 'Dipoles add');
+      ctx.fillText(botRightTxt, rR.x, rR.y + rR.h + 8);
 
       // Vertical colorbar
       const cbSteps = 48;
@@ -4133,10 +5163,11 @@
   });
 
   /* ==========================================================================
-   * LAB 7: workflow-pipeline-lab (Slide 17 - End-to-End Multiscale DDD Pipeline)
+   * LAB 7: workflow-pipeline-lab (End-to-End Multiscale DDD Pipeline)
    * ========================================================================== */
 
-  DECK.registerLab('workflow-pipeline-lab', function (mountEl, api) {
+  DECK.registerLab('workflow-pipeline-lab', function (mountEl, api, opts) {
+    const o = opts || (api && api.opts) || {};
     const bag = createBag();
 
     const STAGES = [
@@ -4208,10 +5239,15 @@
       }
     ];
 
+    const initStage = (typeof o.initialStage === 'number' && isFinite(o.initialStage))
+      ? ((Math.round(o.initialStage) % STAGES.length) + STAGES.length) % STAGES.length
+      : 0;
+    const initAuto = o.autoCycle !== undefined ? Boolean(o.autoCycle) : true;
+
     const state = {
-      activeIdx: 0,
+      activeIdx: initStage,
       hoverIdx: -1,
-      autoCycle: true,
+      autoCycle: initAuto,
       cycleTimer: 0,
       pulsePhase: 0,
       nodeRects: []
@@ -4223,7 +5259,7 @@
     const pillGroup = el('div', 'lab-pill-group');
     const btnPrev = el('button', 'lab-pill', '← Prev Stage');
     const btnNext = el('button', 'lab-pill', 'Next Stage →');
-    const btnAuto = el('button', 'lab-pill is-active', 'Auto-Cycle: ON');
+    const btnAuto = el('button', 'lab-pill' + (state.autoCycle ? ' is-active' : ''), state.autoCycle ? 'Auto-Cycle: ON' : 'Auto-Cycle: OFF');
     btnPrev.type = btnNext.type = btnAuto.type = 'button';
     pillGroup.appendChild(btnPrev);
     pillGroup.appendChild(btnNext);
@@ -4594,7 +5630,7 @@
     });
 
     bag.observe(stage, draw);
-    selectStage(0, true);
+    selectStage(state.activeIdx, true);
 
     return {
       onResize: draw,

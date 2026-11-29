@@ -230,8 +230,8 @@ p.slide-lead {
 
 .split-grid {
   display: grid;
-  grid-template-columns: minmax(360px, 0.94fr) minmax(460px, 1.06fr);
-  gap: 38px;
+  grid-template-columns: minmax(340px, 0.80fr) minmax(500px, 1.20fr);
+  gap: 44px;
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
@@ -242,7 +242,8 @@ p.slide-lead {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: 16px;
+  gap: 22px;
+  padding-top: 8px;
   min-width: 0;
 }
 

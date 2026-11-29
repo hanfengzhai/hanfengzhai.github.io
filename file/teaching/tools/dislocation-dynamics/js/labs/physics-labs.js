@@ -1,6 +1,6 @@
 /* ==========================================================================
  * Dislocation Dynamics Interactive Slide Studio
- * Physics Labs 1-9 (hero-dislocation-network through cross-slip-lab)
+ * Physics Labs 1-10 (hero-dislocation-network, slip-wave-lab, through cross-slip-lab)
  * Swiss-Editorial Drafting Aesthetic · Dual Theme (Dark Studio / Light Paper)
  * Strict >= 15px Canvas Font Floor
  * ========================================================================== */
@@ -857,16 +857,598 @@
   });
 
   /* ========================================================================
+   * LAB 1B: slip-wave-lab (Slide 2: Why Metals Yield Early - Rigid vs. Glide)
+   * ======================================================================== */
+
+  SLIDE_DECK.registerLab('slip-wave-lab', function (mountEl, api, opts) {
+    const cfg = opts || (api && api.opts) || {};
+    const bag = createBag();
+    const ui = makeShell(mountEl);
+
+    const NCOLS = 10;
+    let mode = (cfg.initialMode && ['compare', 'rigid', 'glide'].indexOf(cfg.initialMode) !== -1)
+      ? cfg.initialMode
+      : 'compare';
+    let tauNorm = cfg.initialTau != null ? clamp(Number(cfg.initialTau), 0.001, 1.2) : 0.10;
+    let running = true;
+    let active = true;
+
+    let animTime = 0;
+    let glidePhase = 0.18;
+    let rigidPhase = 0.0;
+
+    const modePills = createPillGroup([
+      { id: 'compare', label: 'Compare Both' },
+      { id: 'rigid', label: 'Rigid Block Shear' },
+      { id: 'glide', label: 'Dislocation Glide' }
+    ], mode, function (id) {
+      mode = id;
+      updateReadouts();
+      draw();
+    }, api, bag);
+
+    const actionWrap = el('div', 'lab-pill-group');
+    const playBtn = el('button', 'lab-pill is-active', 'Pause');
+    playBtn.type = 'button';
+    const resetBtn = el('button', 'lab-pill', 'Reset');
+    resetBtn.type = 'button';
+    actionWrap.appendChild(playBtn);
+    actionWrap.appendChild(resetBtn);
+
+    const statusBadge = el('span', 'lab-badge-status is-safe', 'Dislocation Glides · Rigid Block Locked');
+
+    if (!cfg.lockMode) {
+      ui.toolbar.appendChild(modePills.el);
+    }
+    ui.toolbar.appendChild(actionWrap);
+    ui.toolbar.appendChild(statusBadge);
+
+    const rMode = createReadoutChip('Mode', 'Compare');
+    const rBonds = createReadoutChip('Active Bonds', 'All 10 vs. 1');
+    const rReq = createReadoutChip('Required τ/μ', '0.16 vs. 10⁻⁴');
+    const rStep = createReadoutChip('Surface Step', '0.0 / 0.0 b');
+    ui.readouts.appendChild(rMode.chip);
+    ui.readouts.appendChild(rBonds.chip);
+    ui.readouts.appendChild(rReq.chip);
+    ui.readouts.appendChild(rStep.chip);
+
+    const slTau = createSliderControl('Applied Shear τ / τ_{th}', {
+      min: 0.001, max: 1.200, step: 0.001, value: tauNorm,
+      format: function (v) { return v < 0.05 ? v.toFixed(3) : v.toFixed(2); }
+    }, function (v) {
+      tauNorm = v;
+      if (tauNorm < 1.0) rigidPhase = 0;
+      updateReadouts();
+      draw();
+    }, api);
+    bag.on(slTau.input, 'input', slTau.handler);
+    ui.controls.appendChild(slTau.wrap);
+
+    bag.on(playBtn, 'click', function () {
+      pauseAuto(api);
+      running = !running;
+      playBtn.textContent = running ? 'Pause' : 'Play';
+      playBtn.classList.toggle('is-active', running);
+    });
+    bag.on(resetBtn, 'click', function () {
+      pauseAuto(api);
+      animTime = 0;
+      glidePhase = 0.0;
+      rigidPhase = 0.0;
+      updateReadouts();
+      draw();
+    });
+
+    function pnStep(xi, wCore) {
+      const w = wCore || 0.85;
+      return 0.5 + 0.5 * Math.tanh(xi / w);
+    }
+
+    function getGlideState() {
+      const xStart = -2.6;
+      const xEnd = NCOLS + 2.4;
+      let xCore;
+      if (glidePhase < 0.78) {
+        xCore = lerp(xStart, xEnd, glidePhase / 0.78);
+      } else {
+        xCore = xEnd;
+      }
+      const stepB = pnStep(xCore - (NCOLS - 1), 0.85);
+      const inCrystal = xCore >= -0.6 && xCore <= NCOLS - 0.4;
+      return { xCore: xCore, stepB: stepB, inCrystal: inCrystal };
+    }
+
+    function getRigidState() {
+      if (tauNorm < 1.0) {
+        const uEq = Math.asin(clamp(tauNorm, 0, 0.999)) / (2 * Math.PI);
+        const tremor = running ? 0.012 * tauNorm * Math.sin(animTime * 5.2) : 0;
+        const u = clamp(uEq + tremor, 0, 0.25);
+        return { u: u, stepB: 0, strain: clamp(tauNorm, 0.14, 1.0), flash: 0, snapped: false };
+      }
+      if (rigidPhase < 0.36) {
+        const t = rigidPhase / 0.36;
+        return { u: lerp(0, 0.34, t), stepB: 0, strain: lerp(0.45, 1.0, t), flash: 0, snapped: false };
+      }
+      if (rigidPhase < 0.50) {
+        const t = (rigidPhase - 0.36) / 0.14;
+        const sm = t * t * (3 - 2 * t);
+        return { u: lerp(0.34, 1.0, sm), stepB: sm, strain: 1.0 - 0.7 * sm, flash: Math.sin(Math.PI * t), snapped: sm > 0.65 };
+      }
+      return { u: 1.0, stepB: 1.0, strain: 0.0, flash: 0, snapped: true };
+    }
+
+    function updateReadouts() {
+      const gs = getGlideState();
+      const rs = getRigidState();
+      if (mode === 'rigid') {
+        rMode.set('Rigid Shear');
+        rBonds.set('All ' + NCOLS + ' / ' + NCOLS);
+        rReq.set('1/2π ≈ 0.16');
+        rStep.set(rs.snapped ? '1.00 b (Snap)' : rs.u.toFixed(2) + ' b (Elas)');
+        if (tauNorm >= 1.0) {
+          setStatusBadge(statusBadge, 'Simultaneous Snap · τ ≥ τ_{th}', 'danger');
+        } else {
+          setStatusBadge(statusBadge, 'Rigid Block Locked · Needs τ ≥ τ_{th}', 'warn');
+        }
+      } else if (mode === 'glide') {
+        rMode.set('Edge Glide');
+        rBonds.set('1 / ' + NCOLS + ' col');
+        rReq.set('~ 10⁻⁴');
+        rStep.set(gs.stepB.toFixed(2) + ' b');
+        setStatusBadge(statusBadge, 'Sequential Flip · Yields at τ ~ 10⁻⁴ μ', 'safe');
+      } else {
+        rMode.set('Compare');
+        rBonds.set('All ' + NCOLS + ' vs. 1');
+        rReq.set('0.16 vs. 10⁻⁴');
+        rStep.set('R ' + rs.stepB.toFixed(1) + ' / G ' + gs.stepB.toFixed(1) + ' b');
+        if (tauNorm >= 1.0) {
+          setStatusBadge(statusBadge, 'Above Frenkel Limit · Both Yield', 'danger');
+        } else {
+          setStatusBadge(statusBadge, 'Dislocation Glides · Rigid Block Locked', 'safe');
+        }
+      }
+    }
+
+    function drawCrystalPanel(ctx, box, kind, pal, isCompare) {
+      const gs = getGlideState();
+      const rs = getRigidState();
+      const isRigid = kind === 'rigid';
+
+      // Panel header (strict >= 15px, left title + right status tag)
+      const headY = box.y + 17;
+      setFont(ctx, 15, false, 500);
+      ctx.fillStyle = pal.text;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(isRigid ? 'Rigid Block Shear' : 'Edge Dislocation Glide', box.x + 14, headY);
+
+      if (isRigid) {
+        drawMathRun(ctx, tauNorm >= 1.0 ? 'All Bonds Snap' : 'Locked (τ < τ_{th})', box.x + box.w - 14, headY, {
+          px: 15, align: 'right', color: tauNorm >= 1.0 ? pal.cardinal : pal.amber
+        });
+      } else {
+        drawMathRun(ctx, '1 Col · Step +1b', box.x + box.w - 14, headY, {
+          px: 15, align: 'right', color: pal.teal
+        });
+      }
+
+      // Lattice area coordinates
+      const cyTop = box.y + 32;
+      const cyBot = box.y + box.h - 10;
+      const availH = Math.max(72, cyBot - cyTop);
+      const useSix = !isCompare && availH >= 195;
+      const rowOffsets = useSix ? [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5] : [-1.5, -0.5, 0.5, 1.5];
+      const nHalf = rowOffsets.length / 2;
+      const dy = clamp((availH - 16) / (rowOffsets.length - 0.65), 18, 36);
+      const dx = clamp((box.w - 114) / (NCOLS + 0.2), 22, 52);
+      const x0 = Math.floor(box.x + (box.w - NCOLS * dx) * 0.5 - dx * 0.25);
+      const ySlip = cyTop + availH * 0.54;
+
+      // Subtle original right-edge reference line to highlight emergent +1b surface step
+      const xRightRef = x0 + (NCOLS - 1) * dx;
+      const yTopRow = ySlip - rowOffsets[rowOffsets.length - 1] * dy;
+      const yBotRow = ySlip - rowOffsets[0] * dy;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = withAlpha(pal.axis, 0.45);
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(xRightRef, yTopRow - 8);
+      ctx.lineTo(xRightRef, yBotRow + 8);
+      ctx.stroke();
+
+      // Slip plane dashed line
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = withAlpha(pal.axis, 0.72);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x0 - 16, ySlip);
+      ctx.lineTo(x0 + NCOLS * dx + 14, ySlip);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Rigid snap flash band across full slip plane
+      if (isRigid && rs.flash > 0.02) {
+        ctx.fillStyle = withAlpha(pal.cardinal, 0.24 * rs.flash);
+        ctx.fillRect(x0 - 8, ySlip - dy * 0.55, NCOLS * dx + 16, dy * 1.1);
+      }
+
+      // Glide core localized active column band
+      if (!isRigid && gs.inCrystal) {
+        const corePx = x0 + gs.xCore * dx;
+        ctx.fillStyle = withAlpha(pal.cardinal, 0.13);
+        ctx.fillRect(corePx - dx * 0.52, ySlip - dy * 0.55, dx * 1.04, dy * 1.1);
+      }
+
+      // Build atom grid positions
+      const atoms = [];
+      for (let r = 0; r < rowOffsets.length; r++) {
+        const yOff = rowOffsets[r];
+        const isUpper = yOff > 0;
+        const rowArr = [];
+        for (let c = 0; c < NCOLS; c++) {
+          let xLattice = c;
+          let coreWeight = 0;
+          if (isUpper) {
+            if (isRigid) {
+              xLattice = c + rs.u;
+            } else {
+              const wRow = 0.85 + 0.32 * (yOff - 0.5);
+              xLattice = c + pnStep(gs.xCore - c, wRow);
+              const distC = Math.abs(gs.xCore - c);
+              coreWeight = Math.exp(-(distC * distC) / 0.85);
+            }
+          }
+          rowArr.push({
+            x: x0 + xLattice * dx,
+            y: ySlip - yOff * dy,
+            xLat: xLattice,
+            coreWeight: coreWeight
+          });
+        }
+        atoms.push(rowArr);
+      }
+
+      // Draw horizontal crystal bonds within every row
+      ctx.strokeStyle = withAlpha(pal.text, 0.22);
+      ctx.lineWidth = 1.25;
+      for (let r = 0; r < rowOffsets.length; r++) {
+        for (let c = 0; c < NCOLS - 1; c++) {
+          ctx.beginPath();
+          ctx.moveTo(atoms[r][c].x, atoms[r][c].y);
+          ctx.lineTo(atoms[r][c + 1].x, atoms[r][c + 1].y);
+          ctx.stroke();
+        }
+      }
+
+      // Draw intra-half vertical bonds (not crossing slip plane)
+      for (let r = 0; r < rowOffsets.length - 1; r++) {
+        if (r === nHalf - 1) continue;
+        const upperHalf = r >= nHalf;
+        for (let c = 0; c < NCOLS; c++) {
+          const a = atoms[r][c];
+          const b = atoms[r + 1][c];
+          const hiCore = !isRigid && upperHalf && Math.max(a.coreWeight, b.coreWeight) > 0.45;
+          ctx.strokeStyle = hiCore ? withAlpha(pal.amber, 0.85) : withAlpha(pal.text, 0.24);
+          ctx.lineWidth = hiCore ? 2.4 : 1.25;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+
+      // Draw active slip-plane bonds crossing between row (nHalf - 1) and row (nHalf)
+      const lowerRow = atoms[nHalf - 1];
+      const upperRow = atoms[nHalf];
+
+      if (isRigid) {
+        const strain = rs.strain;
+        for (let c = 0; c < NCOLS; c++) {
+          const a = upperRow[c];
+          // Breaking bond to column c (visible while u < 0.65)
+          if (rs.u < 0.65) {
+            const bOld = lowerRow[c];
+            const fadeOld = rs.u > 0.38 ? clamp((0.65 - rs.u) / 0.27, 0, 1) : 1.0;
+            ctx.save();
+            if (strain > 0.08) {
+              ctx.strokeStyle = withAlpha(pal.cardinal, (0.35 + 0.65 * strain) * fadeOld);
+              ctx.lineWidth = 1.6 + 1.9 * strain;
+              if (rs.u > 0.30) ctx.setLineDash([4, 3]);
+            } else {
+              ctx.strokeStyle = withAlpha(pal.text, 0.28 * fadeOld);
+              ctx.lineWidth = 1.3;
+            }
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(bOld.x, bOld.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+          // Forming bond to column c + 1 (visible once u > 0.35)
+          if (rs.u > 0.35 && c + 1 < NCOLS) {
+            const bNew = lowerRow[c + 1];
+            const fadeNew = rs.u < 0.62 ? clamp((rs.u - 0.35) / 0.27, 0, 1) : 1.0;
+            ctx.save();
+            if (rs.u < 0.85) {
+              ctx.strokeStyle = withAlpha(pal.cardinal, 0.85 * fadeNew);
+              ctx.lineWidth = 2.4;
+              if (rs.u < 0.68) ctx.setLineDash([4, 3]);
+            } else {
+              ctx.strokeStyle = withAlpha(pal.text, 0.28);
+              ctx.lineWidth = 1.3;
+            }
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(bNew.x, bNew.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      } else {
+        for (let c = 0; c < NCOLS; c++) {
+          const a = upperRow[c];
+          for (let k = 0; k < NCOLS; k++) {
+            const d = Math.abs(a.xLat - k);
+            if (d >= 0.62) continue;
+            const b = lowerRow[k];
+            const s = clamp(d / 0.50, 0, 1);
+            const fade = d > 0.50 ? clamp((0.62 - d) / 0.12, 0, 1) : 1.0;
+            ctx.save();
+            if (s >= 0.16) {
+              ctx.strokeStyle = withAlpha(pal.cardinal, (0.42 + 0.58 * s) * fade);
+              ctx.lineWidth = 1.6 + 2.0 * Math.sin(s * Math.PI * 0.85);
+              if (d > 0.38) ctx.setLineDash([4, 3]);
+            } else {
+              ctx.strokeStyle = withAlpha(pal.text, 0.28);
+              ctx.lineWidth = 1.3;
+            }
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // Draw atoms
+      const atomR = clamp(dx * 0.125, 3.6, 5.4);
+      for (let r = 0; r < rowOffsets.length; r++) {
+        const isUpper = rowOffsets[r] > 0;
+        for (let c = 0; c < NCOLS; c++) {
+          const p = atoms[r][c];
+          if (!isRigid && isUpper && p.coreWeight > 0.45) {
+            ctx.fillStyle = pal.amber;
+          } else if (isRigid && isUpper && rs.strain > 0.45) {
+            ctx.fillStyle = withAlpha(pal.cardinal, 0.85);
+          } else {
+            ctx.fillStyle = withAlpha(pal.text, isUpper ? 0.82 : 0.62);
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, (!isRigid && isUpper && p.coreWeight > 0.55) ? atomR * 1.15 : atomR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Gliding edge dislocation core symbol on slip plane
+      if (!isRigid && gs.inCrystal) {
+        drawDislocationSymbol(ctx, x0 + gs.xCore * dx, ySlip, 1, pal.cardinal, 8);
+      }
+
+      // Applied shear couple arrows on upper and lower faces (proportional to applied stress)
+      const arrowLen = clamp(24 + 34 * Math.min(1.0, Math.sqrt(tauNorm)), 24, 58);
+      const shearCol = isRigid && tauNorm < 1.0 ? pal.amber : pal.teal;
+      const ayTop = Math.max(box.y + 30, yTopRow - 10);
+      drawArrow(ctx, x0 + 4, ayTop, x0 + 4 + arrowLen, ayTop, shearCol, 2.2, 8);
+      const ayBot = Math.min(box.y + box.h - 4, yBotRow + 10);
+      drawArrow(ctx, xRightRef - 4, ayBot, xRightRef - 4 - arrowLen, ayBot, withAlpha(shearCol, 0.72), 2.0, 7);
+
+      // Emergent +1b surface step highlight on right edge
+      const stepVal = isRigid ? rs.stepB : gs.stepB;
+      if (stepVal > 0.35) {
+        const xNewRight = xRightRef + stepVal * dx;
+        const stepAlpha = clamp((stepVal - 0.35) / 0.45, 0, 1);
+        ctx.save();
+        ctx.fillStyle = withAlpha(pal.teal, 0.16 * stepAlpha);
+        ctx.fillRect(xRightRef, yTopRow - 4, xNewRight - xRightRef, (ySlip - yTopRow) + 4);
+        ctx.strokeStyle = withAlpha(pal.teal, 0.85 * stepAlpha);
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(xRightRef + 0.5, yTopRow - 3.5, Math.max(1, xNewRight - xRightRef - 1), (ySlip - yTopRow) + 3);
+        ctx.restore();
+
+        drawMathRun(ctx, '+1b', Math.min(box.x + box.w - 36, xNewRight + 8), (yTopRow + ySlip) * 0.5, {
+          px: 15, mono: true, align: 'left', color: pal.teal, bg: pal.bg, padX: 3, padY: 1
+        });
+      }
+      ctx.restore();
+    }
+
+    function drawBarrierStrip(ctx, box, pal) {
+      const gs = getGlideState();
+      const rs = getRigidState();
+      const isRigid = mode === 'rigid';
+
+      const px0 = box.x + 60;
+      const py0 = box.y + 20;
+      const pw = Math.max(120, box.w - 82);
+      const ph = Math.max(46, box.h - 46);
+
+      function mx(u) { return px0 + clamp(u, 0, 1) * pw; }
+      function my(v) { return py0 + ph * 0.5 - (clamp(v, -1.25, 1.25) / 1.25) * (ph * 0.46); }
+
+      ctx.save();
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1.1;
+      ctx.strokeRect(px0 + 0.5, py0 + 0.5, pw - 1, ph - 1);
+
+      // Zero axis
+      ctx.strokeStyle = withAlpha(pal.axis, 0.45);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px0, my(0));
+      ctx.lineTo(px0 + pw, my(0));
+      ctx.stroke();
+
+      // Frenkel sinusoidal barrier sin(2pi u/b)
+      ctx.save();
+      if (!isRigid) ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = isRigid ? pal.cardinal : withAlpha(pal.cardinal, 0.55);
+      ctx.lineWidth = isRigid ? 2.4 : 1.7;
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const u = i / 120;
+        const gx = mx(u);
+        const gy = my(Math.sin(2 * Math.PI * u));
+        if (i === 0) ctx.moveTo(gx, gy);
+        else ctx.lineTo(gx, gy);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Applied stress horizontal reference line
+      const yApp = my(clamp(tauNorm, 0, 1.22));
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = pal.amber;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(px0, yApp);
+      ctx.lineTo(px0 + pw, yApp);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (isRigid) {
+        const dotX = mx(rs.u);
+        const dotY = my(Math.sin(2 * Math.PI * rs.u));
+        ctx.fillStyle = pal.cardinal;
+        ctx.strokeStyle = pal.bg;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Peierls glide threshold near zero (~10^-3 tau_th)
+        const yPeierls = my(0.03);
+        ctx.strokeStyle = pal.teal;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(px0, yPeierls);
+        ctx.lineTo(px0 + pw, yPeierls);
+        ctx.stroke();
+
+        const prog = clamp((gs.xCore + 1.0) / (NCOLS + 2.0), 0, 1);
+        ctx.fillStyle = pal.teal;
+        ctx.strokeStyle = pal.bg;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(mx(prog), yPeierls, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      drawMathRun(ctx, isRigid ? 'Frenkel Barrier τ(u) / τ_{th} = sin(2πu/b)' : 'Frenkel τ_{th} (dashed) vs. Glide (τ_y ~ 10⁻⁴ μ)', px0 + pw * 0.5, py0 - 11, {
+        px: 15, align: 'center', color: pal.text
+      });
+
+      setFont(ctx, 15, true, 400);
+      ctx.fillStyle = pal.textMuted;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('+1', px0 - 6, my(1));
+      ctx.fillText('0', px0 - 6, my(0));
+      ctx.fillText('-1', px0 - 6, my(-1));
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('0', px0, py0 + ph + 4);
+      ctx.fillText('Slip u / b', px0 + pw * 0.5, py0 + ph + 4);
+      ctx.fillText('1', px0 + pw, py0 + ph + 4);
+    }
+
+    function draw() {
+      const fit = fitCanvas(ui.canvas);
+      if (!fit.ready) return;
+      const ctx = fit.ctx;
+      const w = fit.w;
+      const h = fit.h;
+      const pal = getPal(api);
+
+      fillStageBg(ctx, w, h, pal);
+      drawGrid(ctx, w, h, pal, 36);
+
+      if (mode === 'compare') {
+        const midY = Math.floor(h * 0.50);
+        drawCrystalPanel(ctx, { x: 0, y: 0, w: w, h: midY }, 'rigid', pal, true);
+
+        ctx.save();
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(12, midY + 0.5);
+        ctx.lineTo(w - 12, midY + 0.5);
+        ctx.stroke();
+        ctx.restore();
+
+        drawCrystalPanel(ctx, { x: 0, y: midY, w: w, h: h - midY }, 'glide', pal, true);
+      } else {
+        const showStrip = h >= 270;
+        const crystalH = showStrip ? Math.floor(h * 0.64) : h;
+        drawCrystalPanel(ctx, { x: 0, y: 0, w: w, h: crystalH }, mode, pal, false);
+        if (showStrip) {
+          drawBarrierStrip(ctx, { x: 0, y: crystalH, w: w, h: h - crystalH }, pal);
+        }
+      }
+    }
+
+    bag.loop(api, function (dt) {
+      if (!active || !running) return;
+      animTime += dt;
+      const logDrive = clamp((Math.log10(Math.max(1e-3, tauNorm)) + 3.0) / 3.08, 0, 1);
+      const glideRate = 0.16 + 0.24 * logDrive;
+      glidePhase = (glidePhase + dt * glideRate) % 1.0;
+
+      if (tauNorm >= 1.0) {
+        const rigidRate = 0.26 + 0.65 * clamp(tauNorm - 1.0, 0, 0.2);
+        rigidPhase = (rigidPhase + dt * rigidRate) % 1.0;
+      } else {
+        rigidPhase = 0;
+      }
+      updateReadouts();
+      draw();
+    });
+
+    updateReadouts();
+    bag.observe(ui.stage, draw);
+    draw();
+
+    return {
+      onResize: draw,
+      onThemeChange: draw,
+      onActivate: function () { active = true; draw(); },
+      onDeactivate: function () { active = false; },
+      destroy: function () { bag.clear(); }
+    };
+  });
+
+  /* ========================================================================
    * LAB 2: burgers-circuit-lab (Slide 3: Lattice + FS/RH Burgers Circuit)
    * ======================================================================== */
 
-  SLIDE_DECK.registerLab('burgers-circuit-lab', function (mountEl, api) {
+  SLIDE_DECK.registerLab('burgers-circuit-lab', function (mountEl, api, opts) {
+    const cfg = opts || (api && api.opts) || {};
     const bag = createBag();
     const ui = makeShell(mountEl);
 
     const NU = 0.34; // Cu Poisson ratio
-    let mode = 'edge'; // 'edge' | 'mixed' | 'screw' | 'fcc'
-    let thetaDeg = 90;
+    const validModes = ['edge', 'mixed', 'screw', 'fcc'];
+    let mode = (cfg.initialMode && validModes.indexOf(cfg.initialMode) !== -1) ? cfg.initialMode : 'edge';
+    let thetaDeg = mode === 'screw' ? 0 : (mode === 'mixed' ? 60 : 90);
+    if (cfg.initialTheta != null) {
+      thetaDeg = clamp(Number(cfg.initialTheta), 0, 90);
+    }
+    const focusEnergy = Boolean(cfg.focusEnergy);
 
     // Interactive rotation for FCC Thompson tetrahedron
     let fccYaw = 0.62;
@@ -875,12 +1457,16 @@
     let dragging = false;
     let lastPt = null;
 
-    const pills = createPillGroup([
+    const pillItems = [
       { id: 'edge', label: 'Edge 90°' },
       { id: 'mixed', label: 'Mixed 60°' },
-      { id: 'screw', label: 'Screw 0°' },
-      { id: 'fcc', label: 'FCC {111}' }
-    ], 'edge', function (id) {
+      { id: 'screw', label: 'Screw 0°' }
+    ];
+    if (!cfg.hideFcc) {
+      pillItems.push({ id: 'fcc', label: 'FCC {111}' });
+    }
+
+    const pills = createPillGroup(pillItems, mode, function (id) {
       mode = id;
       if (id === 'edge') {
         thetaDeg = 90;
@@ -897,6 +1483,9 @@
     }, api, bag);
 
     const badge = el('span', 'lab-badge-status is-info', 'FS/RH Circuit · Edge');
+    if (cfg.lockMode) {
+      pills.el.style.display = 'none';
+    }
     ui.toolbar.appendChild(pills.el);
     ui.toolbar.appendChild(badge);
 
@@ -910,7 +1499,7 @@
     ui.readouts.appendChild(rEnergy.chip);
 
     const slTheta = createSliderControl('Character Angle θ', {
-      min: 0, max: 90, step: 1, value: 90,
+      min: 0, max: 90, step: 1, value: thetaDeg,
       format: function (v) { return Math.round(v) + '°'; }
     }, function (v) {
       thetaDeg = v;
@@ -925,6 +1514,9 @@
     }, api);
     bag.on(slTheta.input, 'input', slTheta.handler);
     ui.controls.appendChild(slTheta.wrap);
+    if (cfg.lockMode) {
+      ui.controls.style.display = 'none';
+    }
 
     // Thompson tetrahedron data: 4 vertices A, B, C, D
     const tVerts = [
@@ -976,6 +1568,30 @@
     bag.on(ui.canvas, 'pointercancel', endDrag);
 
     function updateReadouts() {
+      const k1 = rTheta.chip.querySelector('.lab-readout-key');
+      const k2 = rEdge.chip.querySelector('.lab-readout-key');
+      const k3 = rScrew.chip.querySelector('.lab-readout-key');
+      const k4 = rEnergy.chip.querySelector('.lab-readout-key');
+
+      if (mode === 'fcc') {
+        const f = tFaces[selectedFace];
+        k1.innerHTML = formatMathHtml('Active Plane');
+        k2.innerHTML = formatMathHtml('Burgers Family');
+        k3.innerHTML = formatMathHtml('Shockley Split');
+        k4.innerHTML = formatMathHtml('Slip Systems');
+        rTheta.set(f.sym + ' ' + f.plane);
+        rEdge.set('3 × ½⟨110⟩');
+        rScrew.set('⅙⟨112⟩');
+        rEnergy.set('4 × 3 = 12');
+        setStatusBadge(badge, 'Thompson Tetrahedron · ' + f.plane + ' (Drag / Click)', 'safe');
+        return;
+      }
+
+      k1.innerHTML = formatMathHtml('Character θ');
+      k2.innerHTML = formatMathHtml('Edge sin θ');
+      k3.innerHTML = formatMathHtml('Screw cos θ');
+      k4.innerHTML = formatMathHtml('E(θ) / E_{screw}');
+
       const rad = thetaDeg * Math.PI / 180;
       const sinT = Math.sin(rad);
       const cosT = Math.cos(rad);
@@ -986,10 +1602,7 @@
       rScrew.set(cosT.toFixed(2));
       rEnergy.set(eRatio.toFixed(2));
 
-      if (mode === 'fcc') {
-        const f = tFaces[selectedFace];
-        setStatusBadge(badge, 'Thompson Tetrahedron · ' + f.plane + ' (Drag / Click)', 'safe');
-      } else if (thetaDeg >= 89) {
+      if (thetaDeg >= 89) {
         setStatusBadge(badge, 'Pure Edge · b ⊥ ξ · Extra Half-Plane', 'danger');
       } else if (thetaDeg <= 1) {
         setStatusBadge(badge, 'Pure Screw · b ∥ ξ · Helical Ramp', 'safe');
@@ -1155,10 +1768,14 @@
       const fe = Math.sin(rad);
       const fs = Math.cos(rad);
       const tilt = fs; // 0 for pure edge (crisp 2D), 1 for pure screw (3D oblique)
+      const splitEnergy = focusEnergy && w >= 480;
 
-      const cx = w * 0.50;
+      const latticeW = splitEnergy ? Math.floor(w * 0.67) : w;
+      const cx = splitEnergy ? latticeW * 0.50 : w * 0.50;
       const cy = h * 0.52;
-      const cell = Math.min(w / 12.2, h / 9.2);
+      const cell = splitEnergy
+        ? Math.min(latticeW / 9.8, h / 9.2)
+        : Math.min(w / 12.2, h / 9.2);
 
       // Smooth oblique 3D projection: at tilt=0 -> pure 2D (x, y); at tilt=1 -> oblique 3D showing z ramp
       function mapPt(x, y, z) {
@@ -1168,8 +1785,9 @@
       }
 
       // Draw slip plane trace y = 0
-      const spL = mapPt(-4.6, 0, 0);
-      const spR = mapPt(4.6, 0, 0);
+      const spSpan = splitEnergy ? 4.15 : 4.6;
+      const spL = mapPt(-spSpan, 0, 0);
+      const spR = mapPt(spSpan, 0, 0);
       ctx.save();
       ctx.setLineDash([6, 5]);
       ctx.strokeStyle = withAlpha(pal.axis, 0.72);
@@ -1392,10 +2010,10 @@
       }
 
       // Non-overlapping annotations (all >= 15px)
-      drawMathRun(ctx, 'S', pStart.x - 16, pStart.y - 16, {
+      drawMathRun(ctx, 'S', Math.max(18, pStart.x - 16), pStart.y - 16, {
         px: 15, mono: true, align: 'center', color: pal.teal, bg: pal.bg, padX: 4, padY: 2
       });
-      drawMathRun(ctx, 'F', pFinish.x + 16, pFinish.y - 16, {
+      drawMathRun(ctx, 'F', Math.min(latticeW - 18, pFinish.x + 16), pFinish.y - 16, {
         px: 15, mono: true, align: 'center', color: pal.cardinal, bg: pal.bg, padX: 4, padY: 2
       });
       const bMidX = (pStart.x + pFinish.x) * 0.5;
@@ -1412,15 +2030,149 @@
       }
       if (fs > 0.35) {
         const pXi = mapPt(0, 0, 1.55);
-        drawMathRun(ctx, 'ξ (line sense)', pXi.x + 10, pXi.y - 8, {
+        drawMathRun(ctx, 'ξ (line sense)', Math.min(latticeW - 115, pXi.x + 10), pXi.y - 8, {
           px: 15, align: 'left', color: pal.blue, bg: pal.bg, padX: 5, padY: 2
         });
       }
 
-      // Slip plane label on right edge
-      drawMathRun(ctx, 'Slip plane', Math.min(w - 14, spR.x + 6), spR.y - 14, {
+      // Slip plane label on right edge of lattice zone
+      drawMathRun(ctx, 'Slip plane', Math.min(latticeW - 10, spR.x + 6), spR.y - 14, {
         px: 15, align: 'right', color: pal.textMuted, bg: pal.bg, padX: 4, padY: 2
       });
+
+      // Self-energy E(theta) / E_screw panel when opts.focusEnergy is enabled
+      if (focusEnergy) {
+        const eRatio = (1 - NU * fs * fs) / (1 - NU);
+        const eMaxVal = 1 / (1 - NU); // ~1.515 for Cu
+        if (splitEnergy) {
+          const ex = latticeW + 12;
+          const ew = Math.max(124, w - ex - 14);
+          const ey = 36;
+          const eh = Math.max(146, h - 66);
+
+          ctx.save();
+          ctx.fillStyle = pal.bg;
+          ctx.strokeStyle = pal.border;
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(ex, ey, ew, eh);
+          ctx.strokeRect(ex + 0.5, ey + 0.5, ew - 1, eh - 1);
+
+          // Upper mini plot: E(theta) / E_screw vs theta in [0, 90]
+          const gx0 = ex + 14;
+          const gy0 = ey + 16;
+          const gw = ew - 28;
+          const gh = Math.max(46, Math.floor(eh * 0.42));
+          const yLo = 0.94;
+          const yHi = 1.60;
+
+          function emx(deg) { return gx0 + (deg / 90) * gw; }
+          function emy(val) { return gy0 + gh - ((clamp(val, yLo, yHi) - yLo) / (yHi - yLo)) * gh; }
+
+          // Reference horizontal lines for Screw (1.0) and Edge (1/(1-nu))
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = withAlpha(pal.teal, 0.55);
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(gx0, emy(1.0));
+          ctx.lineTo(gx0 + gw, emy(1.0));
+          ctx.stroke();
+
+          ctx.strokeStyle = withAlpha(pal.cardinal, 0.55);
+          ctx.beginPath();
+          ctx.moveTo(gx0, emy(eMaxVal));
+          ctx.lineTo(gx0 + gw, emy(eMaxVal));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Exact E(theta)/E_screw curve
+          ctx.strokeStyle = pal.cardinal;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let i = 0; i <= 60; i++) {
+            const d = (i / 60) * 90;
+            const c = Math.cos(d * Math.PI / 180);
+            const ev = (1 - NU * c * c) / (1 - NU);
+            const px = emx(d);
+            const py = emy(ev);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // Live character angle vertical line & dot
+          const curX = emx(thetaDeg);
+          const curY = emy(eRatio);
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = withAlpha(pal.text, 0.5);
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(curX, gy0);
+          ctx.lineTo(curX, gy0 + gh);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = pal.cardinal;
+          ctx.strokeStyle = pal.bg;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Bottom horizontal energy ratio meter bar
+          const barX = ex + 14;
+          const barW = ew - 28;
+          const barH = 14;
+          const barY = ey + eh - 26;
+          const frac = clamp((eRatio - 1.0) / (eMaxVal - 1.0), 0, 1);
+
+          ctx.fillStyle = withAlpha(pal.surface2, 0.9);
+          ctx.strokeStyle = pal.border;
+          ctx.lineWidth = 1;
+          ctx.fillRect(barX, barY, barW, barH);
+          ctx.fillStyle = frac > 0.65 ? pal.cardinal : (frac < 0.2 ? pal.teal : pal.amber);
+          ctx.fillRect(barX, barY, Math.max(4, barW * (0.28 + 0.72 * frac)), barH);
+          ctx.strokeRect(barX + 0.5, barY + 0.5, barW - 1, barH - 1);
+          ctx.restore();
+
+          drawMathRun(ctx, 'E(θ) / E_{screw}', ex + ew * 0.5, ey - 14, {
+            px: 15, align: 'center', color: pal.text
+          });
+
+          setFont(ctx, 15, true, 400);
+          ctx.fillStyle = pal.textMuted;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText('0°', gx0, gy0 + gh + 4);
+          ctx.textAlign = 'right';
+          ctx.fillText('90°', gx0 + gw, gy0 + gh + 4);
+
+          drawMathRun(ctx, eRatio.toFixed(2) + '× E_s', ex + ew * 0.5, barY - 14, {
+            px: 15, mono: true, align: 'center', color: pal.cardinal
+          });
+        } else {
+          // Compact narrow-viewport top-right energy meter
+          const bw = 136;
+          const bh = 52;
+          const bx = w - bw - 10;
+          const by = 10;
+          const frac = clamp((eRatio - 1.0) / (eMaxVal - 1.0), 0, 1);
+          ctx.save();
+          ctx.fillStyle = pal.bg;
+          ctx.strokeStyle = pal.border;
+          ctx.lineWidth = 1.1;
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+          ctx.fillStyle = withAlpha(pal.surface2, 0.9);
+          ctx.fillRect(bx + 10, by + 32, bw - 20, 10);
+          ctx.fillStyle = pal.cardinal;
+          ctx.fillRect(bx + 10, by + 32, Math.max(4, (bw - 20) * (0.28 + 0.72 * frac)), 10);
+          ctx.restore();
+          drawMathRun(ctx, 'E/E_s = ' + eRatio.toFixed(2), bx + bw * 0.5, by + 16, {
+            px: 15, mono: true, align: 'center', color: pal.cardinal
+          });
+        }
+      }
     }
 
     function draw() {
@@ -1454,14 +2206,16 @@
    * LAB 3: stress-field-lab (Slide 4: Non-Singular Cai Stress Field + Probe)
    * ======================================================================== */
 
-  SLIDE_DECK.registerLab('stress-field-lab', function (mountEl, api) {
+  SLIDE_DECK.registerLab('stress-field-lab', function (mountEl, api, opts) {
+    const cfg = opts || (api && api.opts) || {};
     const bag = createBag();
     const ui = makeShell(mountEl);
 
     const NU = 0.34;
-    let disType = 'edge'; // 'edge' | 'screw'
+    let disType = (cfg.initialType === 'screw' || cfg.initialType === 'edge') ? cfg.initialType : 'edge';
     let compIdx = 0;      // 0..3
-    let coreA = 1.0;      // a / b
+    let coreA = cfg.initialA != null ? clamp(Number(cfg.initialA), 0.05, 3.0) : 1.0; // a / b
+    const showProfile = cfg.showProfile !== false;
     const DOMAIN = 8.0;   // [-8b, 8b]
 
     // Probe position in normalized coordinates (x/b, y/b)
@@ -1481,11 +2235,12 @@
 
     const edgeLabels = ['σ_{xy}', 'σ_{xx}', 'σ_{yy}', 'Pressure p'];
     const screwLabels = ['σ_{yz}', 'σ_{xz}', '|τ|', 'Pressure p'];
+    const initLabels = disType === 'edge' ? edgeLabels : screwLabels;
 
     const typePills = createPillGroup([
       { id: 'edge', label: 'Edge' },
       { id: 'screw', label: 'Screw' }
-    ], 'edge', function (id) {
+    ], disType, function (id) {
       disType = id;
       const lbls = disType === 'edge' ? edgeLabels : screwLabels;
       for (let i = 0; i < 4; i++) compPills.setLabel('c' + i, lbls[i]);
@@ -1495,10 +2250,10 @@
     }, api, bag);
 
     const compPills = createPillGroup([
-      { id: 'c0', label: edgeLabels[0] },
-      { id: 'c1', label: edgeLabels[1] },
-      { id: 'c2', label: edgeLabels[2] },
-      { id: 'c3', label: edgeLabels[3] }
+      { id: 'c0', label: initLabels[0] },
+      { id: 'c1', label: initLabels[1] },
+      { id: 'c2', label: initLabels[2] },
+      { id: 'c3', label: initLabels[3] }
     ], 'c0', function (id) {
       compIdx = parseInt(id.slice(1), 10) || 0;
       cacheKey = '';
@@ -1506,6 +2261,9 @@
       draw();
     }, api, bag);
 
+    if (cfg.lockType) {
+      typePills.el.style.display = 'none';
+    }
     ui.toolbar.appendChild(typePills.el);
     ui.toolbar.appendChild(compPills.el);
 
@@ -1519,7 +2277,7 @@
     ui.readouts.appendChild(rSing.chip);
 
     const slCore = createSliderControl('Core Width a / b', {
-      min: 0.05, max: 3.0, step: 0.05, value: 1.0,
+      min: 0.05, max: 3.0, step: 0.05, value: coreA,
       format: function (v) { return v.toFixed(2) + ' b'; }
     }, function (v) {
       coreA = v;
@@ -1686,13 +2444,27 @@
       rebuildHeatmap(isLight);
 
       const narrow = w < 540;
-      const leftW = narrow ? w : Math.floor(w * 0.56);
       const padT = 32;
       const padB = 42;
-      const padL = 46;
-      const side = Math.max(96, Math.min(leftW - padL - 18, (narrow ? h * 0.54 : h) - padT - padB));
-      const mx = Math.floor(padL + (leftW - padL - 18 - side) * 0.5);
-      const my = Math.floor(padT + ((narrow ? h * 0.54 : h) - padT - padB - side) * 0.5);
+      const padL = 48;
+      let leftW, side, mx, my;
+
+      if (showProfile) {
+        leftW = narrow ? w : Math.floor(w * 0.56);
+        side = Math.max(96, Math.min(leftW - padL - 18, (narrow ? h * 0.54 : h) - padT - padB));
+        mx = Math.floor(padL + (leftW - padL - 18 - side) * 0.5);
+        my = Math.floor(padT + ((narrow ? h * 0.54 : h) - padT - padB - side) * 0.5);
+      } else {
+        // Full-stage centered 2D field visualization with vertical colorbar on right
+        const cbGap = 22;
+        const cbW = 18;
+        const cbRightLabels = 68;
+        const rightReserve = cbGap + cbW + cbRightLabels;
+        side = Math.max(108, Math.min(w - padL - rightReserve - 10, h - padT - padB));
+        const totalVisW = side + rightReserve;
+        mx = Math.floor(Math.max(padL, (w - totalVisW) * 0.5 + 14));
+        my = Math.floor(padT + (h - padT - padB - side) * 0.5);
+      }
       mapRect = { x: mx, y: my, w: side, h: side };
 
       // 2D Heatmap
@@ -1751,6 +2523,12 @@
       ctx.fillRect(prx - 3, pry - 3, 6, 6);
       ctx.restore();
 
+      if (disType === 'screw' && compIdx === 3) {
+        drawMathRun(ctx, 'p ≡ 0 (pure anti-plane shear)', mcx, my + side - 24, {
+          px: 15, align: 'center', color: pal.textMuted, bg: pal.bg, padX: 6, padY: 2
+        });
+      }
+
       // Axis ticks & titles for 2D map (strict >= 15px)
       const compName = (disType === 'edge' ? edgeLabels : screwLabels)[compIdx];
       drawMathRun(ctx, compName + ' (x/b, y/b)', mx + side * 0.5, my - 15, {
@@ -1770,6 +2548,45 @@
       ctx.fillText('+8', mx - 6, my + 8);
       ctx.fillText('0', mx - 6, mcy);
       ctx.fillText('-8', mx - 6, my + side - 8);
+
+      if (!showProfile) {
+        // Vertical colorbar right of full-stage 2D heatmap
+        const cbX = mx + side + 22;
+        const cbW = 18;
+        const vmax = (disType === 'edge' && compIdx === 1) ? 1.5 : 1.0;
+        const isUnsigned = disType === 'screw' && compIdx === 2;
+
+        ctx.save();
+        for (let row = 0; row < side; row++) {
+          const frac = 1 - row / Math.max(1, side - 1);
+          const norm = isUnsigned ? frac : (frac * 2 - 1);
+          const rgb = isUnsigned ? sequentialRGB(norm, isLight) : divergingRGB(norm, isLight);
+          ctx.fillStyle = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
+          ctx.fillRect(cbX, my + row, cbW, 1.5);
+        }
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(cbX + 0.5, my + 0.5, cbW - 1, side - 1);
+        ctx.restore();
+
+        setFont(ctx, 15, true, 400);
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        if (isUnsigned) {
+          ctx.fillText(vmax.toFixed(1), cbX + cbW + 8, my + 8);
+          ctx.fillText((vmax * 0.5).toFixed(1), cbX + cbW + 8, mcy);
+          ctx.fillText('0.0', cbX + cbW + 8, my + side - 8);
+        } else {
+          ctx.fillText('+' + vmax.toFixed(1), cbX + cbW + 8, my + 8);
+          ctx.fillText('0.0', cbX + cbW + 8, mcy);
+          ctx.fillText('-' + vmax.toFixed(1), cbX + cbW + 8, my + side - 8);
+        }
+        drawMathRun(ctx, '(μ/2π)', cbX, my + side + 15, {
+          px: 15, align: 'left', color: pal.textMuted
+        });
+        return;
+      }
 
       // Right Panel: 1D Radial Profile Plot (Singular 1/r vs Non-Singular Cai)
       const px0 = narrow ? 54 : leftW + 46;
@@ -1905,7 +2722,8 @@
    * LAB 4: peierls-partial-lab (Slide 5: Shockley Partials & Peierls-Nabarro)
    * ======================================================================== */
 
-  SLIDE_DECK.registerLab('peierls-partial-lab', function (mountEl, api) {
+  SLIDE_DECK.registerLab('peierls-partial-lab', function (mountEl, api, opts) {
+    const cfg = opts || (api && api.opts) || {};
     const bag = createBag();
     const ui = makeShell(mountEl);
 
@@ -1916,9 +2734,9 @@
       al: { name: 'Al', gamma: 145, mu: 26, b: 0.286, nu: 0.35 }
     };
 
-    let mode = 'shockley'; // 'shockley' | 'pn'
-    let matKey = 'cu';
-    let gammaSF = 45;      // mJ/m^2
+    let mode = cfg.initialMode === 'pn' ? 'pn' : 'shockley'; // 'shockley' (partials) | 'pn'
+    let matKey = (cfg.initialMaterial && MATERIALS[cfg.initialMaterial]) ? cfg.initialMaterial : 'cu';
+    let gammaSF = MATERIALS[matKey].gamma; // mJ/m^2
     let betaDeg = 90;      // character angle deg
     let dOverB = 0.82;     // d/b for Peierls-Nabarro
     let pnNu = 0.34;       // Poisson ratio for PN
@@ -1926,7 +2744,7 @@
     const modePills = createPillGroup([
       { id: 'shockley', label: 'Shockley Partials' },
       { id: 'pn', label: 'Peierls-Nabarro Core' }
-    ], 'shockley', function (id) {
+    ], mode, function (id) {
       mode = id;
       syncModeUI();
       updateReadouts();
@@ -1938,7 +2756,7 @@
       { id: 'cu', label: 'Cu 45' },
       { id: 'ni', label: 'Ni 125' },
       { id: 'al', label: 'Al 145' }
-    ], 'cu', function (id) {
+    ], matKey, function (id) {
       matKey = id;
       gammaSF = MATERIALS[id].gamma;
       slGamma.setValue(gammaSF);
@@ -1948,6 +2766,9 @@
 
     const pnBadge = el('span', 'lab-badge-status is-safe', 'Wide Core · Low τ_P');
 
+    if (cfg.lockMode) {
+      modePills.el.style.display = 'none';
+    }
     ui.toolbar.appendChild(modePills.el);
     ui.toolbar.appendChild(presetPills.el);
     ui.toolbar.appendChild(pnBadge);
@@ -1962,7 +2783,7 @@
     ui.readouts.appendChild(r4.chip);
 
     const slGamma = createSliderControl('Stacking Fault γ_{sf}', {
-      min: 10, max: 200, step: 1, value: 45,
+      min: 10, max: 200, step: 1, value: gammaSF,
       format: function (v) { return Math.round(v) + ' mJ/m²'; }
     }, function (v) {
       gammaSF = v;
@@ -2547,7 +3368,8 @@
    * LAB 5: peach-koehler-lab (Slide 6: PK Force + Curvature & Edge Dipole)
    * ======================================================================== */
 
-  SLIDE_DECK.registerLab('peach-koehler-lab', function (mountEl, api) {
+  SLIDE_DECK.registerLab('peach-koehler-lab', function (mountEl, api, opts) {
+    const cfg = opts || (api && api.opts) || {};
     const bag = createBag();
     const ui = makeShell(mountEl);
 
@@ -2558,10 +3380,17 @@
     const T_LINE = 0.5 * MU * B * B; // ~1.573e-9 N
     const L_SEG = 120e-9;  // 120 nm reference bowed segment
 
-    let mode = 'single';   // 'single' | 'pair'
+    let mode = (cfg.initialMode === 'pair' || cfg.initialMode === 'single') ? cfg.initialMode : 'single';
     let tauXY = 90;        // MPa
     let sigXX = -60;       // MPa
     let kappaL = 0.80;     // dimensionless kappa * L
+    if (cfg.focusCurvature === false) {
+      kappaL = 0.0;
+    } else if (cfg.focusCurvature === true) {
+      kappaL = 1.40;
+      tauXY = 80;
+      sigXX = 0;
+    }
 
     // Pair interaction state (normalized coordinates in [-4.5, 4.5])
     let pairSign = -1;     // -1 opposite (⊥ / ⊤), +1 same (⊥ / ⊥)
@@ -2573,7 +3402,7 @@
     const modePills = createPillGroup([
       { id: 'single', label: 'Single Line (PK + Curvature)' },
       { id: 'pair', label: 'Pair Interaction (Dipole)' }
-    ], 'single', function (id) {
+    ], mode, function (id) {
       mode = id;
       syncModeUI();
       updateReadouts();
@@ -2591,6 +3420,9 @@
 
     const statusBadge = el('span', 'lab-badge-status is-info', 'f = (σ·b)×ξ − Tκn');
 
+    if (cfg.lockMode) {
+      modePills.el.style.display = 'none';
+    }
     ui.toolbar.appendChild(modePills.el);
     ui.toolbar.appendChild(signPills.el);
     ui.toolbar.appendChild(statusBadge);
@@ -2605,17 +3437,17 @@
     ui.readouts.appendChild(r4.chip);
 
     const slTau = createSliderControl('Shear τ_{xy}', {
-      min: -200, max: 200, step: 5, value: 90,
+      min: -200, max: 200, step: 5, value: tauXY,
       format: function (v) { return (v >= 0 ? '+' : '') + Math.round(v) + ' MPa'; }
     }, function (v) { tauXY = v; updateReadouts(); draw(); }, api);
 
     const slSig = createSliderControl('Normal σ_{xx}', {
-      min: -200, max: 200, step: 5, value: -60,
+      min: -200, max: 200, step: 5, value: sigXX,
       format: function (v) { return (v >= 0 ? '+' : '') + Math.round(v) + ' MPa'; }
     }, function (v) { sigXX = v; updateReadouts(); draw(); }, api);
 
     const slKap = createSliderControl('Curvature κL', {
-      min: -2.0, max: 2.0, step: 0.05, value: 0.80,
+      min: -2.0, max: 2.0, step: 0.05, value: kappaL,
       format: function (v) { return (v >= 0 ? '+' : '') + v.toFixed(2); }
     }, function (v) { kappaL = v; updateReadouts(); draw(); }, api);
 
@@ -2833,7 +3665,10 @@
       }
       if (Math.hypot(fnetX, fnetY) > 4) {
         const offX = fnetX >= 0 ? 14 : -14;
-        const offY = fnetY >= 0 ? -16 : 18;
+        let offY = fnetY >= 0 ? -16 : 18;
+        if (Math.abs(fnetY) < 6 && Math.abs(fg) > 3 && Math.abs(netTipX - fgTipX) < 68) {
+          offY = (fnetX * flt <= 0) ? 24 : -36;
+        }
         drawMathRun(ctx, 'f_{net}', clamp(netTipX + offX, 34, leftW - 34), clamp(netTipY + offY, 42, (narrow ? h * 0.54 : h) - 20), {
           px: 15, mono: true, align: fnetX >= 0 ? 'left' : 'right', color: pal.cardinal, bg: pal.bg, padX: 4, padY: 1
         });
@@ -3093,7 +3928,8 @@
    * LAB 6: mobility-law-lab (Slide 7: FCC Drag vs BCC Kink-Pair Mobility)
    * ======================================================================== */
 
-  SLIDE_DECK.registerLab('mobility-law-lab', function (mountEl, api) {
+  SLIDE_DECK.registerLab('mobility-law-lab', function (mountEl, api, opts) {
+    const cfg = opts || (api && api.opts) || {};
     const bag = createBag();
     const ui = makeShell(mountEl);
 
@@ -3105,7 +3941,7 @@
     const DG0_FE = 0.80;       // eV
     const TAUP_FE = 380;       // MPa
 
-    let mode = 'compare'; // 'fcc' | 'bcc' | 'compare'
+    let mode = (cfg.initialMode && ['fcc', 'bcc', 'compare'].indexOf(cfg.initialMode) !== -1) ? cfg.initialMode : 'compare';
     let tempK = 300;
     let stressMPa = 120;
     let loopPhase = 0.15;
@@ -3115,13 +3951,16 @@
       { id: 'fcc', label: 'FCC Cu (Drag)' },
       { id: 'bcc', label: 'BCC Fe (Kink-Pair)' },
       { id: 'compare', label: 'Compare' }
-    ], 'compare', function (id) {
+    ], mode, function (id) {
       mode = id;
       updateReadouts();
       draw();
     }, api, bag);
 
     const badge = el('span', 'lab-badge-status is-warn', 'BCC Screw Rate-Limiting');
+    if (cfg.lockMode) {
+      pills.el.style.display = 'none';
+    }
     ui.toolbar.appendChild(pills.el);
     ui.toolbar.appendChild(badge);
 
@@ -3189,14 +4028,35 @@
       const dG = deltaGFe(stressMPa);
       const ratio = mode === 'fcc' ? 1.0 : ve / Math.max(1e-12, vs);
 
+      const k1 = rFcc.chip.querySelector('.lab-readout-key');
+      const k2 = rBccS.chip.querySelector('.lab-readout-key');
+      const k3 = rRatio.chip.querySelector('.lab-readout-key');
+      const k4 = rDG.chip.querySelector('.lab-readout-key');
+
+      if (mode === 'fcc') {
+        const Bdrag = 2.0e-5 * (0.15 + 0.85 * (tempK / 300));
+        k1.innerHTML = formatMathHtml('v_{FCC} (Cu)');
+        k2.innerHTML = formatMathHtml('Drag B(T)');
+        k3.innerHTML = formatMathHtml('Mach v / c_s');
+        k4.innerHTML = formatMathHtml('Anisotropy v_e / v_s');
+        rFcc.set(fmtSci(vf) + ' m/s');
+        rBccS.set((Bdrag * 1e6).toFixed(1) + ' μPa·s');
+        rRatio.set((vf / CS_CU).toFixed(2));
+        rDG.set('1.00 (Iso)');
+        setStatusBadge(badge, 'Overdamped Phonon Drag · B(T) ∝ T', 'safe');
+        return;
+      }
+
+      k1.innerHTML = formatMathHtml('v_{FCC} (Cu)');
+      k2.innerHTML = formatMathHtml('v_{screw} (Fe)');
+      k3.innerHTML = formatMathHtml('Anisotropy v_e / v_s');
+      k4.innerHTML = formatMathHtml('Barrier ΔG(τ)');
       rFcc.set(fmtSci(vf) + ' m/s');
       rBccS.set(fmtSci(vs) + ' m/s');
       rRatio.set(ratio > 1e6 ? '>10⁶' : fmtSci(ratio));
       rDG.set(dG.toFixed(2) + ' eV');
 
-      if (mode === 'fcc') {
-        setStatusBadge(badge, 'Overdamped Phonon Drag · B(T) ∝ T', 'safe');
-      } else if (ratio > 100) {
+      if (ratio > 100) {
         setStatusBadge(badge, 'Strong Screw Anisotropy · Low-T BCC', 'danger');
       } else if (ratio > 5) {
         setStatusBadge(badge, 'Thermal Kink-Pair Activation', 'warn');
@@ -3461,14 +4321,15 @@
    * LAB 7: frank-read-lab (Slide 8: Real Discretized Frank-Read & Orowan)
    * ======================================================================== */
 
-  SLIDE_DECK.registerLab('frank-read-lab', function (mountEl, api) {
+  SLIDE_DECK.registerLab('frank-read-lab', function (mountEl, api, opts) {
+    const cfg = opts || (api && api.opts) || {};
     const bag = createBag();
     const ui = makeShell(mountEl);
 
     const MU = 48e9;
     const B = 0.256e-9;
 
-    let mode = 'fr';          // 'fr' | 'orowan'
+    let mode = (cfg.initialMode === 'orowan' || cfg.initialMode === 'fr') ? cfg.initialMode : 'fr';
     let tauRatio = 1.35;      // tau / tau_c
     let pinSpacingUm = 0.80;  // L in microns
     let running = true;
@@ -3494,7 +4355,7 @@
     const modePills = createPillGroup([
       { id: 'fr', label: 'Frank-Read Source' },
       { id: 'orowan', label: 'Orowan Bypass' }
-    ], 'fr', function (id) {
+    ], mode, function (id) {
       mode = id;
       resetSim();
       updateReadouts();
@@ -3511,20 +4372,23 @@
 
     const statusBadge = el('span', 'lab-badge-status is-danger', 'Supercritical · Multiplying');
 
+    if (cfg.lockMode) {
+      modePills.el.style.display = 'none';
+    }
     ui.toolbar.appendChild(modePills.el);
     ui.toolbar.appendChild(actionWrap);
     ui.toolbar.appendChild(statusBadge);
 
-    const rTc = createReadoutChip('Critical τ_c', '15.4 MPa');
+    const rTc = createReadoutChip(mode === 'orowan' ? 'Orowan τ_{Or}' : 'Critical τ_c', '15.4 MPa');
     const rTau = createReadoutChip('Applied τ', '20.7 MPa');
-    const rLoops = createReadoutChip('Emitted Loops', '0');
+    const rLoops = createReadoutChip(mode === 'orowan' ? 'Bypass Passes' : 'Emitted Loops', '0');
     const rGamma = createReadoutChip('Plastic Shear γ_p', '0.00%');
     ui.readouts.appendChild(rTc.chip);
     ui.readouts.appendChild(rTau.chip);
     ui.readouts.appendChild(rLoops.chip);
     ui.readouts.appendChild(rGamma.chip);
 
-    const slStress = createSliderControl('Stress Ratio τ / τ_c', {
+    const slStress = createSliderControl(mode === 'orowan' ? 'Stress Ratio τ / τ_{Or}' : 'Stress Ratio τ / τ_c', {
       min: 0.20, max: 2.20, step: 0.05, value: 1.35,
       format: function (v) { return v.toFixed(2); }
     }, function (v) {
@@ -3532,7 +4396,7 @@
       updateReadouts();
     }, api);
 
-    const slLen = createSliderControl('Pin Spacing L', {
+    const slLen = createSliderControl(mode === 'orowan' ? 'Obstacle Spacing L' : 'Pin Spacing L', {
       min: 0.30, max: 1.50, step: 0.05, value: 0.80,
       format: function (v) { return v.toFixed(2) + ' μm'; }
     }, function (v) {
@@ -3864,8 +4728,13 @@
 
     function updateReadouts() {
       const L_m = pinSpacingUm * 1e-6;
-      const tcMPa = (MU * B / L_m) * 1e-6; // tau_c ~ mu b / L
+      const effL = mode === 'orowan' ? L_m * (1 - 2 * OBS_R) : L_m;
+      const tcMPa = (MU * B / effL) * 1e-6; // tau_c ~ mu b / L or mu b / (L - D)
       const tAppMPa = tcMPa * tauRatio;
+      const kTc = rTc.chip.querySelector('.lab-readout-key');
+      const kLoops = rLoops.chip.querySelector('.lab-readout-key');
+      if (kTc) kTc.innerHTML = formatMathHtml(mode === 'orowan' ? 'Orowan τ_{Or}' : 'Critical τ_c');
+      if (kLoops) kLoops.innerHTML = formatMathHtml(mode === 'orowan' ? 'Bypass Passes' : 'Emitted Loops');
       rTc.set(tcMPa.toFixed(1) + ' MPa');
       rTau.set(tAppMPa.toFixed(1) + ' MPa');
       rLoops.set(String(mode === 'fr' ? loopCount : orowanPassCount));
@@ -4072,7 +4941,8 @@
    * LAB 8: junction-lab (Slide 9: FCC Junction Zipping + Edge Dipole Pass)
    * ======================================================================== */
 
-  SLIDE_DECK.registerLab('junction-lab', function (mountEl, api) {
+  SLIDE_DECK.registerLab('junction-lab', function (mountEl, api, opts) {
+    const cfg = opts || (api && api.opts) || {};
     const bag = createBag();
     const ui = makeShell(mountEl);
 
@@ -4115,8 +4985,8 @@
       }
     };
 
-    let mode = 'junction'; // 'junction' | 'dipole'
-    let reactKey = 'lomer';
+    let mode = (cfg.initialMode === 'dipole' || cfg.initialMode === 'junction') ? cfg.initialMode : 'junction';
+    let reactKey = (cfg.initialReaction && REACTIONS[cfg.initialReaction]) ? cfg.initialReaction : 'lomer';
     let phiDeg = 42;
     let tauUnzip = 0.35;
 
@@ -4131,7 +5001,7 @@
     const modePills = createPillGroup([
       { id: 'junction', label: 'FCC Junction Zipping' },
       { id: 'dipole', label: 'Edge Dipole Pass' }
-    ], 'junction', function (id) {
+    ], mode, function (id) {
       mode = id;
       syncModeUI();
       if (mode === 'dipole') resetDipole();
@@ -4144,7 +5014,7 @@
       { id: 'glissile', label: 'Glissile' },
       { id: 'hirth', label: 'Hirth' },
       { id: 'collinear', label: 'Collinear' }
-    ], 'lomer', function (id) {
+    ], reactKey, function (id) {
       reactKey = id;
       updateReadouts();
       draw();
@@ -4158,6 +5028,9 @@
     dipActions.appendChild(dipPlayBtn);
     dipActions.appendChild(dipResetBtn);
 
+    if (cfg.lockMode) {
+      modePills.el.style.display = 'none';
+    }
     ui.toolbar.appendChild(modePills.el);
     ui.toolbar.appendChild(reactPills.el);
     ui.toolbar.appendChild(dipActions);
@@ -4648,7 +5521,8 @@
    * LAB 9: cross-slip-lab (Slide 10: FCC Screw Cross-Slip & Edge Climb)
    * ======================================================================== */
 
-  SLIDE_DECK.registerLab('cross-slip-lab', function (mountEl, api) {
+  SLIDE_DECK.registerLab('cross-slip-lab', function (mountEl, api, opts) {
+    const cfg = opts || (api && api.opts) || {};
     const bag = createBag();
     const ui = makeShell(mountEl);
 
@@ -4658,7 +5532,7 @@
     const Q_SD = 1.87;         // eV self-diffusion activation energy in Cu
     const D0_CU = 2.0e-5;      // m^2/s
 
-    let mode = 'crossslip'; // 'crossslip' | 'climb'
+    let mode = (cfg.initialMode === 'climb' || cfg.initialMode === 'crossslip') ? cfg.initialMode : 'crossslip';
     let active = true;
 
     // Cross-slip controls
@@ -4691,7 +5565,7 @@
     const modePills = createPillGroup([
       { id: 'crossslip', label: 'Screw Cross-Slip (FCC)' },
       { id: 'climb', label: 'Edge Climb (Vacancies)' }
-    ], 'crossslip', function (id) {
+    ], mode, function (id) {
       mode = id;
       syncModeUI();
       updateReadouts();
@@ -4699,6 +5573,9 @@
     }, api, bag);
 
     const statusBadge = el('span', 'lab-badge-status is-safe', 'Double Cross-Slip Active');
+    if (cfg.lockMode) {
+      modePills.el.style.display = 'none';
+    }
     ui.toolbar.appendChild(modePills.el);
     ui.toolbar.appendChild(statusBadge);
 

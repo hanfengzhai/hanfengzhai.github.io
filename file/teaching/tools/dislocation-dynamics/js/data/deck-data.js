@@ -16,17 +16,17 @@
       themeStorageKey: 'ddd_slides_theme',
       startCtaLabel: 'Start Interactive Studio →',
       canvasHint: 'Move pointer across the crystal to apply resolved shear stress to the 3D dislocation network.',
-      overviewTitle: 'Dislocation Dynamics Studio (18 Slides)',
+      overviewTitle: 'Dislocation Dynamics Studio (37 Slides)',
       closingKicker: 'Educational Tools · Dislocation Dynamics',
       closingHeading: 'Explore & Experiment.',
-      closingSub: 'Manipulate every live simulation, press S for notation, G for the 18-slide grid, or T to switch Studio and Paper themes.',
+      closingSub: 'Explore every live simulation, press S for notation, G for the 37-slide grid, or T to switch Studio and Paper themes.',
       links: [
         { label: 'Defects Notes (PDF)', url: '/file/teaching/notes/defects_notes.pdf' },
         { label: 'Elasticity Slides', url: '/file/teaching/intros/me340/' },
         { label: 'FEA Slides', url: '/file/teaching/intros/me335/' },
         { label: 'All Notes', url: '/note' }
       ],
-      siteHomeUrl: 'https://hanfengzhai.com/'
+      siteHomeUrl: 'https://hanfengzhai.com/note'
     },
 
     parts: {
@@ -45,6 +45,7 @@
         partId: 'intro',
         layout: 'hero',
         labId: 'hero-dislocation-network',
+        labOpts: {},
         title: 'Dislocation Dynamics',
         plainTitle: 'Dislocation Dynamics',
         subtitle: 'Mesoscale physics, elastic interactions, and discrete simulation of crystal plasticity.',
@@ -52,7 +53,36 @@
         symbols: []
       },
 
-      // 02. Studio Roadmap
+      // 02. Why Metals Yield Early
+      {
+        id: 'why-dislocations',
+        partId: 'intro',
+        layout: 'split',
+        labId: 'slip-wave-lab',
+        labOpts: {},
+        title: 'Why Metals Yield Early',
+        plainTitle: 'Why Metals Yield Early',
+        lectureBadges: ['Overview · Ideal vs. Real Yield'],
+        lead: 'Line defects lower shear strength by three orders of magnitude.',
+        overviewHint: 'Ideal vs. Dislocation Slip',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Frenkel Ideal Strength vs. Crystal Yield</div>
+            <div>$$\tau_{\mathrm{th}} \approx \frac{\mu}{2\pi} \;\gg\; \tau_y \sim 10^{-4}\mu$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Rigid block slip:</strong> shearing an entire atomic plane at once demands stress near $\mu/2\pi$.</li>
+            <li><strong>Dislocation glide:</strong> moving one line defect advances slip row by row.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\tau_{\mathrm{th}}$`, short: 'Theoretical strength', desc: R`Frenkel ideal shear stress $\approx \mu/(2\pi)$ for simultaneous slip of an entire crystal plane.` },
+          { sym: R`$\tau_y$`, short: 'Crystal yield stress', desc: R`Observed single-crystal shear yield stress ($\sim 10^{-4}\mu$) enabled by dislocation glide.` },
+          { sym: R`$\mu$`, short: 'Shear modulus', desc: R`Isotropic elastic shear modulus setting the crystal stiffness scale.` }
+        ]
+      },
+
+      // 03. Studio Roadmap
       {
         id: 'outline',
         partId: 'intro',
@@ -60,268 +90,517 @@
         labId: null,
         title: 'Studio Roadmap',
         plainTitle: 'Studio Roadmap',
-        lead: 'Four modules from single-line elasticity to collective crystal plasticity.',
+        lead: 'Four calm modules from single-line geometry to collective hardening.',
         overviewHint: '4 Studio Modules',
         outlineItems: [
           {
             partId: 'part-1',
-            partTag: 'Part I · Slides 03-06',
-            title: 'Geometry & Fields',
+            partTag: 'Part I · Slides 04-14',
+            title: 'Geometry, Core & Fields',
             summary: R`Burgers circuits, FCC $\{111\}\langle 110\rangle$ slip, non-singular Volterra stress, Peierls cores, and Peach-Koehler forces.`,
-            targetId: 'burgers-crystal'
+            targetId: 'burgers-vector'
           },
           {
             partId: 'part-2',
-            partTag: 'Part II · Slides 07-10',
+            partTag: 'Part II · Slides 15-22',
             title: 'Motion & Reactions',
-            summary: R`FCC drag and BCC kink-pair kinetics, Frank-Read multiplication, Orowan bypass, junctions, cross-slip, and climb.`,
-            targetId: 'mobility-laws'
+            summary: R`FCC drag, BCC kink pairs, Frank-Read sources, Orowan bypass, dipoles, junctions, cross-slip, and climb.`,
+            targetId: 'fcc-phonon-drag'
           },
           {
             partId: 'part-3',
-            partTag: 'Part III · Slides 11-14',
+            partTag: 'Part III · Slides 23-30',
             title: 'DDD Algorithms',
-            summary: R`Nodal remeshing, Kirchhoff conservation, Fast Multipole and spectral FFT stress, stiff integration, and image forces.`,
-            targetId: 'ddd-discretization'
+            summary: R`Nodal remeshing, Kirchhoff conservation, FMM and FFT stress solvers, stiff integration, and image forces.`,
+            targetId: 'nodal-kirchhoff'
           },
           {
             partId: 'part-4',
-            partTag: 'Part IV · Slides 15-17',
+            partTag: 'Part IV · Slides 31-36',
             title: 'Hardening & Continuum',
-            summary: R`Taylor hardening, Kocks-Mecking evolution, link-length statistics $P(\ell)$, Nye tensor fields, and multiscale DDD-CPFEM.`,
-            targetId: 'taylor-kocks-mecking'
+            summary: R`Taylor law, Kocks-Mecking evolution, link statistics $P(\ell)$, Kröner-Nye tensors, and multiscale DDD-CPFEM.`,
+            targetId: 'taylor-orowan'
           }
         ],
         symbols: []
       },
 
-      // 03. Burgers Vector & Slip Geometry
+      // 04. Burgers Circuit & Topology
       {
-        id: 'burgers-crystal',
+        id: 'burgers-vector',
         partId: 'part-1',
         layout: 'split',
         labId: 'burgers-circuit-lab',
-        title: 'Burgers Vector &amp; Slip Geometry',
-        plainTitle: 'Burgers Vector & Slip Geometry',
-        lectureBadges: ['I.1 · Topology & FCC {111}<110>'],
-        overviewHint: 'Burgers Circuit & FCC Slip',
+        labOpts: { initialMode: 'edge', hideFcc: true },
+        title: 'Burgers Circuit &amp; Topology',
+        plainTitle: 'Burgers Circuit & Topology',
+        lectureBadges: ['I.1 · Burgers Vector'],
+        lead: 'A closed lattice circuit around a defect reveals the Burgers vector.',
+        overviewHint: 'Burgers Circuit Closure',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Burgers Circuit &amp; Character Angle</div>
-            <div>$$\mathbf{b} = \oint_C \mathrm{d}\mathbf{u}, \qquad \cos\theta = \hat{\mathbf{b}}\cdot\hat{\boldsymbol{\xi}}$$</div>
-          </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Elastic Self-Energy per Unit Length</div>
-            <div>$$E(\theta) = \frac{\mu b^2}{4\pi}\frac{1 - \nu\cos^2\theta}{1 - \nu}\ln\!\left(\frac{R}{r_0}\right)$$</div>
+            <div class="eq-card-label">Topological Closure Integral</div>
+            <div>$$\mathbf{b} = \oint_C \mathrm{d}\mathbf{u}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Topological invariant:</strong> $\mathbf{b}$ stays constant along a continuous dislocation line; slip plane normal is $\mathbf{n} = (\boldsymbol{\xi}\times\mathbf{b})/|\boldsymbol{\xi}\times\mathbf{b}|$.</li>
-            <li><strong>Edge vs. screw character:</strong> $\theta = 90^\circ$ ($\mathbf{b}\perp\boldsymbol{\xi}$) confines glide to one plane; $\theta = 0^\circ$ ($\mathbf{b}\parallel\boldsymbol{\xi}$) enables cross-slip.</li>
-            <li><strong>FCC slip systems:</strong> 12 close-packed $\{111\}\langle 110\rangle$ systems minimize $b = a_0/\sqrt{2}$ and elastic line energy $E \propto \mu b^2$.</li>
+            <li><strong>Topological invariant:</strong> $\mathbf{b}$ stays constant along a continuous line and forms closed loops.</li>
+            <li><strong>Slip plane:</strong> tangent $\boldsymbol{\xi}$ and $\mathbf{b}$ define the glide plane normal $\mathbf{n} \parallel \boldsymbol{\xi}\times\mathbf{b}$.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$\mathbf{b}$`, short: 'Burgers vector', desc: R`Topological closure failure $\oint_C \mathrm{d}\mathbf{u}$ quantifying the lattice displacement jump across the slip plane.` },
-          { sym: R`$\boldsymbol{\xi}$`, short: 'Line tangent', desc: R`Unit tangent vector orienting the dislocation curve and fixing the FS/RH Burgers sign convention.` },
-          { sym: R`$\theta$`, short: 'Character angle', desc: R`Angle between $\hat{\mathbf{b}}$ and $\hat{\boldsymbol{\xi}}$ ($\theta = 0^\circ$ screw, $\theta = 90^\circ$ edge).` },
-          { sym: R`$E(\theta)$`, short: 'Line energy', desc: R`Elastic strain energy per unit length scaling with $\mu b^2 (1 - \nu\cos^2\theta)/(1 - \nu)$.` }
+          { sym: R`$\mathbf{b}$`, short: 'Burgers vector', desc: R`Topological closure failure $\oint_C \mathrm{d}\mathbf{u}$ quantifying the lattice slip jump.` },
+          { sym: R`$\mathbf{u}$`, short: 'Displacement field', desc: R`Elastic crystal displacement integrated around a closed Burgers circuit $C$.` },
+          { sym: R`$\boldsymbol{\xi}$`, short: 'Line tangent', desc: R`Unit tangent vector orienting the dislocation curve and sign convention.` }
         ]
       },
 
-      // 04. Volterra & Non-Singular Stress Fields
+      // 05. Edge, Screw & Mixed Character
       {
-        id: 'elastic-fields',
+        id: 'edge-screw-mixed',
         partId: 'part-1',
-        layout: 'compare',
-        labId: 'stress-field-lab',
-        title: 'Volterra &amp; Non-Singular Stress Fields',
-        plainTitle: 'Volterra & Non-Singular Stress Fields',
-        lectureBadges: ['I.2 · Continuum Elasticity & Cai (2006)'],
-        overviewHint: 'Edge, Screw & Cai Core',
+        layout: 'split',
+        labId: 'burgers-circuit-lab',
+        labOpts: { initialMode: 'mixed', hideFcc: true, focusEnergy: true },
+        title: 'Edge, Screw &amp; Mixed Character',
+        plainTitle: 'Edge, Screw & Mixed Character',
+        lectureBadges: ['I.2 · Character & Energy'],
+        lead: 'Line orientation relative to the Burgers vector sets elastic energy.',
+        overviewHint: 'Character Angle & Energy',
         contentHtml: R`
-          <div class="airy-banner-card">
-            <span class="eq-card-label">Cai et al. (2006) Regularization ($r_a = \sqrt{r^2 + a^2}$)</span>
-            <div class="airy-eq-tokens">
-              <span class="eq-token">$\tilde{w}(R) = \frac{15a^4}{8\pi(R^2+a^2)^{7/2}},$</span>
-              <span class="eq-token">$\sigma_{xy}^{\mathrm{ns}} = \frac{\mu b}{2\pi(1-\nu)}\frac{x(x^2-y^2+a^2)}{r_a^4},$</span>
-              <span class="eq-token">$\sigma_{\theta z}^{\mathrm{ns}} = \frac{\mu b}{2\pi}\frac{r}{r_a^2}\!\left(1 + \frac{a^2}{r_a^2}\right)$</span>
-            </div>
+          <div class="eq-card">
+            <div class="eq-card-label">Character Angle &amp; Elastic Line Energy</div>
+            <div>$$\begin{aligned} \cos\theta &= \hat{\mathbf{b}}\cdot\hat{\boldsymbol{\xi}} \\ E(\theta) &\propto \mu b^2\frac{1 - \nu\cos^2\theta}{1 - \nu} \end{aligned}$$</div>
           </div>
-          <div class="compare-cols">
-            <article class="compare-card is-stress">
-              <div class="eq-card-label">Plane Strain · $\mathbf{b} \perp \boldsymbol{\xi}$</div>
-              <h3>Edge Dislocation</h3>
-              <div>$$\sigma_{xy} = \frac{\mu b}{2\pi(1-\nu)}\frac{x(x^2 - y^2)}{r^4}, \quad \sigma_{xx} = -\frac{\mu b}{2\pi(1-\nu)}\frac{y(3x^2 + y^2)}{r^4}$$</div>
-              <p>Compression above the slip plane ($y \gt 0$) and tension below ($y \lt 0$) couple to solute size misfit.</p>
-            </article>
-            <article class="compare-card is-strain">
-              <div class="eq-card-label">Anti-Plane Shear · $\mathbf{b} \parallel \boldsymbol{\xi}$</div>
-              <h3>Screw Dislocation</h3>
-              <div>$$\sigma_{\theta z} = \frac{\mu b}{2\pi r}, \qquad \sigma_{xz} = -\frac{\mu b}{2\pi}\frac{y}{r^2}, \qquad \sigma_{yz} = \frac{\mu b}{2\pi}\frac{x}{r^2}$$</div>
-              <p>Pure axisymmetric shear with zero hydrostatic stress ($\mathrm{tr}\,\boldsymbol{\sigma} = 0$); finite $a$ removes the $1/r$ core divergence.</p>
-            </article>
-          </div>
+          <ul class="point-list">
+            <li><strong>Edge vs. screw:</strong> edge ($\theta = 90^\circ$) stays planar; screw ($\theta = 0^\circ$) can cross-slip freely.</li>
+            <li><strong>Energy ratio:</strong> edge segments store $(1-\nu)^{-1} \approx 1.5\times$ more elastic energy than screws.</li>
+          </ul>
         `,
         symbols: [
-          { sym: R`$a, r_a$`, short: 'Core radius & distance', desc: R`Isotropic Burgers spreading width $a$ and regularized radial distance $r_a = \sqrt{r^2 + a^2}$ in Cai et al. (2006).` },
-          { sym: R`$\sigma_{xy}, \sigma_{xx}$`, short: 'Edge stress components', desc: R`Plane-strain glide shear and normal stress fields of an edge dislocation along $z$ with $\mathbf{b} = (b,0,0)$.` },
-          { sym: R`$\sigma_{\theta z}$`, short: 'Screw shear stress', desc: R`Axisymmetric anti-plane shear field of a straight screw dislocation along $z$.` },
-          { sym: R`$\mu, \nu$`, short: 'Elastic moduli', desc: R`Isotropic shear modulus $\mu$ and Poisson's ratio $\nu$ governing elastic interactions.` }
+          { sym: R`$\theta$`, short: 'Character angle', desc: R`Angle between $\hat{\mathbf{b}}$ and $\hat{\boldsymbol{\xi}}$ ($\theta = 0^\circ$ screw, $\theta = 90^\circ$ edge).` },
+          { sym: R`$E(\theta)$`, short: 'Line energy', desc: R`Elastic strain energy per unit length scaling with $\mu b^2(1 - \nu\cos^2\theta)/(1 - \nu)$.` },
+          { sym: R`$\mu, \nu$`, short: 'Elastic moduli', desc: R`Isotropic shear modulus $\mu$ and Poisson's ratio $\nu$.` }
         ]
       },
 
-      // 05. Peierls Core & Shockley Partials
+      // 06. FCC {111}<110> Slip Systems
       {
-        id: 'peierls-partials',
+        id: 'fcc-slip-systems',
+        partId: 'part-1',
+        layout: 'split',
+        labId: 'burgers-circuit-lab',
+        labOpts: { initialMode: 'fcc', lockMode: true },
+        title: R`FCC $\{111\}\langle 110\rangle$ Slip Systems`,
+        plainTitle: 'FCC {111}<110> Slip Systems',
+        lectureBadges: ['I.3 · Thompson Tetrahedron'],
+        lead: 'Close-packed planes and shortest lattice vectors minimize slip energy.',
+        overviewHint: '12 FCC Slip Systems',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Shortest Burgers Vector &amp; Multiplicity</div>
+            <div>$$\begin{gathered} b = \frac{a_0}{\sqrt{2}} \\ 4\text{ planes} \times 3\text{ directions} = 12\text{ systems} \end{gathered}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Thompson tetrahedron:</strong> four $\{111\}$ faces and six $\langle 110\rangle$ edges map all 12 FCC slip systems.</li>
+            <li><strong>Energy selection:</strong> shortest $b = a_0/\sqrt{2}$ minimizes line energy $E \propto \mu b^2$ and friction.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$a_0$`, short: 'Lattice parameter', desc: R`Cubic unit cell edge length defining the FCC slip vector $b = a_0/\sqrt{2}$.` },
+          { sym: R`$b$`, short: 'Burgers magnitude', desc: R`Shortest lattice translation vector along close-packed $\langle 110\rangle$ directions.` }
+        ]
+      },
+
+      // 07. Edge Dislocation Stress Field
+      {
+        id: 'edge-stress-field',
+        partId: 'part-1',
+        layout: 'split',
+        labId: 'stress-field-lab',
+        labOpts: { initialType: 'edge', lockType: true, initialA: 0.25, showProfile: false },
+        title: 'Edge Dislocation Stress Field',
+        plainTitle: 'Edge Dislocation Stress Field',
+        lectureBadges: ['I.4 · Plane-Strain Volterra'],
+        lead: 'An extra half-plane produces long-range $1/r$ shear and pressure lobes.',
+        overviewHint: 'Plane-Strain Edge Stress',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Plane-Strain Volterra Glide Shear</div>
+            <div>$$\sigma_{xy} = \frac{\mu b}{2\pi(1-\nu)}\frac{x(x^2 - y^2)}{r^4}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Hydrostatic lobes:</strong> compression above ($y \gt 0$) and tension below ($y \lt 0$) attract solute atoms.</li>
+            <li><strong>Long-range decay:</strong> $1/r$ elastic stress couples dislocations across micrometer-scale networks.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\sigma_{xy}$`, short: 'Edge glide shear', desc: R`Plane-strain shear stress component around a straight edge dislocation along $z$.` },
+          { sym: R`$r$`, short: 'Radial distance', desc: R`Distance $\sqrt{x^2 + y^2}$ measured perpendicular to the dislocation line.` },
+          { sym: R`$\mu, \nu$`, short: 'Elastic moduli', desc: R`Isotropic shear modulus $\mu$ and Poisson's ratio $\nu$.` }
+        ]
+      },
+
+      // 08. Screw Dislocation Stress Field
+      {
+        id: 'screw-stress-field',
+        partId: 'part-1',
+        layout: 'split',
+        labId: 'stress-field-lab',
+        labOpts: { initialType: 'screw', lockType: true, initialA: 0.25, showProfile: false },
+        title: 'Screw Dislocation Stress Field',
+        plainTitle: 'Screw Dislocation Stress Field',
+        lectureBadges: ['I.5 · Anti-Plane Volterra'],
+        lead: 'A helical lattice ramp generates pure axisymmetric anti-plane shear.',
+        overviewHint: 'Anti-Plane Screw Stress',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Anti-Plane Shear &amp; Zero Dilatation</div>
+            <div>$$\sigma_{\theta z} = \frac{\mu b}{2\pi r}, \qquad \mathrm{tr}\,\boldsymbol{\sigma} = 0$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Zero pressure:</strong> pure shear leaves volume unchanged ($\mathrm{tr}\,\boldsymbol{\sigma} = 0$), minimizing size-misfit coupling.</li>
+            <li><strong>Radial symmetry:</strong> shear stress depends solely on distance $r$ around the screw axis.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\sigma_{\theta z}$`, short: 'Screw shear stress', desc: R`Axisymmetric anti-plane shear field of a straight screw dislocation along $z$.` },
+          { sym: R`$\mathrm{tr}\,\boldsymbol{\sigma}$`, short: 'Stress trace', desc: R`Hydrostatic stress invariant; identically zero for an isotropic screw dislocation.` }
+        ]
+      },
+
+      // 09. Non-Singular Core Theory
+      {
+        id: 'cai-nonsingular',
+        partId: 'part-1',
+        layout: 'split',
+        labId: 'stress-field-lab',
+        labOpts: { initialType: 'edge', lockType: false, initialA: 1.2, showProfile: true },
+        title: 'Non-Singular Core Theory',
+        plainTitle: 'Non-Singular Core Theory',
+        lectureBadges: ['I.6 · Cai et al. (2006)'],
+        lead: 'Spreading the core over width $a$ removes the $1/r$ singularity.',
+        overviewHint: 'Cai Non-Singular Core',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Regularized Stress Field (Cai et al., 2006)</div>
+            <div>$$\begin{aligned} r_a &= \sqrt{r^2 + a^2} \\ \sigma_{\theta z}^{\mathrm{ns}} &= \frac{\mu b}{2\pi}\frac{r}{r_a^2}\!\left(1 + \frac{a^2}{r_a^2}\right) \end{aligned}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Smooth core:</strong> stress vanishes at $r = 0$ and matches Volterra elasticity for $r \gg a$.</li>
+            <li><strong>Variational self-force:</strong> closed-form non-singular integrals ensure energy conservation in 3D DDD.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$a, r_a$`, short: 'Core radius & distance', desc: R`Isotropic core spreading width $a$ and regularized radius $r_a = \sqrt{r^2 + a^2}$.` },
+          { sym: R`$\sigma_{\theta z}^{\mathrm{ns}}$`, short: 'Non-singular shear', desc: R`Regularized screw shear stress finite everywhere in Cai et al. (2006).` }
+        ]
+      },
+
+      // 10. Peierls Core & Lattice Friction
+      {
+        id: 'peierls-core',
         partId: 'part-1',
         layout: 'split',
         labId: 'peierls-partial-lab',
-        title: 'Peierls Core &amp; Shockley Partials',
-        plainTitle: 'Peierls Core & Shockley Partials',
-        lectureBadges: ['I.3 · Core Width & Stacking Faults'],
-        overviewHint: 'Peierls Barrier & Partials',
+        labOpts: { initialMode: 'pn', lockMode: true },
+        title: 'Peierls Core &amp; Lattice Friction',
+        plainTitle: 'Peierls Core & Lattice Friction',
+        lectureBadges: ['I.7 · Peierls-Nabarro Model'],
+        lead: 'Core width $w$ controls intrinsic lattice resistance exponentially.',
+        overviewHint: 'Peierls-Nabarro Barrier',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Peierls-Nabarro Core &amp; Lattice Friction</div>
-            <div>$$\begin{aligned} \phi(x) &= \frac{b}{\pi}\arctan\!\left(\frac{x}{w}\right) + \frac{b}{2}, \qquad w = \frac{d}{2(1-\nu)} \\ \tau_P &\approx \frac{2\mu}{1-\nu}\exp\!\left(-\frac{2\pi w}{b}\right) \end{aligned}$$</div>
-          </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">FCC Shockley Dissociation &amp; Equilibrium Width</div>
-            <div>$$\begin{aligned} \tfrac{a_0}{2}[1\bar{1}0] &\to \tfrac{a_0}{6}[2\bar{1}\bar{1}] + \tfrac{a_0}{6}[1\bar{2}1] \\ d_{\mathrm{eq}} &= \frac{\mu b_p^2}{8\pi \gamma_{\mathrm{sf}}}\frac{2-\nu}{1-\nu}\!\left(1 - \frac{2\nu\cos 2\beta}{2-\nu}\right) \end{aligned}$$</div>
+            <div class="eq-card-label">Core Disregistry &amp; Peierls Stress</div>
+            <div>$$\begin{aligned} \phi(x) &= \frac{b}{\pi}\arctan\!\left(\frac{x}{w}\right) + \frac{b}{2}, \;\; w = \frac{d}{2(1-\nu)} \\ \tau_P &\approx \frac{2\mu}{1-\nu}\exp\!\left(-\frac{2\pi w}{b}\right) \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Exponential core sensitivity:</strong> wide close-packed cores ($w \gtrsim b$) yield $\tau_P \sim 10^{-5}\mu$ in FCC; narrow BCC screw cores yield $\tau_P \sim 10^{-2}\mu$.</li>
-            <li><strong>Frank energy reduction:</strong> splitting into two Shockley partials lowers elastic energy ($2b_p^2 = \frac{2}{3}b^2 \lt b^2$) bound by stacking fault energy $\gamma_{\mathrm{sf}}$.</li>
-            <li><strong>Character dependence:</strong> edge partials ($\beta = 90^\circ$) separate wider than screw partials ($\beta = 0^\circ$), raising cross-slip constriction barriers at low $\gamma_{\mathrm{sf}}$.</li>
+            <li><strong>Wide FCC cores:</strong> close-packed planes give $w \gtrsim b$ and tiny friction ($\tau_P \sim 10^{-5}\mu$).</li>
+            <li><strong>Narrow BCC cores:</strong> compact screw cores produce high barriers ($\tau_P \sim 10^{-2}\mu$) at low temperature.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$\phi(x), w$`, short: 'Disregistry & core width', desc: R`Slip disregistry across the glide plane and Peierls-Nabarro core half-width $w = d/[2(1-\nu)]$.` },
-          { sym: R`$\tau_P$`, short: 'Peierls stress', desc: R`Intrinsic zero-Kelvin lattice resistance to rigid dislocation translation across atomic rows.` },
-          { sym: R`$\gamma_{\mathrm{sf}}$`, short: 'Stacking fault energy', desc: R`Area energy penalty of the intrinsic FCC stacking fault ribbon separating Shockley partials.` },
-          { sym: R`$d_{\mathrm{eq}}, \beta$`, short: 'Partial spacing & angle', desc: R`Equilibrium separation between Shockley partials of magnitude $b_p = b/\sqrt{3}$ at full-dislocation angle $\beta$.` }
+          { sym: R`$\phi(x), w$`, short: 'Disregistry & core width', desc: R`Slip disregistry across the glide plane and Peierls-Nabarro core half-width $w$.` },
+          { sym: R`$\tau_P$`, short: 'Peierls stress', desc: R`Intrinsic zero-Kelvin lattice resistance to rigid dislocation translation.` },
+          { sym: R`$d$`, short: 'Interplanar spacing', desc: R`Perpendicular spacing between adjacent crystal glide planes.` }
         ]
       },
 
-      // 06. Peach-Koehler Force & Line Tension
+      // 11. FCC Shockley Partials
+      {
+        id: 'shockley-partials',
+        partId: 'part-1',
+        layout: 'split',
+        labId: 'peierls-partial-lab',
+        labOpts: { initialMode: 'partials', lockMode: true },
+        title: 'FCC Shockley Partials',
+        plainTitle: 'FCC Shockley Partials',
+        lectureBadges: ['I.8 · Stacking Fault Ribbon'],
+        lead: 'Full FCC dislocations split into partials bounding a stacking fault.',
+        overviewHint: 'Partial Dissociation & SFE',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Dissociation Reaction &amp; Equilibrium Width</div>
+            <div>$$\begin{aligned} \tfrac{a_0}{2}[1\bar{1}0] &\to \tfrac{a_0}{6}[2\bar{1}\bar{1}] + \tfrac{a_0}{6}[1\bar{2}1] \\ d_{\mathrm{eq}} &= \frac{\mu b_p^2}{8\pi \gamma_{\mathrm{sf}}}\frac{2-\nu}{1-\nu}\!\left(1 - \frac{2\nu\cos 2\beta}{2-\nu}\right) \end{aligned}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Frank energy drop:</strong> dissociation lowers elastic energy because $2b_p^2 = \frac{2}{3}b^2 \lt b^2$.</li>
+            <li><strong>Stacking fault balance:</strong> repulsion balances fault tension $\gamma_{\mathrm{sf}}$, separating edge partials wider than screws.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\gamma_{\mathrm{sf}}$`, short: 'Stacking fault energy', desc: R`Area energy penalty of the intrinsic FCC stacking fault ribbon.` },
+          { sym: R`$d_{\mathrm{eq}}$`, short: 'Partial separation', desc: R`Equilibrium width separating two Shockley partials of Burgers magnitude $b_p = b/\sqrt{3}$.` },
+          { sym: R`$\beta$`, short: 'Full-line angle', desc: R`Character angle of the parent full dislocation ($\beta = 0^\circ$ screw, $90^\circ$ edge).` }
+        ]
+      },
+
+      // 12. Peach-Koehler Force
       {
         id: 'peach-koehler',
         partId: 'part-1',
         layout: 'split',
         labId: 'peach-koehler-lab',
-        title: 'Peach-Koehler Force &amp; Line Tension',
-        plainTitle: 'Peach-Koehler Force & Line Tension',
-        lectureBadges: ['I.4 · Configurational Forces'],
-        overviewHint: 'PK Force & Line Tension',
+        labOpts: { initialMode: 'single', lockMode: true, focusCurvature: false },
+        title: 'Peach-Koehler Force',
+        plainTitle: 'Peach-Koehler Force',
+        lectureBadges: ['I.9 · Configurational Force'],
+        lead: 'Local stress exerts a configurational force normal to the line.',
+        overviewHint: 'Configurational PK Force',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Peach-Koehler Force &amp; Glide/Climb Split</div>
-            <div>$$\mathbf{f}_{\mathrm{PK}} = (\boldsymbol{\sigma}\cdot\mathbf{b})\times\boldsymbol{\xi}, \qquad f_{\mathrm{glide}} = \tau_{\mathrm{rss}}\,b, \qquad f_{\mathrm{climb}} = -\sigma_n\,b$$</div>
-          </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Line Tension Restoring Force</div>
-            <div>$$f_{\mathrm{LT}} = -\mathcal{T}\,\kappa, \qquad \mathcal{T}(\theta) = E(\theta) + \frac{\mathrm{d}^2 E}{\mathrm{d}\theta^2} \approx \frac{\mu b^2}{4\pi}\ln\!\left(\frac{R}{r_0}\right)$$</div>
+            <div class="eq-card-label">Peach-Koehler Force &amp; Glide Component</div>
+            <div>$$\mathbf{f}_{\mathrm{PK}} = (\boldsymbol{\sigma}\cdot\mathbf{b})\times\boldsymbol{\xi}, \quad f_{\mathrm{glide}} = \tau_{\mathrm{rss}}\,b$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Configurational driving force:</strong> $\mathbf{f}_{\mathrm{PK}} = -\delta \Pi / \delta \mathbf{r}$ acts strictly perpendicular to $\boldsymbol{\xi}$ and measures elastic energy release per swept area.</li>
-            <li><strong>Glide vs. climb projection:</strong> resolved shear $\tau_{\mathrm{rss}} = \mathbf{n}\cdot\boldsymbol{\sigma}\cdot\hat{\mathbf{b}}$ drives conservative glide; normal stress $\sigma_n$ drives vacancy climb.</li>
-            <li><strong>Orientation stiffness:</strong> the de Wit-Koehler curvature term $E + E''$ makes screw segments ($\theta = 0^\circ$) stiffer against bowing than edge segments.</li>
+            <li><strong>Energy release:</strong> $\mathbf{f}_{\mathrm{PK}} = -\delta\Pi/\delta\mathbf{r}$ acts strictly perpendicular to line tangent $\boldsymbol{\xi}$.</li>
+            <li><strong>Schmid projection:</strong> resolved shear $\tau_{\mathrm{rss}} = \mathbf{n}\cdot\boldsymbol{\sigma}\cdot\hat{\mathbf{b}}$ drives conservative glide.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$\mathbf{f}_{\mathrm{PK}}$`, short: 'Peach-Koehler force', desc: R`Configurational force per unit length $(\boldsymbol{\sigma}\cdot\mathbf{b})\times\boldsymbol{\xi}$ acting on a dislocation element.` },
-          { sym: R`$\tau_{\mathrm{rss}}$`, short: 'Resolved shear stress', desc: R`Stress tensor projected onto the slip plane normal $\mathbf{n}$ and slip direction $\hat{\mathbf{b}}$.` },
-          { sym: R`$\mathcal{T}$`, short: 'Line tension', desc: R`Effective curvature stiffness $E(\theta) + E''(\theta)$ resisting bowing of a curved dislocation line.` },
-          { sym: R`$\kappa$`, short: 'Local curvature', desc: R`Inverse radius of curvature $1/R$ of a bowed dislocation segment in its glide plane.` }
+          { sym: R`$\mathbf{f}_{\mathrm{PK}}$`, short: 'Peach-Koehler force', desc: R`Configurational force per unit length $(\boldsymbol{\sigma}\cdot\mathbf{b})\times\boldsymbol{\xi}$.` },
+          { sym: R`$\tau_{\mathrm{rss}}$`, short: 'Resolved shear stress', desc: R`Stress tensor projected onto slip plane normal $\mathbf{n}$ and slip direction $\hat{\mathbf{b}}$.` },
+          { sym: R`$\boldsymbol{\sigma}$`, short: 'Total stress tensor', desc: R`Sum of applied external stress and internal dislocation stress fields.` }
         ]
       },
 
-      // 07. Mobility Laws: Drag vs. Kink Pairs
+      // 13. Line Tension & Curvature
       {
-        id: 'mobility-laws',
+        id: 'line-tension',
+        partId: 'part-1',
+        layout: 'split',
+        labId: 'peach-koehler-lab',
+        labOpts: { initialMode: 'single', lockMode: true, focusCurvature: true },
+        title: 'Line Tension &amp; Curvature',
+        plainTitle: 'Line Tension & Curvature',
+        lectureBadges: ['I.10 · Orientation Stiffness'],
+        lead: 'Curved dislocations resist bowing like an anisotropic elastic string.',
+        overviewHint: 'de Wit-Koehler Line Tension',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Curvature Restoring Force &amp; Stiffness</div>
+            <div>$$f_{\mathrm{LT}} = -\mathcal{T}\kappa, \quad \mathcal{T}(\theta) = E(\theta) + \frac{\mathrm{d}^2 E}{\mathrm{d}\theta^2}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Restoring pull:</strong> lengthening a bowed arc costs self-energy, pulling curved segments straight.</li>
+            <li><strong>Orientation stiffness:</strong> the $E''(\theta)$ term makes screw segments stiffer against bowing than edges.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\mathcal{T}(\theta)$`, short: 'Line tension', desc: R`Orientation-dependent curvature stiffness $E(\theta) + E''(\theta)$ resisting bowing.` },
+          { sym: R`$\kappa$`, short: 'Local curvature', desc: R`Inverse bowing radius $1/R$ along a curved dislocation segment.` }
+        ]
+      },
+
+      // 14. Pairwise Elastic Interaction
+      {
+        id: 'pair-interaction',
+        partId: 'part-1',
+        layout: 'split',
+        labId: 'peach-koehler-lab',
+        labOpts: { initialMode: 'pair', lockMode: true },
+        title: 'Pairwise Elastic Interaction',
+        plainTitle: 'Pairwise Elastic Interaction',
+        lectureBadges: ['I.11 · Dipoles & Tilt Walls'],
+        lead: 'Each dislocation moves inside the elastic stress field of neighbors.',
+        overviewHint: 'Dipoles & Tilt Walls',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Glide Force Between Parallel Edge Lines</div>
+            <div>$$f_x^{(12)} = b_2\,\sigma_{xy}^{(1)}(x, y)$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Angular lobes:</strong> parallel edge dislocations switch between attraction and repulsion across $x = \pm y$.</li>
+            <li><strong>Self-organization:</strong> like edges stack into tilt walls; opposite edges lock at $45^\circ$ dipoles.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$f_x^{(12)}$`, short: 'Pair glide force', desc: R`Glide force per unit length exerted on dislocation 2 by dislocation 1.` },
+          { sym: R`$\sigma_{xy}^{(1)}$`, short: 'Partner shear field', desc: R`Plane-strain glide shear generated by dislocation 1 at relative offset $(x, y)$.` }
+        ]
+      },
+
+      // 15. FCC Phonon Drag Kinetics
+      {
+        id: 'fcc-phonon-drag',
         partId: 'part-2',
         layout: 'split',
         labId: 'mobility-law-lab',
-        title: 'Mobility Laws: Drag vs. Kink Pairs',
-        plainTitle: 'Mobility Laws: Drag vs. Kink Pairs',
-        lectureBadges: ['II.1 · FCC vs. BCC Kinetics'],
-        overviewHint: 'FCC Drag & BCC Kinks',
+        labOpts: { initialMode: 'fcc', lockMode: true },
+        title: 'FCC Phonon Drag Kinetics',
+        plainTitle: 'FCC Phonon Drag Kinetics',
+        lectureBadges: ['II.1 · Overdamped Glide'],
+        lead: 'Thermal lattice vibrations resist fast glide with linear viscous drag.',
+        overviewHint: 'Linear FCC Phonon Drag',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Overdamped Mobility &amp; FCC Phonon Drag</div>
-            <div>$$\mathbf{v} = \mathcal{M}(\boldsymbol{\sigma}, \mathbf{b}, \boldsymbol{\xi}, T)\,\mathbf{f}_{\mathrm{PK}}, \qquad v_{\mathrm{FCC}} = \frac{\tau b}{B(T)} \;\lt\; c_s$$</div>
-          </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">BCC Screw Thermal Kink-Pair Activation</div>
-            <div>$$v_{\mathrm{BCC}} = v_0 \exp\!\left(-\frac{\Delta G(\tau)}{k_B T}\right), \qquad \Delta G(\tau) = \Delta G_0\!\left[1 - \left(\frac{\tau}{\tau_P}\right)^p\right]^q$$</div>
+            <div class="eq-card-label">Overdamped FCC Viscous Mobility</div>
+            <div>$$v_{\mathrm{FCC}} = \frac{\tau b}{B(T)} \;\lt\; c_s$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Overdamped kinetics:</strong> tiny effective dislocation mass allows steady velocity within picoseconds, mapping nodal force directly to velocity.</li>
-            <li><strong>FCC viscous drag:</strong> thermal phonon scattering gives linear drag $B(T) \propto T$ up to the elastic shear-wave radiation limit $c_s$.</li>
-            <li><strong>BCC screw sluggishness:</strong> compact non-planar $\frac{1}{2}\langle 111\rangle$ cores glide by thermally activated kink pairs ($p \approx 0.5\text{-}0.8$, $q \approx 1.2\text{-}1.5$), producing strong $T$ and $\dot{\varepsilon}$ sensitivity.</li>
+            <li><strong>Overdamped motion:</strong> tiny effective inertia lets velocity adjust to local stress within picoseconds.</li>
+            <li><strong>Phonon scattering:</strong> drag rises linearly with temperature ($B \propto T$) below shear-wave speed $c_s$.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$\mathcal{M}$`, short: 'Mobility operator', desc: R`Crystal- and character-dependent kinetic law mapping Peach-Koehler force $\mathbf{f}_{\mathrm{PK}}$ to glide velocity $\mathbf{v}$.` },
-          { sym: R`$B(T)$`, short: 'Phonon drag', desc: R`Viscous drag coefficient (Pa·s) scaling linearly with temperature in high-symmetry FCC metals.` },
-          { sym: R`$c_s$`, short: 'Shear wave speed', desc: R`Transverse elastic wave velocity $\sqrt{\mu/\rho_{\mathrm{mass}}}$ bounding subsonic dislocation glide.` },
-          { sym: R`$\Delta G(\tau)$`, short: 'Kink-pair enthalpy', desc: R`Stress-dependent activation free enthalpy governing thermally activated BCC screw glide.` },
-          { sym: R`$k_B T$`, short: 'Thermal energy', desc: R`Boltzmann constant times absolute temperature controlling Arrhenius escape rates.` }
+          { sym: R`$B(T)$`, short: 'Phonon drag', desc: R`Viscous drag coefficient (Pa·s) scaling linearly with temperature in FCC metals.` },
+          { sym: R`$c_s$`, short: 'Shear wave speed', desc: R`Transverse elastic wave speed $\sqrt{\mu/\rho_{\mathrm{mass}}}$ bounding subsonic glide.` }
         ]
       },
 
-      // 08. Frank-Read Sources & Orowan Bowing
+      // 16. BCC Kink-Pair Activation
       {
-        id: 'frank-read',
+        id: 'bcc-kink-pairs',
+        partId: 'part-2',
+        layout: 'split',
+        labId: 'mobility-law-lab',
+        labOpts: { initialMode: 'bcc', lockMode: false },
+        title: 'BCC Kink-Pair Activation',
+        plainTitle: 'BCC Kink-Pair Activation',
+        lectureBadges: ['II.2 · Thermally Activated Glide'],
+        lead: 'BCC screw lines advance by nucleating thermally activated kink pairs.',
+        overviewHint: 'BCC Thermal Kink Pairs',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Arrhenius Kink-Pair Velocity &amp; Enthalpy</div>
+            <div>$$\begin{aligned} v_{\mathrm{BCC}} &= v_0\exp\!\left(-\frac{\Delta G(\tau)}{k_B T}\right) \\ \Delta G(\tau) &= \Delta G_0\!\left[1 - \left(\frac{\tau}{\tau_P}\right)^p\right]^q \end{aligned}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Compact core:</strong> high Peierls barriers require kink-pair nucleation, creating strong temperature and rate sensitivity.</li>
+            <li><strong>Edge vs. screw gap:</strong> fast BCC edges race ahead, leaving long straight screw lines behind.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\Delta G(\tau)$`, short: 'Kink-pair enthalpy', desc: R`Stress-dependent activation enthalpy governing thermally activated BCC screw glide.` },
+          { sym: R`$k_B T$`, short: 'Thermal energy', desc: R`Boltzmann constant times absolute temperature controlling Arrhenius escape rates.` },
+          { sym: R`$p, q$`, short: 'Barrier exponents', desc: R`Peierls potential shape exponents (typically $p \approx 0.5\text{-}0.8$, $q \approx 1.2\text{-}1.5$).` }
+        ]
+      },
+
+      // 17. Frank-Read Multiplication
+      {
+        id: 'frank-read-source',
         partId: 'part-2',
         layout: 'split',
         labId: 'frank-read-lab',
-        title: 'Frank-Read Sources &amp; Orowan Bowing',
-        plainTitle: 'Frank-Read Sources & Orowan Bowing',
-        lectureBadges: ['II.2 · Multiplication & Bypass'],
-        overviewHint: 'Frank-Read & Orowan Loop',
+        labOpts: { initialMode: 'fr', lockMode: true },
+        title: 'Frank-Read Multiplication',
+        plainTitle: 'Frank-Read Multiplication',
+        lectureBadges: ['II.3 · Loop Emission'],
+        lead: 'A pinned segment bows past a semicircle to emit closed loops.',
+        overviewHint: 'Frank-Read Loop Source',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Equilibrium Bowing &amp; Critical Source Stress</div>
+            <div class="eq-card-label">Bowing Radius &amp; Critical Source Stress</div>
             <div>$$R = \frac{\mathcal{T}}{\tau b}, \qquad \tau_c = \frac{2\mathcal{T}}{b L} \approx \frac{\mu b}{L}$$</div>
           </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Orowan Precipitate Bypass Strengthening</div>
-            <div>$$\Delta\tau_{\mathrm{Or}} = \frac{\mu b}{L - D}$$</div>
-          </div>
           <ul class="point-list">
-            <li><strong>Critical semicircle:</strong> for $\tau \lt \tau_c$, line tension stabilizes a bowed arc; once $R = L/2$, the segment expands unstably and pinches off a closed loop.</li>
-            <li><strong>Self-regenerating multiplication:</strong> each pinch-off restores the original pinned link $L$, multiplying line length and plastic strain rapidly.</li>
-            <li><strong>Orowan dispersion hardening:</strong> unshearable precipitates of diameter $D$ and spacing $L$ leave residual Orowan loops that further narrow the open channel.</li>
+            <li><strong>Semicircle instability:</strong> equilibrium breaks at $R = L/2$, expanding the arc around its pinning nodes.</li>
+            <li><strong>Self-regeneration:</strong> opposite arms annihilate upon contact, emitting a loop and restoring the source.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$R$`, short: 'Bowing radius', desc: R`Equilibrium arc radius $\mathcal{T}/(\tau b)$ set by balancing Peach-Koehler force against line tension.` },
-          { sym: R`$L$`, short: 'Pinned link length', desc: R`Distance between pinning junctions or center-to-center obstacle spacing along the slip plane.` },
-          { sym: R`$\tau_c$`, short: 'Source activation stress', desc: R`Critical resolved shear stress $2\mathcal{T}/(bL)$ triggering unstable Frank-Read loop emission.` },
-          { sym: R`$\Delta\tau_{\mathrm{Or}}, D$`, short: 'Orowan stress & size', desc: R`Strengthening increment $\mu b/(L-D)$ required to bow past impenetrable precipitates of diameter $D$.` }
+          { sym: R`$R$`, short: 'Bowing radius', desc: R`Equilibrium arc radius $\mathcal{T}/(\tau b)$ balancing stress against line tension.` },
+          { sym: R`$L$`, short: 'Pinned length', desc: R`Distance between pinning junctions anchoring a Frank-Read source segment.` },
+          { sym: R`$\tau_c$`, short: 'Critical stress', desc: R`Activation shear stress $2\mathcal{T}/(bL)$ triggering unstable loop emission.` }
         ]
       },
 
-      // 09. Dipoles & Forest Junctions
+      // 18. Orowan Precipitate Bypass
       {
-        id: 'interactions-junctions',
+        id: 'orowan-bypass',
+        partId: 'part-2',
+        layout: 'split',
+        labId: 'frank-read-lab',
+        labOpts: { initialMode: 'orowan', lockMode: true },
+        title: 'Orowan Precipitate Bypass',
+        plainTitle: 'Orowan Precipitate Bypass',
+        lectureBadges: ['II.4 · Dispersion Hardening'],
+        lead: 'Impenetrable precipitates force dislocations to bow through narrow channels.',
+        overviewHint: 'Orowan Bypass Loops',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Orowan Dispersion Strengthening</div>
+            <div>$$\Delta\tau_{\mathrm{Or}} = \frac{\mu b}{L - D}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Channel spacing:</strong> strengthening scales inversely with the clear gap $L - D$ between precipitates.</li>
+            <li><strong>Residual loops:</strong> each bypass leaves an Orowan shear loop that tightens the channel further.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\Delta\tau_{\mathrm{Or}}$`, short: 'Orowan stress', desc: R`Strengthening increment $\mu b/(L - D)$ required to bow past unshearable particles.` },
+          { sym: R`$D, L$`, short: 'Size & spacing', desc: R`Precipitate diameter $D$ and center-to-center obstacle spacing $L$ on the glide plane.` }
+        ]
+      },
+
+      // 19. Edge Dipole Trapping
+      {
+        id: 'edge-dipoles',
         partId: 'part-2',
         layout: 'split',
         labId: 'junction-lab',
-        title: 'Dipoles &amp; Forest Junctions',
-        plainTitle: 'Dipoles & Forest Junctions',
-        lectureBadges: ['II.3 · Short-Range Reactions'],
-        overviewHint: 'Dipoles & FCC Junctions',
+        labOpts: { initialMode: 'dipole', lockMode: true },
+        title: 'Edge Dipole Trapping',
+        plainTitle: 'Edge Dipole Trapping',
+        lectureBadges: ['II.5 · Passing Stress'],
+        lead: 'Opposite edges on nearby planes lock until shear clears passing stress.',
+        overviewHint: 'Dipole Lock & Passing',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Edge Dipole Passing Stress &amp; Frank Criterion</div>
-            <div>$$\tau_{\mathrm{pass}} = \frac{\mu b}{8\pi(1-\nu)\,h}, \qquad \mathbf{b}_3 = \mathbf{b}_1 + \mathbf{b}_2, \quad b_3^2 \lt b_1^2 + b_2^2$$</div>
+            <div class="eq-card-label">Edge Dipole Passing Stress</div>
+            <div>$$\tau_{\mathrm{pass}} = \frac{\mu b}{8\pi(1-\nu)\,h}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Dipole trapping:</strong> opposite-sign edge dislocations on parallel planes separated by $h$ lock at $45^\circ$ until $\tau \gt \tau_{\mathrm{pass}}$.</li>
-            <li><strong>Four FCC binary junctions:</strong> Lomer-Cottrell (sessile lock), Glissile (mobile on a third $\{111\}$ plane), Hirth (weak orthogonal lock), and Collinear (annihilation, strongest hardening).</li>
-            <li><strong>Zipping &amp; unzipping:</strong> elastic energy savings zip intersecting forest lines into stable junctions whose unzipping stress sets Taylor hardening.</li>
+            <li><strong>Stable $45^\circ$ lock:</strong> opposite edges on planes separated by height $h$ trap each other elastically.</li>
+            <li><strong>Escape threshold:</strong> shear exceeding $\tau_{\mathrm{pass}} \propto 1/h$ unpins the pair and resumes glide.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\tau_{\mathrm{pass}}$`, short: 'Passing stress', desc: R`Minimum resolved shear stress $\mu b/[8\pi(1-\nu)h]$ needed to separate an edge dipole.` },
+          { sym: R`$h$`, short: 'Dipole height', desc: R`Perpendicular distance between parallel slip planes of opposite-sign edges.` }
+        ]
+      },
+
+      // 20. FCC Forest Junctions
+      {
+        id: 'forest-junctions',
+        partId: 'part-2',
+        layout: 'split',
+        labId: 'junction-lab',
+        labOpts: { initialMode: 'junction', lockMode: true },
+        title: 'FCC Forest Junctions',
+        plainTitle: 'FCC Forest Junctions',
+        lectureBadges: ['II.6 · Binary Reactions'],
+        lead: 'Intersecting slip systems zip into lower-energy junctions anchoring hardening.',
+        overviewHint: 'Four FCC Junctions',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Burgers Conservation &amp; Frank Criterion</div>
+            <div>$$\mathbf{b}_3 = \mathbf{b}_1 + \mathbf{b}_2, \qquad b_3^2 \lt b_1^2 + b_2^2$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Four FCC reactions:</strong> collinear annihilation, sessile Lomer-Cottrell locks, glissile junctions, and weak Hirth locks.</li>
+            <li><strong>Hardening anchors:</strong> unzipping stable forest junctions sets the strength of Stage II hardening.</li>
           </ul>
           <details class="math-drawer">
             <summary>FCC $\{111\}\langle 110\rangle$ Binary Reaction Burgers Sums</summary>
@@ -329,288 +608,474 @@
               <p><strong>Collinear:</strong> $\mathbf{b}_1 + \mathbf{b}_2 = \mathbf{0}$ (complete segment annihilation).</p>
               <p><strong>Lomer-Cottrell:</strong> $\frac{a_0}{2}[10\bar{1}] + \frac{a_0}{2}[011] = \frac{a_0}{2}[110]$ on sessile $(001)$.</p>
               <p><strong>Glissile:</strong> resultant $\mathbf{b}_3$ lies inside an active $\{111\}$ slip plane.</p>
-              <p><strong>Hirth:</strong> $\frac{a_0}{2}[01\bar{1}] + \frac{a_0}{2}[011] = a_0[010]$ on $(001)$ ($b_3^2 = b_1^2 + b_2^2$, weakly stabilized by line tension).</p>
+              <p><strong>Hirth:</strong> $\frac{a_0}{2}[01\bar{1}] + \frac{a_0}{2}[011] = a_0[010]$ on $(001)$ (line-tension stabilized).</p>
             </div>
           </details>
         `,
         symbols: [
-          { sym: R`$\tau_{\mathrm{pass}}$`, short: 'Dipole passing stress', desc: R`Minimum shear stress $\mu b/[8\pi(1-\nu)h]$ needed to separate an edge dipole.` },
-          { sym: R`$h$`, short: 'Dipole plane height', desc: R`Perpendicular separation between parallel slip planes of two opposite-sign dislocations.` },
-          { sym: R`$\mathbf{b}_3$`, short: 'Junction Burgers vector', desc: R`Conserved sum $\mathbf{b}_1 + \mathbf{b}_2$ formed when two forest dislocations react.` },
-          { sym: R`$a_0$`, short: 'Lattice parameter', desc: R`Cubic unit cell edge length defining FCC slip vector magnitude $b = a_0/\sqrt{2}$.` }
+          { sym: R`$\mathbf{b}_3$`, short: 'Junction Burgers vector', desc: R`Conserved sum $\mathbf{b}_1 + \mathbf{b}_2$ formed when two forest lines zip together.` },
+          { sym: R`$a_0$`, short: 'Lattice parameter', desc: R`Cubic unit cell edge length used in FCC reaction indices.` }
         ]
       },
 
-      // 10. Cross-Slip & Climb Recovery
+      // 21. Screw Cross-Slip
       {
-        id: 'cross-slip-climb',
+        id: 'screw-cross-slip',
         partId: 'part-2',
-        layout: 'compare',
+        layout: 'split',
         labId: 'cross-slip-lab',
-        title: 'Cross-Slip &amp; Climb Recovery',
-        plainTitle: 'Cross-Slip & Climb Recovery',
-        lectureBadges: ['II.4 · Out-of-Plane Motion'],
-        overviewHint: 'Cross-Slip vs. Climb',
+        labOpts: { initialMode: 'crossslip', lockMode: true },
+        title: 'Screw Cross-Slip',
+        plainTitle: 'Screw Cross-Slip',
+        lectureBadges: ['II.7 · Friedel-Escaig Constriction'],
+        lead: 'Screw segments switch planes after constricting their partial ribbon.',
+        overviewHint: 'Friedel-Escaig Cross-Slip',
         contentHtml: R`
-          <div class="airy-banner-card">
-            <span class="eq-card-label">Out-of-Plane Escape Mechanisms</span>
-            <div class="airy-eq-tokens">
-              <span class="eq-token">$\text{Screw } (\mathbf{b}\parallel\boldsymbol{\xi}): \text{ conservative cross-slip},$</span>
-              <span class="eq-token">$\text{Edge } (\mathbf{b}\perp\boldsymbol{\xi}): \text{ vacancy-mediated climb}$</span>
-            </div>
+          <div class="eq-card">
+            <div class="eq-card-label">Thermally Activated Cross-Slip Rate</div>
+            <div>$$\nu_{\mathrm{cs}} = \nu_0\frac{L}{L_0}\exp\!\left(-\frac{\Delta H_{\mathrm{cs}}(\gamma_{\mathrm{sf}}, \tau_E, \tau_{\mathrm{cs}})}{k_B T}\right)$$</div>
           </div>
-          <div class="compare-cols">
-            <article class="compare-card is-stress">
-              <div class="eq-card-label">Conservative · Friedel-Escaig Constriction</div>
-              <h3>Screw Cross-Slip</h3>
-              <div>$$\nu_{\mathrm{cs}} = \nu_0 \frac{L}{L_0}\exp\!\left(-\frac{\Delta H_{\mathrm{cs}}(\gamma_{\mathrm{sf}}, \tau_E, \tau_{\mathrm{cs}})}{k_B T}\right)$$</div>
-              <p>Shockley partials constrict to redissociate onto an intersecting $\{111\}$ plane; Escaig stress $\tau_E$ narrows $d_{\mathrm{eq}}$ while $\tau_{\mathrm{cs}}$ drives glide.</p>
-            </article>
-            <article class="compare-card is-strain">
-              <div class="eq-card-label">Non-Conservative · Vacancy Diffusion</div>
-              <h3>Edge Vacancy Climb</h3>
-              <div>$$\Delta\mu = k_B T\ln\!\left(\frac{c_v}{c_v^{\mathrm{eq}}}\right) + \frac{f_c\,\Omega}{b}, \qquad v_c \propto \frac{D_v\,c_v^{\mathrm{eq}}}{b}\,\frac{\Delta\mu}{k_B T}$$</div>
-              <p>Vacancy absorption or emission shifts the extra half-plane normal to glide, controlling high-temperature creep and dipole annihilation.</p>
-            </article>
-          </div>
+          <ul class="point-list">
+            <li><strong>Escaig stress:</strong> non-glide stress $\tau_E$ narrows partial separation, lowering the constriction barrier $\Delta H_{\mathrm{cs}}$.</li>
+            <li><strong>Dynamic recovery:</strong> cross-slip bypasses obstacles and enables screw annihilation during Stage III.</li>
+          </ul>
         `,
         symbols: [
-          { sym: R`$\Delta H_{\mathrm{cs}}$`, short: 'Cross-slip barrier', desc: R`Thermal activation enthalpy for Friedel-Escaig partial constriction and redissociation.` },
-          { sym: R`$\tau_E, \tau_{\mathrm{cs}}$`, short: 'Escaig & cross-slip stress', desc: R`Non-glide Escaig stress tuning partial width and resolved shear stress on the cross-slip plane.` },
-          { sym: R`$f_c$`, short: 'Climb force', desc: R`Out-of-plane Peach-Koehler normal force $-\sigma_n b$ driving vacancy chemical potential shift.` },
-          { sym: R`$c_v / c_v^{\mathrm{eq}}$`, short: 'Vacancy supersaturation', desc: R`Ratio of local vacancy concentration to thermal equilibrium concentration.` },
-          { sym: R`$D_v, \Omega$`, short: 'Diffusivity & atomic vol.', desc: R`Vacancy diffusion coefficient $D_v(T)$ and atomic volume $\Omega$ governing climb mobility.` }
+          { sym: R`$\nu_{\mathrm{cs}}$`, short: 'Cross-slip rate', desc: R`Probabilistic rate of conservative screw plane switching along segment length $L$.` },
+          { sym: R`$\Delta H_{\mathrm{cs}}$`, short: 'Constriction enthalpy', desc: R`Friedel-Escaig activation barrier for partial constriction and redissociation.` },
+          { sym: R`$\tau_E, \tau_{\mathrm{cs}}$`, short: 'Escaig & glide stress', desc: R`Primary-plane Escaig stress tuning $d_{\mathrm{eq}}$ and resolved shear on the cross-slip plane.` }
         ]
       },
 
-      // 11. Nodal Discretization & Remeshing
+      // 22. Edge Vacancy Climb
       {
-        id: 'ddd-discretization',
+        id: 'edge-climb',
+        partId: 'part-2',
+        layout: 'split',
+        labId: 'cross-slip-lab',
+        labOpts: { initialMode: 'climb', lockMode: true },
+        title: 'Edge Vacancy Climb',
+        plainTitle: 'Edge Vacancy Climb',
+        lectureBadges: ['II.8 · Diffusion-Controlled Creep'],
+        lead: 'Vacancy diffusion moves edge dislocations normal to their slip plane.',
+        overviewHint: 'Vacancy Climb & Creep',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Climb Chemical Potential Force</div>
+            <div>$$\Delta\mu = k_B T\ln\!\left(\frac{c_v}{c_v^{\mathrm{eq}}}\right) + \frac{f_c\,\Omega}{b}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Non-conservative motion:</strong> absorbing or emitting vacancies shortens or extends the extra atomic half-plane.</li>
+            <li><strong>High-temperature creep:</strong> climb velocity scales with vacancy diffusivity $D_v(T)$, unlocking trapped edge dipoles.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\Delta\mu$`, short: 'Chemical potential', desc: R`Combined osmotic and mechanical driving force for vacancy exchange at an edge core.` },
+          { sym: R`$c_v / c_v^{\mathrm{eq}}$`, short: 'Vacancy supersaturation', desc: R`Ratio of local vacancy concentration to thermal equilibrium concentration.` },
+          { sym: R`$f_c, \Omega$`, short: 'Climb force & vol.', desc: R`Normal Peach-Koehler climb force $-\sigma_n b$ and atomic volume $\Omega$.` }
+        ]
+      },
+
+      // 23. Nodal Forces & Kirchhoff Law
+      {
+        id: 'nodal-kirchhoff',
         partId: 'part-3',
         layout: 'split',
         labId: 'ddd-mesh-lab',
-        title: 'Nodal Discretization &amp; Remeshing',
-        plainTitle: 'Nodal Discretization & Remeshing',
-        lectureBadges: ['III.1 · Parametric Line Networks'],
-        overviewHint: 'Nodal Mesh & Kirchhoff Law',
+        labOpts: { initialMode: 'triple', lockMode: true },
+        title: 'Nodal Forces &amp; Kirchhoff Law',
+        plainTitle: 'Nodal Forces & Kirchhoff Law',
+        lectureBadges: ['III.1 · Parametric Line Mesh'],
+        lead: 'Curved dislocations become segment graphs conserving Burgers vector at nodes.',
+        overviewHint: 'Nodal Force & Kirchhoff',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Nodal Force Projection &amp; Kirchhoff Burgers Law</div>
-            <div>$$\mathbf{F}_i = \sum_{e \ni i}\int_e N_i(s)\,\mathbf{f}_{\mathrm{PK}}(s)\,\mathrm{d}s, \qquad \sum_{e \ni i}\mathbf{b}_e = \mathbf{0}$$</div>
-          </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Adaptive Remeshing Controls</div>
-            <div>$$\ell_{\min} \le \ell_e \le \ell_{\max}, \qquad A_{\triangle} = \tfrac{1}{2}\bigl|(\mathbf{r}_j - \mathbf{r}_i)\times(\mathbf{r}_k - \mathbf{r}_i)\bigr|$$</div>
+            <div class="eq-card-label">Nodal Projection &amp; Burgers Conservation</div>
+            <div>$$\begin{aligned} \mathbf{F}_i &= \sum_{e\ni i}\int_e N_i(s)\,\mathbf{f}_{\mathrm{PK}}\,\mathrm{d}s \\ \sum_{e\ni i}\mathbf{b}_e &= \mathbf{0} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Parametric line network:</strong> curved dislocation lines are discretized into straight segments joining 2-arm mesh nodes and multi-arm junction nodes.</li>
-            <li><strong>Exact Burgers conservation:</strong> enforcing $\sum_{e\ni i}\mathbf{b}_e = \mathbf{0}$ at every node maintains a closed, solenoidal network across all topological operations.</li>
-            <li><strong>Mesh adaptivity:</strong> bisect segments exceeding $\ell_{\max}$ or curvature area threshold $A_{\max}$; coarsen collinear segments below $\ell_{\min}$.</li>
+            <li><strong>Shape projection:</strong> linear weights $N_i(s)$ lump distributed Peach-Koehler forces onto segment endpoints.</li>
+            <li><strong>Solenoidal nodes:</strong> zero net outgoing $\mathbf{b}_e$ guarantees topological closure across every junction.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$\mathbf{F}_i$`, short: 'Nodal force vector', desc: R`Lumped configurational force at discretization node $i$ integrated over all attached segments $e \ni i$.` },
-          { sym: R`$N_i(s)$`, short: 'Segment shape function', desc: R`Linear parametric interpolation weight along arc coordinate $s$ projecting distributed $\mathbf{f}_{\mathrm{PK}}(s)$ to endpoints.` },
-          { sym: R`$\sum \mathbf{b}_e = \mathbf{0}$`, short: 'Kirchhoff conservation', desc: R`Zero net Burgers vector sum over all outgoing segments at every network node.` },
-          { sym: R`$\ell_{\min}, \ell_{\max}$`, short: 'Remeshing bounds', desc: R`Minimum and maximum allowed segment lengths balancing curvature resolution against time-step stiffness.` }
+          { sym: R`$\mathbf{F}_i$`, short: 'Nodal force', desc: R`Lumped configurational force at node $i$ integrated over all attached segments $e \ni i$.` },
+          { sym: R`$N_i(s)$`, short: 'Shape function', desc: R`Linear parametric interpolation weight projecting distributed force along arc coordinate $s$.` },
+          { sym: R`$\sum_{e\ni i}\mathbf{b}_e = \mathbf{0}$`, short: 'Kirchhoff law', desc: R`Exact zero-sum conservation of outgoing Burgers vectors at every node.` }
         ]
       },
 
-      // 12. Long-Range Stress: Direct, FMM & FFT
+      // 24. Adaptive Segment Remeshing
       {
-        id: 'long-range-stress',
+        id: 'adaptive-remeshing',
+        partId: 'part-3',
+        layout: 'split',
+        labId: 'ddd-mesh-lab',
+        labOpts: { initialMode: 'loop', lockMode: true },
+        title: 'Adaptive Segment Remeshing',
+        plainTitle: 'Adaptive Segment Remeshing',
+        lectureBadges: ['III.2 · Refinement & Coarsening'],
+        lead: 'Dynamic refinement and coarsening track curvature while controlling stiffness.',
+        overviewHint: 'Segment Length Bounds',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Segment Length Admissibility Bounds</div>
+            <div>$$\ell_{\min} \le \ell_e \le \ell_{\max}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Local refinement:</strong> bisect segments exceeding $\ell_{\max}$ or curvature area tolerances along bowing arcs.</li>
+            <li><strong>Collinear coarsening:</strong> merge short segments below $\ell_{\min}$ to prevent extreme $1/\ell_e$ stiffness.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\ell_e$`, short: 'Segment length', desc: R`Euclidean length of discrete straight dislocation segment $e$.` },
+          { sym: R`$\ell_{\min}, \ell_{\max}$`, short: 'Remeshing bounds', desc: R`Minimum and maximum segment length thresholds controlling coarsening and bisection.` }
+        ]
+      },
+
+      // 25. Fast Multipole Partitioning
+      {
+        id: 'fmm-quadtree',
         partId: 'part-3',
         layout: 'split',
         labId: 'fmm-stress-lab',
-        title: 'Long-Range Stress: Direct, FMM &amp; FFT',
-        plainTitle: 'Long-Range Stress: Direct, FMM & FFT',
-        lectureBadges: ['III.2 · Fast Multipole & Spectral'],
-        overviewHint: 'Direct O(N²), FMM O(N), FFT',
+        labOpts: { initialView: 'quadtree' },
+        title: 'Fast Multipole Partitioning',
+        plainTitle: 'Fast Multipole Partitioning',
+        lectureBadges: ['III.3 · Octree Near/Far Split'],
+        lead: 'Hierarchical trees separate analytical near interactions from multipole far fields.',
+        overviewHint: 'Octree Near/Far Split',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Elastic Superposition &amp; Multipole Acceptance</div>
-            <div>$$\boldsymbol{\sigma}(\mathbf{x}) = \boldsymbol{\sigma}^{\mathrm{ext}} + \sum_{j=1}^{N}\boldsymbol{\sigma}_j^{\mathrm{ns}}(\mathbf{x}; a), \qquad \frac{s}{r} \lt \theta_{\mathrm{MAC}}$$</div>
-          </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Asymptotic Complexity Scaling</div>
-            <div>$$\text{Direct: }\mathcal{O}(N^2) \quad\longrightarrow\quad \text{FMM: }\mathcal{O}(N) \quad\big|\quad \text{FFT: }\mathcal{O}(M\log M)$$</div>
+            <div class="eq-card-label">Near/Far Stress Split &amp; Acceptance Criterion</div>
+            <div>$$\begin{aligned} \boldsymbol{\sigma}(\mathbf{x}) &= \boldsymbol{\sigma}^{\mathrm{ext}} + \sum_{\text{near}}\boldsymbol{\sigma}_j^{\mathrm{ns}} + \sum_{\text{far}}\boldsymbol{\sigma}_{\text{cell}}^{\mathrm{MP}} \\ \frac{s}{r} &\lt \theta_{\mathrm{MAC}} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Pairwise $1/r$ bottleneck:</strong> direct non-singular segment-to-segment summation scales as $\mathcal{O}(N^2)$ and limits dense strain-hardening networks.</li>
-            <li><strong>Octree Fast Multipole (FMM):</strong> computes near-field neighbors analytically and compresses well-separated boxes ($s/r \lt \theta_{\mathrm{MAC}}$) via multipole-to-local Taylor expansions in $\mathcal{O}(N)$.</li>
-            <li><strong>Spectral FFT elasticity:</strong> regularizes plastic eigenstrain onto an $M$-voxel grid and evaluates the Fourier Green operator $\hat{\boldsymbol{\Gamma}}(\mathbf{k})$ in $\mathcal{O}(M\log M)$.</li>
+            <li><strong>Analytical near field:</strong> neighboring boxes evaluate exact Cai non-singular segment stresses directly.</li>
+            <li><strong>Multipole far field:</strong> well-separated cells ($s/r \lt \theta_{\mathrm{MAC}}$) compress stress into Taylor expansions.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$\boldsymbol{\sigma}_j^{\mathrm{ns}}$`, short: 'Segment stress kernel', desc: R`Closed-form Cai (2006) non-singular elastic stress field generated by straight segment $j$.` },
-          { sym: R`$N, M$`, short: 'Segments & grid size', desc: R`Total number of dislocation segments $N$ and 3D FFT grid voxels $M$ setting solver cost.` },
-          { sym: R`$\theta_{\mathrm{MAC}}$`, short: 'Acceptance ratio', desc: R`Octree multipole criterion $s/r \lt \theta_{\mathrm{MAC}}$ separating analytical near-field from far-field expansions.` },
-          { sym: R`$\hat{\boldsymbol{\Gamma}}(\mathbf{k})$`, short: 'Spectral Green operator', desc: R`Wavevector-space Eshelby-Green operator solving periodic equilibrium in Fourier space.` }
+          { sym: R`$\boldsymbol{\sigma}_j^{\mathrm{ns}}$`, short: 'Near-field kernel', desc: R`Closed-form Cai (2006) non-singular stress generated by nearby segment $j$.` },
+          { sym: R`$\boldsymbol{\sigma}_{\text{cell}}^{\mathrm{MP}}$`, short: 'Multipole stress', desc: R`Compressed far-field stress evaluated from octree cell multipole moments.` },
+          { sym: R`$\theta_{\mathrm{MAC}}$`, short: 'Acceptance ratio', desc: R`Box-size to distance ratio $s/r \lt \theta_{\mathrm{MAC}}$ separating near and far cells.` }
         ]
       },
 
-      // 13. Time Integration & Topology Rules
+      // 26. Scaling: Direct, FMM & FFT
       {
-        id: 'time-topology',
+        id: 'stress-scaling-fft',
+        partId: 'part-3',
+        layout: 'split',
+        labId: 'fmm-stress-lab',
+        labOpts: { initialView: 'scaling' },
+        title: 'Scaling: Direct, FMM &amp; FFT',
+        plainTitle: 'Scaling: Direct, FMM & FFT',
+        lectureBadges: ['III.4 · Asymptotic Complexity'],
+        lead: 'Linear FMM and spectral FFT solvers unlock million-segment crystal simulations.',
+        overviewHint: 'O(N²), FMM O(N), FFT',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Long-Range Elasticity Complexity</div>
+            <div>$$\begin{aligned} \text{Direct: } &\mathcal{O}(N^2) \;\to\; \text{FMM: }\mathcal{O}(N) \\ \text{FFT: } &\mathcal{O}(M\log M) \;\text{ via }\;\hat{\boldsymbol{\Gamma}}(\mathbf{k}) \end{aligned}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Direct bottleneck:</strong> all-pairs summation scales as $\mathcal{O}(N^2)$, stalling dense strain-hardening networks.</li>
+            <li><strong>Spectral FFT:</strong> Fourier Green operator $\hat{\boldsymbol{\Gamma}}(\mathbf{k})$ solves periodic internal stress on $M$ voxels.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$N, M$`, short: 'Segments & voxels', desc: R`Total dislocation segments $N$ (FMM) and 3D periodic FFT grid voxels $M$.` },
+          { sym: R`$\hat{\boldsymbol{\Gamma}}(\mathbf{k})$`, short: 'Spectral Green operator', desc: R`Wavevector-space Eshelby-Green operator solving periodic equilibrium via FFT.` }
+        ]
+      },
+
+      // 27. Stiff Time Integration
+      {
+        id: 'time-integration',
         partId: 'part-3',
         layout: 'split',
         labId: 'ddd-sim-lab',
-        title: 'Time Integration &amp; Topology Rules',
-        plainTitle: 'Time Integration & Topology Rules',
-        lectureBadges: ['III.3 · Stiff Subcycling & Collisions'],
-        overviewHint: 'Trapezoid Integrator & Collisions',
+        labOpts: { initialIntegrator: 'euler', initialDt: 1.5, focusMode: 'integrator' },
+        title: 'Stiff Time Integration',
+        plainTitle: 'Stiff Time Integration',
+        lectureBadges: ['III.5 · Euler vs. Trapezoidal'],
+        lead: 'Strong short-range forces make explicit Euler oscillate at large steps.',
+        overviewHint: 'Euler vs. Trapezoidal',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Overdamped Nodal ODE &amp; Implicit Trapezoid Step</div>
-            <div>$$\dot{\mathbf{r}}_i = \mathcal{M}_i(\mathbf{F}_i), \qquad \mathbf{r}_i^{n+1} = \mathbf{r}_i^n + \frac{\Delta t}{2}\bigl(\mathbf{v}_i^n + \mathbf{v}_i^{n+1}\bigr)$$</div>
-          </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Adaptive Time-Step &amp; Subcycling Control</div>
-            <div>$$\Delta t \le \min\!\left(\frac{\Delta r_{\max}}{v_{\max}},\; \Delta t_{\mathrm{coll}},\; \Delta t_{\mathrm{err}}\right)$$</div>
+            <div class="eq-card-label">Implicit Trapezoidal Nodal Update</div>
+            <div>$$\mathbf{r}_i^{n+1} = \mathbf{r}_i^n + \frac{\Delta t}{2}\bigl(\mathbf{v}_i^n + \mathbf{v}_i^{n+1}\bigr)$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Stiff local interactions:</strong> closely spaced segments produce large $1/r$ gradients; implicit trapezoidal updates and force-group subcycling prevent oscillations.</li>
-            <li><strong>Collision &amp; annihilation:</strong> proximity detection merges approaching lines within capture radius $r_{\mathrm{ann}}$ to form junctions or annihilate dipoles.</li>
-            <li><strong>Multi-node splitting:</strong> trial virtual-work evaluations split high-connectivity nodes whenever dissipation power $\sum \mathbf{F}_i\cdot\mathbf{v}_i$ increases.</li>
+            <li><strong>Short-range stiffness:</strong> close segments create steep $1/r$ gradients that destabilize explicit Euler steps.</li>
+            <li><strong>Trapezoidal stability:</strong> averaging endpoint velocities damps oscillations and pairs with fast subcycling.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$\mathbf{r}_i, \mathbf{v}_i$`, short: 'Node state & velocity', desc: R`3D position and overdamped velocity of discretization node $i$ at time level $n$.` },
-          { sym: R`$\Delta t$`, short: 'Adaptive time step', desc: R`Integration step bounded by maximum nodal displacement, collision distance, and error tolerance.` },
-          { sym: R`$\Delta r_{\max}$`, short: 'Max displacement cap', desc: R`Upper limit on nodal motion per time step preserving integration stability.` },
-          { sym: R`$r_{\mathrm{ann}}$`, short: 'Capture radius', desc: R`Critical segment-to-segment distance triggering topological merging or dipole annihilation.` }
+          { sym: R`$\mathbf{r}_i^n, \mathbf{v}_i^n$`, short: 'Nodal state', desc: R`Position and overdamped velocity of node $i$ at discrete time level $n$.` },
+          { sym: R`$\Delta t$`, short: 'Time step', desc: R`Integration step advancing nodal coordinates under stiff elastic forces.` }
         ]
       },
 
-      // 14. Boundary Conditions & Image Stress
+      // 28. Collisions & Network Evolution
       {
-        id: 'boundaries-surfaces',
+        id: 'topology-evolution',
+        partId: 'part-3',
+        layout: 'split',
+        labId: 'ddd-sim-lab',
+        labOpts: { initialIntegrator: 'heun', initialDt: 0.7, initialTau: 75, focusMode: 'topology' },
+        title: 'Collisions &amp; Network Evolution',
+        plainTitle: 'Collisions & Network Evolution',
+        lectureBadges: ['III.6 · Live 2D DDD Ensemble'],
+        lead: 'Adaptive step caps resolve collisions, dipole annihilation, and junction zipping.',
+        overviewHint: 'Live 2D DDD Ensemble',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Adaptive Displacement &amp; Collision Cap</div>
+            <div>$$\Delta t \le \min\!\left(\frac{\Delta r_{\max}}{v_{\max}},\; \Delta t_{\mathrm{coll}}\right)$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Proximity capture:</strong> segments approaching within $r_{\mathrm{ann}}$ merge to form junctions or annihilate dipoles.</li>
+            <li><strong>Multi-node splitting:</strong> virtual-work checks split high-arm junctions whenever dissipation power $\sum \mathbf{F}_i\cdot\mathbf{v}_i$ grows.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\Delta r_{\max}$`, short: 'Displacement cap', desc: R`Maximum allowed nodal displacement per step preserving trajectory accuracy.` },
+          { sym: R`$\Delta t_{\mathrm{coll}}$`, short: 'Collision step cap', desc: R`Time-step ceiling preventing fast lines from crossing without topological detection.` },
+          { sym: R`$r_{\mathrm{ann}}$`, short: 'Capture radius', desc: R`Critical segment separation triggering junction zipping or dipole annihilation.` }
+        ]
+      },
+
+      // 29. Free-Surface Image Forces
+      {
+        id: 'free-surface-image',
         partId: 'part-3',
         layout: 'split',
         labId: 'image-stress-lab',
-        title: 'Boundary Conditions &amp; Image Stress',
-        plainTitle: 'Boundary Conditions & Image Stress',
-        lectureBadges: ['III.4 · Finite Domains & DDD-FEM'],
-        overviewHint: 'Image Forces & DDD-FEM',
+        labOpts: { initialBoundary: 'free', lockBoundary: true },
+        title: 'Free-Surface Image Forces',
+        plainTitle: 'Free-Surface Image Forces',
+        lectureBadges: ['III.7 · Micro-Pillar Starvation'],
+        lead: 'Traction-free surfaces pull nearby dislocations outward to release strain energy.',
+        overviewHint: 'Free-Surface Image Pull',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">DDD-FEM Boundary Superposition</div>
-            <div>$$\boldsymbol{\sigma} = \boldsymbol{\sigma}^{\infty} + \hat{\boldsymbol{\sigma}}^{\mathrm{FEM}}, \qquad \hat{\boldsymbol{\sigma}}^{\mathrm{FEM}}\cdot\mathbf{n} = \mathbf{t}_0 - \boldsymbol{\sigma}^{\infty}\cdot\mathbf{n} \;\;\text{on } \partial\Omega$$</div>
-          </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Half-Space Image Force &amp; Bi-Material Contrast</div>
-            <div>$$f_{\mathrm{img}}^{\mathrm{screw}} = -\frac{\mu b^2}{4\pi d}, \qquad f_{\mathrm{img}}^{\mathrm{edge}} = -\frac{\mu b^2}{4\pi(1-\nu)d}, \qquad K_{\mu} = \frac{\mu_2 - \mu_1}{\mu_2 + \mu_1}$$</div>
+            <div class="eq-card-label">Half-Space Image Attraction</div>
+            <div>$$\begin{aligned} f_{\mathrm{img}}^{\mathrm{screw}} &= -\frac{\mu b^2}{4\pi d} \\ f_{\mathrm{img}}^{\mathrm{edge}} &= -\frac{\mu b^2}{4\pi(1-\nu)d} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Periodic bulk cells:</strong> periodic boundary conditions with far-field image sums represent bulk crystals while preventing finite-box artifacts.</li>
-            <li><strong>Free surfaces &amp; micro-pillars:</strong> image attraction pulls dislocations out of free boundaries ($K_\mu = -1$), inducing dislocation starvation and size effects.</li>
-            <li><strong>Bi-material interfaces:</strong> modulus contrast $K_\mu$ repels dislocations from stiffer phases ($\mu_2 \gt \mu_1$) and attracts them toward softer coatings.</li>
+            <li><strong>Virtual mirror partner:</strong> an opposite-sign image dislocation cancels traction on a flat free surface.</li>
+            <li><strong>Micro-pillar starvation:</strong> surface attraction drains mobile lines from small pillars, raising yield stress.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$\hat{\boldsymbol{\sigma}}^{\mathrm{FEM}}$`, short: 'Image correction field', desc: R`Smooth finite-element stress solution canceling unwanted infinite-medium tractions on $\partial\Omega$.` },
-          { sym: R`$f_{\mathrm{img}}$`, short: 'Image force', desc: R`Configurational force per unit length exerted on a dislocation by a free surface or phase interface.` },
-          { sym: R`$d$`, short: 'Surface standoff', desc: R`Perpendicular distance from the dislocation core to a free surface or bi-material boundary.` },
-          { sym: R`$K_\mu$`, short: 'Modulus contrast factor', desc: R`Dimensionless shear modulus mismatch $(\mu_2 - \mu_1)/(\mu_2 + \mu_1)$ setting interface repulsion or attraction.` }
+          { sym: R`$f_{\mathrm{img}}$`, short: 'Image force', desc: R`Attractive configurational force per unit length pulling a dislocation toward a free surface.` },
+          { sym: R`$d$`, short: 'Surface standoff', desc: R`Perpendicular distance from the dislocation core to the free boundary.` }
         ]
       },
 
-      // 15. Taylor Hardening & Link Statistics
+      // 30. Interfaces & DDD-FEM Coupling
       {
-        id: 'taylor-kocks-mecking',
+        id: 'bimaterial-dddfem',
+        partId: 'part-3',
+        layout: 'split',
+        labId: 'image-stress-lab',
+        labOpts: { initialBoundary: 'stiff', lockBoundary: false },
+        title: 'Interfaces &amp; DDD-FEM Coupling',
+        plainTitle: 'Interfaces & DDD-FEM Coupling',
+        lectureBadges: ['III.8 · Superposition Principle'],
+        lead: 'Finite-element image fields extend DDD to arbitrary boundaries and coatings.',
+        overviewHint: 'Modulus Contrast & DDD-FEM',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">DDD-FEM Superposition &amp; Modulus Contrast</div>
+            <div>$$\boldsymbol{\sigma} = \boldsymbol{\sigma}^{\infty} + \hat{\boldsymbol{\sigma}}^{\mathrm{FEM}}, \quad K_\mu = \frac{\mu_2 - \mu_1}{\mu_2 + \mu_1}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Boundary superposition:</strong> smooth FEM field $\hat{\boldsymbol{\sigma}}^{\mathrm{FEM}}$ cancels infinite-medium tractions on $\partial\Omega$.</li>
+            <li><strong>Modulus contrast:</strong> stiff layers ($K_\mu \gt 0$) repel dislocations; compliant coatings ($K_\mu \lt 0$) attract them.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\hat{\boldsymbol{\sigma}}^{\mathrm{FEM}}$`, short: 'FEM correction stress', desc: R`Smooth finite-element image field enforcing prescribed boundary tractions on $\partial\Omega$.` },
+          { sym: R`$K_\mu$`, short: 'Modulus contrast', desc: R`Dimensionless shear modulus mismatch $(\mu_2 - \mu_1)/(\mu_2 + \mu_1)$ across a bi-material interface.` }
+        ]
+      },
+
+      // 31. Taylor Law & Orowan Rate
+      {
+        id: 'taylor-orowan',
         partId: 'part-4',
         layout: 'split',
         labId: 'hardening-lab',
-        title: 'Taylor Hardening &amp; Link Statistics',
-        plainTitle: 'Taylor Hardening & Link Statistics',
-        lectureBadges: ['IV.1 · Collective Forest Evolution'],
-        overviewHint: 'Taylor, Kocks-Mecking & P(l)',
+        labOpts: { initialMode: 'taylor', lockMode: true },
+        title: 'Taylor Law &amp; Orowan Rate',
+        plainTitle: 'Taylor Law & Orowan Rate',
+        lectureBadges: ['IV.1 · Forest Resistance'],
+        lead: 'Dislocation density links forest flow stress directly to plastic slip rate.',
+        overviewHint: 'Taylor & Orowan Laws',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Taylor Forest Law &amp; Orowan Plastic Rate</div>
+            <div class="eq-card-label">Taylor Forest Law &amp; Orowan Kinematics</div>
             <div>$$\tau_f = \alpha\,\mu b\sqrt{\rho}, \qquad \dot{\gamma}_p = \rho_m\,b\,\bar{v}$$</div>
           </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Kocks-Mecking Evolution &amp; Link-Length Statistics</div>
-            <div>$$\frac{\mathrm{d}\rho}{\mathrm{d}\gamma} = k_1\sqrt{\rho} - k_2\rho, \qquad P(\ell) \sim \begin{cases} \lambda e^{-\lambda\ell} & \text{(inactive)} \\ w_1\lambda_1 e^{-\lambda_1\ell} + w_2\lambda_2 e^{-\lambda_2\ell} & \text{(active)} \end{cases}$$</div>
-          </div>
           <ul class="point-list">
-            <li><strong>Stage II athermal hardening:</strong> forest storage $k_1\sqrt{\rho}$ paired with Taylor scaling $\tau_f \propto \sqrt{\rho}$ yields constant hardening rate $\Theta_{\mathrm{II}} \approx \mu/200$.</li>
-            <li><strong>Stage III recovery:</strong> cross-slip and annihilation term $-k_2\rho$ drives stress saturation at $\tau_{\mathrm{sat}} = \alpha\mu b(k_1/k_2)$.</li>
-            <li><strong>Link-length distributions:</strong> inactive slip planes follow a single exponential $P(\ell)$, while active planes exhibit a double exponential governed by mobile link bowing (Akhondzadeh, Zhai et al., 2026).</li>
+            <li><strong>Square-root scaling:</strong> mean forest spacing $\bar{\ell} \sim \rho^{-1/2}$ sets strength with $\alpha \approx 0.3\text{-}0.5$.</li>
+            <li><strong>Orowan rate:</strong> macroscopic plastic shear rate integrates area swept by mobile density $\rho_m$.</li>
           </ul>
         `,
         symbols: [
+          { sym: R`$\tau_f, \alpha$`, short: 'Taylor strength & factor', desc: R`Forest flow stress $\alpha\mu b\sqrt{\rho}$ with dimensionless junction factor $\alpha$.` },
           { sym: R`$\rho, \rho_m$`, short: 'Dislocation density', desc: R`Total and mobile dislocation line length per unit crystal volume ($\mathrm{m}^{-2}$).` },
-          { sym: R`$\alpha$`, short: 'Taylor interaction factor', desc: R`Dimensionless forest hardening strength ($\approx 0.3\text{-}0.5$) encoding junction reaction geometry.` },
-          { sym: R`$\dot{\gamma}_p$`, short: 'Plastic shear rate', desc: R`Macroscopic slip rate $\rho_m b \bar{v}$ swept by mobile dislocations at mean velocity $\bar{v}$.` },
-          { sym: R`$k_1, k_2$`, short: 'Kocks-Mecking rates', desc: R`Athermal dislocation storage constant $k_1$ and thermally activated dynamic recovery constant $k_2$.` },
-          { sym: R`$P(\ell)$`, short: 'Link-length PDF', desc: R`Probability density of pinned dislocation link lengths $\ell$ distinguishing inactive and active slip systems.` }
+          { sym: R`$\dot{\gamma}_p, \bar{v}$`, short: 'Slip rate & velocity', desc: R`Macroscopic plastic shear rate $\rho_m b \bar{v}$ and mean glide velocity $\bar{v}$.` }
         ]
       },
 
-      // 16. Nye Tensor & Continuum Dislocation Density
+      // 32. Kocks-Mecking Evolution
       {
-        id: 'nye-continuum',
+        id: 'kocks-mecking',
+        partId: 'part-4',
+        layout: 'split',
+        labId: 'hardening-lab',
+        labOpts: { initialMode: 'km', lockMode: true },
+        title: 'Kocks-Mecking Evolution',
+        plainTitle: 'Kocks-Mecking Evolution',
+        lectureBadges: ['IV.2 · Storage vs. Recovery'],
+        lead: 'Forest storage and dynamic recovery govern Stage II and III hardening.',
+        overviewHint: 'Kocks-Mecking Kinetics',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Density Evolution &amp; Saturation Stress</div>
+            <div>$$\begin{aligned} \frac{\mathrm{d}\rho}{\mathrm{d}\gamma} &= k_1\sqrt{\rho} - k_2\rho \\ \tau_{\mathrm{sat}} &= \tau_0 + \alpha\mu b\frac{k_1}{k_2} \end{aligned}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Stage II storage:</strong> athermal trapping $k_1\sqrt{\rho}$ gives constant hardening rate $\Theta_{\mathrm{II}} \approx \mu/200$.</li>
+            <li><strong>Stage III recovery:</strong> cross-slip annihilation $-k_2\rho$ drives flow stress toward saturation $\tau_{\mathrm{sat}}$.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$k_1, k_2$`, short: 'Storage & recovery', desc: R`Athermal forest storage rate $k_1$ and thermally activated dynamic recovery rate $k_2$.` },
+          { sym: R`$\tau_{\mathrm{sat}}$`, short: 'Saturation stress', desc: R`Steady-state flow stress reached when dynamic recovery balances forest storage.` }
+        ]
+      },
+
+      // 33. Link-Length Statistics
+      {
+        id: 'link-statistics',
+        partId: 'part-4',
+        layout: 'split',
+        labId: 'hardening-lab',
+        labOpts: { initialMode: 'links', lockMode: true },
+        title: 'Link-Length Statistics',
+        plainTitle: 'Link-Length Statistics',
+        lectureBadges: ['IV.3 · Beyond Scalar Density'],
+        lead: 'Active slip planes develop a two-scale distribution of pinned link lengths.',
+        overviewHint: 'Link-Length PDF P(l)',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Inactive vs. Active Link-Length PDF</div>
+            <div>$$P(\ell) \sim \begin{cases} \lambda e^{-\lambda\ell} & \text{(inactive)} \\ w_1\lambda_1 e^{-\lambda_1\ell} + w_2\lambda_2 e^{-\lambda_2\ell} & \text{(active)} \end{cases}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Inactive planes:</strong> random forest pinning produces a single exponential link-length distribution.</li>
+            <li><strong>Active planes:</strong> mobile bowing forms a double exponential (Akhondzadeh, Zhai et al., 2026).</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$P(\ell)$`, short: 'Link-length PDF', desc: R`Probability density of pinned segment lengths $\ell$ across inactive and active planes.` },
+          { sym: R`$\lambda_1, \lambda_2$`, short: 'Decay rates', desc: R`Inverse characteristic lengths of short junction links and long bowing arms.` }
+        ]
+      },
+
+      // 34. Kröner-Nye Density Tensor
+      {
+        id: 'nye-tensor',
         partId: 'part-4',
         layout: 'split',
         labId: 'nye-tensor-lab',
-        title: 'Nye Tensor &amp; Continuum Dislocation Density',
-        plainTitle: 'Nye Tensor & Continuum Dislocation Density',
-        lectureBadges: ['IV.2 · Coarse-Graining & GND/SSD'],
-        overviewHint: 'Nye Tensor & GND/SSD Split',
+        labOpts: { initialField: 'nye', initialFssd: 0.15, lockField: true },
+        title: 'Kröner-Nye Density Tensor',
+        plainTitle: 'Kröner-Nye Density Tensor',
+        lectureBadges: ['IV.4 · Continuum Dislocations'],
+        lead: 'Coarse-graining discrete lines defines a solenoidal continuum Burgers flux.',
+        overviewHint: 'Kröner-Nye Tensor Field',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Kröner-Nye Tensor &amp; Solenoidal Law</div>
-            <div>$$\boldsymbol{\alpha} = \nabla \times \boldsymbol{\beta}^p = \sum_s \boldsymbol{\xi}_s \otimes \mathbf{b}_s\,\delta(\mathbf{x} - \mathbf{x}_s), \qquad \nabla \cdot \boldsymbol{\alpha} = \mathbf{0}$$</div>
-          </div>
-          <div class="eq-card is-accent">
-            <div class="eq-card-label">Continuum Transport &amp; GND/SSD Decomposition</div>
-            <div>$$\frac{\partial \boldsymbol{\alpha}}{\partial t} = -\nabla \times (\mathbf{v} \times \boldsymbol{\alpha}), \qquad \rho_{\mathrm{tot}} = \rho_{\mathrm{SSD}} + \rho_{\mathrm{GND}}$$</div>
+            <div class="eq-card-label">Kröner-Nye Tensor &amp; Solenoidal Closure</div>
+            <div>$$\begin{aligned} \boldsymbol{\alpha} &= \nabla\times\boldsymbol{\beta}^p = \sum_s \boldsymbol{\xi}_s\otimes\mathbf{b}_s\,\delta(\mathbf{x}-\mathbf{x}_s) \\ \nabla\cdot\boldsymbol{\alpha} &= \mathbf{0} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
-            <li><strong>Net Burgers flux:</strong> integrating $\boldsymbol{\alpha}^\top\cdot\mathbf{n}$ over any surface patch yields the net Burgers vector piercing that patch.</li>
-            <li><strong>Coarse-graining cancellation:</strong> opposite-sign dipoles cancel inside $\boldsymbol{\alpha}$ as statistically stored $\rho_{\mathrm{SSD}}$, leaving net lattice curvature in $\rho_{\mathrm{GND}} \sim \|\boldsymbol{\alpha}\|/b$.</li>
-            <li><strong>Continuum conservation:</strong> the curl transport PDE preserves $\nabla\cdot\boldsymbol{\alpha} = \mathbf{0}$ and feeds strain-gradient crystal plasticity models.</li>
+            <li><strong>Net Burgers flux:</strong> integrating $\boldsymbol{\alpha}^\top\cdot\mathbf{n}$ over a surface patch measures its net Burgers vector.</li>
+            <li><strong>Continuum closure:</strong> $\nabla\cdot\boldsymbol{\alpha} = \mathbf{0}$ carries Kirchhoff conservation to the continuum field scale.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$\boldsymbol{\alpha}$`, short: 'Kröner-Nye tensor', desc: R`Second-order continuum dislocation density tensor $\nabla\times\boldsymbol{\beta}^p$ measuring net Burgers flux per unit area.` },
-          { sym: R`$\boldsymbol{\beta}^p$`, short: 'Plastic distortion', desc: R`Incompatible plastic displacement gradient whose curl defines local dislocation content.` },
-          { sym: R`$\rho_{\mathrm{GND}}$`, short: 'GND density', desc: R`Geometrically necessary dislocation density accommodating macroscopic lattice curvature and strain gradients.` },
-          { sym: R`$\rho_{\mathrm{SSD}}$`, short: 'SSD density', desc: R`Statistically stored dislocation density whose signed Burgers vectors cancel upon coarse-graining.` }
+          { sym: R`$\boldsymbol{\alpha}$`, short: 'Kröner-Nye tensor', desc: R`Second-order dislocation density tensor $\nabla\times\boldsymbol{\beta}^p$ measuring net Burgers flux.` },
+          { sym: R`$\boldsymbol{\beta}^p$`, short: 'Plastic distortion', desc: R`Incompatible plastic displacement gradient whose curl gives local dislocation density.` }
         ]
       },
 
-      // 17. Multiscale DDD Simulation Pipeline
+      // 35. GND vs. SSD Cancellation
+      {
+        id: 'gnd-ssd-transport',
+        partId: 'part-4',
+        layout: 'split',
+        labId: 'nye-tensor-lab',
+        labOpts: { initialField: 'rho', initialFssd: 0.65, lockField: false },
+        title: 'GND vs. SSD Cancellation',
+        plainTitle: 'GND vs. SSD Cancellation',
+        lectureBadges: ['IV.5 · Coarse-Graining & Transport'],
+        lead: 'Opposite dipoles cancel in net curvature while remaining stored line length.',
+        overviewHint: 'GND/SSD & Curl Transport',
+        contentHtml: R`
+          <div class="eq-card">
+            <div class="eq-card-label">Density Split &amp; Continuum Curl Transport</div>
+            <div>$$\begin{aligned} \rho_{\mathrm{tot}} &= \rho_{\mathrm{SSD}} + \rho_{\mathrm{GND}} \\ \frac{\partial\boldsymbol{\alpha}}{\partial t} &= -\nabla\times(\mathbf{v}\times\boldsymbol{\alpha}) \end{aligned}$$</div>
+          </div>
+          <ul class="point-list">
+            <li><strong>Coarse-graining split:</strong> paired dipoles cancel into $\rho_{\mathrm{SSD}}$, leaving net bending in $\rho_{\mathrm{GND}} \sim \|\boldsymbol{\alpha}\|/b$.</li>
+            <li><strong>Curl transport:</strong> advecting $\boldsymbol{\alpha}$ by velocity $\mathbf{v}$ preserves $\nabla\cdot\boldsymbol{\alpha} = \mathbf{0}$ in continuum plasticity.</li>
+          </ul>
+        `,
+        symbols: [
+          { sym: R`$\rho_{\mathrm{GND}}$`, short: 'GND density', desc: R`Geometrically necessary dislocation density accommodating net lattice curvature.` },
+          { sym: R`$\rho_{\mathrm{SSD}}$`, short: 'SSD density', desc: R`Statistically stored dislocation density whose signed Burgers vectors cancel.` },
+          { sym: R`$\mathbf{v}$`, short: 'Transport velocity', desc: R`Continuum dislocation glide velocity advecting the Kröner-Nye field.` }
+        ]
+      },
+
+      // 36. Multiscale DDD Pipeline
       {
         id: 'ddd-workflow',
         partId: 'synthesis',
         layout: 'flow',
         labId: 'workflow-pipeline-lab',
-        title: 'Multiscale DDD Simulation Pipeline',
-        plainTitle: 'Multiscale DDD Simulation Pipeline',
+        labOpts: {},
+        title: 'Multiscale DDD Pipeline',
+        plainTitle: 'Multiscale DDD Pipeline',
         lectureBadges: ['Synthesis · DFT/MD → DDD → CPFEM'],
+        lead: 'Discrete dislocation dynamics bridges atomistic cores to continuum plasticity.',
         overviewHint: '6-Stage Multiscale Pipeline',
         contentHtml: R`
           <ol class="point-list is-numbered">
-            <li data-workflow-step="0" tabindex="0"><strong>Atomistic calibration (DFT/MD):</strong> extract elastic tensor $\mathbb{C}$, core width $a$, stacking fault $\gamma_{\mathrm{sf}}$, and mobility $\mathcal{M}(T)$.</li>
-            <li data-workflow-step="1" tabindex="0"><strong>Network initialization:</strong> seed Frank-Read sources or relaxed 3D loops obeying Kirchhoff conservation $\sum \mathbf{b}_e = \mathbf{0}$.</li>
-            <li data-workflow-step="2" tabindex="0"><strong>Stress &amp; Peach-Koehler:</strong> assemble $\boldsymbol{\sigma}^{\mathrm{ext}} + \boldsymbol{\sigma}^{\mathrm{FMM/FFT}} + \hat{\boldsymbol{\sigma}}^{\mathrm{FEM}}$ and project nodal forces $\mathbf{F}_i$.</li>
-            <li data-workflow-step="3" tabindex="0"><strong>Time &amp; topology step:</strong> advance nodes via adaptive trapezoidal stepping, remeshing, cross-slip, and junction zipping.</li>
-            <li data-workflow-step="4" tabindex="0"><strong>Collective observables:</strong> measure flow stress $\tau(\gamma)$, density $\rho(\gamma)$, link statistics $P(\ell)$, and Nye tensor $\boldsymbol{\alpha}$.</li>
-            <li data-workflow-step="5" tabindex="0"><strong>Continuum handoff (CPFEM/FEM):</strong> calibrate latent hardening matrices, Kocks-Mecking laws, and strain-gradient plasticity.</li>
+            <li data-workflow-step="0" tabindex="0"><strong>Atomistic calibration (DFT/MD):</strong> extract $\mathbb{C}$, core width $a$, $\gamma_{\mathrm{sf}}$, and mobility $\mathcal{M}(T)$.</li>
+            <li data-workflow-step="1" tabindex="0"><strong>Network initialization:</strong> seed closed loops obeying Kirchhoff conservation $\sum \mathbf{b}_e = \mathbf{0}$.</li>
+            <li data-workflow-step="2" tabindex="0"><strong>Elastic assembly:</strong> combine $\boldsymbol{\sigma}^{\mathrm{ext}}$, FMM/FFT internal stress, and $\hat{\boldsymbol{\sigma}}^{\mathrm{FEM}}$ into $\mathbf{F}_i$.</li>
+            <li data-workflow-step="3" tabindex="0"><strong>Time &amp; topology:</strong> advance nodes via trapezoidal steps, remeshing, cross-slip, and junctions.</li>
+            <li data-workflow-step="4" tabindex="0"><strong>Collective observables:</strong> measure $\tau(\gamma)$, density $\rho(\gamma)$, link statistics $P(\ell)$, and $\boldsymbol{\alpha}$.</li>
+            <li data-workflow-step="5" tabindex="0"><strong>Continuum handoff (CPFEM):</strong> calibrate Kocks-Mecking hardening and strain-gradient plasticity laws.</li>
           </ol>
         `,
         symbols: [
-          { sym: R`$\mathbb{C}, a$`, short: 'Atomistic inputs', desc: R`Ab initio elastic constants and core regularization radius calibrated from DFT and MD.` },
-          { sym: R`$\mathbf{F}_i$`, short: 'Nodal forces', desc: R`Assembled Peach-Koehler nodal force vector combining external, segment, and image stresses.` },
+          { sym: R`$\mathbb{C}, a$`, short: 'Atomistic inputs', desc: R`Ab initio elastic tensor and core regularization width calibrated from DFT and MD.` },
+          { sym: R`$\mathbf{F}_i$`, short: 'Nodal forces', desc: R`Assembled Peach-Koehler nodal force combining external, segment, and image stresses.` },
           { sym: R`$\tau(\gamma)$`, short: 'Hardening curve', desc: R`Macroscopic shear stress-strain response integrated from collective dislocation glide.` },
           { sym: R`$\boldsymbol{\alpha}$`, short: 'Continuum field', desc: R`Coarse-grained Kröner-Nye dislocation density tensor bridging DDD to CPFEM.` }
         ]
       },
 
-      // 18. References & Further Reading
+      // 37. References & Further Reading
       {
         id: 'closing',
         partId: 'synthesis',
@@ -618,46 +1083,45 @@
         labId: null,
         title: 'References &amp; Further Reading',
         plainTitle: 'References & Further Reading',
-        lead: 'Foundational monographs, non-singular DDD theory, open simulation frameworks, and course notes.',
+        lead: 'Foundational monographs, non-singular theory, open simulators, and course notes.',
         overviewHint: 'Monographs, Papers & OpenDiS',
         symbols: []
       }
     ],
 
     allSymbols: [
-      // Part I · Geometry & Fields
+      // Overview & Part I · Geometry & Fields
+      { sym: R`$\tau_{\mathrm{th}}, \tau_y$`, desc: R`Frenkel theoretical shear strength $\approx \mu/(2\pi)$ and real crystal yield stress $\sim 10^{-4}\mu$.`, part: 'Overview' },
       { sym: R`$\mathbf{b}$`, desc: R`Burgers vector $\oint_C \mathrm{d}\mathbf{u}$ quantifying the topological lattice displacement invariant.`, part: 'Part I · Geometry & Fields' },
       { sym: R`$\boldsymbol{\xi}$`, desc: R`Unit tangent vector along the dislocation curve setting the right-hand Burgers convention.`, part: 'Part I · Geometry & Fields' },
       { sym: R`$\theta$`, desc: R`Character angle between $\hat{\mathbf{b}}$ and $\hat{\boldsymbol{\xi}}$ ($\theta = 0^\circ$ screw, $\theta = 90^\circ$ edge).`, part: 'Part I · Geometry & Fields' },
-      { sym: R`$E(\theta)$`, desc: R`Mixed-character elastic line energy per unit length $\frac{\mu b^2}{4\pi}\frac{1-\nu\cos^2\theta}{1-\nu}\ln(R/r_0)$.`, part: 'Part I · Geometry & Fields' },
+      { sym: R`$E(\theta)$`, desc: R`Mixed-character elastic line energy per unit length scaling with $\mu b^2(1-\nu\cos^2\theta)/(1-\nu)$.`, part: 'Part I · Geometry & Fields' },
       { sym: R`$\mu, \nu$`, desc: R`Isotropic shear modulus $\mu$ and Poisson's ratio $\nu$ governing linear elastic fields.`, part: 'Part I · Geometry & Fields' },
       { sym: R`$a, r_a$`, desc: R`Cai (2006) core spreading width $a$ and regularized radial distance $r_a = \sqrt{r^2 + a^2}$.`, part: 'Part I · Geometry & Fields' },
-      { sym: R`$\sigma_{xy}, \sigma_{xx}$`, desc: R`Plane-strain glide shear and normal stress components around an edge dislocation.`, part: 'Part I · Geometry & Fields' },
-      { sym: R`$\sigma_{\theta z}$`, desc: R`Axisymmetric anti-plane shear stress component around a straight screw dislocation.`, part: 'Part I · Geometry & Fields' },
+      { sym: R`$\sigma_{xy}, \sigma_{\theta z}$`, desc: R`Plane-strain edge glide shear stress and axisymmetric anti-plane screw shear stress.`, part: 'Part I · Geometry & Fields' },
       { sym: R`$\phi(x), w$`, desc: R`Peierls-Nabarro core slip disregistry profile and core half-width $w = d/[2(1-\nu)]$.`, part: 'Part I · Geometry & Fields' },
       { sym: R`$\tau_P$`, desc: R`Intrinsic Peierls lattice friction stress $\approx \frac{2\mu}{1-\nu}\exp(-2\pi w/b)$.`, part: 'Part I · Geometry & Fields' },
       { sym: R`$\gamma_{\mathrm{sf}}, d_{\mathrm{eq}}$`, desc: R`Intrinsic stacking fault energy and equilibrium separation between FCC Shockley partials.`, part: 'Part I · Geometry & Fields' },
       { sym: R`$\mathbf{f}_{\mathrm{PK}}, \tau_{\mathrm{rss}}$`, desc: R`Peach-Koehler force $(\boldsymbol{\sigma}\cdot\mathbf{b})\times\boldsymbol{\xi}$ and resolved shear stress $\mathbf{n}\cdot\boldsymbol{\sigma}\cdot\hat{\mathbf{b}}$.`, part: 'Part I · Geometry & Fields' },
-      { sym: R`$\mathcal{T}, \kappa$`, desc: R`Orientation-dependent line tension $E(\theta) + E''(\theta)$ and local line curvature $\kappa = 1/R$.`, part: 'Part I · Geometry & Fields' },
+      { sym: R`$\mathcal{T}(\theta), \kappa$`, desc: R`Orientation-dependent line tension $E(\theta) + E''(\theta)$ and local line curvature $\kappa = 1/R$.`, part: 'Part I · Geometry & Fields' },
+      { sym: R`$f_x^{(12)}$`, desc: R`Pairwise glide interaction force $b_2\sigma_{xy}^{(1)}(x, y)$ between parallel edge dislocations.`, part: 'Part I · Geometry & Fields' },
 
       // Part II · Motion & Reactions
-      { sym: R`$\mathcal{M}$`, desc: R`Crystal-specific overdamped mobility operator mapping $\mathbf{f}_{\mathrm{PK}}$ to nodal velocity $\mathbf{v}$.`, part: 'Part II · Motion & Reactions' },
       { sym: R`$B(T), c_s$`, desc: R`FCC linear phonon drag coefficient $B(T)$ and elastic shear wave speed limit $c_s$.`, part: 'Part II · Motion & Reactions' },
       { sym: R`$\Delta G(\tau), k_B T$`, desc: R`Stress-dependent BCC kink-pair activation enthalpy $\Delta G_0[1-(\tau/\tau_P)^p]^q$ and thermal energy.`, part: 'Part II · Motion & Reactions' },
-      { sym: R`$R, L$`, desc: R`Equilibrium bowing radius $\mathcal{T}/(\tau b)$ and pinned Frank-Read segment length $L$.`, part: 'Part II · Motion & Reactions' },
-      { sym: R`$\tau_c$`, desc: R`Critical Frank-Read source activation stress $2\mathcal{T}/(bL) \approx \mu b/L$.`, part: 'Part II · Motion & Reactions' },
+      { sym: R`$R, L, \tau_c$`, desc: R`Equilibrium bowing radius $\mathcal{T}/(\tau b)$, pinned source length $L$, and critical stress $2\mathcal{T}/(bL)$.`, part: 'Part II · Motion & Reactions' },
       { sym: R`$\Delta\tau_{\mathrm{Or}}, D$`, desc: R`Orowan precipitate bypass strengthening $\mu b/(L-D)$ for impenetrable particles of diameter $D$.`, part: 'Part II · Motion & Reactions' },
       { sym: R`$\tau_{\mathrm{pass}}, h$`, desc: R`Edge dipole passing stress $\mu b/[8\pi(1-\nu)h]$ for parallel slip planes separated by height $h$.`, part: 'Part II · Motion & Reactions' },
       { sym: R`$\mathbf{b}_3, a_0$`, desc: R`Resultant forest junction Burgers vector $\mathbf{b}_1 + \mathbf{b}_2$ and cubic lattice constant $a_0$.`, part: 'Part II · Motion & Reactions' },
-      { sym: R`$\Delta H_{\mathrm{cs}}$`, desc: R`Friedel-Escaig activation enthalpy for Shockley partial constriction during screw cross-slip.`, part: 'Part II · Motion & Reactions' },
+      { sym: R`$\nu_{\mathrm{cs}}, \Delta H_{\mathrm{cs}}$`, desc: R`Screw cross-slip rate and Friedel-Escaig activation enthalpy for Shockley partial constriction.`, part: 'Part II · Motion & Reactions' },
       { sym: R`$\tau_E, \tau_{\mathrm{cs}}$`, desc: R`Escaig constriction stress on the primary plane and resolved shear stress on the cross-slip plane.`, part: 'Part II · Motion & Reactions' },
-      { sym: R`$f_c, c_v, D_v, \Omega$`, desc: R`Climb force $-\sigma_n b$, vacancy concentration $c_v$, vacancy diffusivity $D_v$, and atomic volume $\Omega$.`, part: 'Part II · Motion & Reactions' },
+      { sym: R`$\Delta\mu, f_c, c_v, \Omega$`, desc: R`Climb chemical potential, normal climb force $-\sigma_n b$, vacancy concentration $c_v$, and atomic volume $\Omega$.`, part: 'Part II · Motion & Reactions' },
 
       // Part III · DDD Algorithms
       { sym: R`$\mathbf{F}_i, N_i(s)$`, desc: R`Projected nodal Peach-Koehler force $\sum_{e\ni i}\int_e N_i(s)\mathbf{f}_{\mathrm{PK}}\,\mathrm{d}s$ and linear segment shape function.`, part: 'Part III · DDD Algorithms' },
       { sym: R`$\sum_{e\ni i}\mathbf{b}_e = \mathbf{0}$`, desc: R`Kirchhoff conservation of Burgers vector enforced at every discretization and junction node.`, part: 'Part III · DDD Algorithms' },
       { sym: R`$\ell_{\min}, \ell_{\max}$`, desc: R`Lower and upper segment length bounds controlling adaptive coarsening and refinement.`, part: 'Part III · DDD Algorithms' },
-      { sym: R`$\boldsymbol{\sigma}_j^{\mathrm{ns}}$`, desc: R`Non-singular analytical elastic stress field of straight dislocation segment $j$.`, part: 'Part III · DDD Algorithms' },
+      { sym: R`$\boldsymbol{\sigma}_j^{\mathrm{ns}}, \boldsymbol{\sigma}_{\text{cell}}^{\mathrm{MP}}$`, desc: R`Analytical near-field non-singular segment stress and compressed far-field multipole stress.`, part: 'Part III · DDD Algorithms' },
       { sym: R`$N, M$`, desc: R`Dislocation segment count $N$ (FMM $\mathcal{O}(N)$) and periodic 3D grid size $M$ (FFT $\mathcal{O}(M\log M)$).`, part: 'Part III · DDD Algorithms' },
       { sym: R`$\theta_{\mathrm{MAC}}$`, desc: R`Fast Multipole acceptance threshold $s/r \lt \theta_{\mathrm{MAC}}$ partitioning near-field and far-field cells.`, part: 'Part III · DDD Algorithms' },
       { sym: R`$\hat{\boldsymbol{\Gamma}}(\mathbf{k})$`, desc: R`Fourier-space elastic Green operator computing periodic internal stress from eigenstrain.`, part: 'Part III · DDD Algorithms' },
@@ -669,7 +1133,7 @@
       { sym: R`$\rho, \rho_m$`, desc: R`Total and mobile dislocation line length density per unit crystal volume ($\mathrm{m}^{-2}$).`, part: 'Part IV · Hardening & Continuum' },
       { sym: R`$\alpha$`, desc: R`Dimensionless Taylor forest-hardening coefficient in $\tau_f = \alpha\mu b\sqrt{\rho}$.`, part: 'Part IV · Hardening & Continuum' },
       { sym: R`$\dot{\gamma}_p, \bar{v}$`, desc: R`Orowan plastic shear strain rate $\rho_m b \bar{v}$ and mean glide velocity $\bar{v}$.`, part: 'Part IV · Hardening & Continuum' },
-      { sym: R`$k_1, k_2$`, desc: R`Kocks-Mecking athermal storage ($k_1\sqrt{\rho}$) and dynamic recovery ($-k_2\rho$) parameters.`, part: 'Part IV · Hardening & Continuum' },
+      { sym: R`$k_1, k_2, \tau_{\mathrm{sat}}$`, desc: R`Kocks-Mecking storage ($k_1\sqrt{\rho}$), dynamic recovery ($-k_2\rho$), and saturation flow stress.`, part: 'Part IV · Hardening & Continuum' },
       { sym: R`$P(\ell)$`, desc: R`Dislocation link-length probability density separating single-exponential inactive and double-exponential active planes.`, part: 'Part IV · Hardening & Continuum' },
       { sym: R`$\boldsymbol{\alpha}$`, desc: R`Kröner-Nye continuum dislocation density tensor $\nabla\times\boldsymbol{\beta}^p$ obeying $\nabla\cdot\boldsymbol{\alpha}=\mathbf{0}$.`, part: 'Part IV · Hardening & Continuum' },
       { sym: R`$\boldsymbol{\beta}^p$`, desc: R`Incompatible continuum plastic distortion tensor encoding local crystal slip.`, part: 'Part IV · Hardening & Continuum' },
