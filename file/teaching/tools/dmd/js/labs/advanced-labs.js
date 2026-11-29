@@ -293,7 +293,9 @@
    * Exact 3D closed lifting y = [x1, x2, x1^2]^T for dx1/dt = l1 x1, dx2/dt = l2 (x2 - x1^2)
    * ========================================================================== */
 
-  DMD.registerLab('koopman-lifting-lab', function (mountEl, api) {
+  DMD.registerLab('koopman-lifting-lab', function (mountEl, api, opts) {
+    opts = opts || {};
+    const stateOnly = opts.viewMode === 'state-only';
     const dom = UI.createLabDom(mountEl, {
       hasToolbar: true,
       touchAction: 'none',
@@ -518,7 +520,9 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      const layout = splitPanels(w, h, 0.52, 16, 520);
+      const layout = stateOnly
+        ? { stacked: false, left: { x: 6, y: 6, w: w - 12, h: h - 12 }, right: null }
+        : splitPanels(w, h, 0.52, 16, 520);
       const padL = { left: 48, right: 12, top: 34, bottom: 44 };
       const padR = { left: 54, right: 12, top: 34, bottom: 44 };
 
@@ -645,6 +649,7 @@
       );
 
       // --- Right Panel: Linear Koopman Eigenfunction Plane (phi1, phi2) ---
+      if (!layout.right) return;
       const bCoord = isResonant ? 1.0 : UI.clamp(bVal, -3.5, 3.5);
       const phiTrue = c.trueTraj.map(function (p) {
         return [p[0], p[1] - bCoord * p[0] * p[0]];
@@ -821,10 +826,14 @@
    * Damped Duffing oscillator dx1/dt = x2, dx2/dt = -x1 - beta x1^3 - c x2
    * ========================================================================== */
 
-  DMD.registerLab('edmd-dictionary-lab', function (mountEl, api) {
+  DMD.registerLab('edmd-dictionary-lab', function (mountEl, api, opts) {
+    opts = opts || {};
     function sliderToReg(v) {
       return Math.pow(10, -6 + 4 * (Number(v) / 100));
     }
+
+    const initBeta = typeof opts.defaultBeta === 'number' ? opts.defaultBeta : 1.25;
+    const initRegSlider = typeof opts.defaultRegSlider === 'number' ? opts.defaultRegSlider : 25;
 
     const dom = UI.createLabDom(mountEl, {
       hasToolbar: true,
@@ -843,7 +852,7 @@
           min: 0.0,
           max: 2.0,
           step: 0.05,
-          value: 1.25,
+          value: initBeta,
           format: function (v) { return UI.fmt(Number(v), 2); }
         },
         {
@@ -852,7 +861,7 @@
           min: 0,
           max: 100,
           step: 1,
-          value: 25,
+          value: initRegSlider,
           format: function (v) { return UI.fmtSci(sliderToReg(v)); }
         }
       ]
@@ -873,9 +882,9 @@
     ];
 
     const state = {
-      dict: 'poly3',
-      beta: 1.25,
-      reg: sliderToReg(25),
+      dict: opts.defaultDict || 'poly3',
+      beta: initBeta,
+      reg: sliderToReg(initRegSlider),
       dataBeta: null,
       trainX: null,
       trainXp: null,
@@ -1205,9 +1214,15 @@
    * Benchmarks: Standing Wave cos(wt) vs Lorenz Scalar (HAVOK delay attractor)
    * ========================================================================== */
 
-  DMD.registerLab('hankel-delay-lab', function (mountEl, api) {
+  DMD.registerLab('hankel-delay-lab', function (mountEl, api, opts) {
+    opts = opts || {};
+    const lockedMode = opts.lockMode === 'wave' || opts.lockMode === 'lorenz' ? opts.lockMode : null;
+    const initMode = lockedMode || 'wave';
+    const initQ = typeof opts.defaultQ === 'number' ? opts.defaultQ : (initMode === 'lorenz' ? 10 : 4);
+    const initR = typeof opts.defaultR === 'number' ? opts.defaultR : (initMode === 'lorenz' ? 5 : 2);
+
     const dom = UI.createLabDom(mountEl, {
-      hasToolbar: true,
+      hasToolbar: !lockedMode,
       touchAction: 'pan-y',
       cursor: 'default',
       readouts: [
@@ -1223,7 +1238,7 @@
           min: 1,
           max: 14,
           step: 1,
-          value: 4,
+          value: initQ,
           format: function (v) { return String(v); }
         },
         {
@@ -1232,7 +1247,7 @@
           min: 1,
           max: 8,
           step: 1,
-          value: 2,
+          value: initR,
           format: function (v) { return String(v); }
         }
       ]
@@ -1282,36 +1297,38 @@
     })();
 
     const state = {
-      mode: 'wave',
-      q: 4,
-      r: 2,
+      mode: initMode,
+      q: initQ,
+      r: initR,
       res: null
     };
 
-    UI.createPillGroup(
-      dom.toolbar,
-      [
-        { id: 'wave', label: 'Standing Wave' },
-        { id: 'lorenz', label: 'Lorenz Scalar (HAVOK)' }
-      ],
-      state.mode,
-      function (id) {
-        state.mode = id;
-        if (id === 'wave') {
-          state.q = 4;
-          state.r = 2;
-        } else {
-          state.q = 10;
-          state.r = 5;
+    if (!lockedMode) {
+      UI.createPillGroup(
+        dom.toolbar,
+        [
+          { id: 'wave', label: 'Standing Wave' },
+          { id: 'lorenz', label: 'Lorenz Scalar (HAVOK)' }
+        ],
+        state.mode,
+        function (id) {
+          state.mode = id;
+          if (id === 'wave') {
+            state.q = 4;
+            state.r = 2;
+          } else {
+            state.q = 10;
+            state.r = 5;
+          }
+          dom.sliders.q.input.value = String(state.q);
+          dom.sliders.q.valEl.textContent = String(state.q);
+          dom.sliders.r.input.value = String(state.r);
+          dom.sliders.r.valEl.textContent = String(state.r);
+          recompute();
+          render();
         }
-        dom.sliders.q.input.value = String(state.q);
-        dom.sliders.q.valEl.textContent = String(state.q);
-        dom.sliders.r.input.value = String(state.r);
-        dom.sliders.r.valEl.textContent = String(state.r);
-        recompute();
-        render();
-      }
-    );
+      );
+    }
 
     function recompute() {
       const isWave = state.mode === 'wave';
@@ -1685,17 +1702,27 @@
    * Actuated 2D plant x_{k+1} = A x_k + B u_k comparing Naive DMD vs DMDc
    * ========================================================================== */
 
-  DMD.registerLab('dmdc-control-lab', function (mountEl, api) {
+  DMD.registerLab('dmdc-control-lab', function (mountEl, api, opts) {
+    opts = opts || {};
+    const hideDmdc = Boolean(opts.hideDmdcCurve);
+    const initBGain = typeof opts.defaultBGain === 'number' ? opts.defaultBGain : 0.85;
+    const initInput = opts.defaultInput || 'prbs';
+
     const dom = UI.createLabDom(mountEl, {
       hasToolbar: true,
       touchAction: 'pan-y',
       cursor: 'default',
-      readouts: [
-        { id: 'naiveErr', label: 'Naive Pole Err', value: '--' },
-        { id: 'dmdcErr', label: 'DMDc Pole Err', value: '--' },
-        { id: 'bErr', label: '||B − B̂||', value: '--' },
-        { id: 'inputType', label: 'Input Type', value: '--' }
-      ],
+      readouts: hideDmdc
+        ? [
+            { id: 'naiveErr', label: 'Naive Pole Err', value: '--' },
+            { id: 'inputType', label: 'Input Type', value: '--' }
+          ]
+        : [
+            { id: 'naiveErr', label: 'Naive Pole Err', value: '--' },
+            { id: 'dmdcErr', label: 'DMDc Pole Err', value: '--' },
+            { id: 'bErr', label: '||B − B̂||', value: '--' },
+            { id: 'inputType', label: 'Input Type', value: '--' }
+          ],
       sliders: [
         {
           id: 'bGain',
@@ -1703,7 +1730,7 @@
           min: 0.0,
           max: 1.5,
           step: 0.05,
-          value: 0.85,
+          value: initBGain,
           format: function (v) { return UI.fmt(Number(v), 2); }
         },
         {
@@ -1740,8 +1767,8 @@
     };
 
     const state = {
-      inputType: 'prbs',
-      bGain: 0.85,
+      inputType: initInput,
+      bGain: initBGain,
       uEnergy: 1.00,
       res: null
     };
@@ -1833,10 +1860,10 @@
         freeNaive: freeNaive
       };
 
-      dom.readouts.naiveErr.val.textContent = UI.fmt(naiveErr, 3);
-      dom.readouts.dmdcErr.val.textContent = dmdcErr < 1e-6 ? '<1e-6' : UI.fmtSci(dmdcErr);
-      dom.readouts.bErr.val.textContent = bErr < 1e-6 ? '<1e-6' : UI.fmtSci(bErr);
-      dom.readouts.inputType.val.textContent = INPUT_LABELS[state.inputType];
+      if (dom.readouts.naiveErr) dom.readouts.naiveErr.val.textContent = UI.fmt(naiveErr, 3);
+      if (dom.readouts.dmdcErr) dom.readouts.dmdcErr.val.textContent = dmdcErr < 1e-6 ? '<1e-6' : UI.fmtSci(dmdcErr);
+      if (dom.readouts.bErr) dom.readouts.bErr.val.textContent = bErr < 1e-6 ? '<1e-6' : UI.fmtSci(bErr);
+      if (dom.readouts.inputType) dom.readouts.inputType.val.textContent = INPUT_LABELS[state.inputType];
     }
 
     function render() {
@@ -1896,23 +1923,30 @@
       }
 
       // DMDc poles (teal dot)
-      ctx.fillStyle = pal.teal;
-      for (let k = 0; k < r.ctrl.mu.length; k++) {
-        const mk = r.ctrl.mu[k];
-        ctx.beginPath();
-        ctx.arc(circ.toX(mk.re), circ.toY(mk.im), 4.6, 0, Math.PI * 2);
-        ctx.fill();
+      if (!hideDmdc) {
+        ctx.fillStyle = pal.teal;
+        for (let k = 0; k < r.ctrl.mu.length; k++) {
+          const mk = r.ctrl.mu[k];
+          ctx.beginPath();
+          ctx.arc(circ.toX(mk.re), circ.toY(mk.im), 4.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.restore();
 
       // Legend at bottom of Left Panel
       drawInlineLegend(
         ctx,
-        [
-          { label: 'True', color: pal.text, kind: 'ring' },
-          { label: 'Naive', color: pal.cardinal, kind: 'cross' },
-          { label: 'DMDc', color: pal.teal, kind: 'dot' }
-        ],
+        hideDmdc
+          ? [
+              { label: 'True', color: pal.text, kind: 'ring' },
+              { label: 'Naive', color: pal.cardinal, kind: 'cross' }
+            ]
+          : [
+              { label: 'True', color: pal.text, kind: 'ring' },
+              { label: 'Naive', color: pal.cardinal, kind: 'cross' },
+              { label: 'DMDc', color: pal.teal, kind: 'dot' }
+            ],
         lb.x + lb.w - 10,
         lb.y + lb.h - 14,
         pal,
@@ -1952,7 +1986,9 @@
       drawClippedLine(ctx, pbRT, actPts, UI.withAlpha(pal.amber, 0.35), 1.5, null);
       drawClippedLine(ctx, pbRT, freeTruePts, pal.text, 2.3, null);
       drawClippedLine(ctx, pbRT, freeNaivePts, pal.cardinal, 2.0, [5, 4]);
-      drawClippedLine(ctx, pbRT, freeDmdcPts, pal.teal, 2.2, [2, 4]);
+      if (!hideDmdc) {
+        drawClippedLine(ctx, pbRT, freeDmdcPts, pal.teal, 2.2, [2, 4]);
+      }
 
       ctx.save();
       ctx.font = UI.FONT_SANS_BOLD;
@@ -1960,11 +1996,16 @@
       ctx.restore();
       drawInlineLegend(
         ctx,
-        [
-          { label: 'Free', color: pal.text },
-          { label: 'DMDc', color: pal.teal, dash: [3, 3] },
-          { label: 'Naive', color: pal.cardinal, dash: [5, 3] }
-        ],
+        hideDmdc
+          ? [
+              { label: 'Free', color: pal.text },
+              { label: 'Naive', color: pal.cardinal, dash: [5, 3] }
+            ]
+          : [
+              { label: 'Free', color: pal.text },
+              { label: 'DMDc', color: pal.teal, dash: [3, 3] },
+              { label: 'Naive', color: pal.cardinal, dash: [5, 3] }
+            ],
         pbRT.x + pbRT.w,
         pbRT.y - 13,
         pal,
@@ -2035,9 +2076,22 @@
    * 16 Monte Carlo realizations comparing Standard DMD, fbDMD, and TLS-DMD
    * ========================================================================== */
 
-  DMD.registerLab('noise-bias-lab', function (mountEl, api) {
+  DMD.registerLab('noise-bias-lab', function (mountEl, api, opts) {
+    opts = opts || {};
+    const hideFilterBar = Boolean(opts.hideFilterBar);
+    const allFilterPills = [
+      { id: 'all', label: 'All 3' },
+      { id: 'std', label: 'Standard DMD' },
+      { id: 'fb', label: 'fbDMD' },
+      { id: 'tls', label: 'TLS-DMD' }
+    ];
+    const filterPills = Array.isArray(opts.filterSubset) && opts.filterSubset.length > 0
+      ? allFilterPills.filter(function (p) { return opts.filterSubset.indexOf(p.id) !== -1; })
+      : allFilterPills;
+    const initFilter = opts.defaultFilter || 'all';
+
     const dom = UI.createLabDom(mountEl, {
-      hasToolbar: true,
+      hasToolbar: !hideFilterBar,
       touchAction: 'pan-y',
       cursor: 'default',
       readouts: [
@@ -2076,26 +2130,23 @@
     const BASIS = orthonormalDCTBasis(N_DIM, 2);
 
     const state = {
-      filter: 'all',
+      filter: initFilter,
       sigma: 0.16,
       m: 48,
       mc: null
     };
 
-    UI.createPillGroup(
-      dom.toolbar,
-      [
-        { id: 'all', label: 'All 3' },
-        { id: 'std', label: 'Standard DMD' },
-        { id: 'fb', label: 'fbDMD' },
-        { id: 'tls', label: 'TLS-DMD' }
-      ],
-      state.filter,
-      function (id) {
-        state.filter = id;
-        render();
-      }
-    );
+    if (!hideFilterBar) {
+      UI.createPillGroup(
+        dom.toolbar,
+        filterPills,
+        state.filter,
+        function (id) {
+          state.filter = id;
+          render();
+        }
+      );
+    }
 
     function pickUpperRoot(muList) {
       if (!muList || !muList.length) return { re: 0, im: 0 };
@@ -2418,9 +2469,13 @@
    * Syncs cleanly with Slide 15's content tabs.
    * ========================================================================== */
 
-  DMD.registerLab('spdmd-mrdmd-lab', function (mountEl, api) {
+  DMD.registerLab('spdmd-mrdmd-lab', function (mountEl, api, opts) {
+    opts = opts || {};
+    const lockedMode = opts.lockMode === 'spdmd' || opts.lockMode === 'mrdmd' ? opts.lockMode : null;
+    const initMode = lockedMode || 'spdmd';
+
     const dom = UI.createLabDom(mountEl, {
-      hasToolbar: true,
+      hasToolbar: !lockedMode,
       touchAction: 'pan-y',
       cursor: 'default',
       readouts: [
@@ -2452,7 +2507,7 @@
     });
 
     const state = {
-      mode: 'spdmd',
+      mode: initMode,
       gammaSlider: 24,
       level: 3,
       spCache: null,
@@ -2460,17 +2515,19 @@
       mrCache: null
     };
 
-    const modePills = UI.createPillGroup(
-      dom.toolbar,
-      [
-        { id: 'spdmd', label: 'spDMD (Sparse)' },
-        { id: 'mrdmd', label: 'mrDMD (Multi-Scale)' }
-      ],
-      state.mode,
-      function (id) {
-        setMode(id, true);
-      }
-    );
+    const modePills = lockedMode
+      ? { setActive: function () {} }
+      : UI.createPillGroup(
+          dom.toolbar,
+          [
+            { id: 'spdmd', label: 'spDMD (Sparse)' },
+            { id: 'mrdmd', label: 'mrDMD (Multi-Scale)' }
+          ],
+          state.mode,
+          function (id) {
+            setMode(id, true);
+          }
+        );
 
     // Precompute spDMD 8-mode problem + 14-point Pareto grid
     function initSpDmd() {
@@ -3022,7 +3079,8 @@
    * Noisy conservative periodic wave comparing matrix manifolds on unit circle & energy
    * ========================================================================== */
 
-  DMD.registerLab('pidmd-manifold-lab', function (mountEl, api) {
+  DMD.registerLab('pidmd-manifold-lab', function (mountEl, api, opts) {
+    opts = opts || {};
     const dom = UI.createLabDom(mountEl, {
       hasToolbar: true,
       touchAction: 'pan-y',
@@ -3112,8 +3170,22 @@
       return seq;
     })();
 
+    const allManifoldPills = [
+      { id: 'unconstrained', label: 'Unconstrained' },
+      { id: 'orthogonal', label: 'Orthogonal (Unitary)' },
+      { id: 'symmetric', label: 'Symmetric' },
+      { id: 'skew', label: 'Skew-Sym' },
+      { id: 'circulant', label: 'Circulant' }
+    ];
+    const allowedManifolds = Array.isArray(opts.manifoldSubset) && opts.manifoldSubset.length > 0
+      ? allManifoldPills.filter(function (p) { return opts.manifoldSubset.indexOf(p.id) !== -1; })
+      : allManifoldPills;
+    const initManifold = opts.defaultManifold && allowedManifolds.some(function (p) { return p.id === opts.defaultManifold; })
+      ? opts.defaultManifold
+      : 'orthogonal';
+
     const state = {
-      manifold: 'orthogonal',
+      manifold: initManifold,
       sigma: 0.10,
       steps: 120,
       dataSigma: null,
@@ -3129,13 +3201,7 @@
 
     UI.createPillGroup(
       dom.toolbar,
-      [
-        { id: 'unconstrained', label: 'Unconstrained' },
-        { id: 'orthogonal', label: 'Orthogonal (Unitary)' },
-        { id: 'symmetric', label: 'Symmetric' },
-        { id: 'skew', label: 'Skew-Sym' },
-        { id: 'circulant', label: 'Circulant' }
-      ],
+      allowedManifolds,
       state.manifold,
       function (id) {
         state.manifold = id;
@@ -3391,18 +3457,18 @@
       readouts: [
         { id: 'step', label: 'Active Step', value: '01 / 07' },
         { id: 'variant', label: 'Recommended', value: 'Exact DMD' },
-        { id: 'target', label: 'Reference', value: resolveSlideLabel('exact-dmd') }
+        { id: 'target', label: 'Reference', value: resolveSlideLabel('reduced-operator') }
       ]
     });
 
     const STEPS = [
-      { idx: 0, code: '01', short: 'Snapshots', check: 'Check uniform Δt < 1/(2 fmax) and log inputs Υ if actuated.', slideId: 'snapshot-svd' },
-      { idx: 1, code: '02', short: 'Lift / Delay', check: 'Lift observables ψ(x) for nonlinearity or stack q delays H.', slideId: 'koopman-theory' },
-      { idx: 2, code: '03', short: 'SVD Rank r', check: 'Inspect σ decay; apply Gavish-Donoho threshold τ = ω(β) σmed.', slideId: 'snapshot-svd' },
-      { idx: 3, code: '04', short: 'Regress A', check: 'Pick Exact DMD, DMDc, fbDMD/TLS for noise, or piDMD manifold.', slideId: 'exact-dmd' },
-      { idx: 4, code: '05', short: 'Spectrum μ', check: 'Map μ to ω = ln(μ)/Δt; verify |μ| stability and conjugate pairing.', slideId: 'eigen-plane' },
-      { idx: 5, code: '06', short: 'Amplitudes', check: 'Solve global Vandermonde b* or spDMD (γ) for sparse support.', slideId: 'amplitudes-forecast' },
-      { idx: 6, code: '07', short: 'Validate', check: 'Audit held-out rollout error, energy drift, and transients (mrDMD).', slideId: 'pidmd-constraints' }
+      { idx: 0, code: '01', short: 'Snapshots', check: 'Check uniform Δt < 1/(2 fmax) and log inputs Υ if actuated.', slideId: 'snapshot-pairs' },
+      { idx: 1, code: '02', short: 'Lift / Delay', check: 'Lift observables ψ(x) for nonlinearity or stack q delays H.', slideId: 'koopman-operator' },
+      { idx: 2, code: '03', short: 'SVD Rank r', check: 'Inspect σ decay; apply Gavish-Donoho threshold τ = ω(β) σmed.', slideId: 'svd-rank' },
+      { idx: 3, code: '04', short: 'Regress A', check: 'Pick Exact DMD, DMDc, fbDMD/TLS for noise, or piDMD manifold.', slideId: 'reduced-operator' },
+      { idx: 4, code: '05', short: 'Spectrum μ', check: 'Map μ to ω = ln(μ)/Δt; verify |μ| stability and conjugate pairing.', slideId: 'unit-circle-stability' },
+      { idx: 5, code: '06', short: 'Amplitudes', check: 'Solve global Vandermonde b* or spDMD (γ) for sparse support.', slideId: 'optimal-amplitudes' },
+      { idx: 6, code: '07', short: 'Validate', check: 'Audit held-out rollout error, energy drift, and transients (mrDMD).', slideId: 'pidmd-formulation' }
     ];
 
     const VARIANTS = {
@@ -3410,8 +3476,8 @@
         name: 'Exact DMD',
         formula: 'Ã = U* X\' V Σ⁻¹  (rank r)',
         check: 'Verify SVD rank r and unit-circle stability |μ|.',
-        targetId: 'exact-dmd',
-        slideLabel: 'Slide 06',
+        targetId: 'reduced-operator',
+        slideLabel: 'Slide 08',
         stepIdx: 3,
         accent: 'cardinal'
       },
@@ -3420,7 +3486,7 @@
         formula: 'K = Ψ(X\') Ψ(X)⁺  (lifted dictionary)',
         check: 'Check dictionary closure error and max|μ| stability.',
         targetId: 'edmd-observables',
-        slideLabel: 'Slide 11',
+        slideLabel: 'Slide 19',
         stepIdx: 1,
         accent: 'teal'
       },
@@ -3428,8 +3494,8 @@
         name: 'Hankel / HAVOK',
         formula: 'H = U Σ V*  (q time-delay rows)',
         check: 'Raise delay depth q until Hankel rank reveals hidden states.',
-        targetId: 'hankel-delay',
-        slideLabel: 'Slide 12',
+        targetId: 'hankel-standing',
+        slideLabel: 'Slide 21',
         stepIdx: 1,
         accent: 'teal'
       },
@@ -3438,7 +3504,7 @@
         formula: 'X\' = [A  B] [X; Υ]',
         check: 'Verify full rank of Ω = [X; Υ] and persistent input u.',
         targetId: 'dmdc-control',
-        slideLabel: 'Slide 13',
+        slideLabel: 'Slide 24',
         stepIdx: 3,
         accent: 'amber'
       },
@@ -3446,8 +3512,8 @@
         name: 'fbDMD / TLS-DMD',
         formula: 'Afb = (Afwd · Abwd⁻¹)^(1/2)',
         check: 'Compare forward vs backward |μ| to cancel inward bias.',
-        targetId: 'noise-debiasing',
-        slideLabel: 'Slide 14',
+        targetId: 'fbdmd-debiasing',
+        slideLabel: 'Slide 26',
         stepIdx: 3,
         accent: 'amber'
       },
@@ -3455,8 +3521,8 @@
         name: 'piDMD (Manifold)',
         formula: 'Api = argmin (A ∈ M) ||X\' − A X||F',
         check: 'Enforce orthogonal, symmetric, or circulant physics laws.',
-        targetId: 'pidmd-constraints',
-        slideLabel: 'Slide 16',
+        targetId: 'pidmd-formulation',
+        slideLabel: 'Slide 30',
         stepIdx: 3,
         accent: 'blue'
       }

@@ -20,7 +20,7 @@
     department: 'Department of Mechanical Engineering, Stanford University',
     themeStorageKey: 'timeint_theme',
     notesUrl: 'https://hanfengzhai.com/note',
-    siteHomeUrl: 'https://hanfengzhai.com/',
+    siteHomeUrl: 'https://hanfengzhai.com/note',
     siteHomeLabel: 'Home',
     heroSubtitle: '',
     heroCtaLabel: 'Explore Slides →',

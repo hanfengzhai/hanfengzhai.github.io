@@ -6,39 +6,39 @@
    ========================================================================== */
 
 :root,
-[data-theme="dark"] {
-  color-scheme: dark;
+[data-theme="light"] {
+  color-scheme: light;
 
-  /* Core Matte Surfaces (Warm Charcoal Drafting Table) */
-  --bg: #141413;
-  --bg-elevated: #1A1A18;
-  --surface: #1C1C1A;
-  --surface-2: #242421;
-  --surface-3: #2E2E2A;
-  --canvas-bg: #111110;
+  /* Core Matte Surfaces (Archival Engineering Vellum / Paper Default) */
+  --bg: #F6F4EE;
+  --bg-elevated: #EFECE4;
+  --surface: #FFFFFF;
+  --surface-2: #EAE6DC;
+  --surface-3: #DDD8CC;
+  --canvas-bg: #FCFBF8;
 
   /* Typography Ink */
-  --ink: #E6E2D8;
-  --ink-strong: #F5F2EB;
-  --ink-muted: #9E988C;
-  --ink-subtle: #857F74;
+  --ink: #1A1917;
+  --ink-strong: #0F0E0D;
+  --ink-muted: #5C5850;
+  --ink-subtle: #6E6A61;
 
   /* Flat Matte Mineral Accents */
-  --cardinal: #D14D41;
-  --cardinal-soft: rgba(209, 77, 65, 0.13);
-  --cardinal-border: rgba(209, 77, 65, 0.42);
+  --cardinal: #8C1515;
+  --cardinal-soft: rgba(140, 21, 21, 0.11);
+  --cardinal-border: rgba(140, 21, 21, 0.38);
 
-  --teal: #52A391;
-  --teal-soft: rgba(82, 163, 145, 0.13);
-  --teal-border: rgba(82, 163, 145, 0.42);
+  --teal: #175E54;
+  --teal-soft: rgba(23, 94, 84, 0.11);
+  --teal-border: rgba(23, 94, 84, 0.38);
 
-  --amber: #D49B38;
-  --amber-soft: rgba(212, 155, 56, 0.13);
-  --amber-border: rgba(212, 155, 56, 0.42);
+  --amber: #9A5A12;
+  --amber-soft: rgba(154, 90, 18, 0.11);
+  --amber-border: rgba(154, 90, 18, 0.38);
 
-  --blue: #6B96C2;
-  --blue-soft: rgba(107, 150, 194, 0.13);
-  --blue-border: rgba(107, 150, 194, 0.42);
+  --blue: #23538A;
+  --blue-soft: rgba(35, 83, 138, 0.11);
+  --blue-border: rgba(35, 83, 138, 0.38);
 
   /* Default Part Cascade */
   --part-accent: var(--cardinal);
@@ -46,26 +46,26 @@
   --part-border: var(--cardinal-border);
 
   /* Hairline Rules & Structural Elevation */
-  --border: rgba(236, 232, 224, 0.11);
-  --border-strong: rgba(236, 232, 224, 0.22);
-  --border-subtle: rgba(236, 232, 224, 0.06);
-  --focus-ring: #6B96C2;
+  --border: rgba(26, 25, 23, 0.11);
+  --border-strong: rgba(26, 25, 23, 0.22);
+  --border-subtle: rgba(26, 25, 23, 0.06);
+  --focus-ring: #23538A;
 
   --stage-glow: none;
   --shadow-sm: none;
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.50);
+  --shadow-md: 0 8px 24px rgba(26, 25, 23, 0.10);
+  --shadow-lg: 0 18px 44px rgba(26, 25, 23, 0.16);
 
   /* Interactive Controls */
-  --btn-primary-bg: #B8392E;
-  --btn-primary-hover: #CA4539;
-  --btn-primary-ink: #F5F2EB;
-  --backdrop: rgba(14, 14, 13, 0.90);
+  --btn-primary-bg: #8C1515;
+  --btn-primary-hover: #731111;
+  --btn-primary-ink: #FFFFFF;
+  --backdrop: rgba(26, 25, 23, 0.72);
 
-  /* Hero Readability Scrim (matte warm charcoal over live DMD wavefield canvas) */
+  /* Hero Readability Scrim (archival paper over live DMD wavefield canvas) */
   --hero-scrim:
-    radial-gradient(ellipse 76% 76% at 22% 50%, rgba(20, 20, 19, 0.94) 0%, rgba(20, 20, 19, 0.72) 52%, rgba(20, 20, 19, 0.18) 100%),
-    linear-gradient(180deg, rgba(20, 20, 19, 0.45) 0%, rgba(20, 20, 19, 0.10) 40%, rgba(20, 20, 19, 0.56) 100%);
+    radial-gradient(ellipse 76% 76% at 22% 50%, rgba(246, 244, 238, 0.95) 0%, rgba(246, 244, 238, 0.76) 52%, rgba(246, 244, 238, 0.16) 100%),
+    linear-gradient(180deg, rgba(246, 244, 238, 0.48) 0%, rgba(246, 244, 238, 0.10) 40%, rgba(246, 244, 238, 0.60) 100%);
 
   /* Engineering Typography */
   --font-display: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
@@ -97,73 +97,73 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Archival Engineering Vellum Theme */
-[data-theme="light"] {
-  color-scheme: light;
+/* Warm Charcoal Drafting Table Studio Theme (opt-in via toggle) */
+[data-theme="dark"] {
+  color-scheme: dark;
 
-  --bg: #F6F4EE;
-  --bg-elevated: #EFECE4;
-  --surface: #FFFFFF;
-  --surface-2: #EAE6DC;
-  --surface-3: #DDD8CC;
-  --canvas-bg: #FCFBF8;
+  --bg: #141413;
+  --bg-elevated: #1A1A18;
+  --surface: #1C1C1A;
+  --surface-2: #242421;
+  --surface-3: #2E2E2A;
+  --canvas-bg: #111110;
 
-  --ink: #1A1917;
-  --ink-strong: #0F0E0D;
-  --ink-muted: #5C5850;
-  --ink-subtle: #6E6A61;
+  --ink: #E6E2D8;
+  --ink-strong: #F5F2EB;
+  --ink-muted: #9E988C;
+  --ink-subtle: #857F74;
 
-  --cardinal: #8C1515;
-  --cardinal-soft: rgba(140, 21, 21, 0.11);
-  --cardinal-border: rgba(140, 21, 21, 0.38);
+  --cardinal: #D14D41;
+  --cardinal-soft: rgba(209, 77, 65, 0.13);
+  --cardinal-border: rgba(209, 77, 65, 0.42);
 
-  --teal: #175E54;
-  --teal-soft: rgba(23, 94, 84, 0.11);
-  --teal-border: rgba(23, 94, 84, 0.38);
+  --teal: #52A391;
+  --teal-soft: rgba(82, 163, 145, 0.13);
+  --teal-border: rgba(82, 163, 145, 0.42);
 
-  --amber: #9A5A12;
-  --amber-soft: rgba(154, 90, 18, 0.11);
-  --amber-border: rgba(154, 90, 18, 0.38);
+  --amber: #D49B38;
+  --amber-soft: rgba(212, 155, 56, 0.13);
+  --amber-border: rgba(212, 155, 56, 0.42);
 
-  --blue: #23538A;
-  --blue-soft: rgba(35, 83, 138, 0.11);
-  --blue-border: rgba(35, 83, 138, 0.38);
+  --blue: #6B96C2;
+  --blue-soft: rgba(107, 150, 194, 0.13);
+  --blue-border: rgba(107, 150, 194, 0.42);
 
-  --border: rgba(26, 25, 23, 0.11);
-  --border-strong: rgba(26, 25, 23, 0.22);
-  --border-subtle: rgba(26, 25, 23, 0.06);
-  --focus-ring: #23538A;
+  --border: rgba(236, 232, 224, 0.11);
+  --border-strong: rgba(236, 232, 224, 0.22);
+  --border-subtle: rgba(236, 232, 224, 0.06);
+  --focus-ring: #6B96C2;
 
   --stage-glow: none;
   --shadow-sm: none;
-  --shadow-md: 0 8px 24px rgba(26, 25, 23, 0.10);
-  --shadow-lg: 0 18px 44px rgba(26, 25, 23, 0.16);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.50);
 
-  --btn-primary-bg: #8C1515;
-  --btn-primary-hover: #731111;
-  --btn-primary-ink: #FFFFFF;
-  --backdrop: rgba(26, 25, 23, 0.72);
+  --btn-primary-bg: #B8392E;
+  --btn-primary-hover: #CA4539;
+  --btn-primary-ink: #F5F2EB;
+  --backdrop: rgba(14, 14, 13, 0.90);
 
   --hero-scrim:
-    radial-gradient(ellipse 76% 76% at 22% 50%, rgba(246, 244, 238, 0.95) 0%, rgba(246, 244, 238, 0.76) 52%, rgba(246, 244, 238, 0.16) 100%),
-    linear-gradient(180deg, rgba(246, 244, 238, 0.48) 0%, rgba(246, 244, 238, 0.10) 40%, rgba(246, 244, 238, 0.60) 100%);
+    radial-gradient(ellipse 76% 76% at 22% 50%, rgba(20, 20, 19, 0.94) 0%, rgba(20, 20, 19, 0.72) 52%, rgba(20, 20, 19, 0.18) 100%),
+    linear-gradient(180deg, rgba(20, 20, 19, 0.45) 0%, rgba(20, 20, 19, 0.10) 40%, rgba(20, 20, 19, 0.56) 100%);
 }
 
 /* Mobile Hero Readability Scrim & Comfortable Touch Chrome Heights */
 @media (max-width: 640px) {
   :root,
-  [data-theme="dark"] {
+  [data-theme="light"] {
     --topbar-h: 48px;
     --bottombar-h: 48px;
     --hero-scrim:
-      linear-gradient(180deg, rgba(20, 20, 19, 0.95) 0%, rgba(20, 20, 19, 0.91) 56%, rgba(20, 20, 19, 0.74) 78%, rgba(20, 20, 19, 0.34) 100%),
-      radial-gradient(ellipse 95% 65% at 15% 32%, rgba(20, 20, 19, 0.88) 0%, rgba(20, 20, 19, 0.50) 65%, rgba(20, 20, 19, 0.10) 100%);
-  }
-
-  [data-theme="light"] {
-    --hero-scrim:
       linear-gradient(180deg, rgba(246, 244, 238, 0.96) 0%, rgba(246, 244, 238, 0.92) 56%, rgba(246, 244, 238, 0.76) 78%, rgba(246, 244, 238, 0.34) 100%),
       radial-gradient(ellipse 95% 65% at 15% 32%, rgba(246, 244, 238, 0.90) 0%, rgba(246, 244, 238, 0.52) 65%, rgba(246, 244, 238, 0.12) 100%);
+  }
+
+  [data-theme="dark"] {
+    --hero-scrim:
+      linear-gradient(180deg, rgba(20, 20, 19, 0.95) 0%, rgba(20, 20, 19, 0.91) 56%, rgba(20, 20, 19, 0.74) 78%, rgba(20, 20, 19, 0.34) 100%),
+      radial-gradient(ellipse 95% 65% at 15% 32%, rgba(20, 20, 19, 0.88) 0%, rgba(20, 20, 19, 0.50) 65%, rgba(20, 20, 19, 0.10) 100%);
   }
 }
 

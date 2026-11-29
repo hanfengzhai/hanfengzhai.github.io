@@ -39,7 +39,7 @@
           external: true
         }
       ],
-      homeHref: 'https://hanfengzhai.com/',
+      homeHref: 'https://hanfengzhai.com/note',
       homeLabel: 'Home',
       homeLabelShort: 'Home',
       overviewKicker: 'Deck Navigator',

@@ -514,6 +514,42 @@ h1.hero-title {
   margin: 0.35em 0;
 }
 
+/* Prominent Hero Equation Spotlight (slow-paced, minimal-text slides matching Crystal Plasticity) */
+.eq-hero {
+  padding: 24px 26px 20px;
+  border-radius: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.eq-hero .eq-card-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--part-accent);
+}
+
+.eq-hero .eq-math {
+  color: var(--ink-strong);
+  padding: 6px 0 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+
+.eq-hero .katex-display,
+.eq-hero .katex-display > .katex {
+  text-align: center;
+  margin: 0.25em 0;
+}
+
 /* Unified Equation Typography Scale (harmonized spotlight sizing, >= 15px floor) */
 .katex-display > .katex {
   font-size: 1.28rem;
@@ -528,8 +564,22 @@ h1.hero-title {
   color: var(--ink-strong);
 }
 
+.eq-hero .katex,
+.eq-hero .eq-math .katex {
+  font-size: 1.36rem;
+  color: var(--ink-strong);
+}
+
+.eq-hero.is-compact .katex,
+.eq-hero.is-compact .eq-math .katex {
+  font-size: 1.28rem;
+  color: var(--ink-strong);
+}
+
 .compare-card .katex-display > .katex,
+.compare-card .eq-math .katex,
 .math-drawer-body .katex-display > .katex,
+.math-drawer-body .eq-math .katex,
 .callout-card .katex-display > .katex,
 .bento-card .katex-display > .katex,
 .airy-banner-card .eq-token .katex {
@@ -537,8 +587,15 @@ h1.hero-title {
   color: var(--ink-strong);
 }
 
+.eq-hero .eq-key-sym .katex,
+.eq-hero.is-compact .eq-key-sym .katex {
+  font-size: 1.16em;
+}
+
 @media (min-width: 960px) {
-  .katex {
+  .katex,
+  .eq-hero .eq-key-sym .katex,
+  .eq-hero.is-compact .eq-key-sym .katex {
     font-size: 1.20em;
   }
 
@@ -557,8 +614,20 @@ h1.hero-title {
     font-size: 1.50rem;
   }
 
+  .eq-hero .katex,
+  .eq-hero .eq-math .katex {
+    font-size: 1.52rem;
+  }
+
+  .eq-hero.is-compact .katex,
+  .eq-hero.is-compact .eq-math .katex {
+    font-size: 1.42rem;
+  }
+
   .compare-card .katex-display > .katex,
+  .compare-card .eq-math .katex,
   .math-drawer-body .katex-display > .katex,
+  .math-drawer-body .eq-math .katex,
   .callout-card .katex-display > .katex,
   .bento-card .katex-display > .katex,
   .airy-banner-card .eq-token .katex {
@@ -567,7 +636,9 @@ h1.hero-title {
 }
 
 @media (min-width: 1280px) {
-  .katex {
+  .katex,
+  .eq-hero .eq-key-sym .katex,
+  .eq-hero.is-compact .eq-key-sym .katex {
     font-size: 1.22em;
   }
 
@@ -586,13 +657,56 @@ h1.hero-title {
     font-size: 1.62rem;
   }
 
+  .eq-hero .katex,
+  .eq-hero .eq-math .katex {
+    font-size: 1.66rem;
+  }
+
+  .eq-hero.is-compact .katex,
+  .eq-hero.is-compact .eq-math .katex {
+    font-size: 1.52rem;
+  }
+
   .compare-card .katex-display > .katex,
+  .compare-card .eq-math .katex,
   .math-drawer-body .katex-display > .katex,
+  .math-drawer-body .eq-math .katex,
   .callout-card .katex-display > .katex,
   .bento-card .katex-display > .katex,
   .airy-banner-card .eq-token .katex {
     font-size: 1.48rem;
   }
+}
+
+.eq-key-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.eq-key-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.eq-key-sym {
+  color: var(--ink-strong);
+  font-weight: 500;
+}
+
+.slide-takeaway {
+  margin: 0;
+  padding: 2px 0 0;
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 44ch;
 }
 
 .eq-card-label,
@@ -1865,13 +1979,13 @@ details.math-drawer > summary:hover {
 
 .deck-bottombar {
   min-height: calc(var(--bottombar-h) + env(safe-area-inset-bottom, 0px));
-  padding: 0 max(28px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(28px, env(safe-area-inset-left, 0px));
+  padding: 0 max(36px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(36px, env(safe-area-inset-left, 0px));
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
   background: var(--bg);
-  border-top: 1px solid var(--border-subtle);
+  border-top: none;
   position: relative;
   z-index: 30;
 }
@@ -1963,8 +2077,8 @@ details.math-drawer > summary:hover {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 2px;
-  height: 9px;
+  width: 1.5px;
+  height: 8px;
   padding: 0;
   border-radius: 0;
   border: none;
@@ -1980,8 +2094,8 @@ details.math-drawer > summary:hover {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 14px;
-  height: 26px;
+  width: 10px;
+  height: 24px;
 }
 
 .progress-tick.is-visited {
@@ -1991,6 +2105,7 @@ details.math-drawer > summary:hover {
 .progress-tick.is-current {
   width: 3px;
   height: 15px;
+  border-radius: 0;
   background: var(--part-accent);
   z-index: 2;
 }
@@ -1998,6 +2113,7 @@ details.math-drawer > summary:hover {
 .progress-tick:hover {
   width: 3px;
   height: 15px;
+  border-radius: 0;
   background: var(--part-accent);
   z-index: 3;
 }
@@ -2033,7 +2149,7 @@ details.math-drawer > summary:hover {
 .bottombar-site-links {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 16px;
   flex-shrink: 0;
 }
 
@@ -2044,27 +2160,26 @@ details.math-drawer > summary:hover {
   justify-content: center;
   gap: 6px;
   height: 30px;
-  padding: 0 10px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--border-strong);
+  padding: 0 2px;
+  border-radius: 0;
+  border: none;
   background: transparent;
-  color: var(--ink);
-  font-family: var(--font-mono);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
   font-size: var(--fs-sm);
   font-weight: 500;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  transition: color 0.14s ease;
 }
 
 .nav-home-btn:hover,
 .bottombar-home-link:hover {
   text-decoration: none;
   color: var(--ink-strong);
-  border-color: var(--ink-strong);
-  background: var(--bg-elevated);
+  background: transparent;
 }
 
 .home-link-arrow {
@@ -2651,6 +2766,15 @@ kbd {
   .help-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .progress-tick {
+    width: 1px;
+    height: 7px;
+  }
+
+  .progress-tick::after {
+    width: 8px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -2998,7 +3122,9 @@ kbd {
 }
 
 @media (max-width: 480px) {
-  .katex {
+  .katex,
+  .eq-hero .eq-key-sym .katex,
+  .eq-hero.is-compact .eq-key-sym .katex {
     font-size: 1.12em;
   }
 
@@ -3006,7 +3132,16 @@ kbd {
     font-size: 1em;
   }
 
+  .eq-hero {
+    padding: 16px 14px;
+    gap: 10px;
+  }
+
   .katex-display > .katex,
+  .eq-hero .katex,
+  .eq-hero .eq-math .katex,
+  .eq-hero.is-compact .katex,
+  .eq-hero.is-compact .eq-math .katex,
   .eq-math .katex,
   .eq-card .katex,
   .eq-card .katex-display > .katex,

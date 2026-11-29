@@ -200,7 +200,7 @@
     if (!mountEl) return;
 
     try {
-      const instance = factory(mountEl, createLabApi(slideIndex)) || {};
+      const instance = factory(mountEl, createLabApi(slideIndex), slide.labOptions || {}) || {};
       state.mountedLabs.set(slideIndex, instance);
       DMD.renderMath(mountEl);
       if (state.resizeObserver) {
@@ -226,7 +226,6 @@
         '<p class="hero-subtitle">' + escapeHtml(slide.subtitle || 'Equation-free modal decomposition linking snapshot linear algebra, Koopman spectral theory, and physics-constrained forecasting.') + '</p>' +
         '<div class="hero-meta-links">' +
           '<a class="hero-link-pill" href="' + escapeHtml(meta.notesPageUrl || 'https://hanfengzhai.com/note') + '" target="_blank" rel="noopener">Notes Page ↗</a>' +
-          '<a class="hero-link-pill" href="' + escapeHtml(meta.siteHomeUrl || 'https://hanfengzhai.com/') + '" target="_blank" rel="noopener">Homepage ↗</a>' +
           '<button type="button" class="hero-link-pill" data-action="open-overview" style="cursor:pointer">Slide Overview</button>' +
         '</div>' +
         '<div class="hero-author-card">' +
@@ -368,10 +367,11 @@
             '<div class="closing-signoff">' +
               '<div class="signoff-kicker">Educational Tools · DMD</div>' +
               '<h3 class="signoff-heading">Explore &amp; Experiment.</h3>' +
-              '<p class="signoff-sub">Inspect every spectral lab interactively, open the full notation glossary with <kbd>S</kbd>, or switch to archival paper theme with <kbd>T</kbd> for clean printing.</p>' +
+              '<p class="signoff-sub">Inspect every spectral lab interactively, open the full notation glossary with <kbd>S</kbd>, or toggle dark studio mode with <kbd>T</kbd>.</p>' +
               '<div class="signoff-actions">' +
                 '<button type="button" class="btn-primary" data-jump="hero">↺ Back to Start</button>' +
                 '<button type="button" class="btn-ghost" data-action="open-overview">Browse All ' + total + ' Slides</button>' +
+                '<a class="btn-ghost" href="' + escapeHtml((deck.meta && deck.meta.notesPageUrl) || 'https://hanfengzhai.com/note') + '">← Back to Notes</a>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -698,12 +698,15 @@
 
     wrap.innerHTML = '';
     const total = deck.slides.length;
+    track.setAttribute('aria-valuemax', String(Math.max(1, total)));
     deck.slides.forEach(function (slide, i) {
+      const pctNum = total > 1 ? (i / (total - 1)) * 100 : 0;
       const tick = document.createElement('button');
       tick.type = 'button';
       tick.className = 'progress-tick part-' + slide.partId;
-      tick.style.left = (total > 1 ? (i / (total - 1)) * 100 : 0) + '%';
-      tick.setAttribute('aria-label', 'Slide ' + (i + 1) + ': ' + (slide.plainTitle || slide.title));
+      tick.style.left = pctNum + '%';
+      const labelTitle = slide.plainTitle || slide.title.replace(/<[^>]+>/g, '');
+      tick.setAttribute('aria-label', 'Slide ' + (i + 1) + ': ' + labelTitle);
       tick.addEventListener('click', function (ev) {
         ev.stopPropagation();
         if (state.autoplay) setAutoplay(false);
@@ -711,8 +714,8 @@
       });
       tick.addEventListener('mouseenter', function () {
         if (!tooltip) return;
-        tooltip.textContent = pad2(i + 1) + ' · ' + (slide.plainTitle || slide.title.replace(/<[^>]+>/g, ''));
-        tooltip.style.left = tick.style.left;
+        tooltip.textContent = pad2(i + 1) + ' · ' + labelTitle;
+        tooltip.style.left = Math.max(8, Math.min(92, pctNum)) + '%';
         tooltip.classList.add('is-visible');
       });
       tick.addEventListener('mouseleave', function () {
@@ -910,7 +913,7 @@
     document.documentElement.setAttribute('data-theme', state.theme);
     if (persist) {
       try {
-        localStorage.setItem('dmd_theme_v2', state.theme);
+        localStorage.setItem('dmd_theme_paper', state.theme);
       } catch (e) {}
     }
 
@@ -1263,7 +1266,7 @@
 
     let savedTheme = 'light';
     try {
-      const stored = localStorage.getItem('dmd_theme_v2');
+      const stored = localStorage.getItem('dmd_theme_paper');
       if (stored === 'light' || stored === 'dark') savedTheme = stored;
     } catch (e) {}
 

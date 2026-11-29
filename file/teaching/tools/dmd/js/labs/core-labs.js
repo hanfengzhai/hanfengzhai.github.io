@@ -1098,9 +1098,23 @@
    * LAB 3: pod-fft-dmd-lab (Slide 04: Classic Kutz Mixed 2-Mode Benchmark)
    * ========================================================================== */
 
-  DMD.registerLab('pod-fft-dmd-lab', function (mountEl, api) {
+  DMD.registerLab('pod-fft-dmd-lab', function (mountEl, api, opts) {
+    opts = opts || {};
+    const allViews = [
+      { id: 'field', label: 'Original Field' },
+      { id: 'pod', label: 'POD (SVD)' },
+      { id: 'fft', label: 'FFT' },
+      { id: 'dmd', label: 'Exact DMD' }
+    ];
+    const allowedViews = Array.isArray(opts.views) && opts.views.length > 0
+      ? allViews.filter(function (v) { return opts.views.indexOf(v.id) !== -1; })
+      : allViews;
+    const initView = opts.defaultView && allowedViews.some(function (v) { return v.id === opts.defaultView; })
+      ? opts.defaultView
+      : allowedViews[0].id;
+
     const state = {
-      view: 'dmd',
+      view: initView,
       sigma2: -0.12,
       freqRatio: 2.30
     };
@@ -1137,12 +1151,7 @@
 
     UI.createPillGroup(
       dom.toolbar,
-      [
-        { id: 'field', label: 'Original Field' },
-        { id: 'pod', label: 'POD (SVD)' },
-        { id: 'fft', label: 'FFT' },
-        { id: 'dmd', label: 'Exact DMD' }
-      ],
+      allowedViews,
       state.view,
       function (id) {
         state.view = id;
@@ -1715,7 +1724,281 @@
   });
 
   /* ==========================================================================
-   * LAB 4: svd-truncation-lab (Slide 05: SVD Rank & Gavish-Donoho Threshold)
+   * LAB 3B: snapshot-pairs-lab (Slide 06: Shifted Snapshot Pairs X -> X' & A)
+   * ========================================================================== */
+
+  DMD.registerLab('snapshot-pairs-lab', function (mountEl, api) {
+    const nx = 24;
+    const mTotal = 28;
+    const dt = 0.14;
+
+    const state = {
+      frame: 6,
+      noise: 0.04,
+      playing: false
+    };
+
+    const dom = UI.createLabDom(mountEl, {
+      hasToolbar: true,
+      readouts: [
+        { id: 'pair', label: 'Pair', value: 'x_6 → x_7' },
+        { id: 'cols', label: 'Columns', value: (mTotal - 1) + ' pairs' },
+        { id: 'stepErr', label: 'Step Err', value: '--' },
+        { id: 'globErr', label: '||X\'-AX||', value: '--' }
+      ],
+      sliders: [
+        {
+          id: 'frame',
+          label: 'Snapshot index k',
+          min: 1,
+          max: mTotal - 1,
+          step: 1,
+          value: state.frame,
+          format: function (v) { return 'k = ' + Math.round(v); }
+        },
+        {
+          id: 'noise',
+          label: 'Noise σ_n',
+          min: 0.00,
+          max: 0.25,
+          step: 0.01,
+          value: state.noise,
+          format: function (v) { return UI.fmt(v, 2); }
+        }
+      ]
+    });
+
+    UI.createToggleButton(dom.toolbar, 'Auto-Step k', false, function (on) {
+      state.playing = on;
+    });
+
+    const xCoords = new Array(nx);
+    const Xclean = LA.zeros(nx, mTotal);
+    for (let i = 0; i < nx; i++) {
+      const x = -1 + (2 * i) / (nx - 1);
+      xCoords[i] = x;
+      const e1 = Math.exp(-1.9 * (x + 0.28) * (x + 0.28));
+      const e2 = Math.exp(-2.2 * (x - 0.30) * (x - 0.30));
+      for (let k = 0; k < mTotal; k++) {
+        const t = k * dt;
+        Xclean[i][k] =
+          1.25 * e1 * Math.cos(3.0 * x - 2.4 * t) * Math.exp(-0.03 * t) +
+          0.75 * e2 * Math.sin(4.4 * x - 4.8 * t) * Math.exp(-0.07 * t);
+      }
+    }
+
+    const rng = UI.seededRng(601);
+    const Znoise = LA.zeros(nx, mTotal);
+    for (let i = 0; i < nx; i++) {
+      for (let k = 0; k < mTotal; k++) Znoise[i][k] = rng.randn();
+    }
+
+    let cache = null;
+    let accumT = 0;
+
+    function recompute() {
+      const Xall = LA.addMat(Xclean, Znoise, 1, state.noise);
+      const X0 = LA.subMat(Xall, 0, nx, 0, mTotal - 1);
+      const X1 = LA.subMat(Xall, 0, nx, 1, mTotal);
+      // Rank-4 least-squares propagator A = X' V_r Sigma_r^{-1} U_r^T
+      const res = LA.exactDMD(X0, X1, 4, { dt: dt, Xfull: Xall });
+      const r = res.r;
+      const Ur = LA.subMat(res.U, 0, nx, 0, r);
+      const Vr = LA.subMat(res.V, 0, mTotal - 1, 0, r);
+      const XpVr = LA.matMul(X1, Vr);
+      const XpVrSinv = LA.zeros(nx, r);
+      for (let i = 0; i < nx; i++) {
+        for (let j = 0; j < r; j++) {
+          XpVrSinv[i][j] = XpVr[i][j] / (res.S[j] || 1);
+        }
+      }
+      const A = LA.matMul(XpVrSinv, LA.transpose(Ur));
+      const AX = LA.matMul(A, X0);
+      const diff = LA.addMat(X1, AX, 1, -1);
+      const globErr = LA.froNorm(diff) / (LA.froNorm(X1) || 1);
+
+      let maxAbs = 0.5;
+      for (let i = 0; i < nx; i++) {
+        for (let k = 0; k < mTotal; k++) {
+          const av = Math.abs(Xall[i][k]);
+          if (av > maxAbs) maxAbs = av;
+        }
+      }
+
+      cache = { Xall: Xall, A: A, globErr: globErr, maxAbs: maxAbs };
+      updateFrameReadouts();
+    }
+
+    function updateFrameReadouts() {
+      if (!cache) return;
+      const kIdx = state.frame - 1;
+      const xk = colOf(cache.Xall, kIdx);
+      const xNext = colOf(cache.Xall, kIdx + 1);
+      const xPred = LA.matVec(cache.A, xk);
+      let num = 0;
+      let den = 0;
+      for (let i = 0; i < nx; i++) {
+        const d = xNext[i] - xPred[i];
+        num += d * d;
+        den += xNext[i] * xNext[i];
+      }
+      const stepErr = Math.sqrt(num) / (Math.sqrt(den) || 1);
+      setReadout(dom.readouts, 'pair', 'x_' + state.frame + ' → x_' + (state.frame + 1));
+      setReadout(dom.readouts, 'stepErr', UI.fmt(100 * stepErr, 1) + '%');
+      setReadout(dom.readouts, 'globErr', UI.fmt(100 * cache.globErr, 1) + '%');
+    }
+
+    function render() {
+      const fit = UI.fitCanvas(dom.canvas, 330, { breakpoint: 460, minH: 380 });
+      if (!fit || !cache) return;
+      const ctx = fit.ctx;
+      const w = fit.w;
+      const h = fit.h;
+      const pal = api.getPalette();
+
+      ctx.clearRect(0, 0, w, h);
+      const pad = 6;
+      const gap = 10;
+      const topH = Math.floor((h - pad * 2 - gap) * 0.48);
+      const botH = h - pad * 2 - gap - topH;
+      const topBox = { x: pad, y: pad, w: w - pad * 2, h: topH };
+      const botBox = { x: pad, y: pad + topH + gap, w: w - pad * 2, h: botH };
+
+      // Top panel: Snapshot Matrix [x_1 ... x_m] with highlighted column pair (k, k+1)
+      drawPanelCard(ctx, topBox, pal);
+      const hmTitle = 'Snapshot Matrix [x₁ ... x_m]';
+      const axTop = UI.drawGridAxes(ctx, topBox, pal, [1, mTotal], [-1, 1], {
+        pad: { left: 52, right: 14, top: 28, bottom: 26 },
+        title: hmTitle,
+        xTicks: [1, 7, 14, 21, mTotal],
+        yTicks: [-1, 0, 1],
+        xFmt: function (v) { return String(Math.round(v)); },
+        yFmt: function (v) { return UI.fmt(v, 0); },
+        zeroLines: false
+      });
+      UI.drawHeatmap(ctx, axTop.plotBox, cache.Xall, mTotal, nx, -cache.maxAbs, cache.maxAbs, UI.rdbu, {
+        flipY: true,
+        smooth: false
+      });
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(axTop.plotBox.x, axTop.plotBox.y, axTop.plotBox.w, axTop.plotBox.h);
+
+      // Highlight column k (in X) and column k+1 (in X')
+      const colW = axTop.plotBox.w / mTotal;
+      const xColK = axTop.plotBox.x + (state.frame - 1) * colW;
+      const xColKp = axTop.plotBox.x + state.frame * colW;
+      ctx.save();
+      ctx.strokeStyle = pal.blue;
+      ctx.lineWidth = 2.4;
+      ctx.strokeRect(xColK, axTop.plotBox.y, colW, axTop.plotBox.h);
+      ctx.strokeStyle = pal.cardinal;
+      ctx.lineWidth = 2.4;
+      ctx.strokeRect(xColKp, axTop.plotBox.y, colW, axTop.plotBox.h);
+      ctx.restore();
+
+      drawInlineLegend(
+        ctx,
+        [
+          { label: 'x_k ∈ X', color: pal.blue, kind: 'box' },
+          { label: 'x_{k+1} ∈ X\'', color: pal.cardinal, kind: 'box' }
+        ],
+        axTop.plotBox.x + axTop.plotBox.w,
+        axTop.plotBox.y - 13,
+        pal,
+        titleEndX(ctx, axTop.plotBox.x, hmTitle)
+      );
+
+      // Bottom panel: Column x_k, actual next column x_{k+1}, and linear prediction A x_k
+      drawPanelCard(ctx, botBox, pal);
+      const kIdx = state.frame - 1;
+      const xk = colOf(cache.Xall, kIdx);
+      const xNext = colOf(cache.Xall, kIdx + 1);
+      const xPred = LA.matVec(cache.A, xk);
+
+      let yLim = 1.45;
+      for (let i = 0; i < nx; i++) {
+        yLim = Math.max(yLim, Math.abs(xk[i]), Math.abs(xNext[i]), Math.abs(xPred[i]));
+      }
+      yLim = Math.min(3.2, yLim * 1.15);
+
+      const stTitle = 'One-Step Linear Fit: A x_' + state.frame + ' ≈ x_' + (state.frame + 1);
+      const axBot = UI.drawGridAxes(ctx, botBox, pal, [-1, 1], [-yLim, yLim], {
+        pad: { left: 52, right: 14, top: 28, bottom: 26 },
+        title: stTitle,
+        xTicks: [-1, -0.5, 0, 0.5, 1],
+        yTickCount: 3,
+        yFmt: function (v) { return UI.fmt(v, 1); }
+      });
+
+      ctx.save();
+      [
+        { arr: xk, color: UI.withAlpha(pal.blue, 0.72), lw: 1.9, dash: [4, 4] },
+        { arr: xNext, color: pal.text, lw: 2.3, dash: [] },
+        { arr: xPred, color: pal.cardinal, lw: 2.4, dash: [6, 3] }
+      ].forEach(function (tr) {
+        ctx.strokeStyle = tr.color;
+        ctx.lineWidth = tr.lw;
+        ctx.setLineDash(tr.dash);
+        ctx.beginPath();
+        for (let i = 0; i < nx; i++) {
+          const sx = axBot.toX(xCoords[i]);
+          const sy = axBot.toY(tr.arr[i]);
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      drawInlineLegend(
+        ctx,
+        [
+          { label: 'x_k', color: pal.blue, dash: [4, 3] },
+          { label: 'x_{k+1}', color: pal.text },
+          { label: 'A x_k', color: pal.cardinal, dash: [5, 3] }
+        ],
+        axBot.plotBox.x + axBot.plotBox.w,
+        axBot.plotBox.y - 13,
+        pal,
+        titleEndX(ctx, axBot.plotBox.x, stTitle)
+      );
+    }
+
+    bindSlider(dom.sliders, 'frame', function (v) {
+      state.frame = Math.round(v);
+      updateFrameReadouts();
+      render();
+    });
+    bindSlider(dom.sliders, 'noise', function (v) {
+      state.noise = v;
+      recompute();
+      render();
+    });
+
+    api.registerAnimationLoop(function (dtFrame) {
+      if (!state.playing) return;
+      accumT += dtFrame;
+      if (accumT >= 0.42) {
+        accumT = 0;
+        const nextK = state.frame >= mTotal - 1 ? 1 : state.frame + 1;
+        state.frame = setSliderVal(dom.sliders, 'frame', nextK);
+        updateFrameReadouts();
+        render();
+      }
+    });
+
+    recompute();
+    render();
+    return {
+      onThemeChange: function () { render(); },
+      onResize: function () { render(); }
+    };
+  });
+
+  /* ==========================================================================
+   * LAB 4: svd-truncation-lab (Slide 07: SVD Rank & Gavish-Donoho Threshold)
    * ========================================================================== */
 
   DMD.registerLab('svd-truncation-lab', function (mountEl, api) {
@@ -2057,21 +2340,33 @@
    * LAB 5: exact-dmd-stepper (Slide 06: 4-Step Exact vs Projected DMD)
    * ========================================================================== */
 
-  DMD.registerLab('exact-dmd-stepper', function (mountEl, api) {
+  DMD.registerLab('exact-dmd-stepper', function (mountEl, api, opts) {
+    opts = opts || {};
     const state = {
-      step: 'svd',
-      modeType: 'exact',
-      rank: 4
+      step: opts.defaultStep || 'svd',
+      modeType: opts.defaultModeType || 'exact',
+      rank: typeof opts.defaultRank === 'number' ? opts.defaultRank : 4
     };
 
+    const showStepBar = !opts.hideStepBar;
+    const showModeType = !opts.hideModeType;
+
+    const readoutSpecs = showModeType
+      ? [
+          { id: 'rank', label: 'Rank r', value: String(state.rank) },
+          { id: 'maxMu', label: 'max|μ|', value: '--' },
+          { id: 'resid', label: '||Aφ-μφ||', value: '--' },
+          { id: 'mType', label: 'Mode Type', value: 'Exact' }
+        ]
+      : [
+          { id: 'rank', label: 'Rank r', value: String(state.rank) },
+          { id: 'size', label: 'Reduced Ã', value: state.rank + '×' + state.rank },
+          { id: 'maxMu', label: 'max|μ|', value: '--' }
+        ];
+
     const dom = UI.createLabDom(mountEl, {
-      hasToolbar: true,
-      readouts: [
-        { id: 'rank', label: 'Rank r', value: '4' },
-        { id: 'maxMu', label: 'max|μ|', value: '--' },
-        { id: 'resid', label: '||Aφ-μφ||', value: '--' },
-        { id: 'mType', label: 'Mode Type', value: 'Exact' }
-      ],
+      hasToolbar: showStepBar || showModeType,
+      readouts: readoutSpecs,
       sliders: [
         {
           id: 'rank',
@@ -2085,34 +2380,38 @@
       ]
     });
 
-    UI.createPillGroup(
-      dom.toolbar,
-      [
-        { id: 'svd', label: '1. SVD' },
-        { id: 'atilde', label: '2. Reduced Ã' },
-        { id: 'eig', label: '3. Eig(Ã)' },
-        { id: 'modes', label: '4. Modes Φ' }
-      ],
-      state.step,
-      function (id) {
-        state.step = id;
-        render();
-      }
-    );
+    if (showStepBar) {
+      UI.createPillGroup(
+        dom.toolbar,
+        [
+          { id: 'svd', label: '1. SVD' },
+          { id: 'atilde', label: '2. Reduced Ã' },
+          { id: 'eig', label: '3. Eig(Ã)' },
+          { id: 'modes', label: '4. Modes Φ' }
+        ],
+        state.step,
+        function (id) {
+          state.step = id;
+          render();
+        }
+      );
+    }
 
-    UI.createPillGroup(
-      dom.toolbar,
-      [
-        { id: 'exact', label: 'Exact' },
-        { id: 'projected', label: 'Projected' }
-      ],
-      state.modeType,
-      function (id) {
-        state.modeType = id;
-        updateReadouts();
-        render();
-      }
-    );
+    if (showModeType) {
+      UI.createPillGroup(
+        dom.toolbar,
+        [
+          { id: 'exact', label: 'Exact' },
+          { id: 'projected', label: 'Projected' }
+        ],
+        state.modeType,
+        function (id) {
+          state.modeType = id;
+          updateReadouts();
+          render();
+        }
+      );
+    }
 
     // 2-oscillator + drifting decay spatiotemporal system (nx = 24, m = 32)
     const nx = 24;
@@ -2253,6 +2552,7 @@
       const isExact = state.modeType === 'exact';
       const resid = isExact ? dmdData.resExact : dmdData.resProj;
       setReadout(dom.readouts, 'rank', String(dmdData.r));
+      setReadout(dom.readouts, 'size', dmdData.r + '×' + dmdData.r);
       setReadout(dom.readouts, 'maxMu', UI.fmt(dmdData.maxMu, 3));
       setReadout(dom.readouts, 'resid', resid < 1e-10 ? '0.00e+0' : UI.fmtSci(resid));
       setReadout(dom.readouts, 'mType', isExact ? 'Exact' : 'Projected');
@@ -2614,7 +2914,9 @@
    * LAB 6: eigen-unit-circle (Slide 07: Interactive z-Plane to s-Plane Map)
    * ========================================================================== */
 
-  DMD.registerLab('eigen-unit-circle', function (mountEl, api) {
+  DMD.registerLab('eigen-unit-circle', function (mountEl, api, opts) {
+    opts = opts || {};
+    const discreteOnly = opts.viewMode === 'discrete';
     const presets = {
       decay: { re: 0.74, im: 0.52 },
       neutral: { re: 0.7071, im: 0.7071 },
@@ -2622,10 +2924,11 @@
       nyquist: { re: -0.92, im: 0.24 }
     };
 
+    const initPreset = opts.defaultPreset && presets[opts.defaultPreset] ? opts.defaultPreset : 'decay';
     const state = {
-      mu: { re: presets.decay.re, im: presets.decay.im },
+      mu: { re: presets[initPreset].re, im: presets[initPreset].im },
       dt: 0.15,
-      preset: 'decay',
+      preset: initPreset,
       dragging: false
     };
 
@@ -2633,33 +2936,49 @@
       hasToolbar: true,
       touchAction: 'none',
       cursor: 'grab',
-      readouts: [
-        { id: 'mag', label: '|μ|', value: '--' },
-        { id: 'sigma', label: 'σ = Re(ω)', value: '--' },
-        { id: 'freq', label: 'f (Hz)', value: '--' },
-        { id: 'regime', label: 'Regime', value: '--' }
-      ],
-      sliders: [
-        {
-          id: 'dt',
-          label: 'Sampling step Δt',
-          min: 0.05,
-          max: 0.50,
-          step: 0.01,
-          value: state.dt,
-          format: function (v) { return UI.fmt(v, 2) + ' s'; }
-        }
-      ]
+      readouts: discreteOnly
+        ? [
+            { id: 'mag', label: '|μ|', value: '--' },
+            { id: 'angle', label: 'arg(μ)', value: '--' },
+            { id: 'regime', label: 'Regime', value: '--' }
+          ]
+        : [
+            { id: 'mag', label: '|μ|', value: '--' },
+            { id: 'sigma', label: 'σ = Re(ω)', value: '--' },
+            { id: 'freq', label: 'f (Hz)', value: '--' },
+            { id: 'regime', label: 'Regime', value: '--' }
+          ],
+      sliders: discreteOnly
+        ? []
+        : [
+            {
+              id: 'dt',
+              label: 'Sampling step Δt',
+              min: 0.05,
+              max: 0.50,
+              step: 0.01,
+              value: state.dt,
+              format: function (v) { return UI.fmt(v, 2) + ' s'; }
+            }
+          ]
     });
+
+    const pillSpecs = discreteOnly
+      ? [
+          { id: 'decay', label: 'Decay' },
+          { id: 'neutral', label: 'Neutral' },
+          { id: 'growth', label: 'Growth' }
+        ]
+      : [
+          { id: 'decay', label: 'Decay' },
+          { id: 'neutral', label: 'Neutral' },
+          { id: 'growth', label: 'Growth' },
+          { id: 'nyquist', label: 'High Freq (Nyquist)' }
+        ];
 
     const pillGroup = UI.createPillGroup(
       dom.toolbar,
-      [
-        { id: 'decay', label: 'Decay' },
-        { id: 'neutral', label: 'Neutral' },
-        { id: 'growth', label: 'Growth' },
-        { id: 'nyquist', label: 'High Freq (Nyquist)' }
-      ],
+      pillSpecs,
       state.preset,
       function (id) {
         const p = presets[id];
@@ -2701,6 +3020,7 @@
     function updateMetrics() {
       const sp = computeSpectral();
       setReadout(dom.readouts, 'mag', UI.fmt(sp.mag, 3));
+      setReadout(dom.readouts, 'angle', UI.fmt((sp.theta * 180) / Math.PI, 0) + '°');
       setReadout(dom.readouts, 'sigma', (sp.sigma >= 0 ? '+' : '') + UI.fmt(sp.sigma, 2));
       setReadout(dom.readouts, 'freq', UI.fmt(sp.freq, 2));
       setReadout(dom.readouts, 'regime', sp.regime);
@@ -2780,7 +3100,20 @@
       const stacked = w < 540;
 
       let zBox, sBox, tBox;
-      if (stacked) {
+      if (discreteOnly) {
+        if (stacked) {
+          const innerH = h - pad * 2 - gap;
+          const h1 = Math.floor(innerH * 0.56);
+          zBox = { x: pad, y: pad, w: w - pad * 2, h: h1 };
+          sBox = null;
+          tBox = { x: pad, y: pad + h1 + gap, w: w - pad * 2, h: innerH - h1 };
+        } else {
+          const lw = Math.floor((w - pad * 2 - gap) * 0.50);
+          zBox = { x: pad, y: pad, w: lw, h: h - pad * 2 };
+          sBox = null;
+          tBox = { x: pad + lw + gap, y: pad, w: w - pad * 2 - gap - lw, h: h - pad * 2 };
+        }
+      } else if (stacked) {
         const innerH = h - pad * 2 - gap * 2;
         const h1 = Math.floor(innerH * 0.40);
         const h2 = Math.floor(innerH * 0.30);
@@ -2881,59 +3214,61 @@
       ctx.restore();
 
       // 2. Right Top panel: Continuous s-plane (sigma vs Im(omega) = 2 pi f)
-      drawPanelCard(ctx, sBox, pal);
-      const sigLim = Math.max(3.5, Math.min(24, Math.ceil(Math.abs(sp.sigma) * 1.35 + 1.5)));
-      const wLim = Math.max(sp.wNyq * 1.18, 4);
-      const axS = UI.drawGridAxes(ctx, sBox, pal, [-sigLim, sigLim], [-wLim, wLim], {
-        pad: { left: 60, right: 14, top: 28, bottom: 26 },
-        title: 'Continuous s-Plane (ω = ln(μ)/Δt)',
-        xTickCount: 5,
-        yTicks: [-sp.wNyq, 0, sp.wNyq],
-        xFmt: function (v) { return UI.fmt(v, 0); },
-        yFmt: function (v) {
-          if (Math.abs(v) < 1e-6) return '0';
-          return v > 0 ? '+π/Δt' : '-π/Δt';
-        }
-      });
+      if (sBox) {
+        drawPanelCard(ctx, sBox, pal);
+        const sigLim = Math.max(3.5, Math.min(24, Math.ceil(Math.abs(sp.sigma) * 1.35 + 1.5)));
+        const wLim = Math.max(sp.wNyq * 1.18, 4);
+        const axS = UI.drawGridAxes(ctx, sBox, pal, [-sigLim, sigLim], [-wLim, wLim], {
+          pad: { left: 60, right: 14, top: 28, bottom: 26 },
+          title: 'Continuous s-Plane (ω = ln(μ)/Δt)',
+          xTickCount: 5,
+          yTicks: [-sp.wNyq, 0, sp.wNyq],
+          xFmt: function (v) { return UI.fmt(v, 0); },
+          yFmt: function (v) {
+            if (Math.abs(v) < 1e-6) return '0';
+            return v > 0 ? '+π/Δt' : '-π/Δt';
+          }
+        });
 
-      ctx.save();
-      // Subtle stable / unstable half-plane shading
-      const xZero = axS.toX(0);
-      ctx.fillStyle = UI.withAlpha(pal.teal, pal.theme === 'light' ? 0.055 : 0.075);
-      ctx.fillRect(axS.plotBox.x, axS.plotBox.y, xZero - axS.plotBox.x, axS.plotBox.h);
-      ctx.fillStyle = UI.withAlpha(pal.cardinal, pal.theme === 'light' ? 0.045 : 0.065);
-      ctx.fillRect(xZero, axS.plotBox.y, axS.plotBox.x + axS.plotBox.w - xZero, axS.plotBox.h);
+        ctx.save();
+        // Subtle stable / unstable half-plane shading
+        const xZero = axS.toX(0);
+        ctx.fillStyle = UI.withAlpha(pal.teal, pal.theme === 'light' ? 0.055 : 0.075);
+        ctx.fillRect(axS.plotBox.x, axS.plotBox.y, xZero - axS.plotBox.x, axS.plotBox.h);
+        ctx.fillStyle = UI.withAlpha(pal.cardinal, pal.theme === 'light' ? 0.045 : 0.065);
+        ctx.fillRect(xZero, axS.plotBox.y, axS.plotBox.x + axS.plotBox.w - xZero, axS.plotBox.h);
 
-      // Stability boundary sigma = 0
-      ctx.strokeStyle = pal.text;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(xZero, axS.plotBox.y);
-      ctx.lineTo(xZero, axS.plotBox.y + axS.plotBox.h);
-      ctx.stroke();
-
-      // Nyquist band lines +/- pi / dt
-      const yNyqPos = axS.toY(sp.wNyq);
-      const yNyqNeg = axS.toY(-sp.wNyq);
-      UI.drawDashed(ctx, axS.plotBox.x, yNyqPos, axS.plotBox.x + axS.plotBox.w, yNyqPos, pal.amber, [5, 4], 1.3);
-      UI.drawDashed(ctx, axS.plotBox.x, yNyqNeg, axS.plotBox.x + axS.plotBox.w, yNyqNeg, pal.amber, [5, 4], 1.3);
-
-      // Plot continuous eigenvalues omega_1 and conjugate omega_1*
-      const sx = axS.toX(UI.clamp(sp.sigma, -sigLim, sigLim));
-      const sy1 = axS.toY(UI.clamp(sp.omegaIm, -wLim, wLim));
-      const sy2 = axS.toY(UI.clamp(-sp.omegaIm, -wLim, wLim));
-
-      ctx.fillStyle = poleColor;
-      ctx.beginPath();
-      ctx.arc(sx, sy1, 5.2, 0, Math.PI * 2);
-      ctx.fill();
-      if (Math.abs(state.mu.im) > 0.04) {
-        ctx.fillStyle = UI.withAlpha(poleColor, 0.58);
+        // Stability boundary sigma = 0
+        ctx.strokeStyle = pal.text;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.arc(sx, sy2, 4.6, 0, Math.PI * 2);
+        ctx.moveTo(xZero, axS.plotBox.y);
+        ctx.lineTo(xZero, axS.plotBox.y + axS.plotBox.h);
+        ctx.stroke();
+
+        // Nyquist band lines +/- pi / dt
+        const yNyqPos = axS.toY(sp.wNyq);
+        const yNyqNeg = axS.toY(-sp.wNyq);
+        UI.drawDashed(ctx, axS.plotBox.x, yNyqPos, axS.plotBox.x + axS.plotBox.w, yNyqPos, pal.amber, [5, 4], 1.3);
+        UI.drawDashed(ctx, axS.plotBox.x, yNyqNeg, axS.plotBox.x + axS.plotBox.w, yNyqNeg, pal.amber, [5, 4], 1.3);
+
+        // Plot continuous eigenvalues omega_1 and conjugate omega_1*
+        const sx = axS.toX(UI.clamp(sp.sigma, -sigLim, sigLim));
+        const sy1 = axS.toY(UI.clamp(sp.omegaIm, -wLim, wLim));
+        const sy2 = axS.toY(UI.clamp(-sp.omegaIm, -wLim, wLim));
+
+        ctx.fillStyle = poleColor;
+        ctx.beginPath();
+        ctx.arc(sx, sy1, 5.2, 0, Math.PI * 2);
         ctx.fill();
+        if (Math.abs(state.mu.im) > 0.04) {
+          ctx.fillStyle = UI.withAlpha(poleColor, 0.58);
+          ctx.beginPath();
+          ctx.arc(sx, sy2, 4.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
-      ctx.restore();
 
       // 3. Right Bottom panel: Live temporal response Re(exp(omega t)) + envelope
       drawPanelCard(ctx, tBox, pal);
@@ -3020,10 +3355,12 @@
    * LAB 7: vandermonde-forecast-lab (Slide 08: b_0 vs Vandermonde b_opt)
    * ========================================================================== */
 
-  DMD.registerLab('vandermonde-forecast-lab', function (mountEl, api) {
+  DMD.registerLab('vandermonde-forecast-lab', function (mountEl, api, opts) {
+    opts = opts || {};
+    const isSuper = opts.viewMode === 'superposition';
     const state = {
-      method: 'opt',
-      noise1: 0.18,
+      method: opts.defaultMethod || 'opt',
+      noise1: typeof opts.defaultNoise1 === 'number' ? opts.defaultNoise1 : 0.18,
       horizon: 64,
       active: [true, true, true]
     };
@@ -3034,43 +3371,57 @@
         { id: 'trainErr', label: 'Train Err', value: '--' },
         { id: 'foreErr', label: 'Forecast Err', value: '--' },
         { id: 'activeModes', label: 'Active Modes', value: '3 / 3' },
-        { id: 'method', label: 'Method', value: 'b_opt' }
+        { id: 'method', label: 'Method', value: state.method === 'opt' ? 'b_opt' : 'b_0' }
       ],
-      sliders: [
-        {
-          id: 'noise1',
-          label: 'Frame-1 noise σ_1',
-          min: 0.0,
-          max: 0.45,
-          step: 0.01,
-          value: state.noise1,
-          format: function (v) { return UI.fmt(v, 2); }
-        },
-        {
-          id: 'horizon',
-          label: 'Horizon t',
-          min: 10,
-          max: 64,
-          step: 1,
-          value: state.horizon,
-          format: function (v) { return String(Math.round(v)); }
-        }
-      ]
+      sliders: isSuper
+        ? [
+            {
+              id: 'horizon',
+              label: 'Forecast horizon t',
+              min: 10,
+              max: 64,
+              step: 1,
+              value: state.horizon,
+              format: function (v) { return String(Math.round(v)); }
+            }
+          ]
+        : [
+            {
+              id: 'noise1',
+              label: 'Frame-1 noise σ_1',
+              min: 0.0,
+              max: 0.45,
+              step: 0.01,
+              value: state.noise1,
+              format: function (v) { return UI.fmt(v, 2); }
+            },
+            {
+              id: 'horizon',
+              label: 'Horizon t',
+              min: 10,
+              max: 64,
+              step: 1,
+              value: state.horizon,
+              format: function (v) { return String(Math.round(v)); }
+            }
+          ]
     });
 
-    UI.createPillGroup(
-      dom.toolbar,
-      [
-        { id: 'init', label: 'b_0 = Φ^+ x_1' },
-        { id: 'opt', label: 'b_opt (Vandermonde)' }
-      ],
-      state.method,
-      function (id) {
-        state.method = id;
-        recomputeForecast();
-        render();
-      }
-    );
+    if (!isSuper) {
+      UI.createPillGroup(
+        dom.toolbar,
+        [
+          { id: 'init', label: 'b_0 = Φ^+ x_1' },
+          { id: 'opt', label: 'b_opt (Vandermonde)' }
+        ],
+        state.method,
+        function (id) {
+          state.method = id;
+          recomputeForecast();
+          render();
+        }
+      );
+    }
 
     const modeGroup = document.createElement('div');
     modeGroup.className = 'lab-pill-group';
@@ -3394,9 +3745,26 @@
    * LAB 8: vortex-wake-lab (Slide 09: 2D Cylinder Wake Harmonic DMD)
    * ========================================================================== */
 
-  DMD.registerLab('vortex-wake-lab', function (mountEl, api) {
+  DMD.registerLab('vortex-wake-lab', function (mountEl, api, opts) {
+    opts = opts || {};
+    const allViews = [
+      { id: 'live', label: 'Live Flow' },
+      { id: 'mean', label: 'Mean φ_0' },
+      { id: 'h1', label: 'Primary (f_St)' },
+      { id: 'h2', label: 'Harmonic (2f_St)' },
+      { id: 'phase', label: 'Phase arg(φ_1)' }
+    ];
+    const allowedViews = Array.isArray(opts.viewSubset) && opts.viewSubset.length > 0
+      ? opts.viewSubset
+          .map(function (id) { return allViews.find(function (v) { return v.id === id; }); })
+          .filter(Boolean)
+      : allViews;
+    const initView = opts.defaultView && allowedViews.some(function (v) { return v.id === opts.defaultView; })
+      ? opts.defaultView
+      : allowedViews[0].id;
+
     const state = {
-      view: 'live',
+      view: initView,
       st: 0.20,
       incMean: true,
       incH1: true,
@@ -3426,13 +3794,7 @@
 
     UI.createPillGroup(
       dom.toolbar,
-      [
-        { id: 'live', label: 'Live Flow' },
-        { id: 'mean', label: 'Mean φ_0' },
-        { id: 'h1', label: 'Primary (f_St)' },
-        { id: 'h2', label: 'Harmonic (2f_St)' },
-        { id: 'phase', label: 'Phase arg(φ_1)' }
-      ],
+      allowedViews,
       state.view,
       function (id) {
         state.view = id;
