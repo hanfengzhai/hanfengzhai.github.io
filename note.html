@@ -198,7 +198,7 @@
       .note-page .edu-tools-panel::after {
         content: "";
         position: absolute;
-        top: 41px;
+        top: 44px;
         right: 0;
         bottom: 10px;
         width: 44px;
@@ -215,20 +215,8 @@
       .note-page .edu-tools-panel-head {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 9px 22px;
-        background: #f3ede0;
-        border-bottom: 1px solid #dcd4c4;
-      }
-
-      .note-page .edu-tools-panel-meta {
-        font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 12px;
-        font-weight: 500;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: #5c5549;
+        justify-content: flex-end;
+        padding: 12px 24px 0;
       }
 
       .note-page .edu-tools-nav {
@@ -271,7 +259,7 @@
         gap: 28px;
         overflow-x: auto;
         overflow-y: hidden;
-        padding: 22px 24px 18px;
+        padding: 12px 24px 18px;
         scroll-snap-type: x proximity;
         scroll-padding-inline: 24px;
         -webkit-overflow-scrolling: touch;
@@ -410,12 +398,12 @@
 
       @media (max-width: 680px) {
         .note-page .edu-tools-panel-head {
-          padding: 8px 14px;
+          padding: 10px 14px 0;
         }
 
         .note-page .edu-tools-scroll {
           gap: 18px;
-          padding: 16px 14px 14px;
+          padding: 10px 14px 14px;
           scroll-padding-inline: 14px;
         }
 
@@ -635,7 +623,6 @@
                                 <h1 class="notes-section-heading">Educational Tools</h1>
                                 <div class="edu-tools-panel" id="edu-tools-panel" role="region" aria-label="Interactive educational tools">
                                     <div class="edu-tools-panel-head">
-                                        <span class="edu-tools-panel-meta" id="edu-tools-count">7 interactive studios</span>
                                         <div class="edu-tools-nav" aria-label="Scroll educational tools">
                                             <button type="button" class="edu-tools-nav-btn" id="edu-tools-prev" aria-label="Scroll educational tools left" title="Scroll left">&larr;</button>
                                             <button type="button" class="edu-tools-nav-btn" id="edu-tools-next" aria-label="Scroll educational tools right" title="Scroll right">&rarr;</button>
@@ -945,13 +932,7 @@
           var scroller = document.getElementById('edu-tools-scroll');
           var prevBtn = document.getElementById('edu-tools-prev');
           var nextBtn = document.getElementById('edu-tools-next');
-          var countEl = document.getElementById('edu-tools-count');
           if (!panel || !scroller) return;
-
-          var cards = scroller.querySelectorAll('.edu-tool-card');
-          if (countEl && cards.length > 0) {
-            countEl.textContent = cards.length + (cards.length === 1 ? ' interactive studio' : ' interactive studios');
-          }
 
           function syncScrollState() {
             var maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
