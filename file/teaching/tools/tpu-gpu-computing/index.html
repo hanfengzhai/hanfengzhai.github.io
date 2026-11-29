@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TPU &amp; GPU Computing | Educational Tools</title>
-  <meta name="description" content="Interactive engineering monograph and hardware simulation studio for TPU and GPU computing: execution architectures, memory hierarchies, roofline modeling, mixed-precision numerics, and distributed scaling.">
+  <title>CPU, GPU, TPU &amp; Quantum Computing | Educational Tools</title>
+  <meta name="description" content="Interactive engineering monograph and hardware simulation studio covering CPUs, GPUs, TPUs, memory rooflines, mixed-precision numerics, supercomputers, and quantum computing.">
   <meta name="theme-color" content="#F6F4EE">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 
@@ -17,9 +17,9 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 
   <!-- Design System -->
-  <link rel="stylesheet" href="./css/tokens.css?v=2">
-  <link rel="stylesheet" href="./css/layout.css?v=2">
-  <link rel="stylesheet" href="./css/components.css?v=2">
+  <link rel="stylesheet" href="./css/tokens.css?v=4">
+  <link rel="stylesheet" href="./css/layout.css?v=4">
+  <link rel="stylesheet" href="./css/components.css?v=4">
 </head>
 <body class="deck-body">
   <div id="app" class="deck-app">
@@ -48,11 +48,11 @@
               <rect x="13" y="41" width="10" height="10" rx="1" fill="var(--teal)"/>
             </svg>
           </span>
-          <span class="brand-code">TPU &amp; GPU Computing</span>
+          <span class="brand-code">CPU · GPU · TPU · Quantum</span>
         </button>
         <span class="topbar-sep" aria-hidden="true">/</span>
-        <span id="topbar-part" class="topbar-part-badge part-intro">Intro</span>
-        <span id="topbar-title" class="topbar-title">TPU &amp; GPU Computing</span>
+        <span id="topbar-part" class="topbar-part-badge part-intro">Overview</span>
+        <span id="topbar-title" class="topbar-title">CPU, GPU, TPU &amp; Quantum Computing</span>
       </div>
 
       <div class="topbar-actions" role="toolbar" aria-label="Presentation controls">
@@ -94,14 +94,14 @@
         <button id="btn-prev" class="nav-btn" type="button" aria-label="Previous slide (Left arrow)" title="Previous (←)">
           <span aria-hidden="true">←</span>
         </button>
-        <span id="slide-counter" class="slide-counter">01 / 37</span>
+        <span id="slide-counter" class="slide-counter">01 / 46</span>
         <button id="btn-next" class="nav-btn" type="button" aria-label="Next slide (Right arrow)" title="Next (→)">
           <span aria-hidden="true">→</span>
         </button>
       </div>
 
       <div class="progress-wrap">
-        <div id="progress-track" class="progress-track" role="slider" aria-label="Slide progress" aria-valuemin="1" aria-valuemax="37" aria-valuenow="1" tabindex="0">
+        <div id="progress-track" class="progress-track" role="slider" aria-label="Slide progress" aria-valuemin="1" aria-valuemax="46" aria-valuenow="1" tabindex="0">
           <div id="progress-fill" class="progress-fill"></div>
           <div id="progress-ticks" class="progress-ticks"></div>
         </div>
@@ -148,14 +148,16 @@
       <div class="modal-header">
         <div>
           <div class="drawer-kicker">Deck Navigator</div>
-          <h3 id="overview-title" class="drawer-title">TPU &amp; GPU Computing (37 Slides)</h3>
+          <h3 id="overview-title" class="drawer-title">CPU, GPU, TPU &amp; Quantum Computing (46 Slides)</h3>
         </div>
         <div id="overview-legend" class="overview-legend">
-          <span class="legend-dot part-intro">Intro</span>
-          <span class="legend-dot part-part-1">Part I</span>
-          <span class="legend-dot part-part-2">Part II</span>
-          <span class="legend-dot part-part-3">Part III</span>
-          <span class="legend-dot part-part-4">Part IV</span>
+          <span class="legend-dot part-intro">Overview</span>
+          <span class="legend-dot part-cpu">I · CPU</span>
+          <span class="legend-dot part-part-1">II · GPU/TPU</span>
+          <span class="legend-dot part-part-2">III · Memory</span>
+          <span class="legend-dot part-part-3">IV · Numbers</span>
+          <span class="legend-dot part-part-4">V · Scale</span>
+          <span class="legend-dot part-quantum">VI · Quantum</span>
           <span class="legend-dot part-synthesis">Synthesis</span>
         </div>
         <button id="btn-close-overview" class="icon-close-btn" type="button" aria-label="Close overview">✕</button>
@@ -180,25 +182,26 @@
         <div class="help-row"><span class="help-keys"><kbd>Home</kbd> / <kbd>End</kbd></span><span>First / last slide</span></div>
         <div class="help-row"><span class="help-keys"><kbd>A</kbd></span><span>Toggle autoplay mode</span></div>
         <div class="help-row"><span class="help-keys"><kbd>F</kbd></span><span>Toggle fullscreen</span></div>
-        <div class="help-row"><span class="help-keys"><kbd>G</kbd> or <kbd>O</kbd></span><span id="help-overview-desc">Open 37-slide overview grid</span></div>
+        <div class="help-row"><span class="help-keys"><kbd>G</kbd> or <kbd>O</kbd></span><span id="help-overview-desc">Open 46-slide overview grid</span></div>
         <div class="help-row"><span class="help-keys"><kbd>S</kbd></span><span>Open symbol glossary drawer</span></div>
         <div class="help-row"><span class="help-keys"><kbd>T</kbd></span><span>Switch Light Paper / Dark Studio</span></div>
         <div class="help-row"><span class="help-keys"><kbd>?</kbd> or <kbd>H</kbd></span><span>Show this guide</span></div>
         <div class="help-row"><span class="help-keys"><kbd>Esc</kbd></span><span>Close drawers and modals</span></div>
       </div>
-      <p class="help-foot">Tip: Interact directly with the hardware simulators by adjusting precision formats, tile sizes, batch workloads, and fabric topologies. Manual interaction pauses autoplay automatically.</p>
+      <p class="help-foot">Tip: Interact directly with the hardware simulators by adjusting pipelines, precision formats, tile sizes, network topologies, and quantum gates. Manual interaction pauses autoplay automatically.</p>
     </div>
   </div>
 
   <!-- Scripts (Classic defer order so both file:// and HTTPS work with zero build step) -->
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="./js/engine/deck-engine.js?v=2"></script>
-  <script defer src="./js/data/deck-data.js?v=3"></script>
-  <script defer src="./js/labs/hw-models.js?v=2"></script>
-  <script defer src="./js/labs/lab-utils.js?v=2"></script>
-  <script defer src="./js/labs/exec-labs.js?v=3"></script>
-  <script defer src="./js/labs/mem-num-labs.js?v=2"></script>
-  <script defer src="./js/labs/scale-synth-labs.js?v=2"></script>
+  <script defer src="./js/engine/deck-engine.js?v=4"></script>
+  <script defer src="./js/data/deck-data.js?v=4"></script>
+  <script defer src="./js/labs/hw-models.js?v=4"></script>
+  <script defer src="./js/labs/lab-utils.js?v=4"></script>
+  <script defer src="./js/labs/cpu-quantum-labs.js?v=4"></script>
+  <script defer src="./js/labs/exec-labs.js?v=4"></script>
+  <script defer src="./js/labs/mem-num-labs.js?v=4"></script>
+  <script defer src="./js/labs/scale-synth-labs.js?v=4"></script>
 </body>
 </html>

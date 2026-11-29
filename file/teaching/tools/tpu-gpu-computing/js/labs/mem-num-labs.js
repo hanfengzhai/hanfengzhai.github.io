@@ -179,25 +179,25 @@
 
     const PROFILES = {
       h100: {
-        title: 'NVIDIA H100 Memory Ladder',
+        tag: 'GPU H100',
         sramBw: 33.0,
         hbmBw: h100.hbmTBps,
         tiers: [
           { name: 'Registers', bwTBps: 64.0, cap: '33 MB', accent: 'cardinal' },
-          { name: 'Shared SRAM', bwTBps: 33.0, cap: '30 MB', accent: 'teal' },
+          { name: 'Fast SRAM', bwTBps: 33.0, cap: '30 MB', accent: 'teal' },
           { name: 'L2 Cache', bwTBps: 12.0, cap: h100.l2CacheMB + ' MB', accent: 'amber' },
-          { name: 'HBM3', bwTBps: h100.hbmTBps, cap: h100.hbmGB + ' GB', accent: 'blue' }
+          { name: 'Main HBM3', bwTBps: h100.hbmTBps, cap: h100.hbmGB + ' GB', accent: 'blue' }
         ]
       },
       tpu_v5p: {
-        title: 'Google TPU v5p Memory Ladder',
+        tag: 'TPU v5p',
         sramBw: 24.0,
         hbmBw: v5p.hbmTBps,
         tiers: [
           { name: 'Vector Regs', bwTBps: 48.0, cap: '4 MB', accent: 'cardinal' },
-          { name: 'VMEM SRAM', bwTBps: 24.0, cap: v5p.sramMB + ' MB', accent: 'teal' },
-          { name: 'On-Chip Buf', bwTBps: 10.0, cap: '128 MB', accent: 'amber' },
-          { name: 'HBM2e', bwTBps: v5p.hbmTBps, cap: v5p.hbmGB + ' GB', accent: 'blue' }
+          { name: 'Fast VMEM', bwTBps: 24.0, cap: v5p.sramMB + ' MB', accent: 'teal' },
+          { name: 'Chip Buffer', bwTBps: 10.0, cap: '128 MB', accent: 'amber' },
+          { name: 'Main HBM2e', bwTBps: v5p.hbmTBps, cap: v5p.hbmGB + ' GB', accent: 'blue' }
         ]
       }
     };
@@ -207,9 +207,9 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'sramBw', label: 'SRAM BW' },
-        { id: 'hbmBw', label: 'HBM BW' },
-        { id: 'gap', label: 'Gap Ratio' }
+        { id: 'sramBw', label: 'Fast SRAM' },
+        { id: 'hbmBw', label: 'Main HBM' },
+        { id: 'gap', label: 'Speed Gap' }
       ]
     });
 
@@ -251,11 +251,11 @@
       const plotY = 48;
       const plotH = Math.max(150, h - plotY - 48);
 
-      drawClampedText(ctx, prof.title, padX, 22, { x: 0, y: 0, w: w - capColW, h: 36 }, {
+      drawClampedText(ctx, 'Fast Chip Memory vs. Main Memory', padX, 22, { x: 0, y: 0, w: w - capColW - 8, h: 36 }, {
         font: U.FONT_SANS_BOLD,
         color: pal.inkStrong
       });
-      drawClampedText(ctx, 'Capacity', w - padX, 22, { x: w - capColW - padX, y: 0, w: capColW + padX, h: 36 }, {
+      drawClampedText(ctx, 'Size', w - padX, 22, { x: w - capColW - padX, y: 0, w: capColW + padX, h: 36 }, {
         font: U.FONT_MONO,
         color: pal.textMuted,
         align: 'right'
@@ -336,7 +336,7 @@
           align: 'center'
         });
       }
-      drawClampedText(ctx, 'Bandwidth (TB/s, log10 scale)', plotX + plotW * 0.5, h - 12, { x: 0, y: h - 24, w: w, h: 24 }, {
+      drawClampedText(ctx, 'Memory Speed (TB/s, log10 scale)', plotX + plotW * 0.5, h - 12, { x: 0, y: h - 24, w: w, h: 24 }, {
         font: U.FONT_SANS,
         color: pal.textMuted,
         align: 'center'
@@ -362,14 +362,14 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: false,
       readouts: [
-        { id: 'lines', label: '128B Lines' },
-        { id: 'eff', label: 'Efficiency' },
-        { id: 'status', label: 'Status' }
+        { id: 'lines', label: 'Blocks Loaded' },
+        { id: 'eff', label: 'Useful Data' },
+        { id: 'status', label: 'Read Pattern' }
       ],
       sliders: [
         {
           id: 'stride',
-          label: 'Stride s',
+          label: 'Step size s',
           min: 1,
           max: 32,
           step: 1,
@@ -395,8 +395,8 @@
       const res = M.simulateMemoryAccess({ mode: 'global', stride: st.stride, offset: 0 });
       const effPct = Math.round(res.coalescingEfficiency * 100);
       const statusText = res.uniqueLines === 1
-        ? 'Coalesced'
-        : (res.uniqueLines <= 4 ? 'Partial' : 'Uncoalesced');
+        ? 'Clean Block'
+        : (res.uniqueLines <= 4 ? 'Mixed' : 'Scattered');
       const accent = res.uniqueLines === 1
         ? pal.teal
         : (res.uniqueLines <= 4 ? pal.amber : pal.cardinal);
@@ -411,7 +411,7 @@
       const innerW = Math.max(200, w - padX * 2);
 
       // Header (strictly disjoint boxes)
-      drawClampedText(ctx, '32 Warp Threads → 128 B HBM Cache Lines', padX, 20, { x: 0, y: 0, w: w >= 470 ? w * 0.64 : w, h: 34 }, {
+      drawClampedText(ctx, 'Clean Block Reads vs. Scattered Reads', padX, 20, { x: 0, y: 0, w: w >= 470 ? w * 0.64 : w, h: 34 }, {
         font: U.FONT_SANS_BOLD,
         color: pal.inkStrong
       });
@@ -437,7 +437,7 @@
       }
       const cycleCols = [pal.teal, pal.blue, pal.amber, pal.cardinal];
 
-      drawClampedText(ctx, 'Warp Threads (T0..T31)', padX, thY - 12, { x: 0, y: 34, w: w, h: 24 }, {
+      drawClampedText(ctx, '32 Parallel Threads (T0..T31)', padX, thY - 12, { x: 0, y: 34, w: w, h: 24 }, {
         font: U.FONT_MONO,
         color: pal.textMuted
       });
@@ -513,7 +513,7 @@
       // Bottom summary
       drawClampedText(
         ctx,
-        'Fetched: ' + nLines + ' × 128 B line' + (nLines > 1 ? 's' : '') + ' · ' + effPct + '% useful bytes',
+        'Loaded: ' + nLines + ' × 128 B block' + (nLines > 1 ? 's' : '') + ' · ' + effPct + '% useful data',
         w * 0.5,
         h - 20,
         { x: padX, y: h - 38, w: innerW, h: 32 },
@@ -540,14 +540,14 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: false,
       readouts: [
-        { id: 'maxWay', label: 'Max-Way' },
-        { id: 'activeBanks', label: 'Active Banks' },
-        { id: 'status', label: 'Status' }
+        { id: 'maxWay', label: 'Worst Jam' },
+        { id: 'activeBanks', label: 'Lanes Used' },
+        { id: 'status', label: 'Lane Status' }
       ],
       sliders: [
         {
           id: 'stride',
-          label: 'Stride s',
+          label: 'Step size s',
           min: 1,
           max: 32,
           step: 1,
@@ -577,8 +577,8 @@
       }
 
       const statusText = res.maxWay === 1
-        ? 'Conflict-Free'
-        : (res.maxWay <= 4 ? res.maxWay + 'x Stall' : 'Severe Stall');
+        ? 'No Waiting'
+        : (res.maxWay <= 4 ? res.maxWay + 'x Slower' : 'Heavy Jam');
       const statusCol = res.maxWay === 1
         ? pal.teal
         : (res.maxWay <= 4 ? pal.amber : pal.cardinal);
@@ -600,7 +600,7 @@
         h: Math.max(120, h - padT - padB)
       };
 
-      drawClampedText(ctx, '32 Shared Memory Banks (Distinct Requests)', 16, 20, { x: 0, y: 0, w: w >= 440 ? w * 0.70 : w, h: 34 }, {
+      drawClampedText(ctx, '32 Fast Memory Lanes (Banks)', 16, 20, { x: 0, y: 0, w: w >= 440 ? w * 0.70 : w, h: 34 }, {
         font: U.FONT_SANS_BOLD,
         color: pal.inkStrong
       });
@@ -648,7 +648,7 @@
       }
 
       if (res.maxWay > 1 && firstPeakX > 0) {
-        U.drawLabelPill(ctx, res.maxWay + '-way conflict', firstPeakX, pBox.y + 18, pal, {
+        U.drawLabelPill(ctx, res.maxWay + '-way lane jam', firstPeakX, pBox.y + 18, pal, {
           font: U.FONT_MONO_BOLD,
           bg: pal.surface,
           border: statusCol,
@@ -681,7 +681,7 @@
           align: 'center'
         });
       }
-      drawClampedText(ctx, 'Bank Index (word addr mod 32)', pBox.x + pBox.w * 0.5, h - 12, { x: 0, y: h - 24, w: w, h: 24 }, {
+      drawClampedText(ctx, 'Memory Lane Index (Bank 0 to 31)', pBox.x + pBox.w * 0.5, h - 12, { x: 0, y: h - 24, w: w, h: 24 }, {
         font: U.FONT_SANS,
         color: pal.textMuted,
         align: 'center'
@@ -710,9 +710,9 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'peak', label: 'Peak TFLOP/s' },
-        { id: 'hbm', label: 'HBM BW' },
-        { id: 'ridge', label: 'Ridge I*' }
+        { id: 'peak', label: 'Peak Math' },
+        { id: 'hbm', label: 'Memory Speed' },
+        { id: 'ridge', label: 'Balance Point' }
       ]
     });
 
@@ -779,14 +779,15 @@
         h: Math.max(120, h - padT - padB)
       };
 
-      drawClampedText(ctx, rf.hwName + ' · ' + st.precision.toUpperCase(), 16, 18, { x: 0, y: 0, w: w * 0.72, h: 32 }, {
+      drawClampedText(ctx, 'Memory Speed Wall vs. Math Speed Ceiling', 16, 18, { x: 0, y: 0, w: w >= 480 ? w * 0.68 : w, h: 32 }, {
         font: U.FONT_SANS_BOLD,
         color: pal.inkStrong
       });
-      if (!rf.nativePrecision && w >= 420) {
-        drawClampedText(ctx, 'Emulated', w - 16, 18, { x: w * 0.72, y: 0, w: w * 0.28, h: 32 }, {
+      if (w >= 480) {
+        const hwTag = hwSpec.shortName + ' · ' + st.precision.toUpperCase() + (rf.nativePrecision ? '' : ' (Emu)');
+        drawClampedText(ctx, hwTag, w - 16, 18, { x: w * 0.68, y: 0, w: w * 0.32, h: 32 }, {
           font: U.FONT_MONO_BOLD,
-          color: pal.amber,
+          color: rf.nativePrecision ? accent : pal.amber,
           align: 'right'
         });
       }
@@ -871,7 +872,7 @@
 
       U.drawLabelPill(
         ctx,
-        'Ridge I* = ' + U.fmt(rf.ridgePoint, rf.ridgePoint < 10 ? 1 : 0),
+        'Balance = ' + U.fmt(rf.ridgePoint, rf.ridgePoint < 10 ? 1 : 0) + ' FLOP/B',
         ridgeX,
         peakY > pBox.y + 32 ? peakY - 22 : peakY + 24,
         pal,
@@ -889,15 +890,15 @@
       // Clean region captions at bottom of each shaded half
       const memW = ridgeX - pBox.x;
       const cmpW = pBox.x + pBox.w - ridgeX;
-      if (memW >= 110) {
-        drawClampedText(ctx, 'Memory-Bound', pBox.x + memW * 0.5, pBox.y + pBox.h - 16, { x: pBox.x, y: pBox.y, w: memW, h: pBox.h }, {
+      if (memW >= 120) {
+        drawClampedText(ctx, 'Memory-Limited', pBox.x + memW * 0.5, pBox.y + pBox.h - 16, { x: pBox.x, y: pBox.y, w: memW, h: pBox.h }, {
           font: U.FONT_SANS_BOLD,
           color: pal.teal,
           align: 'center'
         });
       }
       if (cmpW >= 115) {
-        drawClampedText(ctx, 'Compute-Bound', ridgeX + cmpW * 0.5, pBox.y + pBox.h - 16, { x: ridgeX, y: pBox.y, w: cmpW, h: pBox.h }, {
+        drawClampedText(ctx, 'Math-Limited', ridgeX + cmpW * 0.5, pBox.y + pBox.h - 16, { x: ridgeX, y: pBox.y, w: cmpW, h: pBox.h }, {
           font: U.FONT_SANS_BOLD,
           color: accent,
           align: 'center'
@@ -927,7 +928,7 @@
           align: 'right'
         });
       }
-      drawClampedText(ctx, 'Arithmetic Intensity I (FLOP/B)', pBox.x + pBox.w * 0.5, h - 12, { x: 0, y: h - 24, w: w, h: 24 }, {
+      drawClampedText(ctx, 'Math per Byte Moved (FLOP/B)', pBox.x + pBox.w * 0.5, h - 12, { x: 0, y: h - 24, w: w, h: 24 }, {
         font: U.FONT_SANS,
         color: pal.textMuted,
         align: 'center'
@@ -953,14 +954,14 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: false,
       readouts: [
-        { id: 'gemmI', label: 'GEMM I' },
-        { id: 'gemmTf', label: 'GEMM TFLOP/s' },
-        { id: 'regime', label: 'Regime' }
+        { id: 'gemmI', label: 'Matrix Math/B' },
+        { id: 'gemmTf', label: 'Matrix Speed' },
+        { id: 'regime', label: 'Bottleneck' }
       ],
       sliders: [
         {
           id: 'batchSize',
-          label: 'Batch B',
+          label: 'Batch size B',
           min: 1,
           max: 256,
           step: 1,
@@ -997,8 +998,8 @@
       const gemm = byId.dense_gemm;
 
       dom.readouts.gemmI.val.textContent = U.fmt(gemm.arithmeticIntensity, 1) + ' FLOP/B';
-      dom.readouts.gemmTf.val.textContent = U.fmt(gemm.attainedTflops, 1);
-      dom.readouts.regime.val.textContent = gemm.regime;
+      dom.readouts.gemmTf.val.textContent = U.fmt(gemm.attainedTflops, 1) + ' TF/s';
+      dom.readouts.regime.val.textContent = gemm.regime === 'Memory-Bound' ? 'Memory-Limited' : 'Math-Limited';
 
       U.clearCanvas(ctx, w, h, pal.canvasBg);
 
@@ -1013,7 +1014,7 @@
         h: Math.max(120, h - padT - padB)
       };
 
-      drawClampedText(ctx, 'H100 BF16 Roofline · 5 Kernels (D=4096, S=2048)', 16, 18, { x: 0, y: 0, w: w, h: 32 }, {
+      drawClampedText(ctx, 'Math per Byte Moved (Workload Intensity)', 16, 18, { x: 0, y: 0, w: w, h: 32 }, {
         font: U.FONT_SANS_BOLD,
         color: pal.inkStrong
       });
@@ -1063,7 +1064,7 @@
       // Ridge line
       const ridgeX = mapX(rf.ridgePoint);
       U.drawDashed(ctx, ridgeX, mapY(rf.peakTflops), ridgeX, pBox.y + pBox.h, U.withAlpha(pal.amber, 0.7), [4, 4], 1.4);
-      drawClampedText(ctx, 'I*=' + Math.round(rf.ridgePoint), ridgeX + 6, pBox.y + pBox.h - 14, pBox, {
+      drawClampedText(ctx, 'Bal=' + Math.round(rf.ridgePoint), ridgeX + 6, pBox.y + pBox.h - 14, pBox, {
         font: U.FONT_MONO,
         color: pal.amber
       });
@@ -1165,7 +1166,7 @@
           align: 'right'
         });
       }
-      drawClampedText(ctx, 'Arithmetic Intensity I (FLOP/B)', pBox.x + pBox.w * 0.5, h - 12, { x: 0, y: h - 24, w: w, h: 24 }, {
+      drawClampedText(ctx, 'Math per Byte Moved (FLOP/B)', pBox.x + pBox.w * 0.5, h - 12, { x: 0, y: h - 24, w: w, h: 24 }, {
         font: U.FONT_SANS,
         color: pal.textMuted,
         align: 'center'
@@ -1196,14 +1197,14 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'pairs', label: 'Tile Pairs' },
-        { id: 'sramUsed', label: 'SRAM Used' },
-        { id: 'sramFit', label: 'SRAM Fit' }
+        { id: 'pairs', label: 'Tile Steps' },
+        { id: 'sramUsed', label: 'Chip Mem Used' },
+        { id: 'sramFit', label: 'Fits on Chip' }
       ],
       sliders: [
         {
           id: 'tileSize',
-          label: 'Tile B_r',
+          label: 'Tile size B_r',
           min: 32,
           max: 256,
           step: 32,
@@ -1248,14 +1249,14 @@
 
       dom.readouts.pairs.val.textContent = res.Tr + '×' + res.Tc;
       dom.readouts.sramUsed.val.textContent = U.fmt(res.sramRequiredKB, 1) + ' KB';
-      dom.readouts.sramFit.val.textContent = res.fitsSram ? 'Fits (128 KB)' : 'Spills (> 128 KB)';
+      dom.readouts.sramFit.val.textContent = res.fitsSram ? 'Fits (128 KB)' : 'Too Large';
 
       U.clearCanvas(ctx, w, h, pal.canvasBg);
 
       const padX = 20;
       const innerW = Math.max(200, w - padX * 2);
 
-      drawClampedText(ctx, 'IO-Aware Tiling: Stream Q, K, V Tiles into SRAM', padX, 20, { x: 0, y: 0, w: w, h: 32 }, {
+      drawClampedText(ctx, 'Reusing Tiles Inside Fast On-Chip Memory', padX, 20, { x: 0, y: 0, w: w, h: 32 }, {
         font: U.FONT_SANS_BOLD,
         color: pal.inkStrong
       });
@@ -1273,7 +1274,7 @@
         lineWidth: 1.2,
         r: 2
       });
-      drawClampedText(ctx, 'Off-Chip HBM (N = 4096, d = 64)', padX + 12, hbmY + 16, { x: padX, y: hbmY, w: innerW, h: 28 }, {
+      drawClampedText(ctx, 'Main Memory (HBM · N = 4096, d = 64)', padX + 12, hbmY + 16, { x: padX, y: hbmY, w: innerW, h: 28 }, {
         font: U.FONT_MONO_BOLD,
         color: pal.textMuted
       });
@@ -1335,7 +1336,7 @@
 
       drawClampedText(
         ctx,
-        'Tile (' + (activeI + 1) + ', ' + (activeJ + 1) + ') · Never writes N×N to HBM',
+        'Tile (' + (activeI + 1) + ', ' + (activeJ + 1) + ') · Skips writing huge N×N matrix',
         w * 0.5,
         (midY1 + midY2) * 0.5,
         { x: padX, y: midY1, w: innerW, h: gapH },
@@ -1352,7 +1353,7 @@
       });
       drawClampedText(
         ctx,
-        'On-Chip SRAM (' + U.fmt(res.sramRequiredKB, 1) + ' / 128 KB)',
+        'Fast On-Chip Memory (' + U.fmt(res.sramRequiredKB, 1) + ' / 128 KB)',
         padX + 12,
         sramY + 16,
         { x: padX, y: sramY, w: innerW, h: 28 },
@@ -1371,7 +1372,7 @@
       });
       drawClampedText(
         ctx,
-        'Q_i · K_j^T  &  P_ij · V_j',
+        'Tile Math (Q · K · V)',
         padX + 12 + subW * 0.5,
         subY + subH * 0.5,
         { x: padX + 12, y: subY, w: subW, h: subH },
@@ -1386,7 +1387,7 @@
       });
       drawClampedText(
         ctx,
-        'Online Softmax (m_i, l_i, O_i)',
+        'Running Softmax (m, l, O)',
         rx + subW * 0.5,
         subY + subH * 0.5,
         { x: rx, y: subY, w: subW, h: subH },
@@ -1422,14 +1423,14 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: false,
       readouts: [
-        { id: 'stdHbm', label: 'Std HBM' },
-        { id: 'flashHbm', label: 'Flash HBM' },
+        { id: 'stdHbm', label: 'Standard IO' },
+        { id: 'flashHbm', label: 'Flash IO' },
         { id: 'cut', label: 'Traffic Cut' }
       ],
       sliders: [
         {
           id: 'seqLen',
-          label: 'Seq len N',
+          label: 'Sequence length N',
           min: 512,
           max: 16384,
           step: 512,
@@ -1438,7 +1439,7 @@
         },
         {
           id: 'tileSize',
-          label: 'Tile B_r',
+          label: 'Tile size B_r',
           min: 32,
           max: 256,
           step: 32,
@@ -1479,19 +1480,19 @@
 
       drawClampedText(
         ctx,
-        'HBM Traffic per Head (d = 64, BF16)',
+        'Keeping Attention Inside Fast Chip Memory',
         padX,
         22,
-        { x: 0, y: 0, w: w >= 430 ? w * 0.68 : w, h: 36 },
+        { x: 0, y: 0, w: w >= 460 ? w * 0.72 : w, h: 36 },
         { font: U.FONT_SANS_BOLD, color: pal.inkStrong }
       );
-      if (w >= 430) {
+      if (w >= 460) {
         drawClampedText(
           ctx,
           U.fmt(res.hbmTrafficReduction, 2) + 'x IO cut',
           w - padX,
           22,
-          { x: w * 0.68, y: 0, w: w * 0.32, h: 36 },
+          { x: w * 0.72, y: 0, w: w * 0.28, h: 36 },
           { font: U.FONT_MONO_BOLD, color: pal.teal, align: 'right' }
         );
       }
@@ -1501,7 +1502,7 @@
 
       // Standard Attention bar
       const y1 = 68;
-      drawClampedText(ctx, 'Standard Attention  (O(N² + Nd))', padX, y1 - 14, { x: padX, y: y1 - 28, w: barW * 0.65, h: 24 }, {
+      drawClampedText(ctx, 'Standard Attention (writes full N×N)', padX, y1 - 14, { x: padX, y: y1 - 28, w: barW * 0.65, h: 24 }, {
         font: U.FONT_SANS,
         color: pal.textMuted
       });
@@ -1517,7 +1518,7 @@
 
       // FlashAttention bar
       const y2 = y1 + barH + 46;
-      drawClampedText(ctx, 'FlashAttention Tiled  (B_r = ' + st.tileSize + ')', padX, y2 - 14, { x: padX, y: y2 - 28, w: barW * 0.65, h: 24 }, {
+      drawClampedText(ctx, 'FlashAttention (tile = ' + st.tileSize + '×' + st.tileSize + ' on-chip)', padX, y2 - 14, { x: padX, y: y2 - 28, w: barW * 0.65, h: 24 }, {
         font: U.FONT_SANS,
         color: pal.textMuted
       });
@@ -1538,7 +1539,7 @@
         U.drawDashed(ctx, gapStart, y2 + barH * 0.5, gapEnd, y2 + barH * 0.5, pal.teal, [4, 4], 1.4);
         U.drawLabelPill(
           ctx,
-          U.fmt(res.hbmTrafficReduction, 2) + 'x less HBM IO',
+          U.fmt(res.hbmTrafficReduction, 2) + 'x less memory traffic',
           (gapStart + gapEnd) * 0.5,
           y2 + barH * 0.5,
           pal,
@@ -1559,16 +1560,16 @@
       U.drawDivider(ctx, padX, sramTop - 14, padX + barW, sramTop - 14, pal);
 
       const sramCol = res.fitsSram ? pal.teal : pal.cardinal;
-      drawClampedText(ctx, 'SRAM Footprint (128 KB Budget)', padX, sramTop + 4, { x: padX, y: sramTop - 10, w: barW * 0.55, h: 26 }, {
+      drawClampedText(ctx, 'Fast Chip Memory Used (128 KB limit)', padX, sramTop + 4, { x: padX, y: sramTop - 10, w: barW * 0.58, h: 26 }, {
         font: U.FONT_SANS_BOLD,
         color: pal.inkStrong
       });
       drawClampedText(
         ctx,
-        U.fmt(res.sramRequiredKB, 1) + ' / 128 KB · ' + (res.fitsSram ? 'Fits' : 'Spills'),
+        U.fmt(res.sramRequiredKB, 1) + ' / 128 KB · ' + (res.fitsSram ? 'Fits' : 'Too Large'),
         padX + barW,
         sramTop + 4,
-        { x: padX + barW * 0.55, y: sramTop - 10, w: barW * 0.45, h: 26 },
+        { x: padX + barW * 0.58, y: sramTop - 10, w: barW * 0.42, h: 26 },
         { font: U.FONT_MONO_BOLD, color: sramCol, align: 'right' }
       );
 
@@ -1616,9 +1617,9 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'bits', label: 'Bits (S·E·M)' },
-        { id: 'quant', label: 'Quantized' },
-        { id: 'relErr', label: 'Rel Error' }
+        { id: 'bits', label: 'Bit Split' },
+        { id: 'quant', label: 'Stored Value' },
+        { id: 'relErr', label: 'Rounding Error' }
       ]
     });
 
@@ -1648,15 +1649,17 @@
       const innerW = Math.max(200, w - padX * 2);
 
       // Header (strictly disjoint left and right boxes)
-      drawClampedText(ctx, f.label, padX, 24, { x: 0, y: 0, w: w * 0.64, h: 36 }, {
-        font: U.FONT_TITLE,
+      drawClampedText(ctx, 'Sign, Range (Exp), and Accuracy (Mantissa)', padX, 24, { x: 0, y: 0, w: w >= 480 ? w * 0.72 : w, h: 36 }, {
+        font: U.FONT_SANS_BOLD,
         color: pal.inkStrong
       });
-      drawClampedText(ctx, 'x = 3.14159', w - padX, 24, { x: w * 0.64, y: 0, w: w * 0.36, h: 36 }, {
-        font: U.FONT_MONO,
-        color: pal.textMuted,
-        align: 'right'
-      });
+      if (w >= 480) {
+        drawClampedText(ctx, f.key.replace('_', ' ') + ' · π ≈ 3.14159', w - padX, 24, { x: w * 0.72, y: 0, w: w * 0.28, h: 36 }, {
+          font: U.FONT_MONO,
+          color: pal.textMuted,
+          align: 'right'
+        });
+      }
 
       // Assemble bit array
       const bits = [{ v: q.sign[0], col: pal.cardinal, acc: 'cardinal', grp: 'S' }];
@@ -1731,8 +1734,8 @@
           });
         }
         drawBracket(startX, startX + cellW - 2, pal.cardinal, 'S');
-        drawBracket(expStartX, expEndX, pal.teal, 'Exp (' + f.expBits + 'b)');
-        drawBracket(mantStartX, mantEndX, pal.amber, 'Mant (' + f.mantBits + 'b)');
+        drawBracket(expStartX, expEndX, pal.teal, 'Range (' + f.expBits + 'b)');
+        drawBracket(mantStartX, mantEndX, pal.amber, 'Acc (' + f.mantBits + 'b)');
         stripBottomY = brY + 34;
       } else {
         // Balanced 2-row strip for FP32 on narrow mobile screens
@@ -1770,8 +1773,8 @@
           ctx,
           [
             { label: 'Sign (1b)', color: pal.cardinal },
-            { label: 'Exp (' + f.expBits + 'b)', color: pal.teal },
-            { label: 'Mant (' + f.mantBits + 'b)', color: pal.amber }
+            { label: 'Range (' + f.expBits + 'b)', color: pal.teal },
+            { label: 'Accuracy (' + f.mantBits + 'b)', color: pal.amber }
           ],
           padX,
           stripBottomY + 22,
@@ -1785,7 +1788,7 @@
       U.drawDivider(ctx, padX, footY - 18, w - padX, footY - 18, pal);
       drawClampedText(
         ctx,
-        'Bias = ' + f.bias + ' · ε = 2^-' + f.mantBits + ' · x̂ = ' + Number(q.quantized).toPrecision(6).replace(/0+$/, '').replace(/\.$/, ''),
+        'Stored = ' + Number(q.quantized).toPrecision(6).replace(/0+$/, '').replace(/\.$/, '') + ' · Step ε = 2^-' + f.mantBits + ' · Bias ' + f.bias,
         w * 0.5,
         footY,
         { x: padX, y: footY - 14, w: innerW, h: 28 },
@@ -1822,14 +1825,14 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: false,
       readouts: [
-        { id: 'testX', label: 'Test |x|' },
-        { id: 'bf16', label: 'BF16' },
-        { id: 'fp16', label: 'FP16' }
+        { id: 'testX', label: 'Test Value' },
+        { id: 'bf16', label: 'BF16 Status' },
+        { id: 'fp16', label: 'FP16 Status' }
       ],
       sliders: [
         {
           id: 'logMag',
-          label: 'Log_10 |x|',
+          label: 'Number size (10^x)',
           min: -12,
           max: 6,
           step: 0.25,
@@ -1878,20 +1881,20 @@
       const plotY = 48;
       const plotH = Math.max(160, h - plotY - 46);
 
-      drawClampedText(ctx, 'Log10 Dynamic Range (Normal & Subnormal)', padX, 20, { x: 0, y: 0, w: w * 0.65, h: 32 }, {
+      drawClampedText(ctx, 'Number Range vs. Decimal Accuracy', padX, 20, { x: 0, y: 0, w: w >= 470 ? w - 210 : w, h: 32 }, {
         font: U.FONT_SANS_BOLD,
         color: pal.inkStrong
       });
-      if (w >= 450) {
+      if (w >= 470) {
         drawLegendRow(
           ctx,
           [
-            { label: 'Normal', color: pal.teal },
-            { label: 'Subnormal', color: pal.amber }
+            { label: 'Full Range', color: pal.teal },
+            { label: 'Tiny Tail', color: pal.amber }
           ],
-          w - padX - 188,
+          w - padX - 196,
           20,
-          188,
+          196,
           pal
         );
       }
@@ -1991,7 +1994,7 @@
           align: 'center'
         });
       }
-      drawClampedText(ctx, 'Magnitude |x| (log10 scale)', plotX + plotW * 0.5, h - 11, { x: 0, y: h - 22, w: w, h: 22 }, {
+      drawClampedText(ctx, 'Number Size |x| (powers of 10)', plotX + plotW * 0.5, h - 11, { x: 0, y: h - 22, w: w, h: 22 }, {
         font: U.FONT_SANS,
         color: pal.textMuted,
         align: 'center'
@@ -2013,11 +2016,11 @@
 
   U.registerLab('scicomp-intensity-lab', function (mountEl, api) {
     const KERNEL_ORDER = [
-      { id: 'spmv_csr', label: 'CSR SpMV' },
+      { id: 'spmv_csr', label: 'Sparse Mesh' },
       { id: 'stencil3d', label: '3D Stencil' },
-      { id: 'fft3d', label: '3D FFT' },
-      { id: 'fno_surrogate', label: 'FNO Surrogate' },
-      { id: 'dense_gemm', label: 'Dense GEMM' }
+      { id: 'fft3d', label: '3D Wave FFT' },
+      { id: 'fno_surrogate', label: 'AI Physics' },
+      { id: 'dense_gemm', label: 'Dense Matrix' }
     ];
 
     const st = { gridN: 128 };
@@ -2025,14 +2028,14 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: false,
       readouts: [
-        { id: 'spmvI', label: 'SpMV I' },
-        { id: 'gemmI', label: 'GEMM I' },
-        { id: 'ridge', label: 'H100 FP64 I*' }
+        { id: 'spmvI', label: 'Sparse Mesh' },
+        { id: 'gemmI', label: 'Dense Matrix' },
+        { id: 'ridge', label: '64-Bit Balance' }
       ],
       sliders: [
         {
           id: 'gridN',
-          label: 'Grid N',
+          label: 'Grid size N',
           min: 32,
           max: 512,
           step: 32,
@@ -2080,7 +2083,7 @@
       const plotY = 48;
       const plotH = Math.max(150, h - plotY - 46);
 
-      drawClampedText(ctx, 'FP64 Arithmetic Intensity vs. H100 Ridge', padX, 20, { x: 0, y: 0, w: w, h: 32 }, {
+      drawClampedText(ctx, 'Physics Meshes vs. Dense AI Math', padX, 20, { x: 0, y: 0, w: w, h: 32 }, {
         font: U.FONT_SANS_BOLD,
         color: pal.inkStrong
       });
@@ -2141,7 +2144,7 @@
 
       // Vertical H100 FP64 ridge line
       U.drawDashed(ctx, ridgeX, plotY - 2, ridgeX, plotY + plotH + 2, pal.cardinal, [5, 4], 1.8);
-      U.drawLabelPill(ctx, 'I* = ' + U.fmt(ridge, 0), ridgeX, plotY + 14, pal, {
+      U.drawLabelPill(ctx, 'Balance = ' + U.fmt(ridge, 0), ridgeX, plotY + 14, pal, {
         font: U.FONT_MONO_BOLD,
         bg: pal.surface,
         border: pal.cardinal,
@@ -2161,7 +2164,7 @@
           align: 'center'
         });
       }
-      drawClampedText(ctx, 'Arithmetic Intensity I (FLOP/B, log10 scale)', plotX + plotW * 0.5, h - 11, { x: 0, y: h - 22, w: w, h: 22 }, {
+      drawClampedText(ctx, 'Math per Byte Moved (FLOP/B, log10 scale)', plotX + plotW * 0.5, h - 11, { x: 0, y: h - 22, w: w, h: 22 }, {
         font: U.FONT_SANS,
         color: pal.textMuted,
         align: 'center'
@@ -2190,9 +2193,9 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'h100', label: 'H100' },
+        { id: 'h100', label: 'GPU H100' },
         { id: 'tpu', label: 'TPU v5p' },
-        { id: 'leader', label: 'Leader' }
+        { id: 'leader', label: 'Best Fit' }
       ]
     });
 
@@ -2200,9 +2203,9 @@
       dom.toolbar,
       [
         { id: 'stencil3d', label: '3D Stencil' },
-        { id: 'spmv_csr', label: 'CSR SpMV' },
-        { id: 'dense_gemm', label: 'Dense GEMM' },
-        { id: 'fno_surrogate', label: 'FNO' }
+        { id: 'spmv_csr', label: 'Sparse Mesh' },
+        { id: 'dense_gemm', label: 'Dense Matrix' },
+        { id: 'fno_surrogate', label: 'AI Physics' }
       ],
       st.kernelId,
       function (id) {
@@ -2214,8 +2217,8 @@
     U.createPillGroup(
       dom.toolbar,
       [
-        { id: 'fp64', label: 'FP64' },
-        { id: 'bf16', label: 'BF16' }
+        { id: 'fp64', label: '64-Bit (FP64)' },
+        { id: 'bf16', label: '16-Bit (BF16)' }
       ],
       st.precision,
       function (id) {
@@ -2256,14 +2259,14 @@
 
       drawClampedText(
         ctx,
-        res.kernelLabel + ' · ' + st.precision.toUpperCase(),
+        '64-Bit Scientific Math vs. 16-Bit AI Math',
         padX,
         20,
-        { x: 0, y: 0, w: w >= 430 ? w * 0.56 : w, h: 32 },
+        { x: 0, y: 0, w: w >= 470 ? w * 0.60 : w, h: 32 },
         { font: U.FONT_SANS_BOLD, color: pal.inkStrong }
       );
-      if (w >= 430) {
-        drawClampedText(ctx, rightTag, w - padX, 20, { x: w * 0.56, y: 0, w: w * 0.44, h: 32 }, {
+      if (w >= 470) {
+        drawClampedText(ctx, rightTag, w - padX, 20, { x: w * 0.60, y: 0, w: w * 0.40, h: 32 }, {
           font: U.FONT_MONO_BOLD,
           color: res.fp64EmulationWarning ? pal.amber : (ratio >= 1.25 ? pal.cardinal : pal.teal),
           align: 'right'
@@ -2420,9 +2423,9 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: false,
       readouts: [
-        { id: 'fp16Err', label: 'FP16 Err' },
-        { id: 'mixedErr', label: 'Mixed FP32 Err' },
-        { id: 'speedup', label: 'Speedup' }
+        { id: 'fp16Err', label: '16-Bit Error' },
+        { id: 'mixedErr', label: 'Mixed 32b Error' },
+        { id: 'speedup', label: 'Matrix Speedup' }
       ],
       sliders: [
         {
@@ -2471,11 +2474,11 @@
         h: Math.max(120, h - padT - padB)
       };
 
-      const inlineLeg = w >= 565;
-      drawClampedText(ctx, 'Dot-Product Accumulation Error (log %)', 16, 18, {
+      const inlineLeg = w >= 580;
+      drawClampedText(ctx, 'Fast Multiply + 32-Bit Safe Sum', 16, 18, {
         x: 0,
         y: 0,
-        w: inlineLeg ? w - 300 : w,
+        w: inlineLeg ? w - 310 : w,
         h: 32
       }, { font: U.FONT_SANS_BOLD, color: pal.inkStrong });
 
@@ -2483,13 +2486,13 @@
         drawLegendRow(
           ctx,
           [
-            { label: 'FP16 acc', color: pal.cardinal },
-            { label: 'BF16→FP32', color: pal.teal },
-            { label: 'FP32', color: pal.blue }
+            { label: '16b Sum', color: pal.cardinal },
+            { label: 'Mixed 32b', color: pal.teal },
+            { label: 'Full 32b', color: pal.blue }
           ],
-          w - 294,
+          w - 304,
           18,
-          284,
+          296,
           pal
         );
       }
@@ -2565,9 +2568,9 @@
         drawLegendRow(
           ctx,
           [
-            { label: 'FP16 acc', color: pal.cardinal },
-            { label: 'BF16→FP32', color: pal.teal },
-            { label: 'FP32', color: pal.blue }
+            { label: '16b Sum', color: pal.cardinal },
+            { label: 'Mixed 32b', color: pal.teal },
+            { label: 'Full 32b', color: pal.blue }
           ],
           pBox.x + 8,
           pBox.y + 14,
@@ -2598,7 +2601,7 @@
           align: 'center'
         });
       }
-      drawClampedText(ctx, 'Inner-Product Terms k (1 .. K)', pBox.x + pBox.w * 0.5, h - 12, { x: 0, y: h - 24, w: w, h: 24 }, {
+      drawClampedText(ctx, 'Terms Added Together (1 .. K)', pBox.x + pBox.w * 0.5, h - 12, { x: 0, y: h - 24, w: w, h: 24 }, {
         font: U.FONT_SANS,
         color: pal.textMuted,
         align: 'center'

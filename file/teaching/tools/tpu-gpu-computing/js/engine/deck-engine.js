@@ -26,6 +26,10 @@
       amberSoft: 'rgba(212, 155, 56, 0.16)',
       blue: '#6B96C2',
       blueSoft: 'rgba(107, 150, 194, 0.16)',
+      violet: '#9B7AD6',
+      violetSoft: 'rgba(155, 122, 214, 0.16)',
+      slate: '#8FA3B0',
+      slateSoft: 'rgba(143, 163, 176, 0.16)',
       border: 'rgba(236, 232, 224, 0.16)',
       white: '#F5F2EB'
     },
@@ -49,6 +53,10 @@
       amberSoft: 'rgba(154, 90, 18, 0.11)',
       blue: '#23538A',
       blueSoft: 'rgba(35, 83, 138, 0.11)',
+      violet: '#5B3B8C',
+      violetSoft: 'rgba(91, 59, 140, 0.11)',
+      slate: '#3D5160',
+      slateSoft: 'rgba(61, 81, 96, 0.11)',
       border: 'rgba(26, 25, 23, 0.16)',
       white: '#FFFFFF'
     }

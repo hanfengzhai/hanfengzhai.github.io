@@ -28,6 +28,10 @@
     amberSoft: 'rgba(212, 155, 56, 0.16)',
     blue: '#6B96C2',
     blueSoft: 'rgba(107, 150, 194, 0.16)',
+    violet: '#9B7AD6',
+    violetSoft: 'rgba(155, 122, 214, 0.16)',
+    slate: '#8FA3B0',
+    slateSoft: 'rgba(143, 163, 176, 0.16)',
     border: 'rgba(236, 232, 224, 0.16)',
     white: '#F5F2EB'
   };
@@ -77,11 +81,44 @@
     return lines;
   }
 
+  function fitText(ctx, text, maxW) {
+    const str = String(text || '');
+    if (maxW <= 12) return '';
+    if (ctx.measureText(str).width <= maxW) return str;
+    const ell = '...';
+    let lo = 0;
+    let hi = str.length;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) * 0.5);
+      if (ctx.measureText(str.slice(0, mid) + ell).width <= maxW) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    return str.slice(0, Math.max(1, lo)) + ell;
+  }
+
+  function measureLegendWidth(ctx, items) {
+    if (!items || !items.length) return 0;
+    ctx.save();
+    ctx.font = U.FONT_SANS;
+    const gap = 14;
+    const sw = 12;
+    let totalW = 0;
+    for (let i = 0; i < items.length; i++) {
+      totalW += sw + 6 + ctx.measureText(items[i].label).width;
+    }
+    totalW += gap * Math.max(0, items.length - 1);
+    ctx.restore();
+    return totalW;
+  }
+
   function drawLegendRow(ctx, items, xRight, y, pal) {
     ctx.save();
     ctx.font = U.FONT_SANS;
     ctx.textBaseline = 'middle';
-    const gap = 16;
+    const gap = 14;
     const sw = 12;
     let totalW = 0;
     const widths = items.map(function (it) {
@@ -92,7 +129,7 @@
     });
     totalW += gap * Math.max(0, items.length - 1);
 
-    let cx = Math.max(12, xRight - totalW);
+    let cx = Math.max(14, xRight - totalW);
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
       if (it.hatched) {
@@ -107,6 +144,36 @@
       cx += widths[i].w + gap;
     }
     ctx.restore();
+  }
+
+  function drawHeaderBar(ctx, title, legendItems, w, pal) {
+    const padX = 14;
+    ctx.save();
+    ctx.font = U.FONT_SANS_BOLD;
+    const titleW = ctx.measureText(title).width;
+    ctx.restore();
+
+    const legendW = measureLegendWidth(ctx, legendItems);
+    const sameRow = !legendItems || !legendItems.length || (padX + titleW + 18 + legendW + padX <= w);
+
+    ctx.save();
+    ctx.font = U.FONT_SANS_BOLD;
+    ctx.fillStyle = pal.text;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    const maxTitleW = sameRow && legendW > 0 ? Math.max(80, w - padX * 2 - legendW - 18) : Math.max(80, w - padX * 2);
+    ctx.fillText(fitText(ctx, title, maxTitleW), padX, sameRow ? 12 : 10);
+    ctx.restore();
+
+    if (legendItems && legendItems.length) {
+      if (sameRow) {
+        drawLegendRow(ctx, legendItems, w - padX, 21, pal);
+        return 44;
+      }
+      drawLegendRow(ctx, legendItems, w - padX, 40, pal);
+      return 56;
+    }
+    return 40;
   }
 
   function fmtBytesMB(mb) {
@@ -124,11 +191,11 @@
       hasToolbar: true,
       cursor: 'pointer',
       readouts: [
-        { id: 'hops', label: 'Hops', value: '--' },
-        { id: 'diam', label: 'Diameter', value: '--' },
+        { id: 'hops', label: 'Path Hops', value: '--' },
+        { id: 'diam', label: 'Max Hops', value: '--' },
         { id: 'deg', label: 'Links / Chip', value: '--' }
       ],
-      caption: 'Click any chip to move Src / Dst and trace the exact shortest-path route.'
+      caption: 'Click any chip to move Start or End and trace the shortest path across the chip highway.'
     });
 
     const state = {
@@ -139,20 +206,13 @@
       screenNodes: []
     };
 
-    const TOPO_LABELS = {
-      ring: 'Ring (16 chips)',
-      torus2d: '2D Torus (4x4)',
-      torus3d: '3D Torus (4x2x2)',
-      fattree: 'Fat-Tree (16 chips)'
-    };
-
     U.createPillGroup(
       dom.toolbar,
       [
         { id: 'ring', label: 'Ring' },
-        { id: 'torus2d', label: '2D Torus' },
-        { id: 'torus3d', label: '3D Torus' },
-        { id: 'fattree', label: 'Fat-Tree' }
+        { id: 'torus2d', label: '2D Grid' },
+        { id: 'torus3d', label: '3D Grid' },
+        { id: 'fattree', label: 'Switch Tree' }
       ],
       state.topoId,
       function (id) {
@@ -165,7 +225,7 @@
     );
 
     function draw() {
-      const fit = U.resizeCanvas(dom.canvas, 300);
+      const fit = U.resizeCanvas(dom.canvas, 305);
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -187,27 +247,21 @@
       dom.readouts.diam.val.textContent = String(res.diameter);
       dom.readouts.deg.val.textContent = String(res.degree);
 
-      const pad = { top: 48, bottom: 24, left: 32, right: 32 };
-      const plotW = Math.max(80, w - pad.left - pad.right);
-      const plotH = Math.max(80, h - pad.top - pad.bottom);
-
-      ctx.font = U.FONT_SANS_BOLD;
-      ctx.fillStyle = pal.text;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText(TOPO_LABELS[state.topoId] || state.topoId, 14, 12);
-
-      drawLegendRow(
+      const headerBottom = drawHeaderBar(
         ctx,
+        'Chip Highways: Switches vs. 3D Grid',
         [
-          { label: 'Src', color: pal.teal },
-          { label: 'Dst', color: pal.cardinal },
-          { label: 'Route', color: pal.cardinal }
+          { label: 'Start', color: pal.teal },
+          { label: 'End', color: pal.cardinal },
+          { label: 'Path', color: pal.cardinal }
         ],
-        w - 14,
-        21,
+        w,
         pal
       );
+
+      const pad = { top: headerBottom + 8, bottom: 24, left: 32, right: 32 };
+      const plotW = Math.max(80, w - pad.left - pad.right);
+      const plotH = Math.max(80, h - pad.top - pad.bottom);
 
       const coords = res.nodes.map(function (nd) {
         return {
@@ -365,31 +419,31 @@
     const CHIP_STEPS = [8, 16, 27, 64];
     const TOPOS = [
       { id: 'ring', label: 'Ring' },
-      { id: 'torus2d', label: '2D Torus' },
-      { id: 'torus3d', label: '3D Torus' },
-      { id: 'fattree', label: 'Fat-Tree' }
+      { id: 'torus2d', label: '2D Grid' },
+      { id: 'torus3d', label: '3D Grid' },
+      { id: 'fattree', label: 'Switch Tree' }
     ];
 
     const state = { stepIdx: 2 };
 
     const dom = U.createLabDom(mountEl, {
       readouts: [
-        { id: 'diam3d', label: '3D Torus Diam', value: '--' },
-        { id: 'diamFt', label: 'Fat-Tree Diam', value: '--' },
-        { id: 'bis3d', label: '3D Bisection', value: '--' }
+        { id: 'diam3d', label: '3D Grid Hops', value: '--' },
+        { id: 'diamFt', label: 'Switch Hops', value: '--' },
+        { id: 'bis3d', label: '3D Grid BW', value: '--' }
       ],
       sliders: [
         {
           id: 'chips',
-          label: 'Chip count P',
+          label: 'Total chips',
           min: 0,
           max: 3,
           step: 1,
           value: state.stepIdx,
-          format: function (v) { return 'P = ' + CHIP_STEPS[Math.round(v)]; }
+          format: function (v) { return CHIP_STEPS[Math.round(v)] + ' chips'; }
         }
       ],
-      caption: '3D tori curb hop growth while sustaining high bisection without full switch fabrics.'
+      caption: '3D chip grids keep hop counts small while sustaining high cross-cut bandwidth without giant switches.'
     });
 
     function evalForCount(topoId, P) {
@@ -407,7 +461,7 @@
     }
 
     function draw() {
-      const fit = U.resizeCanvas(dom.canvas, 300);
+      const fit = U.resizeCanvas(dom.canvas, 305);
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -430,30 +484,24 @@
 
       const maxDiam = Math.max(4, rows[0].diameter);
 
-      ctx.font = U.FONT_SANS_BOLD;
-      ctx.fillStyle = pal.text;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText('P = ' + P + ' chips', 14, 12);
-
-      drawLegendRow(
+      const headerBottom = drawHeaderBar(
         ctx,
+        'Network Hops vs. Total Bandwidth',
         [
-          { label: 'Diameter', color: pal.cardinal },
-          { label: 'Bisection %', color: pal.teal }
+          { label: 'Max Hops', color: pal.cardinal },
+          { label: 'Cross-Cut BW', color: pal.teal }
         ],
-        w - 14,
-        21,
+        w,
         pal
       );
 
-      const leftLabelW = 92;
-      const rightValW = 78;
+      const leftLabelW = 104;
+      const rightValW = 84;
       const plot = {
         x: leftLabelW,
-        y: 48,
+        y: headerBottom + 6,
         w: Math.max(90, w - leftLabelW - rightValW),
-        h: Math.max(120, h - 68)
+        h: Math.max(120, h - headerBottom - 24)
       };
 
       U.drawGrid(ctx, plot, { pal: pal, cols: 4, rows: 0, showAxes: true });
@@ -495,7 +543,7 @@
 
     dom.sliders.chips.input.addEventListener('input', function () {
       state.stepIdx = Math.round(parseFloat(dom.sliders.chips.input.value));
-      dom.sliders.chips.valEl.textContent = 'P = ' + CHIP_STEPS[state.stepIdx];
+      dom.sliders.chips.valEl.textContent = CHIP_STEPS[state.stepIdx] + ' chips';
       draw();
     });
 
@@ -517,26 +565,26 @@
     const OPS = {
       allreduce: {
         label: 'AllReduce',
-        dataMoved: '2(P-1)/P · M',
-        pattern: 'RS + AG',
-        useCase: 'DP / TP Sync'
+        dataMoved: '2x per chip',
+        pattern: 'Sum & Share',
+        useCase: 'AI Gradient Sync'
       },
       reducescatter: {
         label: 'ReduceScatter',
-        dataMoved: '(P-1)/P · M',
-        pattern: 'Sum & Shard',
-        useCase: 'ZeRO-2 / FSDP'
+        dataMoved: '1x per chip',
+        pattern: 'Sum & Split',
+        useCase: 'Sharded Memory'
       },
       allgather: {
         label: 'AllGather',
-        dataMoved: '(P-1)/P · M',
-        pattern: 'Broadcast',
-        useCase: 'ZeRO-3 Weights'
+        dataMoved: '1x per chip',
+        pattern: 'Copy to All',
+        useCase: 'Rebuild Weights'
       },
       alltoall: {
         label: 'All-to-All',
-        dataMoved: '(P-1)/P · M',
-        pattern: 'Transpose',
+        dataMoved: '1x per chip',
+        pattern: 'Full Shuffle',
         useCase: 'MoE / 3D FFT'
       }
     };
@@ -545,10 +593,10 @@
       hasToolbar: true,
       readouts: [
         { id: 'data', label: 'Data Moved', value: '--' },
-        { id: 'pattern', label: 'Pattern', value: '--' },
-        { id: 'usecase', label: 'Use Case', value: '--' }
+        { id: 'pattern', label: 'What It Does', value: '--' },
+        { id: 'usecase', label: 'Used For', value: '--' }
       ],
-      caption: 'Watch how 8 chips route shards along ring links or cross-chords per collective.'
+      caption: 'Watch how 8 chips pass data slices around a ring or across chords during a group sync.'
     });
 
     const state = {
@@ -582,7 +630,7 @@
     );
 
     function draw() {
-      const fit = U.resizeCanvas(dom.canvas, 300);
+      const fit = U.resizeCanvas(dom.canvas, 310);
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -591,10 +639,13 @@
 
       U.clearCanvas(ctx, w, h);
 
+      const headerBottom = drawHeaderBar(ctx, 'Group Sync Patterns Across Chips', [], w, pal);
+
       const N = 8;
       const cx = w * 0.5;
-      const cy = h * 0.52;
-      const R = Math.max(66, Math.min(w, h) * 0.34);
+      const availH = Math.max(150, h - headerBottom - 16);
+      const R = Math.max(58, Math.min(w * 0.33, availH * 0.36));
+      const cy = headerBottom + availH * 0.5;
 
       const pts = [];
       for (let i = 0; i < N; i++) {
@@ -721,12 +772,12 @@
 
       // Center stage label pill
       const centerMsg = state.opId === 'allreduce'
-        ? (isSecondHalf ? 'Phase 2: AllGather' : 'Phase 1: ReduceScatter')
+        ? (isSecondHalf ? 'Step 2: Copy to All' : 'Step 1: Sum & Split')
         : state.opId === 'reducescatter'
-          ? 'Reduce -> 1/P Shard'
+          ? 'Sum & Keep 1/P Slice'
           : state.opId === 'allgather'
-            ? 'Gather -> Full Tensor'
-            : 'Full Cross-Exchange';
+            ? 'Copy to Full Tensor'
+            : 'All Chips Swap Slices';
 
       const pillAccent = state.opId === 'reducescatter' || (state.opId === 'allreduce' && !isSecondHalf)
         ? pal.amber
@@ -773,14 +824,14 @@
 
     const dom = U.createLabDom(mountEl, {
       readouts: [
-        { id: 'ringMs', label: 'Ring ms', value: '--' },
-        { id: 'treeMs', label: 'Tree ms', value: '--' },
-        { id: 'winner', label: 'Winner', value: '--' }
+        { id: 'ringMs', label: 'Ring Time', value: '--' },
+        { id: 'treeMs', label: 'Tree Time', value: '--' },
+        { id: 'winner', label: 'Faster Way', value: '--' }
       ],
       sliders: [
         {
           id: 'chips',
-          label: 'Chips P',
+          label: 'Chips',
           min: 0,
           max: 6,
           step: 1,
@@ -789,7 +840,7 @@
         },
         {
           id: 'msg',
-          label: 'Msg M (MB)',
+          label: 'Message size',
           min: -4,
           max: 8,
           step: 0.5,
@@ -797,11 +848,11 @@
           format: function (v) { return fmtBytesMB(Math.pow(2, v)); }
         }
       ],
-      caption: 'Latency dominates small messages (Tree wins); bandwidth dominates large payloads (Ring / 3D Torus win).'
+      caption: 'Startup delay slows small messages (Tree wins); link speed governs large messages (Ring wins).'
     });
 
     function draw() {
-      const fit = U.resizeCanvas(dom.canvas, 300);
+      const fit = U.resizeCanvas(dom.canvas, 305);
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -821,13 +872,25 @@
 
       dom.readouts.ringMs.val.textContent = U.fmtSci(curRing.totalTimeMs) + ' ms';
       dom.readouts.treeMs.val.textContent = U.fmtSci(curTree.totalTimeMs) + ' ms';
-      dom.readouts.winner.val.textContent = curTree.totalTimeMs < curRing.totalTimeMs ? 'Tree (lat)' : 'Ring (BW)';
+      dom.readouts.winner.val.textContent = curTree.totalTimeMs < curRing.totalTimeMs ? 'Tree (Startup)' : 'Ring (Speed)';
+
+      const headerBottom = drawHeaderBar(
+        ctx,
+        'Ring vs. Tree Sync Time',
+        [
+          { label: 'Ring', color: pal.cardinal },
+          { label: 'Tree', color: pal.teal },
+          { label: '3D Grid', color: pal.blue }
+        ],
+        w,
+        pal
+      );
 
       const plot = {
         x: 74,
-        y: 44,
+        y: headerBottom + 4,
         w: Math.max(100, w - 100),
-        h: Math.max(110, h - 92)
+        h: Math.max(105, h - headerBottom - 54)
       };
 
       const minLogX = Math.log10(0.0625);
@@ -880,30 +943,11 @@
 
       U.drawGrid(ctx, plot, { pal: pal, xFracs: xFracs, yFracs: yFracs, showAxes: true });
 
-      // Title & legend
-      ctx.font = U.FONT_SANS_BOLD;
-      ctx.fillStyle = pal.text;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText('AllReduce (P=' + P + ')', 14, 12);
-
-      drawLegendRow(
-        ctx,
-        [
-          { label: 'Ring', color: pal.cardinal },
-          { label: 'Tree', color: pal.teal },
-          { label: '3D Torus', color: pal.blue }
-        ],
-        w - 14,
-        21,
-        pal
-      );
-
       // Crossover line + pill
       if (curRing.crossoverMB && curRing.crossoverMB >= 0.0625 && curRing.crossoverMB <= 256) {
         const cxCross = xOf(curRing.crossoverMB);
         U.drawDashed(ctx, cxCross, plot.y, cxCross, plot.y + plot.h, U.withAlpha(pal.textMuted, 0.55), [4, 4], 1.3);
-        U.drawLabelPill(ctx, 'M* = ' + fmtBytesMB(curRing.crossoverMB), cxCross, plot.y + 16, pal, {
+        U.drawLabelPill(ctx, 'Switch @ ' + fmtBytesMB(curRing.crossoverMB), cxCross, plot.y + 16, pal, {
           font: U.FONT_MONO,
           border: pal.border,
           color: pal.text,
@@ -968,7 +1012,7 @@
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Message Size M', plot.x + plot.w, h - 4);
+      ctx.fillText('Message Size', plot.x + plot.w, h - 4);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillText('ms', 14, plot.y);
@@ -1008,31 +1052,31 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'mem', label: 'Mem / Chip', value: '--' },
-        { id: 'opt', label: 'Opt Sharding', value: '--' },
-        { id: 'status', label: 'HBM Status', value: '--' }
+        { id: 'mem', label: 'Memory / Chip', value: '--' },
+        { id: 'opt', label: 'Optimizer Split', value: '--' },
+        { id: 'status', label: '80 GB Limit', value: '--' }
       ],
       sliders: [
         {
           id: 'params',
-          label: 'Params B',
+          label: 'Model size',
           min: 7,
           max: 175,
           step: 7,
           value: state.paramsB,
-          format: function (v) { return Math.round(v) + 'B'; }
+          format: function (v) { return Math.round(v) + 'B params'; }
         }
       ],
-      caption: 'DP=8, TP=2, PP=2 (32 chips): ZeRO shards optimizer, gradients, and weights across DP.'
+      caption: 'Across 32 chips, splitting optimizer states, gradients, and weights shrinks memory so huge models fit.'
     });
 
     U.createPillGroup(
       dom.toolbar,
       [
-        { id: '0', label: 'ZeRO-0' },
-        { id: '1', label: 'ZeRO-1' },
-        { id: '2', label: 'ZeRO-2' },
-        { id: '3', label: 'ZeRO-3' }
+        { id: '0', label: 'ZeRO-0 (Copy)' },
+        { id: '1', label: 'ZeRO-1 (Opt)' },
+        { id: '2', label: 'ZeRO-2 (+Grad)' },
+        { id: '3', label: 'ZeRO-3 (+Wts)' }
       ],
       '0',
       function (id) {
@@ -1042,7 +1086,7 @@
     );
 
     function draw() {
-      const fit = U.resizeCanvas(dom.canvas, 280);
+      const fit = U.resizeCanvas(dom.canvas, 285);
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -1063,12 +1107,12 @@
       });
 
       dom.readouts.mem.val.textContent = U.fmt(res.totalMemoryGB, 1) + ' GB';
-      dom.readouts.opt.val.textContent = state.zeroStage >= 1 ? '1 / 8 (DP)' : 'Replicated';
-      dom.readouts.status.val.textContent = res.oom ? 'OOM' : 'Fits 80 GB';
+      dom.readouts.opt.val.textContent = state.zeroStage >= 1 ? '1 / 8 Split' : 'Full Copy';
+      dom.readouts.status.val.textContent = res.oom ? 'Overflow' : 'Fits 80 GB';
 
       const segs = [
         { key: 'Weights', gb: res.weightsGB, color: pal.teal },
-        { key: 'Grads', gb: res.gradientsGB, color: pal.blue },
+        { key: 'Gradients', gb: res.gradientsGB, color: pal.blue },
         { key: 'Optimizer', gb: res.optimizerGB, color: pal.amber },
         { key: 'Activations', gb: res.activationsGB, color: pal.cardinal }
       ];
@@ -1077,14 +1121,14 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Per-Chip HBM Footprint (' + state.paramsB + 'B · ZeRO-' + state.zeroStage + ')', 14, 12);
+      ctx.fillText(fitText(ctx, 'Splitting Model Memory Across Chips', w - 28), 14, 12);
 
       const maxGB = Math.max(120, Math.ceil((res.totalMemoryGB * 1.12) / 40) * 40);
       const padL = 22;
       const padR = 24;
       const barW = Math.max(120, w - padL - padR);
       const barH = 54;
-      const barY = Math.max(82, h * 0.42 - barH * 0.5);
+      const barY = Math.max(84, h * 0.42 - barH * 0.5);
 
       function xOf(gb) {
         return padL + U.clamp(gb / maxGB, 0, 1) * barW;
@@ -1126,7 +1170,7 @@
       // 80 GB dashed cap line
       const capX = xOf(hbmGB);
       U.drawDashed(ctx, capX, barY - 22, capX, barY + barH + 18, pal.cardinal, [5, 4], 2);
-      U.drawLabelPill(ctx, '80 GB HBM Limit', capX, barY - 24, pal, {
+      U.drawLabelPill(ctx, '80 GB Chip Limit', capX, barY - 24, pal, {
         font: U.FONT_SANS_BOLD,
         border: pal.cardinal,
         color: pal.cardinal,
@@ -1136,7 +1180,7 @@
 
       // Status pill at end of bar
       const statusText = res.oom
-        ? 'OOM (+' + U.fmt(res.totalMemoryGB - hbmGB, 1) + ' GB)'
+        ? 'Overflow (+' + U.fmt(res.totalMemoryGB - hbmGB, 1) + ' GB)'
         : 'Fits (' + U.fmt(hbmGB - res.totalMemoryGB, 1) + ' GB free)';
       U.drawLabelPill(ctx, statusText, xOf(res.totalMemoryGB), barY + barH + 26, pal, {
         font: U.FONT_MONO_BOLD,
@@ -1157,7 +1201,7 @@
         ctx.fillStyle = pal.textMuted;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(s.key, lx + 18, legY);
+        ctx.fillText(fitText(ctx, s.key, colW - 22), lx + 18, legY);
         ctx.font = U.FONT_MONO_BOLD;
         ctx.fillStyle = pal.text;
         ctx.fillText(U.fmt(s.gb, 1) + ' GB', lx, legY + 20);
@@ -1166,7 +1210,7 @@
 
     dom.sliders.params.input.addEventListener('input', function () {
       state.paramsB = Math.round(parseFloat(dom.sliders.params.input.value));
-      dom.sliders.params.valEl.textContent = state.paramsB + 'B';
+      dom.sliders.params.valEl.textContent = state.paramsB + 'B params';
       draw();
     });
 
@@ -1192,14 +1236,14 @@
 
     const dom = U.createLabDom(mountEl, {
       readouts: [
-        { id: 'bubble', label: '1F1B Bubble', value: '--' },
-        { id: 'eff', label: 'Pipe Eff', value: '--' },
-        { id: 'makespan', label: 'Makespan', value: '--' }
+        { id: 'bubble', label: 'Idle Bubble', value: '--' },
+        { id: 'eff', label: 'Chip Busy', value: '--' },
+        { id: 'makespan', label: 'Total Steps', value: '--' }
       ],
       sliders: [
         {
           id: 'stages',
-          label: 'Stages p',
+          label: 'Pipeline stages',
           min: 2,
           max: 6,
           step: 1,
@@ -1208,7 +1252,7 @@
         },
         {
           id: 'microbatches',
-          label: 'Microbatches m',
+          label: 'Microbatches',
           min: 4,
           max: 24,
           step: 2,
@@ -1216,11 +1260,11 @@
           format: function (v) { return String(Math.round(v)); }
         }
       ],
-      caption: 'Increasing microbatches m amortizes fill and drain bubbles: f = (p - 1) / (m + p - 1).'
+      caption: 'Feeding more microbatches fills the assembly line and shrinks idle startup and drain gaps.'
     });
 
     function draw() {
-      const fit = U.resizeCanvas(dom.canvas, 300);
+      const fit = U.resizeCanvas(dom.canvas, 305);
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -1248,32 +1292,23 @@
       const visPP = sched.stages;
       const visSpan = Math.max(1, sched.makespan);
 
-      ctx.font = U.FONT_SANS_BOLD;
-      ctx.fillStyle = pal.text;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      const titleStr = state.microbatches > sched.microbatches
-        ? '1F1B (' + visPP + 'p, ' + sched.microbatches + '/' + state.microbatches + 'm)'
-        : '1F1B (' + visPP + 'p, ' + state.microbatches + 'm)';
-      ctx.fillText(titleStr, 14, 12);
-
-      drawLegendRow(
+      const headerBottom = drawHeaderBar(
         ctx,
+        'Assembly-Line Training Stages (1F1B)',
         [
           { label: 'Fwd', color: pal.teal },
           { label: 'Bwd', color: pal.amber },
-          { label: 'Bubble', color: U.withAlpha(pal.axis, 0.45), hatched: true }
+          { label: 'Idle', color: U.withAlpha(pal.axis, 0.45), hatched: true }
         ],
-        w - 14,
-        21,
+        w,
         pal
       );
 
       const plot = {
         x: 54,
-        y: 48,
+        y: headerBottom + 4,
         w: Math.max(120, w - 74),
-        h: Math.max(120, h - 88)
+        h: Math.max(110, h - headerBottom - 44)
       };
 
       const rowPitch = plot.h / visPP;
@@ -1331,7 +1366,7 @@
       ctx.textAlign = 'center';
       ctx.fillText(Math.round(visSpan * 0.5) + ' t', plot.x + plot.w * 0.5, plot.y + plot.h + 12);
       ctx.textAlign = 'right';
-      ctx.fillText(visSpan + ' t (tF=1, tB=2)', plot.x + plot.w, plot.y + plot.h + 12);
+      ctx.fillText(visSpan + ' steps (Fwd=1, Bwd=2)', plot.x + plot.w, plot.y + plot.h + 12);
     }
 
     dom.sliders.stages.input.addEventListener('input', function () {
@@ -1365,26 +1400,26 @@
 
     const dom = U.createLabDom(mountEl, {
       readouts: [
-        { id: 'comp', label: 'Compute ms', value: '--' },
-        { id: 'nv', label: 'NVLink Comm', value: '--' },
-        { id: 'slow', label: 'Slow Link Comm', value: '--' }
+        { id: 'comp', label: 'Layer Math', value: '--' },
+        { id: 'nv', label: 'Fast Link Sync', value: '--' },
+        { id: 'slow', label: 'Slow Link Sync', value: '--' }
       ],
       sliders: [
         {
           id: 'tp',
-          label: 'TP degree',
+          label: 'Chips per layer',
           min: 0,
           max: 3,
           step: 1,
           value: state.tpIdx,
-          format: function (v) { return 'TP = ' + TP_VALS[Math.round(v)]; }
+          format: function (v) { return TP_VALS[Math.round(v)] + ' chips (TP=' + TP_VALS[Math.round(v)] + ')'; }
         }
       ],
-      caption: 'Tensor Parallelism needs high-speed NVLink / ICI; slow inter-node links expose massive AllReduce stalls.'
+      caption: 'Splitting one layer speeds up math, but slow inter-node cables turn chip sync into the main stall.'
     });
 
     function draw() {
-      const fit = U.resizeCanvas(dom.canvas, 290);
+      const fit = U.resizeCanvas(dom.canvas, 300);
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -1425,31 +1460,25 @@
       dom.readouts.nv.val.textContent = U.fmt(nvCommMs, 2) + ' ms';
       dom.readouts.slow.val.textContent = U.fmt(slowCommMs, 2) + ' ms';
 
-      ctx.font = U.FONT_SANS_BOLD;
-      ctx.fillStyle = pal.text;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText('Layer Step (TP=' + tp + ')', 14, 12);
-
-      drawLegendRow(
+      const headerBottom = drawHeaderBar(
         ctx,
+        'Splitting One Layer Across Chips',
         [
-          { label: 'Compute', color: pal.teal },
-          { label: 'NVLink', color: pal.blue },
+          { label: 'Math', color: pal.teal },
+          { label: 'Fast Link', color: pal.blue },
           { label: 'Slow Link', color: pal.cardinal }
         ],
-        w - 14,
-        21,
+        w,
         pal
       );
 
-      const leftW = 132;
+      const leftW = 148;
       const rightW = 86;
       const plot = {
         x: leftW,
-        y: 52,
+        y: headerBottom + 8,
         w: Math.max(100, w - leftW - rightW),
-        h: Math.max(120, h - 88)
+        h: Math.max(115, h - headerBottom - 44)
       };
 
       const maxMs = Math.max(2.0, computeMs + slowCommMs * 1.08);
@@ -1461,24 +1490,24 @@
 
       const tracks = [
         {
-          label: 'GEMM Compute',
-          sub: 'Ideal (zero comm)',
+          label: 'Layer Math',
+          sub: 'Ideal (no sync)',
           comp: computeMs,
           comm: 0,
           commColor: pal.teal,
           total: computeMs
         },
         {
-          label: 'NVLink / ICI',
-          sub: '900 GB/s fabric',
+          label: 'Fast Chip Link',
+          sub: '900 GB/s NVLink',
           comp: computeMs,
           comm: nvCommMs,
           commColor: pal.blue,
           total: computeMs + nvCommMs
         },
         {
-          label: 'Ethernet / IB',
-          sub: '50 GB/s cross-node',
+          label: 'Standard Net',
+          sub: '50 GB/s cable',
           comp: computeMs,
           comm: slowCommMs,
           commColor: pal.cardinal,
@@ -1537,7 +1566,7 @@
 
     dom.sliders.tp.input.addEventListener('input', function () {
       state.tpIdx = Math.round(parseFloat(dom.sliders.tp.input.value));
-      dom.sliders.tp.valEl.textContent = 'TP = ' + TP_VALS[state.tpIdx];
+      dom.sliders.tp.valEl.textContent = TP_VALS[state.tpIdx] + ' chips (TP=' + TP_VALS[state.tpIdx] + ')';
       draw();
     });
 
@@ -1560,42 +1589,42 @@
       {
         id: 'frontend',
         num: '01',
-        short: 'Frontend',
-        title: 'Python / JAX / PyTorch',
+        short: 'Python',
+        title: 'High-Level Python (PyTorch / JAX)',
         gpuTarget: 'PyTorch / Triton',
         tpuTarget: 'JAX / jax.jit',
         transform: 'y = gelu(x @ W + b)',
-        detail: 'Traces tensor shapes, dtypes, and functional op graphs without running eager kernels.'
+        detail: 'Records tensor shapes and math steps into a clean blueprint before running on hardware.'
       },
       {
         id: 'ir',
         num: '02',
-        short: 'Graph IR',
-        title: 'HLO / Triton IR',
+        short: 'Math Graph',
+        title: 'Intermediate Math Graph (IR)',
         gpuTarget: 'Inductor / TTIR',
         tpuTarget: 'StableHLO / HLO',
         transform: '%0 = dot(%x, %W) -> %1 = add(%0, %b) -> %2 = gelu(%1)',
-        detail: 'Lowers high-level math into static SSA dataflow graphs for algebraic optimization.'
+        detail: 'Turns Python code into a simplified dependency map so the compiler can safely reorder math.'
       },
       {
         id: 'fusion',
         num: '03',
         short: 'Tile & Fuse',
-        title: 'Tile & Fuse Pass',
+        title: 'Memory Tiling & Op Fusion',
         gpuTarget: 'SRAM Tile + Fuse',
         tpuTarget: 'VMEM + MXU Fuse',
         transform: 'fused_kernel = fuse(dot, add, gelu) [in-SRAM epilogue]',
-        detail: 'Keeps intermediate activations in on-chip SRAM/registers, cutting HBM traffic by Lx.'
+        detail: 'Combines chained steps inside fast on-chip memory, skipping slow round trips to main memory.'
       },
       {
         id: 'codegen',
         num: '04',
-        short: 'Codegen',
-        title: 'PTX/SASS or TPU VLIW',
+        short: 'Chip Code',
+        title: 'Native Chip Instructions',
         gpuTarget: 'PTX -> SASS',
         tpuTarget: 'TPU VLIW Bundle',
         transform: 'GPU: wgmma.mma_async  |  TPU: MXU + VPU VLIW slot',
-        detail: 'Emits native tensor instructions, register schedules, and async DMA prefetching.'
+        detail: 'Generates low-level matrix instructions, register schedules, and background data prefetches.'
       }
     ];
 
@@ -1605,11 +1634,11 @@
       hasToolbar: true,
       cursor: 'pointer',
       readouts: [
-        { id: 'stage', label: 'Active Stage', value: '--' },
-        { id: 'gpu', label: 'GPU Target', value: '--' },
-        { id: 'tpu', label: 'TPU Target', value: '--' }
+        { id: 'stage', label: 'Current Stage', value: '--' },
+        { id: 'gpu', label: 'GPU Stack', value: '--' },
+        { id: 'tpu', label: 'TPU Stack', value: '--' }
       ],
-      caption: 'Select any compilation layer to inspect how high-level Python lowers to accelerator ISA.'
+      caption: 'Click any stage to trace how readable Python math compiles into fast chip instructions.'
     });
 
     const pills = U.createPillGroup(
@@ -1623,7 +1652,7 @@
     );
 
     function draw() {
-      const fit = U.resizeCanvas(dom.canvas, 290);
+      const fit = U.resizeCanvas(dom.canvas, 315);
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -1637,12 +1666,14 @@
       dom.readouts.gpu.val.textContent = active.gpuTarget;
       dom.readouts.tpu.val.textContent = active.tpuTarget;
 
+      const headerBottom = drawHeaderBar(ctx, 'From Python Code to Chip Instructions', [], w, pal);
+
       const padX = 16;
-      const topY = 26;
-      const arrowGap = 24;
+      const topY = headerBottom + 2;
+      const arrowGap = 22;
       const availW = Math.max(200, w - padX * 2);
       const boxW = (availW - arrowGap * 3) / 4;
-      const boxH = 74;
+      const boxH = 66;
 
       state.stageBoxes = [];
 
@@ -1664,14 +1695,13 @@
         ctx.fillStyle = isSel ? pal.cardinal : isPast ? pal.teal : pal.textMuted;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText(st.num, bx + 10, topY + 10);
+        ctx.fillText(st.num, bx + 10, topY + 8);
 
         ctx.font = U.FONT_SANS_BOLD;
         ctx.fillStyle = pal.text;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        const shortFit = ctx.measureText(st.short).width <= boxW - 20 ? st.short : st.short.slice(0, 7);
-        ctx.fillText(shortFit, bx + 10, topY + 34);
+        ctx.fillText(fitText(ctx, st.short, boxW - 18), bx + 10, topY + 32);
 
         if (i < STAGES.length - 1) {
           const ax1 = bx + boxW + 4;
@@ -1682,8 +1712,8 @@
       }
 
       // Unified transformation inspector card below pipeline
-      const cardY = topY + boxH + 26;
-      const cardH = Math.max(120, h - cardY - 16);
+      const cardY = topY + boxH + 18;
+      const cardH = Math.max(128, h - cardY - 14);
       U.drawRect(ctx, padX, cardY, availW, cardH, {
         fill: pal.surface,
         stroke: pal.border,
@@ -1696,10 +1726,10 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(active.num + ' · ' + active.title, padX + 16, cardY + 14);
+      ctx.fillText(fitText(ctx, active.num + ' · ' + active.title, availW - 32), padX + 16, cardY + 12);
 
       // Monospace IR / lowering box
-      const codeY = cardY + 44;
+      const codeY = cardY + 42;
       const codeH = 34;
       U.drawRect(ctx, padX + 16, codeY, availW - 32, codeH, {
         fill: pal.surface2,
@@ -1765,14 +1795,14 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'eager', label: 'Eager μs', value: '--' },
-        { id: 'fused', label: 'Fused μs', value: '--' },
+        { id: 'eager', label: 'Separate Time', value: '--' },
+        { id: 'fused', label: 'Merged Time', value: '--' },
         { id: 'speedup', label: 'Speedup', value: '--' }
       ],
       sliders: [
         {
           id: 'ops',
-          label: 'Chained ops L',
+          label: 'Chained ops',
           min: 2,
           max: 10,
           step: 1,
@@ -1780,14 +1810,14 @@
           format: function (v) { return Math.round(v) + ' ops'; }
         }
       ],
-      caption: 'Fusion collapses L kernel launches and 2L HBM passes into 1 launch and 2 HBM passes.'
+      caption: 'Merging chained math ops cuts extra kernel launches and skips slow round trips to main memory.'
     });
 
     U.createPillGroup(
       dom.toolbar,
       [
-        { id: 'eager', label: 'Eager' },
-        { id: 'fused', label: 'Fused' }
+        { id: 'eager', label: 'Separate Ops' },
+        { id: 'fused', label: 'Merged (Fused)' }
       ],
       state.mode,
       function (id) {
@@ -1797,7 +1827,7 @@
     );
 
     function draw() {
-      const fit = U.resizeCanvas(dom.canvas, 285);
+      const fit = U.resizeCanvas(dom.canvas, 300);
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -1818,29 +1848,23 @@
       dom.readouts.fused.val.textContent = U.fmt(res.fusedResult.totalUs, 1) + ' μs';
       dom.readouts.speedup.val.textContent = U.fmt(res.speedup, 1) + 'x';
 
-      ctx.font = U.FONT_SANS_BOLD;
-      ctx.fillStyle = pal.text;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText('Timeline (L=' + state.opChainLen + ')', 14, 12);
-
-      drawLegendRow(
+      const headerBottom = drawHeaderBar(
         ctx,
+        'Merging Ops to Skip Slow Memory Trips',
         [
           { label: 'Launch', color: pal.amber },
-          { label: 'HBM', color: pal.cardinal },
-          { label: 'Compute', color: pal.teal }
+          { label: 'Main Mem', color: pal.cardinal },
+          { label: 'Math', color: pal.teal }
         ],
-        w - 14,
-        21,
+        w,
         pal
       );
 
       const plot = {
-        x: 86,
-        y: 56,
-        w: Math.max(120, w - 106),
-        h: Math.max(120, h - 98)
+        x: 96,
+        y: headerBottom + 10,
+        w: Math.max(120, w - 116),
+        h: Math.max(120, h - headerBottom - 50)
       };
 
       const maxUs = Math.max(1, res.eager.totalUs);
@@ -1903,8 +1927,8 @@
       const yFused = plot.y + Math.max(76, plot.h * 0.54);
 
       drawTrack(
-        'Eager',
-        res.eager.hbmTransfers + ' HBM',
+        'Separate',
+        res.eager.hbmTransfers + ' trips',
         res.eager.stages,
         res.eager.totalUs,
         yEager,
@@ -1913,8 +1937,8 @@
       );
 
       drawTrack(
-        'Fused',
-        res.fusedResult.hbmTransfers + ' HBM',
+        'Merged',
+        res.fusedResult.hbmTransfers + ' trips',
         res.fusedResult.stages,
         res.fusedResult.totalUs,
         yFused,
@@ -1975,62 +1999,62 @@
     const STEPS = [
       {
         num: '01',
-        title: 'Measure Roofline',
-        metric: 'I vs. I*',
-        target: 'Locate Ceiling',
-        tool: 'Nsight Compute / XProf',
-        symptom: 'Kernel stalls without knowing whether HBM bandwidth or matrix FLOP/s is limiting.',
-        fix: 'Compute arithmetic intensity I and compare against chip ridge point I* = P_peak / B_HBM.',
+        title: 'Find the Speed Wall',
+        metric: 'Math / Byte',
+        target: 'Memory vs. Math',
+        tool: 'Nsight / XProf',
+        symptom: 'Code runs slowly without knowing whether memory speed or chip math is the real limit.',
+        fix: 'Measure math per byte moved and compare it against the chip roofline ridge point.',
         mfuPct: 18
       },
       {
         num: '02',
-        title: 'Select Precision',
-        metric: 'Dtype / Range',
-        target: 'BF16 / FP8 (ML)',
-        tool: 'TensorCore / MXU Stats',
-        symptom: 'Running dense ML GEMMs in FP32 leaves 4x to 16x matrix throughput unused.',
-        fix: 'Keep native FP64 for stiff PDEs; cast dense neural weights and activations to BF16 or FP8.',
+        title: 'Pick Right Precision',
+        metric: 'Number Format',
+        target: 'BF16 AI / FP64 Sci',
+        tool: 'Tensor / MXU Stats',
+        symptom: 'Running dense AI math in 32-bit floats leaves 4x to 16x chip speed unused.',
+        fix: 'Keep 64-bit precision for sensitive physics; cast dense AI layers to BF16 or FP8.',
         mfuPct: 32
       },
       {
         num: '03',
-        title: 'Coalesce & Pad',
-        metric: '128 B / Banks',
+        title: 'Clean Memory Reads',
+        metric: 'Blocks & Lanes',
         target: '100% / 1-Way',
-        tool: 'Memory Workload Chart',
-        symptom: 'Strided global loads waste cache lines and 32-way shared-memory conflicts serialize warps.',
-        fix: 'Use unit-stride contiguous access and pad shared-memory tiles (+1 word) to break bank conflicts.',
+        tool: 'Memory Profiler',
+        symptom: 'Scattered main-memory reads waste cache blocks and fast-memory lane pileups stall threads.',
+        fix: 'Read neighboring elements together and pad shared tiles by 1 word to break lane conflicts.',
         mfuPct: 43
       },
       {
         num: '04',
-        title: 'Tile & Fuse',
-        metric: 'HBM Passes',
-        target: '1 Fused Pass',
-        tool: 'Triton / XLA HLO Dump',
-        symptom: 'Unfused elementwise chains and materialized attention scores thrash off-chip HBM.',
-        fix: 'Cache working tiles in SRAM (FlashAttention) and fuse op chains into a single kernel.',
+        title: 'Tile & Merge Ops',
+        metric: 'Memory Trips',
+        target: '1 Merged Pass',
+        tool: 'Triton / XLA Graph',
+        symptom: 'Running small ops separately and saving giant attention tables thrashes slow main memory.',
+        fix: 'Keep working tiles in fast on-chip SRAM (FlashAttention) and merge op chains into one pass.',
         mfuPct: 53
       },
       {
         num: '05',
-        title: 'Overlap Collectives',
-        metric: 'Exposed Comm',
+        title: 'Hide Sync Wait',
+        metric: 'Exposed Wait',
         target: '< 10% Step Time',
-        tool: 'NCCL / XLA Timeline',
-        symptom: 'Blocking AllReduce calls and deep pipeline bubbles leave accelerators idle.',
-        fix: 'Overlap async ReduceScatter behind backward GEMMs and increase 1F1B microbatch count.',
+        tool: 'NCCL / XLA Trace',
+        symptom: 'Chips sit idle waiting on group syncs or long pipeline startup and drain gaps.',
+        fix: 'Overlap background syncs behind backward math and raise microbatches to fill the pipeline.',
         mfuPct: 60
       },
       {
         num: '06',
-        title: 'Match Fabric',
-        metric: 'Cluster MFU',
+        title: 'Match the Chip',
+        metric: 'Cluster Busy %',
         target: '> 55% Sustained',
-        tool: 'Topology + Advisor Map',
-        symptom: 'Mismatched hardware stalls FP64/irregular jobs on TPUs or starves pods on slow NICs.',
-        fix: 'Deploy FP64 and dynamic sparse workloads on NVLink GPUs; scale dense BF16 pods on 3D tori.',
+        tool: '4-Way Advisor',
+        symptom: 'Wrong hardware stalls 64-bit sparse jobs on TPUs or starves large AI clusters on slow links.',
+        fix: 'Put branchy code on CPUs, 64-bit or sparse work on GPUs, dense AI on TPUs, and molecules on QPUs.',
         mfuPct: 65
       }
     ];
@@ -2042,10 +2066,10 @@
       cursor: 'pointer',
       readouts: [
         { id: 'step', label: 'Active Step', value: '--' },
-        { id: 'metric', label: 'Key Metric', value: '--' },
-        { id: 'target', label: 'Target', value: '--' }
+        { id: 'metric', label: 'Check What', value: '--' },
+        { id: 'target', label: 'Goal', value: '--' }
       ],
-      caption: 'Click any playbook step on the slide or above to trace bottlenecks and cumulative MFU.'
+      caption: 'Click any step on the slide or ladder above to see the bottleneck, fix, and utilization gain.'
     });
 
     const pills = U.createPillGroup(
@@ -2080,7 +2104,7 @@
     window.addEventListener('tpugpu:workflow-step', onWorkflowEvent);
 
     function draw() {
-      const fit = U.resizeCanvas(dom.canvas, 295);
+      const fit = U.resizeCanvas(dom.canvas, 330, { breakpoint: 460, minH: 365 });
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -2094,11 +2118,13 @@
       dom.readouts.metric.val.textContent = cur.metric;
       dom.readouts.target.val.textContent = cur.target;
 
+      const headerBottom = drawHeaderBar(ctx, 'Six Steps to Faster Code', [], w, pal);
+
       const padX = 18;
       const availW = Math.max(200, w - padX * 2);
 
       // Step ladder row (01 .. 06)
-      const ladderY = 30;
+      const ladderY = headerBottom + 14;
       const nodeSize = 30;
       state.nodeHits = [];
 
@@ -2138,9 +2164,9 @@
       }
 
       // Diagnostic card (clean uniform hairline border)
-      const cardY = 60;
-      const gaugeBlockH = 54;
-      const cardH = Math.max(120, h - cardY - gaugeBlockH - 16);
+      const cardY = ladderY + nodeSize * 0.5 + 14;
+      const gaugeBlockH = 52;
+      const cardH = Math.max(132, h - cardY - gaugeBlockH - 16);
 
       U.drawRect(ctx, padX, cardY, availW, cardH, {
         fill: pal.surface,
@@ -2155,13 +2181,13 @@
       ctx.textBaseline = 'top';
       const headText = cur.num + ' · ' + cur.title;
       const headW = ctx.measureText(headText).width;
-      ctx.fillText(headText, padX + 16, cardY + 12);
+      ctx.fillText(fitText(ctx, headText, availW - 32), padX + 16, cardY + 12);
 
       ctx.font = U.FONT_MONO;
       const toolW = ctx.measureText(cur.tool).width + 20;
       const sameRowTool = headW + toolW + 40 < availW;
 
-      let textY = cardY + 46;
+      let textY = cardY + 44;
       if (sameRowTool) {
         U.drawLabelPill(ctx, cur.tool, padX + availW - 14, cardY + 21, pal, {
           align: 'right',
@@ -2175,45 +2201,45 @@
         ctx.font = U.FONT_MONO;
         ctx.fillStyle = pal.textMuted;
         ctx.fillText('Tool: ' + cur.tool, padX + 16, cardY + 36);
-        textY = cardY + 60;
+        textY = cardY + 58;
       }
       ctx.font = U.FONT_SANS_BOLD;
       ctx.fillStyle = pal.cardinal;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Symptom:', padX + 16, textY);
+      ctx.fillText('Issue:', padX + 16, textY);
 
       ctx.font = U.FONT_SANS;
       ctx.fillStyle = pal.textMuted;
-      const symLines = wrapLines(ctx, cur.symptom, availW - 108);
+      const symLines = wrapLines(ctx, cur.symptom, availW - 96);
       for (let i = 0; i < Math.min(2, symLines.length); i++) {
-        ctx.fillText(symLines[i], padX + 98, textY + i * 20);
+        ctx.fillText(symLines[i], padX + 84, textY + i * 20);
       }
 
-      textY += Math.max(28, symLines.length * 20 + 10);
+      textY += Math.max(26, Math.min(2, symLines.length) * 20 + 8);
       ctx.font = U.FONT_SANS_BOLD;
       ctx.fillStyle = pal.teal;
       ctx.fillText('Fix:', padX + 16, textY);
 
       ctx.font = U.FONT_SANS;
       ctx.fillStyle = pal.text;
-      const fixLines = wrapLines(ctx, cur.fix, availW - 108);
+      const fixLines = wrapLines(ctx, cur.fix, availW - 96);
       for (let i = 0; i < Math.min(2, fixLines.length); i++) {
-        ctx.fillText(fixLines[i], padX + 98, textY + i * 20);
+        ctx.fillText(fixLines[i], padX + 84, textY + i * 20);
       }
 
-      // Cumulative MFU Lift Gauge at bottom
-      const gY = cardY + cardH + 16;
+      // Cumulative Utilization Lift Gauge at bottom
+      const gY = cardY + cardH + 14;
       ctx.font = U.FONT_SANS_BOLD;
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Typical Cluster MFU After Step ' + cur.num, padX, gY);
+      ctx.fillText('Typical Chip Busy % After Step ' + cur.num, padX, gY);
 
       ctx.font = U.FONT_MONO_BOLD;
       ctx.fillStyle = pal.teal;
       ctx.textAlign = 'right';
-      ctx.fillText(cur.mfuPct + '% MFU', padX + availW, gY);
+      ctx.fillText(cur.mfuPct + '% Busy', padX + availW, gY);
 
       const barY = gY + 22;
       const barH = 14;
@@ -2254,40 +2280,178 @@
   });
 
   /* =========================================================================
-   * LAB 34: 'workload-advisor-lab' (Slide 35)
-   * Clean 5-axis bottleneck bar chart + GPU vs TPU architecture match bars
+   * LAB 34: 'workload-advisor-lab' (Slide 44: Choosing CPU, GPU, TPU, or Quantum)
+   * 4-way architecture suitability comparator (CPU, GPU, TPU, Quantum)
    * ========================================================================= */
   U.registerLab('workload-advisor-lab', function (mountEl, api) {
-    const state = { workloadId: 'fp64_pde' };
+    const FALLBACK_FOUR_WAY = {
+      web_logic: {
+        presetId: 'web_logic',
+        title: 'Web Apps, OS & Branchy Logic',
+        winner: 'cpu',
+        winnerLabel: 'CPU',
+        reason: 'Deep caches, smart branch prediction, and fast single-thread clocks dominate irregular logic.',
+        scores: [
+          { id: 'cpu', label: 'CPU', score: 96, note: 'Best single-thread latency & branching' },
+          { id: 'gpu', label: 'GPU', score: 26, note: 'Branch divergence stalls SIMT lanes' },
+          { id: 'tpu', label: 'TPU', score: 12, note: 'Rigid systolic grid lacks branch logic' },
+          { id: 'quantum', label: 'Quantum', score: 5, note: 'No advantage on classical control logic' }
+        ]
+      },
+      physics_pde: {
+        presetId: 'physics_pde',
+        title: '3D Physics, CFD & FEM Solvers',
+        winner: 'gpu',
+        winnerLabel: 'GPU',
+        reason: 'Native 64-bit math, multi-TB/s memory bandwidth, and flexible kernels excel on sparse meshes.',
+        scores: [
+          { id: 'cpu', label: 'CPU', score: 56, note: 'Good 64-bit math, limited memory bandwidth' },
+          { id: 'gpu', label: 'GPU', score: 96, note: 'Native FP64 + multi-TB/s HBM + sparse' },
+          { id: 'tpu', label: 'TPU', score: 24, note: 'No native FP64; sparse gathers stall MXU' },
+          { id: 'quantum', label: 'Quantum', score: 16, note: 'Research-stage; data loading limits PDEs' }
+        ]
+      },
+      llm_train: {
+        presetId: 'llm_train',
+        title: 'Large AI Model Pre-Training',
+        winner: 'tpu',
+        winnerLabel: 'TPU / GPU Pod',
+        reason: 'Systolic TPU pods and NVLink GPU clusters both saturate giant regular BF16/FP8 matrix math.',
+        scores: [
+          { id: 'cpu', label: 'CPU', score: 14, note: 'Far too few matrix ops per watt' },
+          { id: 'gpu', label: 'GPU', score: 92, note: 'Peak FP8/BF16 Tensor Cores + NVLink' },
+          { id: 'tpu', label: 'TPU', score: 95, note: 'High utilization systolic pods + 3D grid' },
+          { id: 'quantum', label: 'Quantum', score: 8, note: 'Data-loading wall blocks big datasets' }
+        ]
+      },
+      dense_infer: {
+        presetId: 'dense_infer',
+        title: 'High-Throughput Batch AI Inference',
+        winner: 'tpu',
+        winnerLabel: 'TPU / GPU',
+        reason: 'Steady dense matrix batches keep systolic arrays and Tensor Cores running near peak efficiency.',
+        scores: [
+          { id: 'cpu', label: 'CPU', score: 34, note: 'Viable for tiny edge models only' },
+          { id: 'gpu', label: 'GPU', score: 90, note: 'Fast HBM3e + flexible dynamic batching' },
+          { id: 'tpu', label: 'TPU', score: 95, note: 'Strong cost/token at steady high batch' },
+          { id: 'quantum', label: 'Quantum', score: 6, note: 'Not suited for neural weight streaming' }
+        ]
+      },
+      molecule_sim: {
+        presetId: 'molecule_sim',
+        title: 'Exact Quantum Chemistry & Materials',
+        winner: 'quantum',
+        winnerLabel: 'Quantum',
+        reason: 'Qubits represent entangled electron states natively, avoiding exponential classical memory growth.',
+        scores: [
+          { id: 'cpu', label: 'CPU', score: 20, note: 'Hits RAM wall near ~30 orbitals' },
+          { id: 'gpu', label: 'GPU', score: 44, note: 'Great for approximations, hits 2^n wall' },
+          { id: 'tpu', label: 'TPU', score: 22, note: 'Dense BF16 cannot bypass 2^n state growth' },
+          { id: 'quantum', label: 'Quantum', score: 95, note: 'Native Hamiltonian simulation in O(n^3)' }
+        ]
+      }
+    };
+
+    const ARCH_ORDER = ['cpu', 'gpu', 'tpu', 'quantum'];
+    const ARCH_LABELS = { cpu: 'CPU', gpu: 'GPU', tpu: 'TPU', quantum: 'Quantum' };
+
+    function getFourWayResult(presetId) {
+      const fb = FALLBACK_FOUR_WAY[presetId] || FALLBACK_FOUR_WAY.web_logic;
+      let raw = null;
+      if (M && typeof M.recommendFourWayArchitecture === 'function') {
+        try {
+          raw = M.recommendFourWayArchitecture(presetId);
+        } catch (err) {
+          raw = null;
+        }
+      }
+      if (!raw) return fb;
+
+      // Normalize scores array cleanly regardless of return shape
+      const scoreMap = {};
+      if (Array.isArray(raw.scores)) {
+        raw.scores.forEach(function (entry) {
+          if (entry && entry.id) {
+            scoreMap[String(entry.id).toLowerCase()] = {
+              id: String(entry.id).toLowerCase(),
+              label: entry.label || ARCH_LABELS[String(entry.id).toLowerCase()] || entry.id,
+              score: Number.isFinite(entry.score) ? U.clamp(Math.round(entry.score), 0, 100) : 0,
+              note: entry.note || ''
+            };
+          }
+        });
+      } else if (raw.scores && typeof raw.scores === 'object') {
+        ARCH_ORDER.forEach(function (id) {
+          const val = raw.scores[id];
+          if (Number.isFinite(val)) {
+            scoreMap[id] = { id: id, label: ARCH_LABELS[id], score: U.clamp(Math.round(val), 0, 100), note: '' };
+          }
+        });
+      }
+
+      const scores = ARCH_ORDER.map(function (id, idx) {
+        return scoreMap[id] || fb.scores[idx];
+      });
+
+      let best = scores[0];
+      for (let i = 1; i < scores.length; i++) {
+        if (scores[i].score > best.score) best = scores[i];
+      }
+
+      return {
+        presetId: raw.presetId || fb.presetId,
+        title: raw.title || fb.title,
+        winner: (raw.winner && ARCH_LABELS[String(raw.winner).toLowerCase()]) ? String(raw.winner).toLowerCase() : best.id,
+        winnerLabel: raw.winnerLabel || best.label,
+        reason: raw.reason || raw.summary || fb.reason,
+        scores: scores
+      };
+    }
+
+    function archColor(id, pal) {
+      if (id === 'cpu') return pal.slate || pal.textMuted;
+      if (id === 'gpu') return pal.cardinal;
+      if (id === 'tpu') return pal.teal;
+      return pal.violet || pal.blue;
+    }
+
+    function archSoft(id, pal) {
+      if (id === 'cpu') return pal.slateSoft || U.withAlpha(pal.slate || pal.textMuted, 0.14);
+      if (id === 'gpu') return pal.cardinalSoft;
+      if (id === 'tpu') return pal.tealSoft;
+      return pal.violetSoft || pal.blueSoft;
+    }
+
+    const state = { presetId: 'web_logic' };
 
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'limit', label: 'Primary Limit', value: '--' },
-        { id: 'gpu', label: 'GPU Score', value: '--' },
-        { id: 'tpu', label: 'TPU Score', value: '--' }
+        { id: 'best', label: 'Best Fit', value: '--' },
+        { id: 'score', label: 'Top Score', value: '--' },
+        { id: 'runner', label: 'Runner-Up', value: '--' }
       ],
-      caption: 'Select a workload to inspect its 5 hardware bottlenecks and GPU vs. TPU architectural fit.'
+      caption: 'Pick a real workload to compare how well a CPU, GPU, TPU, and Quantum processor fit.'
     });
 
     U.createPillGroup(
       dom.toolbar,
       [
-        { id: 'fp64_pde', label: 'FP64 PDE' },
-        { id: 'llm_pretrain', label: 'LLM Pretrain' },
-        { id: 'llm_decode', label: 'LLM Decode' },
-        { id: 'moe_sparse', label: 'MoE Sparse' },
-        { id: 'ml_surrogate', label: 'ML Surrogate' }
+        { id: 'web_logic', label: 'Web & Logic' },
+        { id: 'physics_pde', label: '3D Physics' },
+        { id: 'llm_train', label: 'AI Training' },
+        { id: 'dense_infer', label: 'Batch AI' },
+        { id: 'molecule_sim', label: 'Molecules' }
       ],
-      state.workloadId,
+      state.presetId,
       function (id) {
-        state.workloadId = id;
+        state.presetId = id;
         draw();
       }
     );
 
     function draw() {
-      const fit = U.resizeCanvas(dom.canvas, 300);
+      const fit = U.resizeCanvas(dom.canvas, 330, { breakpoint: 460, minH: 365 });
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -2296,152 +2460,177 @@
 
       U.clearCanvas(ctx, w, h);
 
-      const res = M.adviseWorkload({ workloadId: state.workloadId });
+      const res = getFourWayResult(state.presetId);
+      const ranked = res.scores.slice().sort(function (a, b) { return b.score - a.score; });
+      const topEntry = ranked[0];
+      const secondEntry = ranked[1];
+      const topColor = archColor(res.winner, pal);
 
-      // Find primary bottleneck axis
-      let topAxis = res.axes[0];
-      let topVal = -1;
-      for (let i = 0; i < res.axes.length; i++) {
-        const ax = res.axes[i];
-        const v = res.bottlenecks[ax.key] || 0;
-        if (v > topVal) {
-          topVal = v;
-          topAxis = ax;
-        }
-      }
+      dom.readouts.best.val.textContent = res.winnerLabel;
+      dom.readouts.score.val.textContent = topEntry.score + ' / 100';
+      dom.readouts.runner.val.textContent = secondEntry.label + ' (' + secondEntry.score + ')';
 
-      dom.readouts.limit.val.textContent = topAxis.label;
-      dom.readouts.gpu.val.textContent = res.gpuScore + ' / 100';
-      dom.readouts.tpu.val.textContent = res.tpuScore + ' / 100';
+      const padX = 14;
+      const availW = Math.max(180, w - padX * 2);
+
+      // Top header + winner pill (auto-wraps cleanly on narrow screens)
+      const badgeLabel = 'Best: ' + res.winnerLabel;
+      ctx.font = U.FONT_SANS_BOLD;
+      const titleW = ctx.measureText(res.title).width;
+      ctx.font = U.FONT_MONO_BOLD;
+      const badgeW = ctx.measureText(badgeLabel).width + 22;
+      const sameRow = titleW + badgeW + 24 <= availW;
 
       ctx.font = U.FONT_SANS_BOLD;
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(res.label, 14, 12);
+      const maxTitleW = sameRow ? Math.max(80, availW - badgeW - 16) : availW;
+      ctx.fillText(fitText(ctx, res.title, maxTitleW), padX, sameRow ? 12 : 10);
 
-      const compact = w < 520;
-      const leftZoneW = compact ? w - 28 : Math.round(w * 0.62);
-      const rightX = compact ? 14 : leftZoneW + 18;
-      const rightW = compact ? w - 28 : Math.max(120, w - rightX - 16);
-
-      // Left zone: 5-axis bottleneck bar chart
-      const labelColW = 148;
-      const scoreColW = 46;
-      const barAreaX = 14 + labelColW;
-      const barAreaW = Math.max(60, leftZoneW - labelColW - scoreColW);
-      const topY = 48;
-      const listH = compact ? Math.max(125, h * 0.56 - 20) : Math.max(150, h - 72);
-      const rowH = listH / res.axes.length;
-      const barH = U.clamp(rowH * 0.46, 14, 22);
-
-      for (let i = 0; i < res.axes.length; i++) {
-        const ax = res.axes[i];
-        const val = res.bottlenecks[ax.key] || 0;
-        const isTop = ax.key === topAxis.key;
-        const midY = topY + (i + 0.5) * rowH;
-
-        ctx.font = isTop ? U.FONT_SANS_BOLD : U.FONT_SANS;
-        ctx.fillStyle = isTop ? pal.text : pal.textMuted;
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(ax.label, barAreaX - 10, midY + 0.5);
-
-        U.drawRect(ctx, barAreaX, midY - barH * 0.5, barAreaW, barH, {
-          fill: pal.surface2,
-          stroke: pal.border,
-          lineWidth: 1,
-          r: 1
-        });
-        const fillW = (val / 100) * barAreaW;
-        U.drawRect(ctx, barAreaX, midY - barH * 0.5, fillW, barH, {
-          fill: isTop ? pal.cardinal : pal.blue,
-          r: 1
-        });
-
-        ctx.font = U.FONT_MONO_BOLD;
-        ctx.fillStyle = isTop ? pal.cardinal : pal.text;
-        ctx.textAlign = 'left';
-        ctx.fillText(String(val), barAreaX + barAreaW + 8, midY + 0.5);
-      }
-
-      if (!compact) {
-        U.drawDivider(ctx, leftZoneW + 4, 44, leftZoneW + 4, h - 18, pal);
-      }
-
-      // Right zone (or lower band on narrow viewports): GPU vs TPU Match Bars
-      const matchTopY = compact ? topY + listH + 14 : 48;
-      ctx.font = U.FONT_SANS_BOLD;
-      ctx.fillStyle = pal.textMuted;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText('Architecture Match', rightX, matchTopY);
-
-      if (compact) {
-        const bw = (rightW - 16) * 0.5;
-        const by = matchTopY + 24;
-        [
-          { lbl: 'GPU', score: res.gpuScore, color: pal.teal, x: rightX },
-          { lbl: 'TPU', score: res.tpuScore, color: pal.amber, x: rightX + bw + 16 }
-        ].forEach(function (item) {
-          ctx.font = U.FONT_SANS_BOLD;
-          ctx.fillStyle = pal.text;
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'top';
-          ctx.fillText(item.lbl + ' ' + item.score, item.x, by);
-          U.drawRect(ctx, item.x, by + 22, bw, 14, { fill: pal.surface2, stroke: pal.border, r: 1 });
-          U.drawRect(ctx, item.x, by + 22, (item.score / 100) * bw, 14, { fill: item.color, r: 1 });
+      let headerBottom = 46;
+      if (sameRow) {
+        U.drawLabelPill(ctx, badgeLabel, w - padX, 21, pal, {
+          align: 'right',
+          font: U.FONT_MONO_BOLD,
+          border: topColor,
+          color: topColor,
+          bg: pal.surface,
+          clampTo: { x: padX, y: 4, w: availW, h: 36 }
         });
       } else {
-        const chartTop = matchTopY + 42;
-        const chartH = Math.max(88, h - chartTop - 68);
-        const colGap = 24;
-        const colW = Math.min(64, (rightW - colGap - 16) * 0.5);
-        const startX = rightX + Math.max(4, (rightW - (colW * 2 + colGap)) * 0.5);
-
-        [
-          { lbl: 'GPU', score: res.gpuScore, color: pal.teal, x: startX },
-          { lbl: 'TPU', score: res.tpuScore, color: pal.amber, x: startX + colW + colGap }
-        ].forEach(function (item) {
-          U.drawRect(ctx, item.x, chartTop, colW, chartH, {
-            fill: pal.surface2,
-            stroke: pal.border,
-            lineWidth: 1,
-            r: 1
-          });
-          const fh = (item.score / 100) * chartH;
-          U.drawRect(ctx, item.x, chartTop + chartH - fh, colW, fh, {
-            fill: item.color,
-            r: 1
-          });
-
-          ctx.font = U.FONT_MONO_BOLD;
-          ctx.fillStyle = pal.text;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'bottom';
-          ctx.fillText(String(item.score), item.x + colW * 0.5, chartTop + chartH - fh - 4);
-
-          ctx.font = U.FONT_SANS_BOLD;
-          ctx.fillStyle = pal.text;
-          ctx.textBaseline = 'top';
-          ctx.fillText(item.lbl, item.x + colW * 0.5, chartTop + chartH + 8);
-        });
-
-        const SHORT_HW = {
-          fp64_pde: 'H100 / A100',
-          llm_pretrain: 'TPU v5p / H100',
-          llm_decode: 'B200 / H100',
-          moe_sparse: 'B200 NVL72',
-          ml_surrogate: 'H100 / TPU v5p'
-        };
-        const badgeText = SHORT_HW[state.workloadId] || res.recommended;
-        U.drawLabelPill(ctx, badgeText, rightX + rightW * 0.5, h - 20, pal, {
-          font: U.FONT_MONO,
-          border: res.gpuScore >= res.tpuScore ? pal.teal : pal.amber,
-          color: pal.text,
+        U.drawLabelPill(ctx, badgeLabel, padX, 42, pal, {
+          align: 'left',
+          font: U.FONT_MONO_BOLD,
+          border: topColor,
+          color: topColor,
           bg: pal.surface,
-          clampTo: { x: rightX - 4, y: h - 38, w: rightW + 8, h: 34 }
+          clampTo: { x: padX, y: 26, w: availW, h: 34 }
         });
+        headerBottom = 64;
+      }
+
+      // Measure plain-English reason box at bottom first so bars never collide with it
+      const compact = w < 470;
+      const reasonPadX = 14;
+      const kickerLabel = 'Why:';
+      ctx.font = U.FONT_SANS_BOLD;
+      const kickerW = ctx.measureText(kickerLabel).width + 10;
+      const textStartX = compact ? padX + reasonPadX : padX + reasonPadX + kickerW;
+      const reasonTextMaxW = Math.max(120, padX + availW - reasonPadX - textStartX);
+
+      ctx.font = U.FONT_SANS;
+      const wrappedReason = wrapLines(ctx, res.reason, reasonTextMaxW);
+      const maxLines = compact ? 3 : 2;
+      const shownLines = wrappedReason.slice(0, maxLines);
+      const lineStep = 20;
+      const reasonBoxH = compact
+        ? 30 + shownLines.length * lineStep + 8
+        : Math.max(46, shownLines.length * lineStep + 22);
+      const reasonBoxY = h - reasonBoxH - 10;
+
+      // 4 crisp horizontal suitability score bars (CPU, GPU, TPU, Quantum)
+      const barsTop = headerBottom + 4;
+      const barsBottom = reasonBoxY - 12;
+      const barsH = Math.max(144, barsBottom - barsTop);
+      const rowH = barsH / res.scores.length;
+      const barH = U.clamp(rowH * 0.56, 20, 28);
+
+      const labelColW = 92;
+      const scoreColW = compact ? 48 : 96;
+      const barX = padX + labelColW;
+      const barW = Math.max(80, availW - labelColW - scoreColW);
+
+      for (let i = 0; i < res.scores.length; i++) {
+        const item = res.scores[i];
+        const col = archColor(item.id, pal);
+        const soft = archSoft(item.id, pal);
+        const isWinner = item.id === res.winner || item.score === topEntry.score;
+        const isCloseTie = !isWinner && (topEntry.score - item.score) <= 4 && item.score >= 85;
+        const rowY = barsTop + i * rowH;
+        const midY = rowY + rowH * 0.5;
+
+        // Subtle highlight band for the top match
+        if (isWinner) {
+          U.drawRect(ctx, padX, rowY + 3, availW, rowH - 6, {
+            fill: soft,
+            stroke: U.withAlpha(col, 0.35),
+            lineWidth: 1,
+            r: 2
+          });
+        }
+
+        // Architecture label on left
+        ctx.font = U.FONT_SANS_BOLD;
+        ctx.fillStyle = isWinner || isCloseTie ? col : pal.text;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.label, barX - 12, midY + 0.5);
+
+        // Score bar track
+        const by = midY - barH * 0.5;
+        U.drawRect(ctx, barX, by, barW, barH, {
+          fill: pal.surface2,
+          stroke: isWinner ? col : pal.border,
+          lineWidth: isWinner ? 1.6 : 1,
+          r: 1
+        });
+
+        // Subtle 25 / 50 / 75 scale hairlines inside track
+        ctx.save();
+        ctx.strokeStyle = U.withAlpha(pal.border, 0.7);
+        ctx.lineWidth = 1;
+        for (let t = 1; t <= 3; t++) {
+          const tx = Math.round(barX + (barW * t) / 4) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(tx, by + 1);
+          ctx.lineTo(tx, by + barH - 1);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Filled suitability bar
+        const fillW = Math.max(3, (U.clamp(item.score, 0, 100) / 100) * barW);
+        U.drawRect(ctx, barX, by, fillW, barH, {
+          fill: col,
+          r: 1
+        });
+
+        // Score readout on right
+        ctx.font = U.FONT_MONO_BOLD;
+        ctx.fillStyle = isWinner || isCloseTie ? col : pal.text;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(item.score), barX + barW + 10, midY + 0.5);
+
+        if (!compact && (isWinner || isCloseTie)) {
+          const tagText = isWinner ? 'TOP' : 'CLOSE';
+          ctx.font = U.FONT_SANS_BOLD;
+          ctx.fillStyle = col;
+          ctx.textAlign = 'right';
+          ctx.fillText(tagText, padX + availW - 8, midY + 0.5);
+        }
+      }
+
+      // Plain-English takeaway card at bottom (uniform hairline border)
+      U.drawRect(ctx, padX, reasonBoxY, availW, reasonBoxH, {
+        fill: pal.surface,
+        stroke: pal.border,
+        lineWidth: 1.2,
+        r: 2
+      });
+
+      ctx.font = U.FONT_SANS_BOLD;
+      ctx.fillStyle = topColor;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(kickerLabel, padX + reasonPadX, reasonBoxY + 10);
+
+      ctx.font = U.FONT_SANS;
+      ctx.fillStyle = pal.text;
+      const reasonStartY = compact ? reasonBoxY + 30 : reasonBoxY + 10;
+      for (let l = 0; l < shownLines.length; l++) {
+        ctx.fillText(shownLines[l], textStartX, reasonStartY + l * lineStep);
       }
     }
 

@@ -232,7 +232,7 @@ p.slide-lead {
 
 .split-grid {
   display: grid;
-  grid-template-columns: minmax(290px, 0.72fr) minmax(520px, 1.28fr);
+  grid-template-columns: minmax(320px, 0.78fr) minmax(520px, 1.22fr);
   gap: 36px;
   flex: 1 1 auto;
   min-height: 0;
@@ -428,8 +428,8 @@ p.slide-lead {
 
 .outline-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 28px;
   background: transparent;
   border: none;
   flex: 0 1 auto;
@@ -667,12 +667,13 @@ p.slide-lead {
 
   .outline-grid,
   .outline-grid.is-cols-3 {
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 22px;
     margin: 0;
   }
 
   .split-grid {
-    grid-template-columns: minmax(265px, 0.76fr) minmax(400px, 1.24fr);
+    grid-template-columns: minmax(290px, 0.80fr) minmax(400px, 1.20fr);
     gap: 24px;
   }
 
@@ -728,6 +729,11 @@ p.slide-lead {
   .refs-grid,
   .flow-story .mini-stat-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .outline-grid,
+  .outline-grid.is-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .atlas-columns:has(.atlas-col.is-hidden) .atlas-col:not(.is-hidden) .atlas-list {
@@ -862,6 +868,12 @@ p.slide-lead {
     --blue: #23538A;
     --blue-soft: rgba(35, 83, 138, 0.08);
     --blue-border: rgba(35, 83, 138, 0.34);
+    --violet: #5B3B8C;
+    --violet-soft: rgba(91, 59, 140, 0.08);
+    --violet-border: rgba(91, 59, 140, 0.34);
+    --slate: #3D5160;
+    --slate-soft: rgba(61, 81, 96, 0.08);
+    --slate-border: rgba(61, 81, 96, 0.34);
     --border: rgba(26, 25, 23, 0.20);
     --border-strong: rgba(26, 25, 23, 0.36);
     --border-subtle: rgba(26, 25, 23, 0.10);

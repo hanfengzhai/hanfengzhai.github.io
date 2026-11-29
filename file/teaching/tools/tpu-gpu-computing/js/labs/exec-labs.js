@@ -1,18 +1,18 @@
 /* ============================================================================
- * TPU & GPU Computing: Overview & Part I Execution Labs (Slides 01 - 12)
+ * CPU, GPU, TPU & Quantum Computing: Execution Labs (11 Interactive Stages)
  *
  * Eleven airy, single-focus HTML5 Canvas labs with Swiss-editorial geometry:
- *   1. hero-systolic-warp    (Slide 01: Full-Bleed Systolic & Warp Stage)
- *   2. die-budget-lab        (Slide 02: CPU / GPU / TPU Silicon Die Budget)
- *   3. hw-peak-bw-lab        (Slide 03: Peak Compute vs. HBM Bandwidth)
- *   4. simt-divergence-lab   (Slide 05: 32-Lane Warp Active Mask & Divergence)
- *   5. warp-scheduler-lab    (Slide 06: SM Warp Scheduler & Little's Law)
- *   6. occupancy-ceilings-lab (Slide 07: SM Resource Ceiling Gauges)
- *   7. occupancy-grid-lab    (Slide 08: 64-Slot SM Warp Packing Grid)
- *   8. systolic-wave-lab     (Slide 09: 4x4 Weight-Stationary Systolic Wave)
- *   9. systolic-reuse-lab    (Slide 10: Systolic Reuse vs. Fill/Drain Curve)
- *  10. tile-padding-lab      (Slide 11: GPU 64x64 vs. TPU 128x128 Tile Padding)
- *  11. irregularity-lab      (Slide 12: Dynamic Irregularity Throughput Bars)
+ *   1. hero-systolic-warp    (Full-Bleed Systolic & Warp Hero Stage)
+ *   2. die-budget-lab        (Chip Area Split: CPU / GPU / TPU)
+ *   3. hw-peak-bw-lab        (From CPUs to Parallel Chips: Speed vs. Memory BW)
+ *   4. simt-divergence-lab   (32-Thread GPU Team & Branch Divergence)
+ *   5. warp-scheduler-lab    (Switching Thread Teams to Hide Memory Wait)
+ *   6. occupancy-ceilings-lab (Core Workspace Limits)
+ *   7. occupancy-grid-lab    (64 Thread-Team Slots per GPU Core)
+ *   8. systolic-wave-lab     (4x4 Weight-Stationary Systolic Grid Wave)
+ *   9. systolic-reuse-lab    (Grid Reuse & Fill Steps)
+ *  10. tile-padding-lab      (Tile Size & Wasted Padding: GPU vs. TPU)
+ *  11. irregularity-lab      (Handling Branchy & Uneven Work)
  *
  * Strictly enforces >= 15px canvas typography (U.FONT_* constants only),
  * dynamic dual-theme palette via api.getPalette(), zero overlap or clipping,
@@ -423,7 +423,7 @@
       }
 
       if (w >= 720) {
-        drawClampedText(ctx, 'SYSTOLIC MXU  /  SIMT WARP LANES', w - 28, h - 22, {
+        drawClampedText(ctx, 'CPU  /  GPU WARPS  /  TPU GRID  /  QUANTUM', w - 28, h - 22, {
           font: U.FONT_MONO,
           color: U.withAlpha(pal.textMuted, isLight ? 0.78 : 0.68),
           align: 'right',
@@ -472,16 +472,16 @@
   });
 
   /* ==========================================================================
-   * 2. die-budget-lab (Slide 02: CPU / GPU / TPU Silicon Die Area Budget)
+   * 2. die-budget-lab (Chip Area Split: CPU / GPU / TPU)
    * ========================================================================== */
 
   U.registerLab('die-budget-lab', function (mountEl, api) {
     const dom = U.createLabDom(mountEl, {
       hasToolbar: false,
       readouts: [
-        { id: 'cpuMath', label: 'CPU Math %', value: '--' },
-        { id: 'gpuMath', label: 'GPU Math %', value: '--' },
-        { id: 'tpuMath', label: 'TPU Math %', value: '--' }
+        { id: 'cpuMath', label: 'CPU Math Area', value: '--' },
+        { id: 'gpuMath', label: 'GPU Math Area', value: '--' },
+        { id: 'tpuMath', label: 'TPU Math Area', value: '--' }
       ]
     });
 
@@ -494,7 +494,7 @@
       dom.readouts.gpuMath.val.textContent = Math.round((gpu.vector + gpu.matrix) * 100) + '%';
       dom.readouts.tpuMath.val.textContent = Math.round((tpu.vector + tpu.matrix) * 100) + '%';
 
-      const fit = U.resizeCanvas(dom.canvas, 320, { breakpoint: 500, minH: 350 });
+      const fit = U.resizeCanvas(dom.canvas, 330, { breakpoint: 500, minH: 365 });
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -504,9 +504,20 @@
       U.clearCanvas(ctx, w, h, pal.canvasBg);
 
       const padX = 22;
-      const padT = 18;
-      const padB = 18;
+      const padT = 16;
+      const padB = 16;
       const innerW = w - padX * 2;
+
+      const titleStr = w >= 480
+        ? 'Chip Area Split: Control, Cache, Math & Memory'
+        : 'Chip Area Split';
+      drawClampedText(ctx, truncateText(ctx, titleStr, innerW, U.FONT_SANS_BOLD), padX, padT + 8, {
+        font: U.FONT_SANS_BOLD,
+        color: pal.inkStrong,
+        align: 'left',
+        minX: padX,
+        maxX: w - padX
+      });
 
       const catColors = {
         control: pal.cardinal,
@@ -518,31 +529,34 @@
 
       const shortLabels = {
         control: 'Control',
-        sram: 'Cache / SRAM',
-        vector: 'Vector ALU',
-        matrix: 'Matrix Units',
-        io: 'HBM / IO'
+        sram: 'Cache',
+        vector: 'Vector Math',
+        matrix: 'Matrix Math',
+        io: 'Memory'
       };
 
       const legendItems = M.DIE_BUDGET_CATEGORIES.map(function (c) {
         return { label: shortLabels[c.key] || c.label, color: catColors[c.key] };
       });
 
-      const legendH = drawLegendRow(ctx, legendItems, padX, padT, innerW, pal, { itemGap: 16 });
-      const topY = padT + legendH + 18;
+      const legendY = padT + 24;
+      const legendH = drawLegendRow(ctx, legendItems, padX, legendY, innerW, pal, { itemGap: 16 });
+      const topY = legendY + legendH + 14;
       const availH = Math.max(160, h - topY - padB);
       const chips = [cpu, gpu, tpu];
       const rowSpan = availH / chips.length;
-      const barH = U.clamp(rowSpan - 40, 34, 60);
+      const barH = U.clamp(rowSpan - 38, 32, 56);
 
       chips.forEach(function (chip, idx) {
         const y0 = topY + idx * rowSpan;
         const headerY = y0 + 10;
-        const barY = y0 + 26;
+        const barY = y0 + 25;
 
+        const mathPct = Math.round((chip.vector + chip.matrix) * 100);
+        const ctrlPct = Math.round(chip.control * 100);
         const summaryStr = w >= 460
-          ? 'Matrix ' + Math.round(chip.matrix * 100) + '%  |  Control ' + Math.round(chip.control * 100) + '%'
-          : 'Mat ' + Math.round(chip.matrix * 100) + '% / Ctrl ' + Math.round(chip.control * 100) + '%';
+          ? 'Math ' + mathPct + '%  |  Control ' + ctrlPct + '%'
+          : 'Math ' + mathPct + '% / Ctrl ' + ctrlPct + '%';
         const rightW = drawClampedText(ctx, summaryStr, w - padX, headerY, {
           font: U.FONT_MONO,
           color: pal.textMuted,
@@ -612,18 +626,21 @@
   });
 
   /* ==========================================================================
-   * 3. hw-peak-bw-lab (Slide 03: Peak Compute vs. HBM Bandwidth Comparator)
+   * 3. hw-peak-bw-lab (From CPUs to Parallel Chips: Speed vs. Memory BW)
    * ========================================================================== */
 
   U.registerLab('hw-peak-bw-lab', function (mountEl, api) {
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'maxPeak', label: 'Max Peak', value: '--' },
-        { id: 'maxHbm', label: 'Max HBM', value: '--' },
-        { id: 'maxRidge', label: 'Max Ridge I*', value: '--' }
+        { id: 'maxPeak', label: 'Fastest Math', value: '--' },
+        { id: 'maxHbm', label: 'Fastest Memory', value: '--' },
+        { id: 'maxRidge', label: 'Max Balance I*', value: '--' }
       ]
     });
+    if (dom.stage) {
+      dom.stage.style.minHeight = '368px';
+    }
 
     const state = {
       precision: 'bf16'
@@ -632,9 +649,9 @@
     U.createPillGroup(
       dom.toolbar,
       [
-        { id: 'bf16', label: 'BF16' },
-        { id: 'fp64', label: 'FP64' },
-        { id: 'fp8', label: 'FP8' }
+        { id: 'bf16', label: 'BF16 (AI)' },
+        { id: 'fp64', label: 'FP64 (Science)' },
+        { id: 'fp8', label: 'FP8 (Fast AI)' }
       ],
       state.precision,
       function (id) {
@@ -643,11 +660,17 @@
       }
     );
 
-    const hwList = ['a100', 'h100', 'b200', 'tpu_v5e', 'tpu_v5p']
-      .map(function (k) { return M.HARDWARE_SPECS[k]; })
-      .filter(Boolean);
+    const HW_KEYS = ['server_cpu', 'a100', 'h100', 'b200', 'tpu_v5e', 'tpu_v5p'];
+
+    function getHwList() {
+      return HW_KEYS
+        .map(function (k) { return M.HARDWARE_SPECS[k]; })
+        .filter(Boolean);
+    }
 
     function draw() {
+      const hwList = getHwList();
+      if (!hwList.length) return;
       const p = state.precision;
       const precLabel = p.toUpperCase();
 
@@ -675,28 +698,30 @@
       dom.readouts.maxRidge.val.textContent =
         topRidgeHw.shortName + ' ' + U.fmt(topRidgeVal, topRidgeVal < 20 ? 1 : 0) + ' F/B';
 
-      const fit = U.resizeCanvas(dom.canvas, 340, { breakpoint: 520, minH: 370 });
+      const fit = U.resizeCanvas(dom.canvas, 368, { breakpoint: 540, minH: 400 });
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
       const h = fit.h;
       const pal = api.getPalette();
+      const cpuCol = pal.slate || pal.textMuted;
 
       U.clearCanvas(ctx, w, h, pal.canvasBg);
 
       const padX = 20;
-      const padT = 16;
-      const padB = 16;
+      const padT = 12;
+      const padB = 10;
       const innerW = w - padX * 2;
 
       const legendItems = [
-        { label: 'GPU ' + precLabel + ' (TF/s)', color: pal.cardinal },
-        { label: 'TPU ' + precLabel + ' (TF/s)', color: pal.teal },
-        { label: 'HBM BW (TB/s)', color: pal.blue }
+        { label: 'CPU', color: cpuCol },
+        { label: 'GPU (' + precLabel + ')', color: pal.cardinal },
+        { label: 'TPU (' + precLabel + ')', color: pal.teal },
+        { label: 'Memory BW', color: pal.blue }
       ];
-      const legendH = drawLegendRow(ctx, legendItems, padX, padT, innerW, pal, { itemGap: 16 });
-      const topY = padT + legendH + 14;
-      const availH = Math.max(180, h - topY - padB);
+      const legendH = drawLegendRow(ctx, legendItems, padX, padT, innerW, pal, { itemGap: 14 });
+      const topY = padT + legendH + 22;
+      const availH = Math.max(200, h - topY - padB);
       const rowH = availH / hwList.length;
 
       let maxFlops = 1;
@@ -707,15 +732,15 @@
         if (hw.hbmTBps > maxBw) maxBw = hw.hbmTBps;
       });
 
-      const showRatioCol = w >= 480;
-      const nameW = w < 430 ? 78 : 92;
-      const ratioW = showRatioCol ? 84 : 0;
+      const showRatioCol = w >= 490;
+      const nameW = w < 440 ? 86 : 104;
+      const ratioW = showRatioCol ? 78 : 0;
       const barAreaX = padX + nameW;
-      const barAreaW = Math.max(110, innerW - nameW - ratioW - (showRatioCol ? 12 : 0));
-      const barMaxW = Math.max(54, barAreaW - 102);
+      const barAreaW = Math.max(110, innerW - nameW - ratioW - (showRatioCol ? 10 : 0));
+      const barMaxW = Math.max(48, barAreaW - 104);
 
       if (showRatioCol) {
-        drawClampedText(ctx, 'I* (F/B)', w - padX, topY - 6, {
+        drawClampedText(ctx, 'I* (F/B)', w - padX, topY - 4, {
           font: U.FONT_MONO,
           color: pal.textMuted,
           align: 'right',
@@ -728,7 +753,7 @@
       hwList.forEach(function (hw, idx) {
         const y0 = topY + idx * rowH;
         const midY = y0 + rowH * 0.5;
-        const subBarH = U.clamp((rowH - 14) * 0.44, 15, 20);
+        const subBarH = U.clamp((rowH - 10) * 0.44, 15, 19);
         const topBarY = midY - subBarH - 2;
         const botBarY = midY + 2;
 
@@ -736,9 +761,9 @@
           U.drawDivider(ctx, padX, y0, w - padX, y0, pal);
         }
 
-        drawClampedText(ctx, hw.shortName, padX, midY, {
+        drawClampedText(ctx, truncateText(ctx, hw.shortName, nameW - 8, U.FONT_SANS_BOLD), padX, midY, {
           font: U.FONT_SANS_BOLD,
-          color: pal.inkStrong,
+          color: hw.archClass === 'cpu' ? cpuCol : pal.inkStrong,
           align: 'left',
           minX: padX,
           maxX: barAreaX - 8
@@ -747,7 +772,9 @@
         const pf = hw.peakTflops[p] || 0;
         const compFrac = U.clamp(pf / maxFlops, 0, 1);
         const compW = Math.max(3, compFrac * barMaxW);
-        const compCol = hw.archClass === 'tpu' ? pal.teal : pal.cardinal;
+        const compCol = hw.archClass === 'cpu'
+          ? cpuCol
+          : (hw.archClass === 'tpu' ? pal.teal : pal.cardinal);
 
         ctx.fillStyle = U.withAlpha(pal.border, 0.45);
         ctx.fillRect(barAreaX, topBarY, barMaxW, subBarH);
@@ -803,15 +830,15 @@
   });
 
   /* ==========================================================================
-   * 4. simt-divergence-lab (Slide 05: 32-Lane Warp Active Mask & Divergence)
+   * 4. simt-divergence-lab (32-Thread GPU Team & Branch Divergence)
    * ========================================================================== */
 
   U.registerLab('simt-divergence-lab', function (mountEl, api) {
     const dom = U.createLabDom(mountEl, {
       readouts: [
-        { id: 'activeEff', label: 'Active Eff', value: '--' },
-        { id: 'serial', label: 'Serial Factor', value: '--' },
-        { id: 'lanesA', label: 'Lanes Path A', value: '--' }
+        { id: 'activeEff', label: 'Active Threads', value: '--' },
+        { id: 'serial', label: 'Slowdown', value: '--' },
+        { id: 'lanesA', label: 'Path A Threads', value: '--' }
       ],
       sliders: [
         {
@@ -864,9 +891,9 @@
       // Header row
       const statusText = res.divergent
         ? (w >= 540
-            ? 'Path A: ' + res.activeLanesA + ' | Path B: ' + res.activeLanesB + ' (2x serial)'
+            ? 'Path A: ' + res.activeLanesA + ' | Path B: ' + res.activeLanesB + ' (2x slower)'
             : 'A:' + res.activeLanesA + ' B:' + res.activeLanesB + ' (2x)')
-        : (res.activeLanesA === 32 ? 'Uniform Path A (1x)' : 'Uniform Path B (1x)');
+        : (res.activeLanesA === 32 ? 'All on Path A (1x)' : 'All on Path B (1x)');
       const rightW = drawClampedText(ctx, statusText, w - padX, padT + 8, {
         font: U.FONT_MONO,
         color: res.divergent ? pal.cardinal : pal.teal,
@@ -875,7 +902,8 @@
         maxX: w - padX
       });
       const leftMaxW = Math.max(90, innerW - rightW - 12);
-      drawClampedText(ctx, truncateText(ctx, '32-Thread Warp Mask', leftMaxW, U.FONT_SANS_BOLD), padX, padT + 8, {
+      const warpHeading = w >= 480 ? '32-Thread GPU Team (Warp)' : '32-Thread Team (Warp)';
+      drawClampedText(ctx, truncateText(ctx, warpHeading, leftMaxW, U.FONT_SANS_BOLD), padX, padT + 8, {
         font: U.FONT_SANS_BOLD,
         color: pal.inkStrong,
         align: 'left',
@@ -890,7 +918,7 @@
         [
           { label: 'Path A (if)', color: pal.teal },
           { label: 'Path B (else)', color: pal.amber },
-          { label: 'Masked (idle)', color: pal.surface2, stroke: pal.border }
+          { label: 'Paused (masked)', color: pal.surface2, stroke: pal.border }
         ],
         padX,
         legendY,
@@ -912,12 +940,12 @@
         ctx.fillRect(lx, lanesY, Math.max(2, cellW), laneH);
       }
 
-      // Lane indices
+      // Thread indices
       const ticks = [0, 8, 16, 24, 31];
       const tickY = lanesY + laneH + 14;
       ticks.forEach(function (idx) {
         const lx = padX + idx * (cellW + laneGap) + cellW * 0.5;
-        drawClampedText(ctx, 'L' + idx, lx, tickY, {
+        drawClampedText(ctx, 'T' + idx, lx, tickY, {
           font: U.FONT_MONO,
           color: pal.textMuted,
           align: idx === 0 ? 'left' : (idx === 31 ? 'right' : 'center'),
@@ -933,7 +961,7 @@
       const passHeadY = divY + 18;
       drawClampedText(
         ctx,
-        res.divergent ? 'Serialized Branch Execution (2 Passes)' : 'Lockstep Execution (1 Pass)',
+        res.divergent ? 'Split Execution: 2 Serial Passes' : 'Lockstep Execution: 1 Fast Pass',
         padX,
         passHeadY,
         {
@@ -957,7 +985,7 @@
         const gapPasses = 12;
         const barH = U.clamp((passAvailH - gapPasses) * 0.5, 24, 42);
 
-        // Pass 1: Path A active, Path B masked
+        // Pass 1: Path A active, Path B paused
         drawClampedText(ctx, 'Pass 1', padX, passTopY + barH * 0.5, {
           font: U.FONT_MONO_BOLD,
           color: pal.teal,
@@ -984,7 +1012,7 @@
         }
         ctx.restore();
 
-        // Pass 2: Path A masked, Path B active
+        // Pass 2: Path A paused, Path B active
         const p2Y = passTopY + barH + gapPasses;
         drawClampedText(ctx, 'Pass 2', padX, p2Y + barH * 0.5, {
           font: U.FONT_MONO_BOLD,
@@ -1024,7 +1052,7 @@
         });
         ctx.fillStyle = activeCol;
         ctx.fillRect(barX, barY, barW, barH);
-        const fullText = w >= 480 ? 'All 32 lanes active (100% SIMD efficiency)' : 'All 32 lanes active (100%)';
+        const fullText = w >= 480 ? 'All 32 threads active together (100%)' : 'All 32 threads active (100%)';
         drawClampedText(ctx, fullText, barX + barW * 0.5, barY + barH * 0.5, {
           font: U.FONT_SANS_BOLD,
           color: contrastInk(activeCol),
@@ -1046,20 +1074,20 @@
   });
 
   /* ==========================================================================
-   * 5. warp-scheduler-lab (Slide 06: SM Warp Scheduler & Little's Law)
+   * 5. warp-scheduler-lab (Switching Thread Teams to Hide Memory Wait)
    * ========================================================================== */
 
   U.registerLab('warp-scheduler-lab', function (mountEl, api) {
     const dom = U.createLabDom(mountEl, {
       readouts: [
-        { id: 'issueUtil', label: 'Issue Util', value: '--' },
-        { id: 'warpsReq', label: 'Warps Needed', value: '--' },
-        { id: 'hideRatio', label: 'Hiding Ratio', value: '--' }
+        { id: 'issueUtil', label: 'Busy Core %', value: '--' },
+        { id: 'warpsReq', label: 'Teams Needed', value: '--' },
+        { id: 'hideRatio', label: 'Wait Coverage', value: '--' }
       ],
       sliders: [
         {
           id: 'residentWarps',
-          label: 'Resident warps',
+          label: 'Active Teams',
           min: 1,
           max: 32,
           step: 1,
@@ -1068,7 +1096,7 @@
         },
         {
           id: 'memLatency',
-          label: 'Mem latency',
+          label: 'Memory wait',
           min: 20,
           max: 400,
           step: 10,
@@ -1096,7 +1124,7 @@
     bindSlider('memLatency', 'memLatency');
 
     function draw() {
-      const fit = U.resizeCanvas(dom.canvas, 330, { breakpoint: 500, minH: 370 });
+      const fit = U.resizeCanvas(dom.canvas, 340, { breakpoint: 500, minH: 380 });
       const simCycles = fit && fit.w < 480 ? 44 : 64;
       const res = M.simulateWarpExecution({
         branchProb: 0,
@@ -1120,32 +1148,44 @@
       U.clearCanvas(ctx, w, h, pal.canvasBg);
 
       const padX = 20;
-      const padT = 16;
+      const padT = 14;
       const innerW = w - padX * 2;
 
-      const legendItems = [
-        { label: 'Active', color: pal.teal },
-        { label: 'Mem Load', color: pal.blue },
-        { label: 'Ready', color: U.withAlpha(pal.teal, 0.28), stroke: pal.teal },
-        { label: 'Stalled', color: U.withAlpha(pal.cardinal, isLight ? 0.34 : 0.40), stroke: pal.cardinal }
-      ];
-      const legendH = drawLegendRow(ctx, legendItems, padX, padT, innerW, pal, { itemGap: 16 });
+      const titleText = w >= 480
+        ? 'Switching Thread Teams to Hide Memory Wait'
+        : 'Hide Memory Wait by Switching Teams';
+      drawClampedText(ctx, truncateText(ctx, titleText, innerW, U.FONT_SANS_BOLD), padX, padT + 8, {
+        font: U.FONT_SANS_BOLD,
+        color: pal.inkStrong,
+        align: 'left',
+        minX: padX,
+        maxX: w - padX
+      });
 
-      const timelineTop = padT + legendH + 14;
-      const lawBlockH = 44;
+      const legendY = padT + 24;
+      const legendItems = [
+        { label: 'Working', color: pal.teal },
+        { label: 'Mem Fetch', color: pal.blue },
+        { label: 'Ready', color: U.withAlpha(pal.teal, 0.28), stroke: pal.teal },
+        { label: 'Waiting', color: U.withAlpha(pal.cardinal, isLight ? 0.34 : 0.40), stroke: pal.cardinal }
+      ];
+      const legendH = drawLegendRow(ctx, legendItems, padX, legendY, innerW, pal, { itemGap: 16 });
+
+      const timelineTop = legendY + legendH + 10;
+      const lawBlockH = 42;
       const axisTickH = 22;
-      const timelineBot = h - lawBlockH - axisTickH - 12;
+      const timelineBot = h - lawBlockH - axisTickH - 10;
       const labelColW = w < 460 ? 54 : 68;
       const gridX = padX + labelColW;
       const gridW = Math.max(90, innerW - labelColW);
       const cycW = gridW / res.numCycles;
 
-      // Guarantee >= 24px vertical pitch per row for 15px mono labels
-      const maxSlots = Math.max(2, Math.floor((timelineBot - timelineTop) / 24));
+      // Guarantee >= 22px vertical pitch per row for 15px mono labels
+      const maxSlots = Math.max(2, Math.floor((timelineBot - timelineTop) / 22));
       const maxVisibleWarps = Math.min(res.residentWarps, Math.max(1, Math.min(6, maxSlots - 1)));
       const totalRows = 1 + maxVisibleWarps;
-      const rowPitch = Math.max(24, (timelineBot - timelineTop) / totalRows);
-      const cellH = U.clamp(rowPitch - 6, 14, 22);
+      const rowPitch = Math.max(22, (timelineBot - timelineTop) / totalRows);
+      const cellH = U.clamp(rowPitch - 5, 13, 21);
 
       function stateColor(st) {
         if (st === 'active') return pal.teal;
@@ -1154,9 +1194,9 @@
         return U.withAlpha(pal.cardinal, isLight ? 0.26 : 0.32);
       }
 
-      // Row 0: Combined SM Issue Slot
+      // Row 0: Combined GPU Core Issue Slot
       const smY = timelineTop + (rowPitch - cellH) * 0.5;
-      drawClampedText(ctx, 'SM', padX, smY + cellH * 0.5, {
+      drawClampedText(ctx, 'Core', padX, smY + cellH * 0.5, {
         font: U.FONT_MONO_BOLD,
         color: pal.inkStrong,
         align: 'left',
@@ -1172,11 +1212,11 @@
       ctx.strokeStyle = pal.axis;
       ctx.strokeRect(gridX + 0.5, smY + 0.5, gridW - 1, cellH - 1);
 
-      // Individual Warp Rows W0..Wk
+      // Individual Thread-Team Rows T0..Tk
       for (let wi = 0; wi < maxVisibleWarps; wi++) {
         const ry = timelineTop + (wi + 1) * rowPitch + (rowPitch - cellH) * 0.5;
         const isLastWithMore = wi === maxVisibleWarps - 1 && res.residentWarps > maxVisibleWarps;
-        const rowLabel = isLastWithMore ? '+' + (res.residentWarps - maxVisibleWarps + 1) + 'W' : 'W' + wi;
+        const rowLabel = isLastWithMore ? '+' + (res.residentWarps - maxVisibleWarps + 1) + 'T' : 'T' + wi;
         drawClampedText(ctx, rowLabel, padX, ry + cellH * 0.5, {
           font: U.FONT_MONO,
           color: pal.textMuted,
@@ -1209,7 +1249,7 @@
       });
 
       // Bottom Little's Law Latency-Hiding Gauge
-      const meterY = h - 38;
+      const meterY = h - 36;
       const meterH = 26;
       const meterLabelW = w < 460 ? 92 : 122;
       const meterX = padX + meterLabelW;
@@ -1237,8 +1277,8 @@
       ctx.fillStyle = covCol;
       ctx.fillRect(meterX + 1, meterY + meterH - 4, Math.max(0, (meterW - 2) * covFrac), 3);
 
-      const meterText = 'W = ' + state.residentWarps + ' / ' + res.warpsNeededToHideLatency + ' req (' + Math.round(covFrac * 100) + '%)';
-      drawClampedText(ctx, meterText, meterX + meterW * 0.5, meterY + meterH * 0.5, {
+      const meterText = 'Teams: ' + state.residentWarps + ' / ' + res.warpsNeededToHideLatency + ' needed (' + Math.round(covFrac * 100) + '%)';
+      drawClampedText(ctx, truncateText(ctx, meterText, meterW - 14, U.FONT_MONO_BOLD), meterX + meterW * 0.5, meterY + meterH * 0.5, {
         font: U.FONT_MONO_BOLD,
         color: pal.inkStrong,
         align: 'center',
@@ -1258,15 +1298,15 @@
   });
 
   /* ==========================================================================
-   * 6. occupancy-ceilings-lab (Slide 07: SM Resource Ceiling Bars)
+   * 6. occupancy-ceilings-lab (Core Workspace Limits)
    * ========================================================================== */
 
   U.registerLab('occupancy-ceilings-lab', function (mountEl, api) {
     const dom = U.createLabDom(mountEl, {
       readouts: [
-        { id: 'occ', label: 'Occupancy', value: '--' },
-        { id: 'warps', label: 'Active Warps', value: '--' },
-        { id: 'limiter', label: 'Limiter', value: '--' }
+        { id: 'occ', label: 'Core Usage', value: '--' },
+        { id: 'warps', label: 'Active Teams', value: '--' },
+        { id: 'limiter', label: 'Bottleneck', value: '--' }
       ],
       sliders: [
         {
@@ -1308,6 +1348,13 @@
     bindSlider('threads', 'threadsPerBlock');
     bindSlider('regs', 'regsPerThread');
 
+    function friendlyLimiterName(lim) {
+      if (lim === 'Registers') return 'Regs (Desk)';
+      if (lim === 'Shared Mem') return 'SRAM (Board)';
+      if (lim === 'Block Limit') return 'Block Slots';
+      return 'Thread Slots';
+    }
+
     function draw() {
       const res = M.computeOccupancy({
         smProfile: 'h100',
@@ -1318,7 +1365,7 @@
 
       dom.readouts.occ.val.textContent = U.fmt(res.occupancyPct, 1) + '%';
       dom.readouts.warps.val.textContent = res.activeWarps + ' / ' + res.maxWarps;
-      dom.readouts.limiter.val.textContent = res.limiter;
+      dom.readouts.limiter.val.textContent = friendlyLimiterName(res.limiter);
 
       const fit = U.resizeCanvas(dom.canvas, 320, { breakpoint: 480, minH: 350 });
       if (!fit) return;
@@ -1337,9 +1384,9 @@
       const smProf = M.HARDWARE_SPECS.h100.smProfile;
 
       const hdrText = w >= 480
-        ? 'H100 SM Resource Ceilings (32 KB SMEM / block)'
-        : 'H100 SM Ceilings (32 KB SMEM)';
-      drawClampedText(ctx, hdrText, padX, padT + 8, {
+        ? 'Core Workspace Limits (H100 Core, 32 KB SRAM / block)'
+        : 'Core Workspace Limits (H100)';
+      drawClampedText(ctx, truncateText(ctx, hdrText, innerW, U.FONT_SANS_BOLD), padX, padT + 8, {
         font: U.FONT_SANS_BOLD,
         color: pal.inkStrong,
         align: 'left',
@@ -1348,9 +1395,9 @@
       });
 
       const gauges = [
-        { key: 'Threads', label: 'Threads', blocks: res.blocksByThreads, detail: res.blocksByThreads + ' blk' },
-        { key: 'Registers', label: 'Registers', blocks: res.blocksByRegs, detail: res.blocksByRegs + ' blk' },
-        { key: 'Shared Mem', label: 'Shared Mem', blocks: res.blocksBySmem, detail: res.blocksBySmem + ' blk' },
+        { key: 'Threads', label: 'Thread Slots', blocks: res.blocksByThreads, detail: res.blocksByThreads + ' blk' },
+        { key: 'Registers', label: 'Regs (Desk)', blocks: res.blocksByRegs, detail: res.blocksByRegs + ' blk' },
+        { key: 'Shared Mem', label: w >= 470 ? 'SRAM (Whiteboard)' : 'SRAM (Board)', blocks: res.blocksBySmem, detail: res.blocksBySmem + ' blk' },
         { key: 'Block Limit', label: 'Block Slots', blocks: res.blocksByMax, detail: smProf.maxBlocks + ' max' }
       ];
 
@@ -1358,12 +1405,12 @@
       const gBot = h - padB - 10;
       const gRowH = (gBot - gTop) / gauges.length;
       const barH = U.clamp(gRowH - 16, 22, 42);
-      const labelW = w < 460 ? 100 : 122;
-      const rightColW = w < 460 ? 84 : 126;
+      const labelW = w < 470 ? 116 : 158;
+      const rightColW = w < 470 ? 78 : 118;
       const barX = padX + labelW;
-      const barW = Math.max(80, innerW - labelW - rightColW - 10);
+      const barW = Math.max(70, innerW - labelW - rightColW - 10);
 
-      // Subtle vertical warp ticks at 0, 16, 32, 48, 64
+      // Subtle vertical team ticks at 0, 16, 32, 48, 64
       const warpTicks = [0, 16, 32, 48, 64];
       ctx.save();
       ctx.strokeStyle = pal.grid;
@@ -1384,7 +1431,7 @@
         const capWarps = Math.min(res.maxWarps, g.blocks * res.warpsPerBlock);
         const frac = U.clamp(capWarps / res.maxWarps, 0, 1);
 
-        drawClampedText(ctx, g.label, padX, cy, {
+        drawClampedText(ctx, truncateText(ctx, g.label, labelW - 8, isLim ? U.FONT_SANS_BOLD : U.FONT_SANS), padX, cy, {
           font: isLim ? U.FONT_SANS_BOLD : U.FONT_SANS,
           color: isLim ? pal.cardinal : pal.text,
           align: 'left',
@@ -1406,7 +1453,7 @@
           ctx.fillRect(barX + 1, by + 1, fillW, barH - 2);
         }
 
-        const tagText = isLim ? 'LIMITER' : (capWarps + ' warps');
+        const tagText = isLim ? 'BOTTLENECK' : (capWarps + ' teams');
         ctx.save();
         ctx.font = U.FONT_MONO_BOLD;
         const tagW = ctx.measureText(tagText).width;
@@ -1418,7 +1465,7 @@
         }
         ctx.restore();
 
-        const rightStr = w < 460 ? g.detail : (g.detail + ' (' + capWarps + 'w)');
+        const rightStr = w < 470 ? g.detail : (g.detail + ' (' + capWarps + 't)');
         drawClampedText(ctx, rightStr, w - padX, cy, {
           font: isLim ? U.FONT_MONO_BOLD : U.FONT_MONO,
           color: isLim ? pal.cardinal : pal.textMuted,
@@ -1432,10 +1479,10 @@
       const activeX = barX + barW * U.clamp(res.activeWarps / res.maxWarps, 0, 1);
       U.drawDashed(ctx, activeX, gTop - 4, activeX, gBot + 4, pal.cardinal, [5, 4], 1.8);
 
-      // X-axis warp scale labels
+      // X-axis team scale labels
       warpTicks.forEach(function (wt) {
         const tx = barX + (wt / res.maxWarps) * barW;
-        const lbl = wt === 64 ? '64w' : String(wt);
+        const lbl = wt === 64 ? '64 teams' : String(wt);
         drawClampedText(ctx, lbl, tx, gBot + 16, {
           font: U.FONT_MONO,
           color: pal.textMuted,
@@ -1457,7 +1504,7 @@
   });
 
   /* ==========================================================================
-   * 7. occupancy-grid-lab (Slide 08: 64-Slot SM Warp Packing Grid)
+   * 7. occupancy-grid-lab (64 Thread-Team Slots per GPU Core)
    * ========================================================================== */
 
   U.registerLab('occupancy-grid-lab', function (mountEl, api) {
@@ -1465,13 +1512,13 @@
       hasToolbar: true,
       readouts: [
         { id: 'blocks', label: 'Active Blocks', value: '--' },
-        { id: 'warps', label: 'Active Warps', value: '--' },
-        { id: 'smemUsed', label: 'SMEM Used', value: '--' }
+        { id: 'warps', label: 'Active Teams', value: '--' },
+        { id: 'smemUsed', label: 'SRAM Used', value: '--' }
       ],
       sliders: [
         {
           id: 'smem',
-          label: 'Shared mem KB',
+          label: 'Shared SRAM KB',
           min: 0,
           max: 164,
           step: 4,
@@ -1489,8 +1536,8 @@
     U.createPillGroup(
       dom.toolbar,
       [
-        { id: 'h100', label: 'H100 (228 KB)' },
-        { id: 'a100', label: 'A100 (164 KB)' }
+        { id: 'h100', label: 'H100 Core (228 KB)' },
+        { id: 'a100', label: 'A100 Core (164 KB)' }
       ],
       state.profile,
       function (id) {
@@ -1504,6 +1551,13 @@
       dom.sliders.smem.valEl.textContent = dom.sliders.smem.spec.format(state.smemKB);
       draw();
     });
+
+    function friendlyGridLimiter(lim) {
+      if (lim === 'Registers') return 'Regs (Desk)';
+      if (lim === 'Shared Mem') return 'SRAM (Whiteboard)';
+      if (lim === 'Block Limit') return 'Block Slots';
+      return 'Thread Slots';
+    }
 
     function draw() {
       const hwSpec = M.HARDWARE_SPECS[state.profile] || M.HARDWARE_SPECS.h100;
@@ -1535,16 +1589,16 @@
       const padT = 18;
       const innerW = w - padX * 2;
 
-      const rightInfo = w >= 480 ? '256 thr/blk | 64 reg/thr' : '256T / 64R';
+      const rightInfo = w >= 520 ? hwSpec.shortName + ' (256 thr, 64 reg)' : (hwSpec.shortName + ' 256T');
       const rightW = drawClampedText(ctx, rightInfo, w - padX, padT + 8, {
         font: U.FONT_MONO,
         color: pal.textMuted,
         align: 'right',
-        minX: padX + 120,
+        minX: padX + 140,
         maxX: w - padX
       });
       const leftMaxW = Math.max(90, innerW - rightW - 10);
-      const titleStr = hwSpec.shortName + ' SM: 64 Warp Slots';
+      const titleStr = w >= 480 ? '64 Thread-Team Slots per GPU Core' : '64 Team Slots per Core';
       drawClampedText(ctx, truncateText(ctx, titleStr, leftMaxW, U.FONT_SANS_BOLD), padX, padT + 8, {
         font: U.FONT_SANS_BOLD,
         color: pal.inkStrong,
@@ -1559,7 +1613,7 @@
         [
           { label: 'Even Blocks (B0, B2)', color: pal.teal },
           { label: 'Odd Blocks (B1, B3)', color: pal.blue },
-          { label: 'Idle Slots', color: pal.surface, stroke: pal.border }
+          { label: 'Empty Slots', color: pal.surface, stroke: pal.border }
         ],
         padX,
         legendY,
@@ -1586,7 +1640,7 @@
 
       for (let r = 0; r < rows; r++) {
         const sy = startGridY + r * (slotH + gapY);
-        drawClampedText(ctx, 'SP' + r, padX, sy + slotH * 0.5, {
+        drawClampedText(ctx, 'Q' + r, padX, sy + slotH * 0.5, {
           font: U.FONT_MONO_BOLD,
           color: pal.textMuted,
           align: 'left',
@@ -1609,7 +1663,7 @@
               lineWidth: 1
             });
 
-            // Label first warp of each active block if slot is wide enough
+            // Label first team of each active block if slot is wide enough
             if (warpIdx % res.warpsPerBlock === 0 && slotW >= 24) {
               drawClampedText(ctx, 'B' + blockIdx, sx + slotW * 0.5, sy + slotH * 0.5, {
                 font: U.FONT_MONO_BOLD,
@@ -1632,7 +1686,7 @@
 
       // Clean footer status line
       const limCol = res.limiter === 'Shared Mem' ? pal.cardinal : pal.textMuted;
-      const footStr = 'Limiter: ' + res.limiter + '  |  Occupancy: ' + U.fmt(res.occupancyPct, 1) + '%';
+      const footStr = 'Bottleneck: ' + friendlyGridLimiter(res.limiter) + '  |  Core Usage: ' + U.fmt(res.occupancyPct, 1) + '%';
       drawClampedText(ctx, truncateText(ctx, footStr, innerW, U.FONT_MONO), w * 0.5, h - 18, {
         font: U.FONT_MONO,
         color: limCol,
@@ -1653,7 +1707,7 @@
   });
 
   /* ==========================================================================
-   * 8. systolic-wave-lab (Slide 09: Spacious 4x4 Weight-Stationary MXU Wave)
+   * 8. systolic-wave-lab (Spacious 4x4 Weight-Stationary Systolic Grid Wave)
    * ========================================================================== */
 
   U.registerLab('systolic-wave-lab', function (mountEl, api) {
@@ -1664,14 +1718,14 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'cycle', label: 'Cycle', value: '--' },
-        { id: 'activePes', label: 'Active PEs', value: '--' },
-        { id: 'wavefront', label: 'Wavefront', value: '--' }
+        { id: 'cycle', label: 'Step', value: '--' },
+        { id: 'activePes', label: 'Active Cells', value: '--' },
+        { id: 'wavefront', label: 'Stage', value: '--' }
       ],
       sliders: [
         {
           id: 'cycle',
-          label: 'Cycle',
+          label: 'Time Step',
           min: 0,
           max: maxCyc,
           step: 1,
@@ -1755,15 +1809,15 @@
       const legendH = drawLegendRow(
         ctx,
         [
-          { label: 'A (east)', color: pal.teal },
-          { label: 'pSum (south)', color: pal.amber },
+          { label: 'A flows east', color: pal.teal },
+          { label: 'Sum flows south', color: pal.amber },
           { label: 'Fixed weight w', color: pal.surface2, stroke: pal.border }
         ],
         padX,
         padT,
         innerW,
         pal,
-        { itemGap: 18 }
+        { itemGap: 16 }
       );
 
       // Center spacious 4x4 PE matrix across canvas, guaranteeing all 4 rows + bottom C labels fit
@@ -1971,21 +2025,21 @@
   });
 
   /* ==========================================================================
-   * 9. systolic-reuse-lab (Slide 10: Systolic Reuse vs. Fill/Drain Curve)
+   * 9. systolic-reuse-lab (Grid Reuse & Fill Steps)
    * ========================================================================== */
 
   U.registerLab('systolic-reuse-lab', function (mountEl, api) {
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'reuse', label: 'Reuse I', value: '--' },
-        { id: 'fill', label: 'Fill Cycles', value: '--' },
-        { id: 'util', label: 'Sustained Util', value: '--' }
+        { id: 'reuse', label: 'Reuse per Load', value: '--' },
+        { id: 'fill', label: 'Fill Steps', value: '--' },
+        { id: 'util', label: 'Busy Grid %', value: '--' }
       ],
       sliders: [
         {
           id: 'sizeN',
-          label: 'Array size N',
+          label: 'Grid size N',
           min: 4,
           max: 128,
           step: 4,
@@ -2003,8 +2057,8 @@
     U.createPillGroup(
       dom.toolbar,
       [
-        { id: 'weight-stationary', label: 'Weight-Stat' },
-        { id: 'output-stationary', label: 'Output-Stat' }
+        { id: 'weight-stationary', label: 'Weights Fixed' },
+        { id: 'output-stationary', label: 'Outputs Fixed' }
       ],
       state.dataflow,
       function (id) {
@@ -2032,10 +2086,10 @@
       const microSim = M.simulateSystolicMatmul(4, 4, state.dataflow);
 
       dom.readouts.reuse.val.textContent = U.fmt(reuseI, 1) + ' F/B';
-      dom.readouts.fill.val.textContent = fillCycles + ' cyc';
+      dom.readouts.fill.val.textContent = fillCycles + ' steps';
       dom.readouts.util.val.textContent = U.fmt(utilPct, 1) + '%';
 
-      const fit = U.resizeCanvas(dom.canvas, 330, { breakpoint: 500, minH: 360 });
+      const fit = U.resizeCanvas(dom.canvas, 340, { breakpoint: 500, minH: 375 });
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -2047,22 +2101,32 @@
 
       const padL = 62;
       const padR = 62;
-      const padT = 16;
+      const padT = 14;
       const padB = 46;
       const innerW = w - 40;
 
       const utilCol = state.dataflow === 'weight-stationary' ? pal.teal : pal.blue;
       const modeTag = state.dataflow === 'weight-stationary'
-        ? 'Weight-Stationary | Output C=A*B (' + microSim.totalMacs + ' MACs, err ' + microSim.maxAbsError + ')'
-        : 'Output-Stationary | Output C=A*B (' + microSim.totalMacs + ' MACs, err ' + microSim.maxAbsError + ')';
+        ? 'Weights Fixed | C=A*B verified (' + microSim.totalMacs + ' ops, err ' + microSim.maxAbsError + ')'
+        : 'Outputs Fixed | C=A*B verified (' + microSim.totalMacs + ' ops, err ' + microSim.maxAbsError + ')';
+
+      drawClampedText(ctx, 'Grid Reuse & Fill Steps', 20, padT + 8, {
+        font: U.FONT_SANS_BOLD,
+        color: pal.inkStrong,
+        align: 'left',
+        minX: 20,
+        maxX: w - 20
+      });
+
+      const legendY = padT + 24;
       const legendH = drawLegendRow(
         ctx,
         [
-          { label: 'Util M/(2N+M-1) [%]', color: utilCol },
-          { label: 'Reuse I = N/2 [F/B]', color: pal.cardinal }
+          { label: 'Busy Grid % (M=128)', color: utilCol },
+          { label: 'Reuse per Load (N/2)', color: pal.cardinal }
         ],
         20,
-        padT,
+        legendY,
         innerW,
         pal,
         { itemGap: 18 }
@@ -2070,9 +2134,9 @@
 
       const box = {
         x: padL,
-        y: padT + legendH + 22,
+        y: legendY + legendH + 22,
         w: Math.max(120, w - padL - padR),
-        h: Math.max(120, h - (padT + legendH + 22) - padB)
+        h: Math.max(116, h - (legendY + legendH + 22) - padB)
       };
 
       const nMin = 4;
@@ -2103,7 +2167,7 @@
       });
 
       // Mode annotation cleanly inside top-center above box
-      drawClampedText(ctx, truncateText(ctx, modeTag, box.w, U.FONT_MONO), box.x + box.w * 0.5, box.y - 12, {
+      drawClampedText(ctx, truncateText(ctx, modeTag, box.w, U.FONT_MONO), box.x + box.w * 0.5, box.y - 11, {
         font: U.FONT_MONO,
         color: pal.textMuted,
         align: 'center',
@@ -2111,7 +2175,7 @@
         maxX: box.x + box.w
       });
 
-      // Left Y-axis ticks (Utilization %)
+      // Left Y-axis ticks (Busy Grid %)
       [0, 25, 50, 75, 100].forEach(function (v) {
         const y = mapUtilY(v);
         drawClampedText(ctx, v + '%', box.x - 8, y, {
@@ -2125,7 +2189,7 @@
         });
       });
 
-      // Right Y-axis ticks (Reuse FLOP/B)
+      // Right Y-axis ticks (Reuse per Load FLOP/B)
       [0, 16, 32, 48, 64].forEach(function (v) {
         const y = mapReuseY(v);
         drawClampedText(ctx, String(v), box.x + box.w + 8, y, {
@@ -2139,7 +2203,7 @@
         });
       });
 
-      // X-axis ticks (Array Size N)
+      // X-axis ticks (Grid Size N)
       xTicks.forEach(function (v) {
         drawClampedText(ctx, String(v), mapX(v), box.y + box.h + 14, {
           font: U.FONT_MONO,
@@ -2150,7 +2214,7 @@
         });
       });
 
-      drawClampedText(ctx, 'MXU Array Size N (Batch M = 128, BF16)', box.x + box.w * 0.5, h - 10, {
+      drawClampedText(ctx, 'TPU Grid Size N (Batch M = 128, BF16)', box.x + box.w * 0.5, h - 10, {
         font: U.FONT_SANS,
         color: pal.text,
         align: 'center',
@@ -2175,7 +2239,7 @@
       ctx.fillStyle = U.withAlpha(utilCol, isLight ? 0.08 : 0.11);
       ctx.fill();
 
-      // Utilization curve
+      // Busy Grid curve
       ctx.strokeStyle = utilCol;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
@@ -2235,7 +2299,7 @@
         }
       }
 
-      U.drawLabelPill(ctx, 'Util ' + U.fmt(utilPct, 0) + '%', curX + dx, uPillY, pal, {
+      U.drawLabelPill(ctx, 'Busy ' + U.fmt(utilPct, 0) + '%', curX + dx, uPillY, pal, {
         font: U.FONT_MONO_BOLD,
         color: utilCol,
         bg: pal.surface,
@@ -2247,7 +2311,7 @@
         clampPad: 6
       });
 
-      U.drawLabelPill(ctx, 'I=' + U.fmt(reuseI, 0) + ' F/B', curX + dx, rPillY, pal, {
+      U.drawLabelPill(ctx, 'Reuse ' + U.fmt(reuseI, 0), curX + dx, rPillY, pal, {
         font: U.FONT_MONO_BOLD,
         color: pal.cardinal,
         bg: pal.surface,
@@ -2271,15 +2335,15 @@
   });
 
   /* ==========================================================================
-   * 10. tile-padding-lab (Slide 11: GPU 64x64 Wave vs. TPU 128x128 MXU Padding)
+   * 10. tile-padding-lab (Tile Size & Wasted Padding: GPU 16x16 vs. TPU 128x128)
    * ========================================================================== */
 
   U.registerLab('tile-padding-lab', function (mountEl, api) {
     const dom = U.createLabDom(mountEl, {
       readouts: [
-        { id: 'gpuEff', label: 'GPU Tile Eff', value: '--' },
-        { id: 'tpuEff', label: 'TPU Tile Eff', value: '--' },
-        { id: 'tpuWaste', label: 'TPU Waste', value: '--' }
+        { id: 'gpuEff', label: 'GPU Useful %', value: '--' },
+        { id: 'tpuEff', label: 'TPU Useful %', value: '--' },
+        { id: 'tpuWaste', label: 'TPU Padding Waste', value: '--' }
       ],
       sliders: [
         {
@@ -2337,7 +2401,7 @@
         maxX: box.x + box.w
       });
 
-      drawClampedText(ctx, truncateText(ctx, opts.subtitle, box.w, U.FONT_MONO), box.x, box.y + 28, {
+      drawClampedText(ctx, truncateText(ctx, opts.subtitle, box.w, U.FONT_MONO), box.x, box.y + 27, {
         font: U.FONT_MONO,
         color: pal.textMuted,
         align: 'left',
@@ -2345,10 +2409,10 @@
         maxX: box.x + box.w
       });
 
-      const footH = 26;
-      const gridTop = box.y + 48;
+      const footH = 24;
+      const gridTop = box.y + 44;
       const availW = box.w - 12;
-      const availH = Math.max(96, box.y + box.h - gridTop - footH - 8);
+      const availH = Math.max(88, box.y + box.h - gridTop - footH - 8);
       const scale = Math.min(availW / maxDim, availH / maxDim);
       const drawPadW = paddedN * scale;
       const drawPadH = paddedM * scale;
@@ -2415,7 +2479,7 @@
       ctx.strokeRect(gx + 0.5, gy + 0.5, Math.max(2, drawActW - 1), Math.max(2, drawActH - 1));
 
       // Footer
-      const wasteStr = 'Waste: ' + U.fmt(opts.wastePct, 1) + '% (' + paddedM + 'x' + paddedN + ')';
+      const wasteStr = 'Padding waste: ' + U.fmt(opts.wastePct, 1) + '% (' + paddedM + 'x' + paddedN + ')';
       drawClampedText(ctx, truncateText(ctx, wasteStr, box.w, U.FONT_MONO), box.x + box.w * 0.5, box.y + box.h - 10, {
         font: U.FONT_MONO,
         color: opts.wastePct > 35 ? pal.cardinal : pal.textMuted,
@@ -2440,7 +2504,7 @@
       dom.readouts.tpuEff.val.textContent = U.fmt(res.tpu.tileEfficiency * 100, 1) + '%';
       dom.readouts.tpuWaste.val.textContent = U.fmt(res.tpu.paddingWastePct, 1) + '%';
 
-      const fit = U.resizeCanvas(dom.canvas, 310, { breakpoint: 480, minH: 340 });
+      const fit = U.resizeCanvas(dom.canvas, 330, { breakpoint: 480, minH: 360 });
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -2451,13 +2515,24 @@
 
       const pad = 20;
       const innerW = w - pad * 2;
-      const innerH = h - pad * 2;
+      const titleH = 26;
+
+      drawClampedText(ctx, 'Tile Size & Wasted Padding', pad, pad + 4, {
+        font: U.FONT_SANS_BOLD,
+        color: pal.inkStrong,
+        align: 'left',
+        minX: pad,
+        maxX: w - pad
+      });
+
+      const panelY = pad + titleH;
+      const panelH = Math.max(180, h - panelY - pad);
       const colGap = 28;
       const halfW = (innerW - colGap) * 0.5;
 
-      drawTilePanel(ctx, { x: pad, y: pad, w: halfW, h: innerH }, pal, {
-        title: w >= 540 ? 'GPU Tensor Core (H100)' : 'GPU (64x64)',
-        subtitle: '16x8 MMA / 64x64 wave',
+      drawTilePanel(ctx, { x: pad, y: panelY, w: halfW, h: panelH }, pal, {
+        title: w >= 540 ? 'GPU 16x16 (Small Tiles)' : 'GPU 16x16',
+        subtitle: '64x64 wave / fine grid',
         accent: pal.cardinal,
         tileM: res.gpu.waveTile.m,
         tileN: res.gpu.waveTile.n,
@@ -2466,11 +2541,11 @@
         wastePct: res.gpu.paddingWastePct
       });
 
-      U.drawDivider(ctx, pad + halfW + colGap * 0.5, pad, pad + halfW + colGap * 0.5, h - pad, pal);
+      U.drawDivider(ctx, pad + halfW + colGap * 0.5, panelY, pad + halfW + colGap * 0.5, h - pad, pal);
 
-      drawTilePanel(ctx, { x: pad + halfW + colGap, y: pad, w: halfW, h: innerH }, pal, {
-        title: w >= 540 ? 'TPU Systolic MXU (v5p)' : 'TPU (128x128)',
-        subtitle: '128x128 static array',
+      drawTilePanel(ctx, { x: pad + halfW + colGap, y: panelY, w: halfW, h: panelH }, pal, {
+        title: w >= 540 ? 'TPU 128x128 (Large Grid)' : 'TPU 128x128',
+        subtitle: 'Fixed 128x128 array',
         accent: pal.teal,
         tileM: res.tpu.tileDims.m,
         tileN: res.tpu.tileDims.n,
@@ -2489,20 +2564,20 @@
   });
 
   /* ==========================================================================
-   * 11. irregularity-lab (Slide 12: Dynamic Irregularity Throughput Bars)
+   * 11. irregularity-lab (Handling Branchy & Uneven Work)
    * ========================================================================== */
 
   U.registerLab('irregularity-lab', function (mountEl, api) {
     const dom = U.createLabDom(mountEl, {
       readouts: [
-        { id: 'gpuTf', label: 'GPU TFLOP/s', value: '--' },
-        { id: 'tpuTf', label: 'TPU TFLOP/s', value: '--' },
-        { id: 'leader', label: 'Leader', value: '--' }
+        { id: 'gpuTf', label: 'GPU Speed', value: '--' },
+        { id: 'tpuTf', label: 'TPU Speed', value: '--' },
+        { id: 'leader', label: 'Best Fit', value: '--' }
       ],
       sliders: [
         {
           id: 'irreg',
-          label: 'Irregularity %',
+          label: 'Branchy / uneven work %',
           min: 0,
           max: 100,
           step: 5,
@@ -2535,9 +2610,9 @@
 
       dom.readouts.gpuTf.val.textContent = U.fmt(res.gpu.achievedTflops, 0) + ' TF/s';
       dom.readouts.tpuTf.val.textContent = U.fmt(res.tpu.achievedTflops, 0) + ' TF/s';
-      dom.readouts.leader.val.textContent = res.winnerByUtil === 'tpu' ? 'TPU (Dense Eff)' : 'GPU (Dynamic)';
+      dom.readouts.leader.val.textContent = res.winnerByUtil === 'tpu' ? 'TPU (Static)' : 'GPU (Dynamic)';
 
-      const fit = U.resizeCanvas(dom.canvas, 320, { breakpoint: 480, minH: 350 });
+      const fit = U.resizeCanvas(dom.canvas, 340, { breakpoint: 480, minH: 375 });
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -2548,34 +2623,43 @@
       U.clearCanvas(ctx, w, h, pal.canvasBg);
 
       const padX = 24;
-      const padT = 18;
-      const padB = 18;
+      const padT = 14;
+      const padB = 16;
       const innerW = w - padX * 2;
 
+      drawClampedText(ctx, 'Handling Branchy & Uneven Work', padX, padT + 8, {
+        font: U.FONT_SANS_BOLD,
+        color: pal.inkStrong,
+        align: 'left',
+        minX: padX,
+        maxX: w - padX
+      });
+
+      const legendY = padT + 24;
       const legendH = drawLegendRow(
         ctx,
         [
-          { label: 'H100 GPU (989 TF/s peak)', color: pal.cardinal },
-          { label: 'TPU v5p (459 TF/s peak)', color: pal.teal }
+          { label: 'GPU (Dynamic, H100)', color: pal.cardinal },
+          { label: 'TPU (Static, v5p)', color: pal.teal }
         ],
         padX,
-        padT,
+        legendY,
         innerW,
         pal,
         { itemGap: 18 }
       );
 
-      const topY = padT + legendH + 14;
-      const footH = 26;
+      const topY = legendY + legendH + 10;
+      const footH = 24;
       const availH = Math.max(170, h - topY - footH - padB);
       const maxPeak = Math.max(res.gpu.peakTflops, res.tpu.peakTflops);
 
       const groups = [
         {
-          heading: 'Effective Utilization (% of Peak, M = N = K = 512)',
+          heading: 'Useful Chip Efficiency (% of Peak, 512x512)',
           bars: [
             {
-              label: 'GPU Util',
+              label: w >= 480 ? 'GPU (Dynamic)' : 'GPU (Dyn)',
               val: res.gpu.utilizationPct,
               peak: 100,
               maxRef: 100,
@@ -2583,7 +2667,7 @@
               color: pal.cardinal
             },
             {
-              label: 'TPU Util',
+              label: w >= 480 ? 'TPU (Static)' : 'TPU (Stat)',
               val: res.tpu.utilizationPct,
               peak: 100,
               maxRef: 100,
@@ -2593,24 +2677,24 @@
           ]
         },
         {
-          heading: 'Achieved BF16 Throughput (TFLOP/s)',
+          heading: 'Achieved Math Speed (BF16 TFLOP/s)',
           bars: [
             {
-              label: 'H100',
+              label: 'GPU (H100)',
               val: res.gpu.achievedTflops,
               peak: res.gpu.peakTflops,
               maxRef: maxPeak,
-              valStr: w >= 480
+              valStr: w >= 490
                 ? U.fmt(res.gpu.achievedTflops, 0) + ' / ' + U.fmt(res.gpu.peakTflops, 0) + ' TF/s'
                 : U.fmt(res.gpu.achievedTflops, 0) + ' TF/s',
               color: pal.cardinal
             },
             {
-              label: 'TPU v5p',
+              label: 'TPU (v5p)',
               val: res.tpu.achievedTflops,
               peak: res.tpu.peakTflops,
               maxRef: maxPeak,
-              valStr: w >= 480
+              valStr: w >= 490
                 ? U.fmt(res.tpu.achievedTflops, 0) + ' / ' + U.fmt(res.tpu.peakTflops, 0) + ' TF/s'
                 : U.fmt(res.tpu.achievedTflops, 0) + ' TF/s',
               color: pal.teal
@@ -2619,12 +2703,12 @@
         }
       ];
 
-      const groupGap = 22;
+      const groupGap = 20;
       const groupH = (availH - groupGap) * 0.5;
-      const labelW = w < 480 ? 80 : 94;
-      const valColW = w < 480 ? 96 : 158;
+      const labelW = w < 480 ? 96 : 126;
+      const valColW = w < 490 ? 96 : 158;
       const barX = padX + labelW;
-      const barW = Math.max(80, innerW - labelW - valColW - 10);
+      const barW = Math.max(72, innerW - labelW - valColW - 10);
 
       groups.forEach(function (grp, gi) {
         const gy = topY + gi * (groupH + groupGap);
@@ -2642,13 +2726,13 @@
 
         const barsTop = gy + 26;
         const rowH = (groupH - 26) / grp.bars.length;
-        const barH = U.clamp(rowH - 10, 18, 30);
+        const barH = U.clamp(rowH - 10, 17, 28);
 
         grp.bars.forEach(function (b, bi) {
           const cy = barsTop + bi * rowH + rowH * 0.5;
           const by = cy - barH * 0.5;
 
-          drawClampedText(ctx, b.label, padX, cy, {
+          drawClampedText(ctx, truncateText(ctx, b.label, labelW - 8, U.FONT_SANS_BOLD), padX, cy, {
             font: U.FONT_SANS_BOLD,
             color: pal.text,
             align: 'left',
@@ -2684,9 +2768,9 @@
         });
       });
 
-      const footStr = 'Dynamic keep factor: GPU ' + Math.round(res.gpu.irregularityFactor * 100) +
+      const footStr = 'Work retained: GPU ' + Math.round(res.gpu.irregularityFactor * 100) +
         '%  |  TPU ' + Math.round(res.tpu.irregularityFactor * 100) + '%';
-      drawClampedText(ctx, truncateText(ctx, footStr, innerW, U.FONT_MONO), w * 0.5, h - 14, {
+      drawClampedText(ctx, truncateText(ctx, footStr, innerW, U.FONT_MONO), w * 0.5, h - 12, {
         font: U.FONT_MONO,
         color: pal.textMuted,
         align: 'center',

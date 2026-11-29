@@ -65,6 +65,46 @@
   };
 
   const HARDWARE_SPECS = {
+    server_cpu: {
+      id: 'server_cpu',
+      name: '64-Core Server CPU',
+      shortName: 'Server CPU',
+      vendor: 'x86 / ARM',
+      archClass: 'cpu',
+      arch: '64 Out-of-Order Cores',
+      year: 2024,
+      peakTflops: {
+        fp64: 4.5,
+        fp32: 9,
+        tf32: 9,
+        bf16: 18,
+        fp16: 18,
+        fp8: 18
+      },
+      nativePrecisions: {
+        fp64: true,
+        fp32: true,
+        tf32: false,
+        bf16: true,
+        fp16: true,
+        fp8: false
+      },
+      hbmGB: 512,
+      hbmTBps: 0.46,
+      sramMB: 256,
+      l2CacheMB: 256,
+      smemPerSmKB: 0,
+      numSms: 64,
+      interconnectGBps: 64,
+      interconnectUnidirGBps: 32,
+      interconnectName: 'PCIe 5 / UPI',
+      tileDims: { m: 4, n: 4, k: 4 },
+      waveTile: { m: 16, n: 16, k: 16 },
+      sustainedBaseEff: 0.72,
+      irregularitySensitivity: 0.10,
+      fp64EmulationFactor: 1.0,
+      tdpWatts: 350
+    },
     a100: {
       id: 'a100',
       name: 'NVIDIA A100 80GB SXM',
@@ -2447,6 +2487,607 @@
   }
 
   /* =========================================================================
+   * 16. CPU Fundamentals: Power Wall, 5-Stage Pipeline, Cache AMAT & Amdahl
+   * ========================================================================= */
+
+  function evaluateCpuPowerWall(opts) {
+    const o = opts || {};
+    const freqGHz = safePos(o.freqGHz, 3.0, 1.0, 6.0);
+    const numCores = safeInt(o.numCores, 1, 1, 128);
+    const thermalLimitW = safePos(o.thermalLimitW, 160, 50, 500);
+    const baseFreqGHz = 2.0;
+    const baseCoreW = 9.0;
+
+    function corePowerW(f) {
+      if (f <= baseFreqGHz) {
+        return baseCoreW * Math.pow(f / baseFreqGHz, 1.4);
+      }
+      return baseCoreW * Math.pow(f / baseFreqGHz, 3.2);
+    }
+
+    const perCorePowerW = corePowerW(freqGHz);
+    const totalPowerW = numCores * perCorePowerW;
+    const relativePower = totalPowerW / baseCoreW;
+    const singleThreadThroughput = freqGHz / baseFreqGHz;
+    const multiCoreThroughput = numCores * singleThreadThroughput;
+    const thermalLimitExceeded = totalPowerW > thermalLimitW;
+    const efficiencyPerWatt = multiCoreThroughput / Math.max(0.01, totalPowerW);
+
+    const powerRatioAtLimit = thermalLimitW / Math.max(1e-6, numCores * baseCoreW);
+    const maxSafeFreqGHz = powerRatioAtLimit >= 1
+      ? baseFreqGHz * Math.pow(powerRatioAtLimit, 1 / 3.2)
+      : baseFreqGHz * Math.pow(powerRatioAtLimit, 1 / 1.4);
+
+    return {
+      freqGHz: freqGHz,
+      numCores: numCores,
+      thermalLimitW: thermalLimitW,
+      perCorePowerW: perCorePowerW,
+      totalPowerW: totalPowerW,
+      relativePower: relativePower,
+      singleThreadThroughput: singleThreadThroughput,
+      multiCoreThroughput: multiCoreThroughput,
+      efficiencyPerWatt: efficiencyPerWatt,
+      thermalLimitExceeded: thermalLimitExceeded,
+      maxSafeFreqGHz: clamp(maxSafeFreqGHz, 0.5, 8.0),
+      efficientParallelRef: {
+        numCores: 16,
+        freqGHz: 2.0,
+        totalPowerW: 16 * baseCoreW,
+        multiCoreThroughput: 16.0,
+        thermalLimitExceeded: 16 * baseCoreW > thermalLimitW
+      }
+    };
+  }
+
+  function evaluateCpuPipeline(opts) {
+    const o = opts || {};
+    const mispredictPct = safePos(o.mispredictPct, 0, 0, 100);
+    const stages = safeInt(o.stages, 5, 3, 8);
+    const stageNamesAll = ['Fetch', 'Decode', 'Exec', 'Mem', 'Write', 'Commit', 'Retire', 'WB'];
+    const stageLabels = stageNamesAll.slice(0, stages);
+
+    const mispredictProb = mispredictPct / 100;
+    const flushPenalty = Math.max(1, stages - 2);
+    const cpi = 1 + mispredictProb * flushPenalty;
+    const effectiveIpc = 1 / cpi;
+    const wastedBubblePct = (1 - effectiveIpc) * 100;
+
+    // 12-cycle timeline of 6 instructions
+    const numCycles = 12;
+    const numInstr = 6;
+    const hasMispredict = mispredictPct > 0;
+
+    const instructions = [];
+    for (let i = 0; i < numInstr; i++) {
+      instructions.push({
+        id: i,
+        label: 'I' + i,
+        isBranch: hasMispredict && i === 1,
+        isWrongPath: hasMispredict && (i === 2 || i === 3),
+        cells: new Array(numCycles).fill(null)
+      });
+    }
+
+    const conveyorByCycle = Array.from({ length: numCycles }, function (_, c) {
+      return {
+        cycle: c,
+        slots: stageLabels.map(function (lbl) {
+          return { stageLabel: lbl, instrLabel: '', status: 'idle' };
+        })
+      };
+    });
+
+    function place(instrIdx, cycle, stageIdx, status) {
+      if (cycle < 0 || cycle >= numCycles || stageIdx < 0 || stageIdx >= stages) return;
+      instructions[instrIdx].cells[cycle] = {
+        stageIdx: stageIdx,
+        stageLabel: stageLabels[stageIdx],
+        status: status
+      };
+      conveyorByCycle[cycle].slots[stageIdx] = {
+        stageLabel: stageLabels[stageIdx],
+        instrLabel: status === 'bubble' ? 'Bubble' : (status === 'flushed' ? 'Flush' : instructions[instrIdx].label),
+        status: status
+      };
+    }
+
+    if (!hasMispredict) {
+      for (let i = 0; i < numInstr; i++) {
+        for (let s = 0; s < stages; s++) {
+          place(i, i + s, s, 'ok');
+        }
+      }
+    } else {
+      // I0 and I1 (branch) flow normally; branch mispredict is caught at Exec (cycle 3)
+      for (let s = 0; s < stages; s++) {
+        place(0, s, s, 'ok');
+        place(1, 1 + s, s, s === 2 ? 'branch' : 'ok');
+      }
+      // Wrong-path speculative instructions I2, I3 enter Fetch/Decode then get flushed on cycle 4
+      place(2, 2, 0, 'speculative');
+      place(2, 3, 1, 'speculative');
+      place(2, 4, 2, 'flushed');
+      place(2, 5, 3, 'bubble');
+      place(2, 6, 4, 'bubble');
+
+      place(3, 3, 0, 'speculative');
+      place(3, 4, 1, 'flushed');
+      place(3, 5, 2, 'bubble');
+      place(3, 6, 3, 'bubble');
+      place(3, 7, 4, 'bubble');
+
+      // Corrected instructions I4, I5 restart Fetch after redirect (cycles 5 and 6)
+      for (let s = 0; s < stages; s++) {
+        place(4, 5 + s, s, 'ok');
+        place(5, 6 + s, s, 'ok');
+      }
+      // Explicit bubble in Fetch on cycle 4 during branch target redirect
+      conveyorByCycle[4].slots[0] = {
+        stageLabel: stageLabels[0],
+        instrLabel: 'Bubble',
+        status: 'bubble'
+      };
+    }
+
+    return {
+      mispredictPct: mispredictPct,
+      stages: stages,
+      stageLabels: stageLabels,
+      flushPenalty: flushPenalty,
+      cpi: cpi,
+      effectiveIpc: effectiveIpc,
+      wastedBubblePct: wastedBubblePct,
+      numCycles: numCycles,
+      instructions: instructions,
+      conveyorByCycle: conveyorByCycle
+    };
+  }
+
+  function evaluateCpuCache(opts) {
+    const o = opts || {};
+    const hitRatePct = safePos(o.hitRatePct, 95, 0, 100);
+    const l1Cycles = safePos(o.l1Cycles, 4, 1, 50);
+    const ramCycles = safePos(o.ramCycles, 200, 10, 2000);
+
+    const hitRate = hitRatePct / 100;
+    const missRate = 1 - hitRate;
+    const hitTimeCycles = l1Cycles;
+    const missPenaltyCycles = missRate * ramCycles;
+    const amatCycles = hitTimeCycles + missPenaltyCycles;
+    const speedupVsRam = ramCycles / Math.max(1e-6, amatCycles);
+    const hitSharePct = (hitTimeCycles / amatCycles) * 100;
+    const missSharePct = (missPenaltyCycles / amatCycles) * 100;
+
+    return {
+      hitRatePct: hitRatePct,
+      missRatePct: missRate * 100,
+      l1Cycles: l1Cycles,
+      ramCycles: ramCycles,
+      hitTimeCycles: hitTimeCycles,
+      missPenaltyCycles: missPenaltyCycles,
+      amatCycles: amatCycles,
+      speedupVsRam: speedupVsRam,
+      hitSharePct: hitSharePct,
+      missSharePct: missSharePct
+    };
+  }
+
+  function evaluateAmdahl(opts) {
+    const o = opts || {};
+    const parallelPct = safePos(o.parallelPct, 90, 0, 99.9);
+    const numCores = safeInt(o.numCores, 32, 1, 100000);
+
+    const f = parallelPct / 100;
+    const serialFrac = 1 - f;
+    const totalTimeFrac = serialFrac + f / numCores;
+    const speedup = 1 / totalTimeFrac;
+    const maxSpeedup = serialFrac > 1e-9 ? 1 / serialFrac : Infinity;
+    const efficiency = speedup / numCores;
+    const serialSharePct = (serialFrac / totalTimeFrac) * 100;
+
+    const sampleCores = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1024];
+    const curve = sampleCores.map(function (p) {
+      const sp = 1 / (serialFrac + f / p);
+      return { cores: p, speedup: sp, efficiency: sp / p };
+    });
+
+    return {
+      parallelPct: parallelPct,
+      parallelFrac: f,
+      serialFrac: serialFrac,
+      numCores: numCores,
+      speedup: speedup,
+      maxSpeedup: maxSpeedup,
+      efficiency: efficiency,
+      serialSharePct: serialSharePct,
+      curve: curve
+    };
+  }
+
+  /* =========================================================================
+   * 17. Quantum Computing Models: Qubit, Gates, Entanglement, Noise, Speedup
+   * ========================================================================= */
+
+  function cleanZero(v) {
+    return Math.abs(v) < 1e-12 ? 0 : v;
+  }
+
+  function evaluateQubitState(opts) {
+    const o = opts || {};
+    const thetaDeg = safePos(o.thetaDeg, 60, 0, 180);
+    const phiDeg = safePos(o.phiDeg, 0, 0, 360);
+
+    const theta = (thetaDeg * Math.PI) / 180;
+    const phi = (phiDeg * Math.PI) / 180;
+
+    const alpha = cleanZero(Math.cos(theta * 0.5));
+    const sinHalf = Math.sin(theta * 0.5);
+    const betaRe = cleanZero(sinHalf * Math.cos(phi));
+    const betaIm = cleanZero(sinHalf * Math.sin(phi));
+
+    const x = cleanZero(Math.sin(theta) * Math.cos(phi));
+    const y = cleanZero(Math.sin(theta) * Math.sin(phi));
+    const z = cleanZero(Math.cos(theta));
+
+    const p0 = clamp(alpha * alpha, 0, 1);
+    const p1 = clamp(1 - p0, 0, 1);
+
+    return {
+      thetaDeg: thetaDeg,
+      phiDeg: phiDeg,
+      alpha: alpha,
+      betaRe: betaRe,
+      betaIm: betaIm,
+      x: x,
+      y: y,
+      z: z,
+      p0: p0,
+      p1: p1
+    };
+  }
+
+  function applyQuantumGateSequence(gates) {
+    const INV_SQRT2 = Math.SQRT1_2;
+    const list = Array.isArray(gates) ? gates : [];
+
+    let aRe = 1;
+    let aIm = 0;
+    let bRe = 0;
+    let bIm = 0;
+
+    const history = [
+      {
+        step: 0,
+        gate: 'Start |0>',
+        aRe: 1,
+        aIm: 0,
+        bRe: 0,
+        bIm: 0,
+        p0: 1,
+        p1: 0
+      }
+    ];
+    const applied = [];
+
+    for (let i = 0; i < list.length; i++) {
+      const g = String(list[i] || '').toUpperCase();
+      let naRe = aRe;
+      let naIm = aIm;
+      let nbRe = bRe;
+      let nbIm = bIm;
+
+      if (g === 'H') {
+        naRe = INV_SQRT2 * (aRe + bRe);
+        naIm = INV_SQRT2 * (aIm + bIm);
+        nbRe = INV_SQRT2 * (aRe - bRe);
+        nbIm = INV_SQRT2 * (aIm - bIm);
+      } else if (g === 'X') {
+        naRe = bRe;
+        naIm = bIm;
+        nbRe = aRe;
+        nbIm = aIm;
+      } else if (g === 'Z') {
+        nbRe = -bRe;
+        nbIm = -bIm;
+      } else if (g === 'T') {
+        nbRe = INV_SQRT2 * (bRe - bIm);
+        nbIm = INV_SQRT2 * (bRe + bIm);
+      } else {
+        continue;
+      }
+
+      aRe = cleanZero(naRe);
+      aIm = cleanZero(naIm);
+      bRe = cleanZero(nbRe);
+      bIm = cleanZero(nbIm);
+
+      const p0 = clamp(aRe * aRe + aIm * aIm, 0, 1);
+      const p1 = clamp(bRe * bRe + bIm * bIm, 0, 1);
+      applied.push(g);
+      history.push({
+        step: applied.length,
+        gate: g,
+        aRe: aRe,
+        aIm: aIm,
+        bRe: bRe,
+        bIm: bIm,
+        p0: p0,
+        p1: p1
+      });
+    }
+
+    const last = history[history.length - 1];
+    return {
+      gates: applied,
+      aRe: last.aRe,
+      aIm: last.aIm,
+      bRe: last.bRe,
+      bIm: last.bIm,
+      p0: last.p0,
+      p1: last.p1,
+      history: history
+    };
+  }
+
+  function formatLargeCount(val) {
+    if (!Number.isFinite(val)) return 'Inf';
+    if (val < 1e3) return String(Math.round(val));
+    if (val < 1e6) return (val / 1e3).toFixed(1) + 'K';
+    if (val < 1e9) return (val / 1e6).toFixed(2) + 'M';
+    if (val < 1e12) return (val / 1e9).toFixed(2) + 'B';
+    if (val < 1e15) return (val / 1e12).toFixed(2) + 'T';
+    return val.toExponential(2);
+  }
+
+  function formatBinaryBytes(bytes) {
+    const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB'];
+    let v = Math.max(0, bytes);
+    let idx = 0;
+    while (v >= 1024 && idx < units.length - 1) {
+      v /= 1024;
+      idx += 1;
+    }
+    const decimals = v >= 100 || Math.abs(v - Math.round(v)) < 1e-6 ? 0 : 1;
+    return v.toFixed(decimals) + ' ' + units[idx];
+  }
+
+  function evaluateQuantumStateSpace(input) {
+    const rawN = (input && typeof input === 'object') ? input.numQubits : input;
+    const n = safeInt(rawN, 30, 1, 60);
+    const numStates = Math.pow(2, n);
+    const bytesComplex128 = 16 * numStates;
+    const log10Bytes = Math.log10(16) + n * Math.log10(2);
+
+    return {
+      numQubits: n,
+      numStates: numStates,
+      formattedStates: formatLargeCount(numStates),
+      bytesComplex128: bytesComplex128,
+      log10Bytes: log10Bytes,
+      formattedMemory: formatBinaryBytes(bytesComplex128),
+      bellPair: {
+        states: ['00', '11'],
+        prob00: 0.5,
+        prob11: 0.5,
+        prob01: 0,
+        prob10: 0,
+        correlation: 1.0
+      }
+    };
+  }
+
+  function evaluateQuantumNoise(opts) {
+    const o = opts || {};
+    const gateErrorPct = safePos(o.gateErrorPct, 0.3, 0.001, 10);
+    const circuitDepth = safeInt(o.circuitDepth, 100, 1, 5000);
+    const t2Steps = safePos(o.t2Steps, 600, 10, 100000);
+
+    const eps = gateErrorPct / 100;
+    const coherenceFactor = Math.exp(-circuitDepth / t2Steps);
+    const gateFactor = Math.pow(Math.max(0, 1 - eps), circuitDepth);
+    const fidelity = clamp(coherenceFactor * gateFactor, 0, 1);
+
+    const thresholdPct = 1.0;
+    const belowThreshold = gateErrorPct < thresholdPct;
+
+    let codeDistance = null;
+    let physicalPerLogical = null;
+    if (belowThreshold) {
+      const ratio = Math.max(1e-4, eps / 0.01);
+      const rawD = Math.ceil((2 * Math.log(1e-8)) / Math.log(ratio) - 1);
+      let d = clamp(rawD, 3, 55);
+      if (d % 2 === 0) d += 1;
+      codeDistance = d;
+      physicalPerLogical = 2 * d * d;
+    }
+
+    const maxPlotDepth = Math.max(400, circuitDepth);
+    const curve = [];
+    const nSamples = 40;
+    for (let i = 0; i <= nSamples; i++) {
+      const dVal = (maxPlotDepth * i) / nSamples;
+      const fVal = clamp(Math.exp(-dVal / t2Steps) * Math.pow(Math.max(0, 1 - eps), dVal), 0, 1);
+      curve.push({ depth: dVal, fidelity: fVal });
+    }
+
+    return {
+      gateErrorPct: gateErrorPct,
+      circuitDepth: circuitDepth,
+      t2Steps: t2Steps,
+      coherenceFactor: coherenceFactor,
+      gateFactor: gateFactor,
+      fidelity: fidelity,
+      fidelityPct: fidelity * 100,
+      usefulSignal: fidelity >= 0.5,
+      thresholdPct: thresholdPct,
+      belowThreshold: belowThreshold,
+      codeDistance: codeDistance,
+      physicalPerLogical: physicalPerLogical,
+      curve: curve
+    };
+  }
+
+  function evaluateQuantumSpeedup(opts) {
+    const o = opts || {};
+    const validIds = { molecule: true, search: true, dense_ai: true };
+    const problemId = (typeof o.problemId === 'string' && validIds[o.problemId.toLowerCase()])
+      ? o.problemId.toLowerCase()
+      : 'molecule';
+    const logN = safeInt(o.logN, 36, 4, 60);
+
+    let title = '';
+    let sizeLabel = '';
+    let classicalLog10 = 1;
+    let quantumLog10 = 1;
+    let scalingClassical = '';
+    let scalingQuantum = '';
+    let winner = 'Quantum';
+    let takeaway = '';
+
+    if (problemId === 'molecule') {
+      title = 'Molecule Energy Simulation';
+      sizeLabel = logN + ' electron orbitals';
+      classicalLog10 = logN * Math.log10(2);
+      quantumLog10 = 3 * Math.log10(Math.max(2, logN));
+      scalingClassical = 'O(2^n) exponential';
+      scalingQuantum = 'O(n^3) polynomial';
+      winner = quantumLog10 < classicalLog10 ? 'Quantum' : 'Classical';
+      takeaway = 'Quantum hardware maps quantum physics natively, avoiding exponential classical state growth.';
+    } else if (problemId === 'search') {
+      title = 'Unsorted Database Search';
+      sizeLabel = '2^' + logN + ' items';
+      classicalLog10 = logN * Math.log10(2);
+      quantumLog10 = 0.5 * logN * Math.log10(2);
+      scalingClassical = 'O(N) linear';
+      scalingQuantum = 'O(sqrt(N)) quadratic';
+      winner = 'Quantum (sqrt)';
+      takeaway = 'Grover search gives a quadratic speedup, though slow error-corrected clocks shrink practical gain.';
+    } else {
+      title = 'Dense AI Matrix Multiply';
+      const dim = Math.round(Math.pow(2, 6 + logN * 0.14));
+      sizeLabel = dim + ' x ' + dim + ' GEMM';
+      // Classical GPU/TPU executes massive parallel BF16 tiles (~1e6 ops/step)
+      classicalLog10 = Math.log10(2) + 3 * Math.log10(dim) - 6.0;
+      // Quantum pays O(dim^2) data loading + readout tomography + slow gate clock overhead
+      quantumLog10 = Math.max(classicalLog10 + 4.5, 2 * Math.log10(dim) + 4.2);
+      scalingClassical = 'GPU/TPU Tensor Core';
+      scalingQuantum = 'Data I/O + Tomography';
+      winner = 'GPU / TPU';
+      takeaway = 'Classical GPUs and TPUs win overwhelmingly on dense AI because loading big data into qubits is slow.';
+    }
+
+    const classicalSteps = Math.pow(10, Math.min(300, classicalLog10));
+    const quantumSteps = Math.pow(10, Math.min(300, quantumLog10));
+    const speedupLog10 = classicalLog10 - quantumLog10;
+
+    return {
+      problemId: problemId,
+      title: title,
+      logN: logN,
+      sizeLabel: sizeLabel,
+      classicalSteps: classicalSteps,
+      quantumSteps: quantumSteps,
+      classicalLog10: classicalLog10,
+      quantumLog10: quantumLog10,
+      speedupLog10: speedupLog10,
+      scalingClassical: scalingClassical,
+      scalingQuantum: scalingQuantum,
+      winner: winner,
+      takeaway: takeaway
+    };
+  }
+
+  const FOUR_WAY_PRESETS = {
+    web_logic: {
+      presetId: 'web_logic',
+      title: 'Web Apps, OS & Branchy Logic',
+      summary: 'Irregular control flow, small requests, and latency-critical pointer chasing.',
+      winner: 'cpu',
+      winnerLabel: 'CPU',
+      reason: 'Deep caches, branch predictors, and fast single-thread clocks dominate irregular code.',
+      scores: [
+        { id: 'cpu', label: 'CPU', score: 96, note: 'Best single-thread latency & branching' },
+        { id: 'gpu', label: 'GPU', score: 26, note: 'Warp divergence stalls SIMT lanes' },
+        { id: 'tpu', label: 'TPU', score: 12, note: 'Rigid systolic arrays lack branch logic' },
+        { id: 'quantum', label: 'Quantum', score: 5, note: 'No advantage on classical control logic' }
+      ]
+    },
+    physics_pde: {
+      presetId: 'physics_pde',
+      title: '3D Physics, CFD & FEM Solvers',
+      summary: 'High-precision FP64 math, sparse meshes, and HBM-bandwidth-bound stencils.',
+      winner: 'gpu',
+      winnerLabel: 'GPU',
+      reason: 'Native FP64 ALUs, multi-TB/s HBM, and flexible SIMT kernels excel on sparse scientific code.',
+      scores: [
+        { id: 'cpu', label: 'CPU', score: 56, note: 'Good FP64, limited memory bandwidth' },
+        { id: 'gpu', label: 'GPU', score: 96, note: 'Native FP64 + 3-8 TB/s HBM + sparse' },
+        { id: 'tpu', label: 'TPU', score: 24, note: 'No native FP64; sparse gathers stall MXU' },
+        { id: 'quantum', label: 'Quantum', score: 16, note: 'Research-stage; data loading limits PDEs' }
+      ]
+    },
+    llm_train: {
+      presetId: 'llm_train',
+      title: 'Large AI Model Pre-Training',
+      summary: 'Huge regular BF16/FP8 matrix multiplies scaled across thousands of chips.',
+      winner: 'tpu',
+      winnerLabel: 'TPU / GPU Pod',
+      reason: 'Systolic MXUs with 3D torus pods and NVLink GPU clusters both saturate dense matrix math.',
+      scores: [
+        { id: 'cpu', label: 'CPU', score: 14, note: 'Far too few matrix FLOP/s per watt' },
+        { id: 'gpu', label: 'GPU', score: 92, note: 'Peak FP8/BF16 Tensor Cores + NVLink' },
+        { id: 'tpu', label: 'TPU', score: 95, note: 'High MFU systolic pods + 3D Torus ICI' },
+        { id: 'quantum', label: 'Quantum', score: 8, note: 'Data-loading wall blocks big datasets' }
+      ]
+    },
+    dense_infer: {
+      presetId: 'dense_infer',
+      title: 'Low-Latency AI Serving & Decode',
+      summary: 'Streaming model weights and KV caches from HBM for every generated token.',
+      winner: 'gpu',
+      winnerLabel: 'GPU (B200 / H100)',
+      reason: 'HBM3e bandwidth, FP8/FP4 quantization, and paged attention keep token latency low.',
+      scores: [
+        { id: 'cpu', label: 'CPU', score: 34, note: 'Viable for tiny edge models only' },
+        { id: 'gpu', label: 'GPU', score: 94, note: '8 TB/s HBM3e + flexible dynamic batching' },
+        { id: 'tpu', label: 'TPU', score: 86, note: 'Strong cost/token at steady high batch' },
+        { id: 'quantum', label: 'Quantum', score: 6, note: 'Not suited for neural weight streaming' }
+      ]
+    },
+    molecule_sim: {
+      presetId: 'molecule_sim',
+      title: 'Exact Quantum Chemistry & Materials',
+      summary: 'Simulating strongly correlated electron wavefunctions that grow as 2^n.',
+      winner: 'quantum',
+      winnerLabel: 'Quantum (Fault-Tolerant)',
+      reason: 'Qubits represent entangled electron states natively, avoiding exponential classical memory.',
+      scores: [
+        { id: 'cpu', label: 'CPU', score: 20, note: 'Hits RAM wall near ~30 orbitals' },
+        { id: 'gpu', label: 'GPU', score: 44, note: 'Great for DFT/ML approximations, hits 2^n wall' },
+        { id: 'tpu', label: 'TPU', score: 22, note: 'Dense BF16 cannot bypass exponential FCI' },
+        { id: 'quantum', label: 'Quantum', score: 95, note: 'Native Hamiltonian simulation in O(n^3)' }
+      ]
+    }
+  };
+
+  function recommendFourWayArchitecture(presetId) {
+    const key = typeof presetId === 'string' && FOUR_WAY_PRESETS[presetId]
+      ? presetId
+      : 'llm_train';
+    const item = FOUR_WAY_PRESETS[key];
+    return {
+      presetId: item.presetId,
+      title: item.title,
+      summary: item.summary,
+      winner: item.winner,
+      winnerLabel: item.winnerLabel,
+      reason: item.reason,
+      scores: item.scores.map(function (s) { return Object.assign({}, s); })
+    };
+  }
+
+  /* =========================================================================
    * Public Module Export
    * ========================================================================= */
 
@@ -2459,6 +3100,7 @@
     SCI_COMP_KERNELS: SCI_COMP_KERNELS,
     BOTTLENECK_AXES: BOTTLENECK_AXES,
     WORKLOAD_PROFILES: WORKLOAD_PROFILES,
+    FOUR_WAY_PRESETS: FOUR_WAY_PRESETS,
     simulateWarpExecution: simulateWarpExecution,
     computeOccupancy: computeOccupancy,
     simulateSystolicMatmul: simulateSystolicMatmul,
@@ -2473,6 +3115,16 @@
     evaluateCollective: evaluateCollective,
     evaluate3DParallelism: evaluate3DParallelism,
     evaluateCompilerFusion: evaluateCompilerFusion,
-    adviseWorkload: adviseWorkload
+    adviseWorkload: adviseWorkload,
+    evaluateCpuPowerWall: evaluateCpuPowerWall,
+    evaluateCpuPipeline: evaluateCpuPipeline,
+    evaluateCpuCache: evaluateCpuCache,
+    evaluateAmdahl: evaluateAmdahl,
+    evaluateQubitState: evaluateQubitState,
+    applyQuantumGateSequence: applyQuantumGateSequence,
+    evaluateQuantumStateSpace: evaluateQuantumStateSpace,
+    evaluateQuantumNoise: evaluateQuantumNoise,
+    evaluateQuantumSpeedup: evaluateQuantumSpeedup,
+    recommendFourWayArchitecture: recommendFourWayArchitecture
   };
 });

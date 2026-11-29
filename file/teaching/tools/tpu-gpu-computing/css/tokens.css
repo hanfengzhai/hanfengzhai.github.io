@@ -40,6 +40,14 @@
   --blue-soft: rgba(107, 150, 194, 0.13);
   --blue-border: rgba(107, 150, 194, 0.42);
 
+  --violet: #9B7AD6;
+  --violet-soft: rgba(155, 122, 214, 0.15);
+  --violet-border: rgba(155, 122, 214, 0.44);
+
+  --slate: #8FA3B0;
+  --slate-soft: rgba(143, 163, 176, 0.15);
+  --slate-border: rgba(143, 163, 176, 0.42);
+
   /* Default Part Cascade */
   --part-accent: var(--cardinal);
   --part-soft: var(--cardinal-soft);
@@ -129,6 +137,14 @@
   --blue-soft: rgba(35, 83, 138, 0.11);
   --blue-border: rgba(35, 83, 138, 0.38);
 
+  --violet: #5B3B8C;
+  --violet-soft: rgba(91, 59, 140, 0.11);
+  --violet-border: rgba(91, 59, 140, 0.38);
+
+  --slate: #3D5160;
+  --slate-soft: rgba(61, 81, 96, 0.11);
+  --slate-border: rgba(61, 81, 96, 0.38);
+
   --border: rgba(26, 25, 23, 0.11);
   --border-strong: rgba(26, 25, 23, 0.22);
   --border-subtle: rgba(26, 25, 23, 0.06);
@@ -168,7 +184,7 @@
 }
 
 /* ==========================================================================
-   6-Part Accent Semantic Cascade
+   Part Accent Semantic Cascade
    ========================================================================== */
 
 .part-intro,
@@ -177,6 +193,13 @@
   --part-accent: var(--cardinal);
   --part-soft: var(--cardinal-soft);
   --part-border: var(--cardinal-border);
+}
+
+.part-cpu,
+.part-part-cpu {
+  --part-accent: var(--slate);
+  --part-soft: var(--slate-soft);
+  --part-border: var(--slate-border);
 }
 
 .part-part-2 {
@@ -195,6 +218,13 @@
   --part-accent: var(--blue);
   --part-soft: var(--blue-soft);
   --part-border: var(--blue-border);
+}
+
+.part-quantum,
+.part-part-quantum {
+  --part-accent: var(--violet);
+  --part-soft: var(--violet-soft);
+  --part-border: var(--violet-border);
 }
 
 /* ==========================================================================

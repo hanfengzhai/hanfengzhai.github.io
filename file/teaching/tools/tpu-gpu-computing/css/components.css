@@ -535,12 +535,50 @@ h1.hero-title {
 }
 
 .eq-card .katex-display,
-.compare-card .katex-display,
+.compare-card .katex-display {
+  text-align: left;
+  padding-left: 0;
+  margin: 0.45em 0;
+}
+
 .eq-card .katex-display > .katex,
 .compare-card .katex-display > .katex {
   text-align: left;
   padding-left: 0;
-  margin: 0.35em 0;
+  margin: 0;
+}
+
+.eq-math .katex,
+.eq-card .katex-display > .katex,
+.compare-card .katex-display > .katex {
+  font-size: 1.24rem;
+}
+
+@media (min-width: 960px) {
+  .eq-math .katex,
+  .eq-card .katex-display > .katex {
+    font-size: 1.48rem;
+  }
+
+  .compare-card .katex-display > .katex {
+    font-size: 1.34rem;
+  }
+
+  .point-list .katex,
+  .slide-lead .katex {
+    font-size: 1.08em;
+  }
+}
+
+@media (min-width: 1280px) {
+  .eq-math .katex,
+  .eq-card .katex-display > .katex {
+    font-size: 1.62rem;
+  }
+
+  .compare-card .katex-display > .katex {
+    font-size: 1.42rem;
+  }
 }
 
 .eq-card-label,
@@ -1040,6 +1078,16 @@ details.math-drawer > summary:hover {
 .compare-card.is-accent-blue .eq-card-label,
 .compare-card.is-accent-blue .card-kicker {
   color: var(--blue);
+}
+
+.compare-card.is-accent-violet .eq-card-label,
+.compare-card.is-accent-violet .card-kicker {
+  color: var(--violet);
+}
+
+.compare-card.is-accent-slate .eq-card-label,
+.compare-card.is-accent-slate .card-kicker {
+  color: var(--slate);
 }
 
 .compare-card h3,
@@ -2147,8 +2195,8 @@ code {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 2px;
-  height: 9px;
+  width: 1.5px;
+  height: 8px;
   padding: 0;
   border-radius: 0;
   border: none;
@@ -2164,8 +2212,8 @@ code {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 12px;
-  height: 26px;
+  width: 10px;
+  height: 24px;
 }
 
 .progress-tick.is-visited {
@@ -2829,6 +2877,15 @@ kbd {
   .help-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .progress-tick {
+    width: 1px;
+    height: 7px;
+  }
+
+  .progress-tick::after {
+    width: 8px;
+  }
 }
 
 @media (max-width: 780px) {
@@ -3182,6 +3239,7 @@ kbd {
 }
 
 @media (max-width: 480px) {
+  .eq-math .katex,
   .eq-card .katex,
   .compare-card .katex,
   .airy-banner-card .katex {
