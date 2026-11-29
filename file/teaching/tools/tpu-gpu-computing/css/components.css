@@ -2151,9 +2151,8 @@ code {
   top: 0;
   bottom: 0;
   width: 0%;
-  border-radius: 2px;
-  background: var(--part-accent);
-  opacity: 0.7;
+  border-radius: 0;
+  background: var(--ink-muted);
   pointer-events: none;
   transition: width 0.24s var(--ease-out);
 }
@@ -2172,12 +2171,12 @@ code {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 2px;
+  width: 1.5px;
   height: 8px;
   padding: 0;
-  border-radius: 50%;
+  border-radius: 0;
   border: none;
-  background: transparent;
+  background: var(--border-strong);
   pointer-events: auto;
   cursor: pointer;
   transition: height 0.14s ease, width 0.14s ease, background 0.14s ease;
@@ -2189,26 +2188,26 @@ code {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 12px;
-  height: 26px;
+  width: 10px;
+  height: 24px;
 }
 
 .progress-tick.is-visited {
-  background: transparent;
+  background: var(--ink-muted);
 }
 
 .progress-tick.is-current {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 3px;
+  height: 15px;
+  border-radius: 0;
   background: var(--part-accent);
   z-index: 2;
 }
 
 .progress-tick:hover {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 3px;
+  height: 15px;
+  border-radius: 0;
   background: var(--part-accent);
   z-index: 3;
 }
