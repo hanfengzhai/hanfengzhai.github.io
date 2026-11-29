@@ -26,7 +26,7 @@
         { label: 'FEA Slides', url: '/file/teaching/intros/me335/' },
         { label: 'All Notes', url: '/note' }
       ],
-      siteHomeUrl: 'https://hanfengzhai.com/note'
+      siteHomeUrl: 'https://hanfengzhai.com/'
     },
 
     parts: {

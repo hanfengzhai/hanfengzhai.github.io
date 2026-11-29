@@ -19,7 +19,7 @@
       nonlinNotesUrl: 'https://hanfengzhai.com/file/teaching/notes/NonlinFEA_note.pdf',
       firedrakeUrl: 'https://hanfengzhai.com/file/teaching/fea/Firedrake_tutorial.pdf',
       fenicsUrl: 'https://hanfengzhai.com/file/teaching/fea/FEniCS_tutorial.pdf',
-      siteHomeUrl: 'https://hanfengzhai.com/note'
+      siteHomeUrl: 'https://hanfengzhai.com/'
     },
 
     parts: {

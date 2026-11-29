@@ -9,6 +9,39 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" id="theme">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <link rel="stylesheet" href="css/me340.css?v=sp1">
+  <style>
+    .funcana-site-nav {
+      position: fixed;
+      left: 16px;
+      bottom: 14px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .funcana-site-nav a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid rgba(26, 25, 23, 0.24);
+      border-radius: 0;
+      background: rgba(246, 244, 238, 0.92);
+      color: #1a1917;
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      text-decoration: none;
+      transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .funcana-site-nav a:hover {
+      border-color: #0f0e0d;
+      background: #efece4;
+      color: #0f0e0d;
+    }
+  </style>
 </head>
 <body>
 <div class="reveal">
@@ -324,6 +357,10 @@
 </div></div></section>
   </div>
 </div>
+<nav class="funcana-site-nav" aria-label="Site navigation">
+  <a href="https://hanfengzhai.com/note" title="Back to Notes and Educational Tools">Notes</a>
+  <a href="https://hanfengzhai.com/" title="Back to Home page">Home</a>
+</nav>
 <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>

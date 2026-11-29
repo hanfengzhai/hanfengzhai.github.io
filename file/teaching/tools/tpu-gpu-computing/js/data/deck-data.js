@@ -74,7 +74,7 @@
       ctaLabel: 'Start Exploring →',
       canvasHint: 'Move pointer across the stage to steer systolic wavefronts and warp execution lanes.',
       themeStorageKey: 'tpugpu_theme_v2',
-      siteHomeUrl: 'https://hanfengzhai.com/note',
+      siteHomeUrl: 'https://hanfengzhai.com/',
       notesUrl: 'https://hanfengzhai.com/note',
       closingKicker: 'Educational Tools · Modern Computing',
       closingHeading: 'Hardware meets math.',

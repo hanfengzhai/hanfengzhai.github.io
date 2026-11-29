@@ -363,6 +363,7 @@
                 '<button type="button" class="btn-primary" data-jump="hero">↺ Back to Start</button>' +
                 '<button type="button" class="btn-ghost" data-action="open-overview">Browse All 23 Slides</button>' +
                 '<a class="btn-ghost" href="https://hanfengzhai.com/note">← Back to Notes</a>' +
+                '<a class="btn-ghost" href="https://hanfengzhai.com/">← Home</a>' +
               '</div>' +
             '</div>' +
           '</div>' +
