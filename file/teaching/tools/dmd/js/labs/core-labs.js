@@ -3837,11 +3837,11 @@
           ctx.fill();
         }
       }
-      ctx.font = UI.FONT_MONO;
+      ctx.font = UI.FONT_SANS_BOLD;
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('μ_j', botBox.x + 8, botBox.y + 6);
+      ctx.fillText('Spectrum μ', botBox.x + 8, botBox.y + 6);
       ctx.restore();
 
       UI.drawDivider(ctx, splitX, botBox.y + 8, splitX, botBox.y + botBox.h - 8, pal);
@@ -3858,8 +3858,8 @@
 
       const bars = [
         { label: 'φ₀', energy: curWake.meanField.energy, color: pal.amber, on: state.incMean },
-        { label: 'f_St', energy: curWake.h1Field.energy, color: pal.cardinal, on: state.incH1 },
-        { label: '2f_St', energy: curWake.h2Field.energy, color: pal.teal, on: state.incH2 }
+        { label: 'f₁', energy: curWake.h1Field.energy, color: pal.cardinal, on: state.incH1 },
+        { label: '2f₁', energy: curWake.h2Field.energy, color: pal.teal, on: state.incH2 }
       ];
       const maxE = Math.max(0.1, bars[0].energy, bars[1].energy, bars[2].energy);
       const totE = bars[0].energy + bars[1].energy + bars[2].energy || 1;

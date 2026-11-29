@@ -597,31 +597,31 @@
     ctx.moveTo(cx - tk, cy + R); ctx.lineTo(cx + tk, cy + R);
     ctx.stroke();
 
-    // Optional unit tick numbers and axis labels (strict >= 15px floor)
+    // Optional unit tick numbers and axis labels (strict >= 15px floor, placed cleanly outside |mu| = 1)
     if (o.showLabels !== false && R >= 46) {
       ctx.font = FONT_MONO;
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('1', cx + R + 5, cy + 5);
+      ctx.fillText('1', cx + R + 6, cy + 5);
       ctx.textAlign = 'right';
-      ctx.fillText('-1', cx - R - 5, cy + 5);
-      ctx.textAlign = 'left';
+      ctx.fillText('-1', cx - R - 6, cy + 5);
+      ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('i', cx + 6, cy - R - 3);
+      ctx.fillText('i', cx - 7, cy - R - 4);
       ctx.textBaseline = 'top';
-      ctx.fillText('-i', cx + 6, cy + R + 3);
+      ctx.fillText('-i', cx - 7, cy + R + 4);
     }
 
     if (o.showAxisNames !== false) {
       ctx.font = FONT_SANS;
       ctx.fillStyle = pal.textMuted;
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(o.reLabel || 'Re(μ)', cx + halfSpan, cy - 6);
       ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText(o.imLabel || 'Im(μ)', cx + 7, cy - halfSpan);
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(o.reLabel || 'Re(μ)', cx + R + 6, cy - 5);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(o.imLabel || 'Im(μ)', cx + 7, cy - R - 4);
     }
 
     ctx.restore();
