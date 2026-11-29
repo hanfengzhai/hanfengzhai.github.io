@@ -13,29 +13,26 @@
   const meta = {
     title: 'Time-Integration Methods & Stability',
     brandCode: 'TIME-INT',
-    institution: 'Educational Tools · Numerical Methods',
-    badgeText: '36 Slides · 17 Labs',
-    heroKicker: 'EDUCATIONAL TOOLS · NUMERICAL METHODS · 36 SLIDES · 17 LABS',
+    institution: '',
+    badgeText: '',
+    heroKicker: '',
     author: 'Hanfeng Zhai',
     department: 'Department of Mechanical Engineering, Stanford University',
     themeStorageKey: 'timeint_theme',
     notesUrl: 'https://hanfengzhai.com/note',
     siteHomeUrl: 'https://hanfengzhai.com/',
     siteHomeLabel: 'Home',
-    heroSubtitle: 'Marching y′ = f(t, y) forward in time without blowing up, stalling on stiffness, or drifting off.',
+    heroSubtitle: '',
     heroCtaLabel: 'Explore Slides →',
     heroSecondaryCta: { label: 'Method Atlas', targetId: 'method-atlas' },
-    heroHint: 'Move pointer across the complex z-plane to probe |R(z)| and live ODE trajectories.',
-    heroLinks: [
-      { label: 'ME 300C Notes PDF', url: 'https://hanfengzhai.com/file/teaching/notes/ME300C_NumMeth.pdf' },
-      { label: 'Notes Page', url: 'https://hanfengzhai.com/note' }
-    ],
+    heroHint: '',
+    heroLinks: [],
     overviewTitle: 'Time-Integration Methods & Stability (36 Slides)',
     atlasCta: {
       label: 'ME 300C Notes (PDF)',
       url: 'https://hanfengzhai.com/file/teaching/notes/ME300C_NumMeth.pdf'
     },
-    closingKicker: 'Educational Tools · Numerical Methods',
+    closingKicker: '',
     closingHeading: 'Thank you.',
     closingSub: 'Explore all 17 numerical labs, open the notation glossary with <kbd>S</kbd>, or press <kbd>T</kbd> to switch Light Paper and Dark Studio themes.',
     helpTip: 'Tip: Drag points directly in the complex stability plane or tune Δt, θ, CFL, and stiffness sliders. Manual interaction pauses autoplay.'
@@ -80,9 +77,9 @@
       labConfig: {},
       title: 'Time-Integration Methods & Stability',
       plainTitle: 'Time-Integration Methods & Stability',
-      subtitle: 'Marching y′ = f(t, y) forward in time without blowing up, stalling on stiffness, or drifting off.',
+      subtitle: '',
       overviewHint: 'Title & Live Stability Gallery',
-      lectureBadges: ['36 Slides · 17 Labs'],
+      lectureBadges: [],
       symbols: [
         {
           sym: R`$\Delta t$`,
@@ -114,10 +111,9 @@
       title: R`The Problem: Marching $\dot{y} = f(t, y)$`,
       plainTitle: 'The problem: marching y\' = f(t, y)',
       overviewHint: 'Target IVP & Discrete Flow Map',
-      lectureBadges: ['The Problem', 'Discrete Flow'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Target Initial Value Problem</div>
           <div class="eq-math">$$\begin{aligned} \dot{y} &= f(t, y), \quad y(t_0) = y_0 \\ y_{n+1} &= \Phi_{\Delta t}(y_n) \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$f(t, y)$</span> vector field</span>
@@ -157,9 +153,8 @@
       labConfig: null,
       title: 'How We Solve It: Six Stages',
       plainTitle: 'How we solve it: six stages',
-      lead: 'Each stage tackles one failure mode: truncation error, explicit instability, stiffness, energy drift, and PDE CFL limits.',
       overviewHint: '6 Problem-Solving Stages',
-      lectureBadges: ['4 Parts', '36 Slides'],
+      lectureBadges: [],
       outlineItems: [
         {
           partId: 'part-1',
@@ -219,10 +214,9 @@
       title: 'Local Truncation vs. Global Error',
       plainTitle: 'Local Truncation vs. Global Error',
       overviewHint: 'Order p Convergence & Equivalence',
-      lectureBadges: ['Order p', 'Equivalence'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Error Accumulation Law</div>
           <div class="eq-math">$$\begin{aligned} \tau_n &= \mathcal{O}(\Delta t^{p+1}) \\ \|e_N\| &= \|y(t_N) - y_N\| = \mathcal{O}(\Delta t^p) \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\tau_n$</span> one-step defect</span>
@@ -231,13 +225,6 @@
           </div>
         </div>
         <p class="slide-takeaway">Adding $N \propto 1/\Delta t$ small step errors lowers global accuracy by one power of $\Delta t$.</p>
-        <details class="math-drawer">
-          <summary>Discrete Gronwall Bound</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$\|e_N\| \le \frac{e^{L(t_N - t_0)} - 1}{L}\max_{1 \le n \le N}\frac{\|\tau_n\|}{\Delta t} = \mathcal{O}(\Delta t^p)$$</div>
-            <p>With Lipschitz constant $L$, consistency plus zero-stability is necessary and sufficient for convergence (Dahlquist and Lax-Richtmyer equivalence).</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -270,10 +257,9 @@
       title: 'The Dahlquist Test Equation',
       plainTitle: 'The Dahlquist Test Equation',
       overviewHint: 'Linear Amplification Factor R(z)',
-      lectureBadges: ['Test ODE'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Scalar Amplification</div>
           <div class="eq-math">$$\begin{aligned} \dot{y} &= \lambda y, \qquad z = \lambda\Delta t \\ y_{n+1} &= R(z)\,y_n \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\lambda \in \mathbb{C}$</span> eigenvalue</span>
@@ -314,10 +300,9 @@
       title: 'Absolute Stability Regions',
       plainTitle: 'Absolute Stability Regions',
       overviewHint: 'Complex z-Plane & A-Stability',
-      lectureBadges: ['z-Plane', 'A-Stability'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Stability Domain</div>
           <div class="eq-math">$$\begin{aligned} \mathcal{S} &= \{z \in \mathbb{C} : |R(z)| \le 1\} \\ \text{A-stable:} &\quad \mathbb{C}^- \subseteq \mathcal{S} \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\mathcal{S}$</span> stable set</span>
@@ -325,13 +310,6 @@
           </div>
         </div>
         <p class="slide-takeaway">The solution stays calm whenever every scaled rate $z = \lambda\Delta t$ lands inside $\mathcal{S}$.</p>
-        <details class="math-drawer">
-          <summary>Order Matching</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$R(z) = e^z + \mathcal{O}(z^{p+1}) \;\;(z \to 0), \qquad \mathbb{C}^- = \{z \in \mathbb{C} : \operatorname{Re}(z) \le 0\}$$</div>
-            <p>Exact solutions decay iff $\operatorname{Re}(\lambda) \lt 0$. A-stability guarantees non-growing iterates for every decaying mode at any $\Delta t \gt 0$.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -359,10 +337,9 @@
       title: 'Forward Euler & Backward Euler',
       plainTitle: 'Forward Euler & Backward Euler',
       overviewHint: 'Explicit Disk vs. Implicit Exterior',
-      lectureBadges: ['Order 1', 'Explicit / Implicit'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Amplification Functions</div>
           <div class="eq-math">$$R_{\mathrm{FE}}(z) = 1 + z, \qquad R_{\mathrm{BE}}(z) = \frac{1}{1 - z}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{FE}$</span> disk $|1 + z| \le 1$</span>
@@ -397,10 +374,9 @@
       title: R`The $\theta$-Method &amp; Crank-Nicolson`,
       plainTitle: 'The Theta-Method & Crank-Nicolson',
       overviewHint: 'Blending Weight & Order 2',
-      lectureBadges: ['θ ∈ [0, 1]', 'Order 2'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">One-Parameter Family</div>
           <div class="eq-math">$$R_\theta(z) = \frac{1 + (1 - \theta)z}{1 - \theta z}, \qquad \theta \in [0, 1]$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\theta = \tfrac{1}{2}$</span> Crank-Nicolson</span>
@@ -409,13 +385,6 @@
           </div>
         </div>
         <p class="slide-takeaway">Averaging start and end slopes ($\theta = \tfrac{1}{2}$) reaches second-order accuracy across all of $\mathbb{C}^-$.</p>
-        <details class="math-drawer">
-          <summary>Stability Threshold Proof</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$y_{n+1} = y_n + \Delta t\bigl[(1 - \theta)f_n + \theta f_{n+1}\bigr], \qquad |R_\theta(x+iy)|^2 \le 1 \iff 2x + (1 - 2\theta)(x^2 + y^2) \le 0$$</div>
-            <p>For $\theta \ge 1/2$, $1 - 2\theta \le 0$ so every $x \le 0$ satisfies the bound. For $0 \le \theta \lt 1/2$, $\mathcal{S}$ is a disk of radius $1/(1-2\theta)$.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -443,10 +412,9 @@
       title: 'Explicit Runge-Kutta Stages',
       plainTitle: 'Explicit Runge-Kutta Stages',
       overviewHint: 'Multi-Stage Slope Quadrature',
-      lectureBadges: ['ERK', 'Multi-Stage'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero is-compact">
-          <div class="eq-card-label">s-Stage Update</div>
           <div class="eq-math">$$\begin{aligned} k_i &= f\!\left(t_n + c_i\Delta t,\; y_n + \Delta t\sum_{j=1}^{i-1} a_{ij}k_j\right) \\ y_{n+1} &= y_n + \Delta t\sum_{i=1}^{s} b_i k_i \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$k_i$</span> stage slope</span>
@@ -481,10 +449,9 @@
       title: 'Butcher Tableaus & Order',
       plainTitle: 'Butcher Tableaus & Order',
       overviewHint: 'RK1-4 Limits, Barriers & SSP-RK3',
-      lectureBadges: ['RK1-4', 'SSP-RK3'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Stability Polynomial (s = p ≤ 4)</div>
           <div class="eq-math">$$R_p(z) = \sum_{j=0}^{p} \frac{z^j}{j!}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\text{RK4}$</span> $[-2.785,\; \pm 2.828i]$</span>
@@ -493,14 +460,6 @@
           </div>
         </div>
         <p class="slide-takeaway">Higher-order explicit methods widen the stable zone, though orders above four need extra slopes.</p>
-        <details class="math-drawer">
-          <summary>Butcher Barriers &amp; SSP-RK3</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$s_{\min}(p): (1,2,3,4,5,6,7,8) \mapsto (1,2,3,4,6,7,9,11)$$</div>
-            <div class="eq-math">$$u^{(1)} = u^n + \Delta t L(u^n),\; u^{(2)} = \tfrac{3}{4}u^n + \tfrac{1}{4}\bigl(u^{(1)} + \Delta t L(u^{(1)})\bigr),\; u^{n+1} = \tfrac{1}{3}u^n + \tfrac{2}{3}\bigl(u^{(2)} + \Delta t L(u^{(2)})\bigr)$$</div>
-            <p>No non-constant polynomial is bounded on $\mathbb{C}^-$, so no explicit RK scheme is A-stable.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -533,10 +492,9 @@
       title: 'Embedded RK Error Estimation',
       plainTitle: 'Embedded RK Error Estimation',
       overviewHint: 'Shared Stages & FSAL Pairs',
-      lectureBadges: ['BS23', 'DOPRI5(4)'],
+      lectureBadges: [],
       contentHtml: R`
-        <div class="eq-hero">
-          <div class="eq-card-label">Dual-Order Defect</div>
+        <div class="eq-hero is-compact">
           <div class="eq-math">$$\hat{e}_{n+1} = y_{n+1} - \hat{y}_{n+1} = \Delta t\sum_{i=1}^{s}(b_i - \hat{b}_i)\,k_i$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$b_i, \hat{b}_i$</span> paired weights</span>
@@ -577,10 +535,9 @@
       title: 'Adaptive Step-Size Control',
       plainTitle: 'Adaptive Step-Size Control',
       overviewHint: 'Tolerance Scaling & PI Control',
-      lectureBadges: ['Adaptive Δt', 'PI Control'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Step-Size Update</div>
           <div class="eq-math">$$\Delta t_{\mathrm{new}} = 0.9\,\Delta t\left(\frac{\mathrm{tol}}{\|\hat{e}_{n+1}\|}\right)^{\!\frac{1}{p+1}}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{tol}$</span> mixed tolerance</span>
@@ -588,13 +545,6 @@
           </div>
         </div>
         <p class="slide-takeaway">The solver shrinks $\Delta t$ through sharp bends and stretches it across smooth parts automatically.</p>
-        <details class="math-drawer">
-          <summary>Gustafsson PI Controller</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$\Delta t_{n+1} = \eta\,\Delta t_n\,\mathrm{err}_{n+1}^{-\alpha}\,\mathrm{err}_n^{+\beta}, \qquad \mathrm{err}_{n+1} = \sqrt{\frac{1}{d}\sum_{j=1}^d\left(\frac{\hat{e}_{n+1,j}}{\mathrm{atol} + \mathrm{rtol}\max(|y_{n,j}|,|y_{n+1,j}|)}\right)^2}$$</div>
-            <p>DOPRI5(4) uses 7 stages (6 via FSAL) with PI gains $\alpha = 0.7/5$, $\beta = 0.4/5$, damping step chatter near explicit stability boundaries.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -622,10 +572,9 @@
       title: 'The Stiffness Problem: Why Explicit Blows Up',
       plainTitle: 'The stiffness problem',
       overviewHint: 'Timescale Separation & Stability Bottleneck',
-      lectureBadges: ['The Problem', 'Stiffness Ratio'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero is-compact">
-          <div class="eq-card-label">Spectral Stiffness Ratio</div>
           <div class="eq-math">$$\begin{aligned} \kappa_s &= \frac{\max_i |\operatorname{Re}\,\lambda_i|}{\min_i |\operatorname{Re}\,\lambda_i|} \gg 1 \\ \Delta t_{\mathrm{stab}} &\ll \Delta t_{\mathrm{acc}} \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\kappa_s$</span> timescale ratio</span>
@@ -633,13 +582,6 @@
           </div>
         </div>
         <p class="slide-takeaway">One super-fast decaying mode forces explicit solvers to crawl even when the curve looks smooth, demanding implicit tools.</p>
-        <details class="math-drawer">
-          <summary>Classic Stiff Benchmarks</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$\text{Curtiss-Hirschfelder: } \dot{y} = -k(y - \cos t), \qquad \text{Van der Pol: } \dot{y}_1 = y_2,\;\; \varepsilon\dot{y}_2 = (1 - y_1^2)y_2 - y_1$$</div>
-            <div class="eq-math">$$\text{Robertson: } \dot{y}_1 = -0.04y_1 + 10^4y_2y_3,\;\; \dot{y}_2 = 0.04y_1 - 10^4y_2y_3 - 3{\times}10^7y_2^2,\;\; \dot{y}_3 = 3{\times}10^7y_2^2$$</div>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -667,10 +609,9 @@
       title: 'What Stiff Solvers Need: A- vs. L-Stability',
       plainTitle: 'A-Stability vs. L-Stability',
       overviewHint: 'Asymptotic Damping R(∞) = 0',
-      lectureBadges: ['L-Stability', 'R(∞) = 0'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Infinite-Stiffness Limit</div>
           <div class="eq-math">$$\text{L-stable: A-stable and } \lim_{\operatorname{Re}\,z \to -\infty} R(z) = 0$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{CN}$</span> $|R(\infty)| = 1$ rings</span>
@@ -700,10 +641,9 @@
       title: 'Linear Multistep Methods',
       plainTitle: 'Linear Multistep Methods',
       overviewHint: 'Adams Family & Boundary Locus',
-      lectureBadges: ['AB / AM', '1 RHS/Step'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero is-compact">
-          <div class="eq-card-label">k-Step Recurrence</div>
           <div class="eq-math">$$\begin{aligned} \sum_{j=0}^{k} \alpha_j y_{n+j} &= \Delta t\sum_{j=0}^{k} \beta_j f_{n+j} \\ z(\theta) &= \frac{\rho(e^{i\theta})}{\sigma(e^{i\theta})} \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\rho, \sigma$</span> characteristic polynomials</span>
@@ -743,24 +683,16 @@
       title: 'Zero-Stability & Root Condition',
       plainTitle: 'Zero-Stability & Root Condition',
       overviewHint: 'Unit Circle & 1st Barrier',
-      lectureBadges: ['Root Condition', '1st Barrier'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Dahlquist Root Criterion</div>
-          <div class="eq-math">$$\rho(\zeta) = 0 \;\Longrightarrow\; |\zeta_i| \le 1, \qquad |\zeta_i| = 1 \text{ simple}$$</div>
+          <div class="eq-math">$$\begin{gathered} \rho(\zeta) = 0 \;\Longrightarrow\; |\zeta_i| \le 1 \\ |\zeta_i| = 1 \text{ simple} \end{gathered}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\zeta_1 = 1$</span> principal root</span>
             <span class="eq-key-item"><span class="eq-key-sym">$\zeta_j$</span> parasitic modes</span>
           </div>
         </div>
         <p class="slide-takeaway">Extra roots outside the unit circle amplify tiny rounding noise exponentially and cap method order.</p>
-        <details class="math-drawer">
-          <summary>First Barrier &amp; Leapfrog</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$p \le \begin{cases} k + 2 & k \text{ even} \\ k + 1 & k \text{ odd} \\ k & \text{explicit } (\beta_k = 0) \end{cases}, \qquad \text{Leapfrog: } \zeta_- = z - \sqrt{1+z^2} \approx -1 + z$$</div>
-            <p>For Leapfrog, any $\operatorname{Re}(z) \lt 0$ pushes $|\zeta_-| \gt 1$, triggering $(-1)^n$ alternating blow-up; its stability region is strictly $[-i, i]$.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -783,10 +715,9 @@
       title: 'Backward Differentiation Formulas',
       plainTitle: 'Backward Differentiation Formulas',
       overviewHint: 'BDF1-6 Implicit Stiff Family',
-      lectureBadges: ['BDF1-6', 'Stiff LMM'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero is-compact">
-          <div class="eq-card-label">BDF-k Recurrence</div>
           <div class="eq-math">$$\begin{aligned} \sum_{j=0}^{k} \alpha_j y_{n+j} &= \Delta t\,\beta_k f_{n+k} \\ z(\theta) &= \sum_{m=1}^{k}\frac{(1 - e^{-i\theta})^m}{m} \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\beta_k$</span> single implicit weight</span>
@@ -794,13 +725,6 @@
           </div>
         </div>
         <p class="slide-takeaway">Using only the future slope $f_{n+k}$ opens huge stable zones built for tough stiff problems.</p>
-        <details class="math-drawer">
-          <summary>BDF2 &amp; BDF3 Formulas</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$\text{BDF2: } \tfrac{3}{2}y_{n+2} - 2y_{n+1} + \tfrac{1}{2}y_n = \Delta t f_{n+2}, \qquad \text{BDF3: } \tfrac{11}{6}y_{n+3} - 3y_{n+2} + \tfrac{3}{2}y_{n+1} - \tfrac{1}{3}y_n = \Delta t f_{n+3}$$</div>
-            <p>Because $\sigma(\zeta) = \beta_k\zeta^k$, all $k$ characteristic roots collapse to $\zeta = 0$ as $|z| \to \infty$, giving strong stiff damping.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -828,10 +752,9 @@
       title: 'Dahlquist\u2019s Second Barrier',
       plainTitle: 'Dahlquist\'s Second Barrier',
       overviewHint: 'A-Stable Order Limit & A(α) Wedges',
-      lectureBadges: ['2nd Barrier', 'A(α) Wedge'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero is-compact">
-          <div class="eq-card-label">Order Ceiling &amp; Wedge</div>
           <div class="eq-math">$$\begin{aligned} \text{A-stable LMM} &\;\Longrightarrow\; p \le 2 \\ \mathcal{W}_\alpha &= \{z \in \mathbb{C} : |\arg(-z)| \lt \alpha\} \subseteq \mathcal{S} \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\text{BDF1-2}$</span> $\alpha = 90^\circ$</span>
@@ -861,10 +784,9 @@
       title: 'Implicit Runge-Kutta & Collocation',
       plainTitle: 'Implicit Runge-Kutta & Collocation',
       overviewHint: 'Coupled Stages & Rational R(z)',
-      lectureBadges: ['IRK', 'Padé R(z)'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero is-compact">
-          <div class="eq-card-label">Coupled Implicit Stages</div>
           <div class="eq-math">$$\begin{aligned} k_i &= f\!\left(t_n + c_i\Delta t,\; y_n + \Delta t\sum_{j=1}^{s} a_{ij}k_j\right) \\ R(z) &= 1 + z\,b^\top(I - zA)^{-1}\mathbf{1} \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$A$</span> full stage matrix</span>
@@ -899,23 +821,16 @@
       title: 'Gauss-Legendre vs. Radau IIA',
       plainTitle: 'Gauss-Legendre vs. Radau IIA',
       overviewHint: 'Optimal Order 2s vs. L-Stable 2s-1',
-      lectureBadges: ['B-Stable', 'Collocation'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero is-compact">
-          <div class="eq-card-label">Collocation Padé Families</div>
-          <div class="eq-math">$$\begin{aligned} \text{Gauss-Legendre:} &\quad R_{s,s}(z),\;\; p = 2s,\;\; |R(\infty)| = 1 \\ \text{Radau IIA:} &\quad R_{s-1,s}(z),\;\; p = 2s-1,\;\; R(\infty) = 0 \end{aligned}$$</div>
+          <div class="eq-math">$$\begin{aligned} \text{Gauss:} &\quad R_{s,s}(z),\;\; p = 2s,\;\; |R(\infty)| = 1 \\ \text{Radau:} &\quad R_{s-1,s}(z),\;\; p = 2s-1,\;\; R(\infty) = 0 \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\text{Gauss}$</span> symplectic, A-stable</span>
             <span class="eq-key-item"><span class="eq-key-sym">$\text{Radau IIA}$</span> stiffly accurate, L-stable</span>
           </div>
         </div>
         <p class="slide-takeaway">Gauss-Legendre gives peak accuracy and preserves energy; Radau IIA adds L-stability for stiff systems.</p>
-        <details class="math-drawer">
-          <summary>Stiff Order Reduction</summary>
-          <div class="math-drawer-body">
-            <p>Both Gauss-Legendre and Radau IIA achieve stage order $q = s$ and nonlinear B-stability, limiting order reduction on stiff Prothero-Robinson systems compared with SDIRK ($q = 1$).</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -938,24 +853,16 @@
       title: 'SDIRK & Stage-Coupled Cost',
       plainTitle: 'SDIRK & Stage-Coupled Cost',
       overviewHint: 'Single-Matrix LU Reuse',
-      lectureBadges: ['SDIRK', '1 LU/Step'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Sequential Stage Newton</div>
-          <div class="eq-math">$$(I - \gamma\,\Delta t\,J)\,\Delta k_i = -r_i, \qquad a_{ii} = \gamma \;\;(\forall i)$$</div>
+          <div class="eq-math">$$\begin{gathered} (I - \gamma\,\Delta t\,J)\,\Delta k_i = -r_i \\ a_{ii} = \gamma \;\;(\forall i) \end{gathered}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\gamma$</span> constant diagonal</span>
             <span class="eq-key-item"><span class="eq-key-sym">$J$</span> system Jacobian</span>
           </div>
         </div>
         <p class="slide-takeaway">Using one shared diagonal $\gamma$ lets every stage reuse a single $d \times d$ matrix factorization.</p>
-        <details class="math-drawer">
-          <summary>Alexander SDIRK2 Formula</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$R(z) = \frac{1 + (1 - 2\gamma)z}{(1 - \gamma z)^2}, \qquad \gamma = 1 - \frac{\sqrt{2}}{2} \approx 0.2929$$</div>
-            <p>Full IRK couples all stages into one $sd \times sd$ system; SDIRK decouples them into $s$ sequential $d \times d$ solves sharing a single LU factor.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -978,10 +885,9 @@
       title: 'Hamiltonian Flow & Phase Volume',
       plainTitle: 'Hamiltonian Flow & Phase Volume',
       overviewHint: 'Canonical Flow & Symplectic 2-Form',
-      lectureBadges: ['Hamiltonian', 'Symplectic'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Canonical Preservation</div>
           <div class="eq-math">$$\begin{aligned} \dot{q} &= \frac{\partial H}{\partial p}, \qquad \dot{p} = -\frac{\partial H}{\partial q} \\ \det D\Phi_{\Delta t} &= 1 \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$H(q, p)$</span> Hamiltonian</span>
@@ -989,13 +895,6 @@
           </div>
         </div>
         <p class="slide-takeaway">Symplectic steppers preserve phase-space area exactly, so long orbits stay closed without spiraling.</p>
-        <details class="math-drawer">
-          <summary>Symplectic Jacobian Identity</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$(D\Phi_{\Delta t})^\top J\,(D\Phi_{\Delta t}) = J, \qquad \Phi_{\Delta t}^*(\mathrm{d}q \wedge \mathrm{d}p) = \mathrm{d}q \wedge \mathrm{d}p$$</div>
-            <p>Canonical structure $J = \begin{bmatrix}0 & I \\ -I & 0\end{bmatrix}$ implies volume preservation ($\det D\Phi_{\Delta t} = 1$) in every phase plane.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -1028,10 +927,9 @@
       title: 'Störmer-Verlet & Shadow Energy',
       plainTitle: 'Störmer-Verlet & Shadow Energy',
       overviewHint: 'Kick-Drift-Kick & Bounded ΔH',
-      lectureBadges: ['Verlet', 'Shadow H'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero is-compact">
-          <div class="eq-card-label">Velocity Verlet (Order 2)</div>
           <div class="eq-math">$$\begin{aligned} p_{n+1/2} &= p_n - \tfrac{\Delta t}{2}\nabla V(q_n) \\ q_{n+1} &= q_n + \Delta t\,M^{-1}p_{n+1/2} \\ p_{n+1} &= p_{n+1/2} - \tfrac{\Delta t}{2}\nabla V(q_{n+1}) \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\tilde{H}$</span> shadow energy</span>
@@ -1039,13 +937,6 @@
           </div>
         </div>
         <p class="slide-takeaway">Reversible Verlet follows a close shadow energy, keeping energy error tiny with zero long-term drift.</p>
-        <details class="math-drawer">
-          <summary>Backward Error Bound</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$|H(q_n, p_n) - H(q_0, p_0)| = \mathcal{O}(\Delta t^2) \quad \text{for } t \le \mathcal{O}(e^{c/\Delta t})$$</div>
-            <p>Verlet samples the exact flow of a modified Hamiltonian $\tilde{H} = H + \mathcal{O}(\Delta t^2)$; non-symplectic RK4 drifts monotonically.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -1068,24 +959,16 @@
       title: R`Newmark-$\beta$ Structural Dynamics`,
       plainTitle: 'Newmark-beta Structural Dynamics',
       overviewHint: 'Second-Order Updates & Stability',
-      lectureBadges: ['Elastodynamics', 'Newmark'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero is-compact">
-          <div class="eq-card-label">Direct Second-Order Update</div>
-          <div class="eq-math">$$\begin{aligned} M\ddot{u} + C\dot{u} + Ku &= F(t) \\ u_{n+1} &= u_n + \Delta t\,\dot{u}_n + \Delta t^2\bigl[(\tfrac{1}{2}-\beta)\ddot{u}_n + \beta\ddot{u}_{n+1}\bigr] \\ \dot{u}_{n+1} &= \dot{u}_n + \Delta t\bigl[(1-\gamma)\ddot{u}_n + \gamma\ddot{u}_{n+1}\bigr] \end{aligned}$$</div>
+          <div class="eq-math">$$\begin{gathered} M\ddot{u} + C\dot{u} + Ku = F(t) \\ u_{n+1} = u_n + \Delta t\,\dot{u}_n + \Delta t^2\bigl[(\tfrac{1}{2}-\beta)\ddot{u}_n + \beta\ddot{u}_{n+1}\bigr] \\ \dot{u}_{n+1} = \dot{u}_n + \Delta t\bigl[(1-\gamma)\ddot{u}_n + \gamma\ddot{u}_{n+1}\bigr] \end{gathered}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$2\beta \ge \gamma \ge \tfrac{1}{2}$</span> unconditional</span>
             <span class="eq-key-item"><span class="eq-key-sym">$\gamma = \tfrac{1}{2}$</span> order 2</span>
           </div>
         </div>
         <p class="slide-takeaway">Average acceleration ($\beta=\tfrac{1}{4}, \gamma=\tfrac{1}{2}$) steps vibrating structures at order two with no step-size limit.</p>
-        <details class="math-drawer">
-          <summary>Conditional Newmark Limits</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$\gamma \ge \tfrac{1}{2},\; \beta \lt \tfrac{\gamma}{2} \;\Longrightarrow\; \omega\Delta t \le \frac{1}{\sqrt{\gamma/2 - \beta}}$$</div>
-            <p>Central difference ($\beta = 0, \gamma = 1/2$) gives $\omega\Delta t \le 2$; linear acceleration ($\beta = 1/6$) gives $\omega\Delta t \le 2\sqrt{3}$.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -1113,10 +996,9 @@
       title: R`HHT-$\alpha$ Selective Damping`,
       plainTitle: 'HHT-alpha Selective Damping',
       overviewHint: 'High-Frequency Spectral Radius',
-      lectureBadges: ['HHT-α', 'Order 2'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero is-compact">
-          <div class="eq-card-label">Second-Order Spectral Control</div>
           <div class="eq-math">$$\begin{aligned} \gamma &= \frac{1 - 2\alpha}{2}, \qquad \beta = \frac{(1 - \alpha)^2}{4} \\ \rho_\infty &= \frac{1 + \alpha}{1 - \alpha}, \qquad \alpha \in [-\tfrac{1}{3}, 0] \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\alpha$</span> damping weight</span>
@@ -1124,13 +1006,6 @@
           </div>
         </div>
         <p class="slide-takeaway">HHT-$\alpha$ quietly damps noisy high-frequency mesh jitter while keeping true structural motion accurate.</p>
-        <details class="math-drawer">
-          <summary>HHT Momentum Balance</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$M\ddot{u}_{n+1} + (1+\alpha)C\dot{u}_{n+1} - \alpha C\dot{u}_n + (1+\alpha)Ku_{n+1} - \alpha Ku_n = F(t_{n+1+\alpha})$$</div>
-            <p>Lowering $\alpha$ from $0$ to $-1/3$ dials the asymptotic spectral radius $\rho_\infty$ from $1.0$ down to $0.5$ with minimal low-frequency period elongation.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -1158,10 +1033,9 @@
       title: 'Operator Splitting: Lie vs. Strang',
       plainTitle: 'Operator Splitting: Lie vs. Strang',
       overviewHint: 'Symmetric Half-Step Splitting',
-      lectureBadges: ['Lie-Trotter', 'Strang'],
+      lectureBadges: [],
       contentHtml: R`
-        <div class="eq-hero">
-          <div class="eq-card-label">Symmetric Strang Composition</div>
+        <div class="eq-hero is-compact">
           <div class="eq-math">$$e^{\Delta t(A+B)} = e^{\frac{\Delta t}{2}A}\,e^{\Delta t B}\,e^{\frac{\Delta t}{2}A} + \mathcal{O}(\Delta t^3)$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\text{Lie}$</span> order 1, $[B, A]$ error</span>
@@ -1169,13 +1043,6 @@
           </div>
         </div>
         <p class="slide-takeaway">A symmetric half-full-half split (Strang) reaches order two at the same work as simple splitting.</p>
-        <details class="math-drawer">
-          <summary>BCH Expansion</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$e^{\Delta t B}e^{\Delta t A} = \exp\!\left(\Delta t(A+B) + \tfrac{\Delta t^2}{2}[B,A] + \mathcal{O}(\Delta t^3)\right)$$</div>
-            <p>Consecutive Strang half-steps merge into full interior steps ($e^{\frac{\Delta t}{2}A}e^{\frac{\Delta t}{2}A} = e^{\Delta t A}$), matching Lie-Trotter sub-step cost.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -1203,10 +1070,9 @@
       title: 'IMEX Schemes for Multiphysics',
       plainTitle: 'IMEX Schemes for Multiphysics',
       overviewHint: 'Explicit Transport, Implicit Diffusion',
-      lectureBadges: ['IMEX', 'SBDF2'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Additive Partition</div>
           <div class="eq-math">$$\dot{y} = f_E(y) + f_I(y)$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$f_E(y)$</span> explicit transport</span>
@@ -1214,13 +1080,6 @@
           </div>
         </div>
         <p class="slide-takeaway">IMEX steps flow explicitly and stiff diffusion implicitly, pairing speed with large time steps.</p>
-        <details class="math-drawer">
-          <summary>Second-Order IMEX-SBDF2</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$\frac{3u^{n+1} - 4u^n + u^{n-1}}{2\Delta t} = 2f_E(u^n) - f_E(u^{n-1}) + f_I(u^{n+1})$$</div>
-            <p>Additive Runge-Kutta (IMEX-ARK) pairs explicit $(\hat{A},\hat{b},c)$ and SDIRK $(A,b,c)$ tableaus to reach orders 2–5 in one step.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -1243,10 +1102,9 @@
       title: 'Method of Lines: Spatial Spectrum',
       plainTitle: 'Method of Lines: Spatial Spectrum',
       overviewHint: 'Semi-Discrete ODE Eigenvalues',
-      lectureBadges: ['MOL', 'Semi-Discrete'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero is-compact">
-          <div class="eq-card-label">Semi-Discrete System</div>
           <div class="eq-math">$$\begin{aligned} \dot{\mathbf{u}} &= A_h\mathbf{u}, \qquad z_k = \Delta t\,\lambda_k(A_h) \\ \lambda_k^{\mathrm{diff}} &= -\frac{4\alpha}{\Delta x^2}\sin^2\!\left(\frac{k\Delta x}{2}\right) \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$A_h$</span> spatial operator</span>
@@ -1254,13 +1112,6 @@
           </div>
         </div>
         <p class="slide-takeaway">Discretizing space first turns a PDE into an ODE system whose eigenvalues control time-step limits.</p>
-        <details class="math-drawer">
-          <summary>Advection Eigenvalues</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$\lambda_k^{\mathrm{cent}} = -i\frac{a}{\Delta x}\sin(k\Delta x), \qquad \lambda_k^{\mathrm{upw}} = -\frac{a}{\Delta x}\bigl(1 - e^{-ik\Delta x}\bigr)$$</div>
-            <p>Centered differences place eigenvalues strictly on the imaginary axis; upwinding shifts them onto a left-half-plane circle.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -1293,24 +1144,16 @@
       title: 'Matching Spectra to Stability Regions',
       plainTitle: 'Matching Spectra to Stability Regions',
       overviewHint: 'Spectral Inclusion & Mesh Scaling',
-      lectureBadges: ['Δt·λ ∈ S', 'Scaling'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero is-compact">
-          <div class="eq-card-label">Spectral Inclusion</div>
-          <div class="eq-math">$$\Delta t\,\lambda_k(A_h) \in \mathcal{S} \;\;\forall k \;\Longrightarrow\; \begin{cases} \Delta t \propto \Delta x & \text{(advection)} \\ \Delta t \propto \Delta x^2 & \text{(diffusion)} \end{cases}$$</div>
+          <div class="eq-math">$$\begin{gathered} \Delta t\,\lambda_k(A_h) \in \mathcal{S} \quad (\forall k) \\ \Delta t \propto \Delta x \;\;\text{(adv.)}, \qquad \Delta t \propto \Delta x^2 \;\;\text{(diff.)} \end{gathered}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\text{Central}$</span> $i\mathbb{R}$ needs RK3/RK4</span>
             <span class="eq-key-item"><span class="eq-key-sym">$\text{Diffusion}$</span> stiff $\Delta x^{-2}$ scaling</span>
           </div>
         </div>
         <p class="slide-takeaway">Every scaled grid eigenvalue must fit inside $\mathcal{S}$, tying mesh spacing directly to $\Delta t$.</p>
-        <details class="math-drawer">
-          <summary>Explicit Limits &amp; Pseudospectra</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$\text{FE Diffusion: } \frac{\alpha\Delta t}{\Delta x^2} \le \frac{1}{2}, \qquad \text{RK4 Central Adv.: } \frac{|a|\Delta t}{\Delta x} \le 2\sqrt{2}$$</div>
-            <p>For non-normal spatial operators with inflow/outflow boundaries, $\varepsilon$-pseudospectra $\Lambda_\varepsilon(A_h)$ govern transient amplification.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -1333,10 +1176,9 @@
       title: 'Von Neumann Stability Analysis',
       plainTitle: 'Von Neumann Stability Analysis',
       overviewHint: 'Fourier Amplification Factor G(ξ)',
-      lectureBadges: ['Fourier Mode', '|G(ξ)| ≤ 1'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Fourier Growth Factor</div>
           <div class="eq-math">$$\begin{aligned} u_j^n &= G(\xi)^n e^{ij\xi}, \qquad \xi = k\Delta x \\ |G(\xi)| &\le 1 \quad \forall\,\xi \in [-\pi, \pi] \end{aligned}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\xi$</span> grid wavenumber</span>
@@ -1344,12 +1186,6 @@
           </div>
         </div>
         <p class="slide-takeaway">A linear grid scheme stays stable if every single wave frequency keeps $|G(\xi)| \le 1$.</p>
-        <details class="math-drawer">
-          <summary>Canonical G(ξ) Factors</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$\begin{aligned} G_{\mathrm{Upw}}(\xi) &= 1 - \nu(1 - e^{-i\xi}), & G_{\mathrm{LW}}(\xi) &= 1 - i\nu\sin\xi - \nu^2(1 - \cos\xi) \\ G_{\mathrm{FTCS}}(\xi) &= 1 - 4r\sin^2(\xi/2), & G_{\mathrm{CN}}(\xi) &= \frac{1 - 2r\sin^2(\xi/2)}{1 + 2r\sin^2(\xi/2)} \end{aligned}$$</div>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -1377,24 +1213,16 @@
       title: 'CFL Condition, Dissipation & Dispersion',
       plainTitle: 'CFL Condition, Dissipation & Dispersion',
       overviewHint: 'Courant Bound & Phase Speed',
-      lectureBadges: ['CFL', 'Wave Errors'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Courant Number &amp; Phase Ratio</div>
-          <div class="eq-math">$$\nu = \frac{c\,\Delta t}{\Delta x} \le 1, \qquad \frac{c_{\mathrm{num}}}{c} = -\frac{\arg G(\xi)}{\nu\,\xi}$$</div>
+          <div class="eq-math">$$\begin{gathered} \nu = \frac{c\,\Delta t}{\Delta x} \le 1 \\ \frac{c_{\mathrm{num}}}{c} = -\frac{\arg G(\xi)}{\nu\,\xi} \end{gathered}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$|G| \lt 1$</span> amplitude dissipation</span>
             <span class="eq-key-item"><span class="eq-key-sym">$c_{\mathrm{num}}/c$</span> phase dispersion</span>
           </div>
         </div>
         <p class="slide-takeaway">Keep $|\nu| \le 1$ so waves cross at most one cell per step, watching for wave damping or speed lag.</p>
-        <details class="math-drawer">
-          <summary>Upwind vs. Lax-Wendroff</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$|G_{\mathrm{LW}}(\xi)|^2 = 1 - 4\nu^2(1-\nu^2)\sin^4(\xi/2), \qquad r = \frac{\alpha\Delta t}{\Delta x^2} \le \frac{1}{2} \;\;(\text{FTCS})$$</div>
-            <p>The CFL condition is necessary for explicit stability; FTCS advection fails for every $\nu \gt 0$. Upwind smears fronts; Lax-Wendroff generates dispersive ripples.</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -1422,10 +1250,9 @@
       title: 'Parareal: Parallel-in-Time Idea',
       plainTitle: 'Parareal: Parallel-in-Time Idea',
       overviewHint: 'Coarse-Fine Predictor-Corrector',
-      lectureBadges: ['PinT', 'Iterative'],
+      lectureBadges: [],
       contentHtml: R`
-        <div class="eq-hero">
-          <div class="eq-card-label">Parareal Update</div>
+        <div class="eq-hero is-compact">
           <div class="eq-math">$$U_n^{k+1} = \mathcal{G}\bigl(U_{n-1}^{k+1}\bigr) + \mathcal{F}\bigl(U_{n-1}^k\bigr) - \mathcal{G}\bigl(U_{n-1}^k\bigr)$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$\mathcal{G}$</span> serial coarse solver</span>
@@ -1455,10 +1282,9 @@
       title: 'Parareal Convergence & Speedup',
       plainTitle: 'Parareal Convergence & Speedup',
       overviewHint: 'Finite Termination & Efficiency',
-      lectureBadges: ['Speedup', 'K ≤ P'],
+      lectureBadges: [],
       contentHtml: R`
         <div class="eq-hero">
-          <div class="eq-card-label">Parallel Speedup Bound</div>
           <div class="eq-math">$$S(P, K) \le \frac{P}{K + P / r_{\mathrm{cf}}} \lt \frac{P}{K}$$</div>
           <div class="eq-key-strip">
             <span class="eq-key-item"><span class="eq-key-sym">$P$</span> time slices</span>
@@ -1467,13 +1293,6 @@
           </div>
         </div>
         <p class="slide-takeaway">Diffusion finishes in just a few sweeps for strong speedup; sharp waves take more corrections.</p>
-        <details class="math-drawer">
-          <summary>Finite Termination</summary>
-          <div class="math-drawer-body">
-            <div class="eq-math">$$U_n^k = U_n^{\mathrm{fine}} \quad \forall\, n \le k \;\Longrightarrow\; \text{exact fine match in } K \le P \text{ sweeps}$$</div>
-            <p>Multiple-shooting analysis (Gander &amp; Vandewalle 2007) explains rapid superlinear convergence on parabolic PDEs ($K \approx 2\text{-}5$).</p>
-          </div>
-        </details>
       `,
       symbols: [
         {
@@ -1501,13 +1320,8 @@
       title: 'Integrator Benchmark & Pareto Front',
       plainTitle: 'Integrator Benchmark & Pareto Front',
       overviewHint: 'Work-Precision Pareto Workbench',
-      lectureBadges: ['Pareto Front', '5 Benchmarks'],
-      contentHtml: R`
-        <div class="eq-hero is-compact">
-          <div class="eq-card-label">Asymptotic Work-Precision Law</div>
-          <div class="eq-math">$$\|e(T)\| \sim C\,W^{-p} \;\Longleftrightarrow\; \log\|e(T)\| \approx \log C - p\log W$$</div>
-        </div>
-      `,
+      lectureBadges: [],
+      contentHtml: '',
       symbols: [
         {
           sym: R`$W$`,
@@ -1534,9 +1348,8 @@
       itemNoun: 'Families',
       title: 'Method Atlas & Selection Guide',
       plainTitle: 'Method Atlas & Selection Guide',
-      lead: 'Sixteen time-stepping families grouped by stability, stiffness, energy preservation, and PDEs.',
       overviewHint: '16 Families Across 4 Parts',
-      lectureBadges: ['16 Families', 'Selection Guide'],
+      lectureBadges: [],
       symbols: [
         {
           sym: R`$\text{A / L / B-Stable}$`,
@@ -1567,9 +1380,8 @@
       labConfig: null,
       title: 'References & Further Reading',
       plainTitle: 'References & Further Reading',
-      lead: 'Classic numerical analysis books, Parareal papers, and Stanford ME 300C notes.',
       overviewHint: '8 Verified Classic Texts & Notes',
-      lectureBadges: ['8 References', 'ME 300C Notes'],
+      lectureBadges: [],
       symbols: [
         {
           sym: R`$\text{HNW I \& II}$`,

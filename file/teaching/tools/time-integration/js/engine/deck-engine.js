@@ -10,7 +10,7 @@
       bg: '#141413',
       surface: '#1A1A18',
       surface2: '#232320',
-      grid: 'rgba(236, 232, 224, 0.045)',
+      grid: 'rgba(236, 232, 224, 0.028)',
       axis: 'rgba(236, 232, 224, 0.42)',
       text: '#ECE8DF',
       textMuted: '#9E988C',
@@ -30,7 +30,7 @@
       bg: '#F6F4EE',
       surface: '#FFFFFF',
       surface2: '#ECE8DF',
-      grid: 'rgba(26, 25, 23, 0.045)',
+      grid: 'rgba(26, 25, 23, 0.028)',
       axis: 'rgba(26, 25, 23, 0.42)',
       text: '#1A1917',
       textMuted: '#5C5850',
@@ -358,7 +358,7 @@
 
   function buildHeroSlide(slide, deck) {
     const meta = deck.meta || {};
-    const institution = slide.institution || meta.institution || meta.brandCode || '';
+    const institution = slide.institution || meta.institution || '' || '';
     const badgeText = slide.badgeText || meta.badgeText || meta.term || '';
     const subtitle = slide.subtitle || meta.heroSubtitle || '';
     const links = slide.heroLinks || meta.heroLinks || [];
@@ -437,7 +437,7 @@
           '</div>' +
           '<h3 class="outline-card-title">' + escapeHtml(item.title || '') + '</h3>' +
           '<p class="outline-card-desc">' + (item.summary || '') + '</p>' +
-          '<span class="outline-jump-hint">Open section →</span>' +
+          '' +
         '</button>'
       );
     }).join('');
