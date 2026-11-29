@@ -3321,7 +3321,65 @@ details.math-drawer {
 }
 
 .topbar-actions {
-  gap: 20px;
+  gap: 8px;
+}
+
+/* Crisp Swiss-Editorial Framed Chrome & Navigation Buttons */
+.chrome-btn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 0;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.chrome-btn:hover {
+  color: var(--ink-strong);
+  border-color: var(--ink-strong);
+  background: var(--bg-elevated);
+}
+
+.chrome-btn.is-active {
+  color: var(--part-accent);
+  border-color: var(--part-accent);
+  background: var(--bg-elevated);
+}
+
+.chrome-btn-icon {
+  width: 30px;
+  min-width: 30px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+}
+
+.nav-cluster {
+  gap: 8px;
+}
+
+.nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 0;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--ink);
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.nav-btn:hover:not(:disabled) {
+  color: var(--ink-strong);
+  border-color: var(--ink-strong);
+  background: var(--bg-elevated);
+}
+
+.nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .hero-author-card {
@@ -3383,7 +3441,7 @@ details.math-drawer {
   }
 }
 
-/* Unified Borderless Bottombar + TPU/GPU Ruler Progress Ticks + Borderless ← Notes */
+/* Unified Borderless Bottombar + TPU/GPU Ruler Progress Ticks + Framed ← Notes */
 .deck-bottombar {
   border-top: none;
   padding: 0 max(36px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(36px, env(safe-area-inset-left, 0px));
@@ -3421,28 +3479,28 @@ details.math-drawer {
 }
 
 .bottombar-site-links {
-  gap: 16px;
+  gap: 8px;
 }
 
 .nav-home-btn,
 .bottombar-home-link {
   height: 30px;
-  padding: 0 2px;
+  padding: 0 10px;
   border-radius: 0;
-  border: none;
+  border: 1px solid var(--border-strong);
   background: transparent;
-  color: var(--ink-muted);
-  font-family: var(--font-sans);
+  color: var(--ink);
+  font-family: var(--font-mono);
   font-size: var(--fs-sm);
   font-weight: 500;
-  transition: color 0.14s ease;
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
 }
 
 .nav-home-btn:hover,
 .bottombar-home-link:hover {
   color: var(--ink-strong);
-  background: transparent;
-  border-color: transparent;
+  border-color: var(--ink-strong);
+  background: var(--bg-elevated);
   text-decoration: none;
 }
 
@@ -3462,16 +3520,60 @@ details.math-drawer {
     padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
   }
 
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .chrome-btn {
+    min-height: 34px;
+    height: 34px;
+    padding: 0 8px;
+  }
+
+  .chrome-btn-icon {
+    width: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    height: 34px;
+    padding: 0;
+  }
+
   .deck-bottombar {
     padding: 4px max(12px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
     gap: 8px;
+  }
+
+  .nav-cluster {
+    gap: 6px;
+  }
+
+  .nav-btn {
+    min-width: 36px;
+    min-height: 36px;
+    width: 36px;
+    height: 36px;
   }
 
   .nav-home-btn,
   .bottombar-home-link {
     min-height: 36px;
     height: 36px;
-    padding: 0 4px;
+    padding: 0 9px;
+  }
+}
+
+@media (max-width: 400px) {
+  .topbar-actions {
+    gap: 4px;
+  }
+
+  .chrome-btn {
+    padding: 0 6px;
+  }
+
+  .chrome-btn-icon {
+    width: 32px;
+    min-width: 32px;
   }
 }
 
