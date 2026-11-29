@@ -2111,7 +2111,7 @@
 
         const trackY = ry + 21;
         const trackH = 10;
-        ctx.fillStyle = U.withAlpha(pal.grid, 0.9);
+        ctx.fillStyle = U.withAlpha(pal.axis, 0.18);
         ctx.fillRect(rightBox.x + pad, trackY, maxBarW, trackH);
         const fillFrac = U.clamp(item.eff / 0.5, 0, 1);
         ctx.fillStyle = barColors[i];
@@ -3169,8 +3169,9 @@
       const glideBandV = 0.57;
       for (let i = 0; i < nForest && i < forestPts.length; i++) {
         const fp = forestPts[i];
-        // Keep narrow visual clearance directly on the pinning glide band
+        // Keep visual clearance on the pinning glide band and bottom-left shear badge
         if (Math.abs(fp.v - glideBandV) < 0.085) continue;
+        if (fp.u < 0.24 && fp.v > 0.72) continue;
         const fx = planeBox.x + fp.u * planeBox.w;
         const fy = planeBox.y + fp.v * planeBox.h;
         let markColor = U.withAlpha(pal.blue, dark ? 0.58 : 0.52);
@@ -3288,17 +3289,25 @@
         ctx.fillText('R', midArc.apexX, rLblY);
       }
 
-      // Subtle applied shear stress arrow pushing glide upward (bottom-left inside frame)
-      const arrowX = planeBox.x + 20;
-      const arrowBot = planeBox.y + planeBox.h - 10;
-      const arrowTop = Math.max(glideY + 14, arrowBot - 28);
-      if (arrowBot - arrowTop >= 14) {
-        U.drawArrow(ctx, arrowX, arrowBot, arrowX, arrowTop, pal.textMuted, 1.8, 7);
-        ctx.font = U.FONT_MONO;
-        ctx.fillStyle = pal.textMuted;
+      // Clean high-contrast applied shear stress badge (bottom-left inside frame)
+      const badgeW = 46;
+      const badgeH = Math.min(34, Math.max(24, planeBox.y + planeBox.h - glideY - 22));
+      const badgeX = planeBox.x + 8;
+      const badgeY = planeBox.y + planeBox.h - badgeH - 8;
+      if (badgeH >= 24) {
+        ctx.fillStyle = U.withAlpha(pal.surface, dark ? 0.92 : 0.95);
+        ctx.fillRect(badgeX, badgeY, badgeW, badgeH);
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(badgeX, badgeY, badgeW, badgeH);
+
+        const arrowX = badgeX + 14;
+        U.drawArrow(ctx, arrowX, badgeY + badgeH - 5, arrowX, badgeY + 5, accent, 1.9, 7);
+        ctx.font = U.FONT_MONO_BOLD;
+        ctx.fillStyle = pal.text;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText('τ', arrowX + 7, 0.5 * (arrowBot + arrowTop));
+        ctx.fillText('τ', badgeX + 25, badgeY + badgeH * 0.5 + 0.5);
       }
       ctx.restore();
 
@@ -3373,7 +3382,7 @@
 
         const trackY = ry + 20;
         const trackH = rowH >= 40 ? 10 : 8;
-        ctx.fillStyle = U.withAlpha(pal.grid, 0.95);
+        ctx.fillStyle = U.withAlpha(pal.axis, 0.18);
         ctx.fillRect(rightBox.x + rPad, trackY, barW, trackH);
 
         const fillW = U.clamp(it.coeff / maxCoeff, 0, 1) * barW;
