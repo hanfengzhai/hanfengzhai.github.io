@@ -256,9 +256,9 @@
         lectureBadges: ['Gavish & Donoho 2014 · Optimal Rank'],
         overviewHint: 'Truncated SVD & Gavish-Donoho Cutoff',
         contentHtml: R`
-          <div class="eq-hero">
+          <div class="eq-hero is-compact">
             <div class="eq-card-label">Truncated SVD Denoising</div>
-            <div class="eq-math">$$\mathbf{X} \approx \mathbf{U}_r \boldsymbol{\Sigma}_r \mathbf{V}_r^*, \qquad \tau = \omega(\beta)\,\sigma_{\mathrm{med}}$$</div>
+            <div class="eq-math">$$\begin{gathered}\mathbf{X} \approx \mathbf{U}_r \boldsymbol{\Sigma}_r \mathbf{V}_r^* \\[4pt] \tau = \omega(\beta)\,\sigma_{\mathrm{med}}\end{gathered}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{U}_r$</span> dominant spatial basis</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\Sigma}_r$</span> leading singular values</span>
@@ -286,7 +286,7 @@
         lectureBadges: ['Exact DMD · Step 2'],
         overviewHint: 'POD Projection to Tiny Ã',
         contentHtml: R`
-          <div class="eq-hero">
+          <div class="eq-hero is-compact">
             <div class="eq-card-label">POD-Projected Operator</div>
             <div class="eq-math">$$\tilde{\mathbf{A}} = \mathbf{U}_r^* \mathbf{X}' \mathbf{V}_r \boldsymbol{\Sigma}_r^{-1} \in \mathbb{R}^{r \times r}$$</div>
             <div class="eq-key-strip">
@@ -314,9 +314,9 @@
         lectureBadges: ['Exact DMD · Step 3'],
         overviewHint: 'Solving Ã W = W Λ',
         contentHtml: R`
-          <div class="eq-hero">
+          <div class="eq-hero is-compact">
             <div class="eq-card-label">Compact Eigenproblem</div>
-            <div class="eq-math">$$\tilde{\mathbf{A}}\mathbf{W} = \mathbf{W}\boldsymbol{\Lambda}, \qquad \boldsymbol{\Lambda} = \operatorname{diag}(\mu_1, \dots, \mu_r)$$</div>
+            <div class="eq-math">$$\begin{gathered}\tilde{\mathbf{A}}\mathbf{W} = \mathbf{W}\boldsymbol{\Lambda} \\[4pt] \boldsymbol{\Lambda} = \operatorname{diag}(\mu_1, \dots, \mu_r)\end{gathered}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{W}$</span> reduced eigenvectors</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mu_j$</span> exact DMD eigenvalues</span>
@@ -375,7 +375,7 @@
         contentHtml: R`
           <div class="eq-hero is-compact">
             <div class="eq-card-label">Discrete Growth Criterion</div>
-            <div class="eq-math">$$|\mu_j| \lt 1 \;\text{(decay)}, \quad |\mu_j| = 1 \;\text{(steady)}, \quad |\mu_j| \gt 1 \;\text{(grow)}$$</div>
+            <div class="eq-math">$$\begin{aligned}|\mu_j| \lt 1 &\;\Rightarrow\; \text{decay} \\ |\mu_j| = 1 &\;\Rightarrow\; \text{steady oscillation} \\ |\mu_j| \gt 1 &\;\Rightarrow\; \text{growth}\end{aligned}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$|\mu_j|$</span> gain per frame</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\arg(\mu_j)$</span> phase angle per frame</span>
@@ -403,7 +403,7 @@
         contentHtml: R`
           <div class="eq-hero is-compact">
             <div class="eq-card-label">Continuous Eigenvalue Map</div>
-            <div class="eq-math">$$\omega_j = \frac{\ln \mu_j}{\Delta t} = \sigma_j + i\,2\pi f_j, \qquad f_{\mathrm{Nyq}} = \frac{1}{2\Delta t}$$</div>
+            <div class="eq-math">$$\begin{gathered}\omega_j = \frac{\ln \mu_j}{\Delta t} = \sigma_j + i\,2\pi f_j \\[4pt] f_{\mathrm{Nyq}} = \frac{1}{2\Delta t}\end{gathered}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\sigma_j$</span> continuous growth rate</span>
               <span class="eq-key-item"><span class="eq-key-sym">$f_j$</span> frequency in Hz</span>
@@ -431,9 +431,9 @@
         lectureBadges: ['Closed-Form Rollout · Initial Projection'],
         overviewHint: 'Instant Time Evaluation x(t)',
         contentHtml: R`
-          <div class="eq-hero">
+          <div class="eq-hero is-compact">
             <div class="eq-card-label">Closed-Form Time Rollout</div>
-            <div class="eq-math">$$\mathbf{x}(t) \approx \sum_{j=1}^{r} \boldsymbol{\phi}_j \, e^{\omega_j t} \, b_j, \qquad \mathbf{b}_0 = \boldsymbol{\Phi}^+ \mathbf{x}_1$$</div>
+            <div class="eq-math">$$\begin{gathered}\mathbf{x}(t) \approx \sum_{j=1}^{r} \boldsymbol{\phi}_j \, e^{\omega_j t} \, b_j \\[4pt] \mathbf{b}_0 = \boldsymbol{\Phi}^+ \mathbf{x}_1\end{gathered}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$e^{\omega_j t}$</span> closed-form evolution</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{b}_0$</span> initial-frame weights</span>
@@ -461,7 +461,7 @@
         contentHtml: R`
           <div class="eq-hero is-compact">
             <div class="eq-card-label">Global Trajectory Fit</div>
-            <div class="eq-math">$$\mathbf{b}_{\mathrm{opt}} = \arg\min_{\mathbf{b}} \; \bigl\|\mathbf{X} - \boldsymbol{\Phi}\,\operatorname{diag}(\mathbf{b})\,\mathbf{V}_{\mathrm{and}}\bigr\|_F^2$$</div>
+            <div class="eq-math">$$\min_{\mathbf{b}} \; \bigl\|\mathbf{X} - \boldsymbol{\Phi}\,\operatorname{diag}(\mathbf{b})\,\mathbf{V}_{\mathrm{and}}\bigr\|_F^2$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{V}_{\mathrm{and}}$</span> Vandermonde powers $\mu_j^{k-1}$</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{b}_{\mathrm{opt}}$</span> all-frame optimal weights</span>
@@ -489,7 +489,7 @@
         contentHtml: R`
           <div class="eq-hero is-compact">
             <div class="eq-card-label">Field Vectorization</div>
-            <div class="eq-math">$$\mathbf{x}_k = \operatorname{vec}\!\bigl(\omega(\cdot, t_k)\bigr) \in \mathbb{R}^{N_x N_y}, \qquad \mu_0 = 1$$</div>
+            <div class="eq-math">$$\begin{gathered}\mathbf{x}_k = \operatorname{vec}\!\bigl(\omega(\cdot, t_k)\bigr) \in \mathbb{R}^{N_x N_y} \\[4pt] \mu_0 = 1 \;\Rightarrow\; \text{steady mean wake}\end{gathered}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\operatorname{vec}(\cdot)$</span> grid to column</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\phi}_0$</span> steady recirculation wake</span>
@@ -517,7 +517,7 @@
         contentHtml: R`
           <div class="eq-hero is-compact">
             <div class="eq-card-label">Harmonic Wake Expansion</div>
-            <div class="eq-math">$$\omega(\mathbf{r}, t) \approx \boldsymbol{\phi}_0(\mathbf{r}) + 2\,\operatorname{Re}\!\sum_{h=1}^{H} b_h\,\boldsymbol{\phi}_h(\mathbf{r})\,e^{i\,2\pi h f_{\mathrm{St}} t}$$</div>
+            <div class="eq-math">$$\omega(\mathbf{r}, t) \approx \boldsymbol{\phi}_0 + 2\operatorname{Re}\!\sum_{h=1}^{H} b_h\boldsymbol{\phi}_h e^{i\,2\pi h f_{\mathrm{St}} t}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$f_{\mathrm{St}}$</span> Strouhal shedding rate</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\arg(\boldsymbol{\phi}_h)$</span> traveling phase</span>
@@ -547,9 +547,9 @@
         lectureBadges: ['Rowley et al. 2009 · Observable Space'],
         overviewHint: 'Nonlinear State vs. Linear Observables',
         contentHtml: R`
-          <div class="eq-hero">
+          <div class="eq-hero is-compact">
             <div class="eq-card-label">Koopman Composition Law</div>
-            <div class="eq-math">$$\mathbf{x}_{k+1} = \mathbf{F}(\mathbf{x}_k) \;\Longrightarrow\; (\mathcal{K}g)(\mathbf{x}) = g\bigl(\mathbf{F}(\mathbf{x})\bigr)$$</div>
+            <div class="eq-math">$$\begin{gathered}\mathbf{x}_{k+1} = \mathbf{F}(\mathbf{x}_k) \\[4pt] (\mathcal{K}g)(\mathbf{x}) = g\bigl(\mathbf{F}(\mathbf{x})\bigr)\end{gathered}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{F}$</span> nonlinear state flow</span>
               <span class="eq-key-item"><span class="eq-key-sym">$g(\mathbf{x})$</span> measurement function</span>
@@ -607,7 +607,7 @@
         contentHtml: R`
           <div class="eq-hero is-compact">
             <div class="eq-card-label">Lifted Regression</div>
-            <div class="eq-math">$$\mathbf{K} = \boldsymbol{\Psi}_{\mathbf{X}'} \boldsymbol{\Psi}_{\mathbf{X}}^+, \qquad \boldsymbol{\psi}(\mathbf{x}) = \begin{bmatrix} \psi_1(\mathbf{x}) & \cdots & \psi_p(\mathbf{x}) \end{bmatrix}^\top$$</div>
+            <div class="eq-math">$$\begin{gathered}\mathbf{K} = \boldsymbol{\Psi}_{\mathbf{X}'} \boldsymbol{\Psi}_{\mathbf{X}}^+ \\[4pt] \boldsymbol{\psi}(\mathbf{x}) = \begin{bmatrix} \psi_1(\mathbf{x}) & \cdots & \psi_p(\mathbf{x}) \end{bmatrix}^\top\end{gathered}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\psi}(\mathbf{x})$</span> feature dictionary</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{K}$</span> finite Koopman matrix</span>
@@ -838,7 +838,7 @@
         contentHtml: R`
           <div class="eq-hero is-compact">
             <div class="eq-card-label">Joint Subspace Projection</div>
-            <div class="eq-math">$$\mathbf{Z} = \begin{bmatrix}\mathbf{X} \\ \mathbf{X}'\end{bmatrix} \approx \mathbf{U}_{Z,r}\boldsymbol{\Sigma}_{Z,r}\mathbf{V}_{Z,r}^*, \qquad \mathbf{P}_r = \mathbf{V}_{Z,r}\mathbf{V}_{Z,r}^*$$</div>
+            <div class="eq-math">$$\begin{gathered}\mathbf{Z} = \begin{bmatrix}\mathbf{X} \\ \mathbf{X}'\end{bmatrix} \approx \mathbf{U}_{Z,r}\boldsymbol{\Sigma}_{Z,r}\mathbf{V}_{Z,r}^* \\[4pt] \mathbf{P}_r = \mathbf{V}_{Z,r}\mathbf{V}_{Z,r}^*\end{gathered}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{Z}$</span> joint snapshot pair</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{P}_r$</span> shared clean row space</span>
@@ -894,7 +894,7 @@
         contentHtml: R`
           <div class="eq-hero is-compact">
             <div class="eq-card-label">Recursive Dyadic Peeling</div>
-            <div class="eq-math">$$|\omega_k| \lt \rho_\ell \;\Longrightarrow\; \text{subtract slow modes, split } T \to T/2$$</div>
+            <div class="eq-math">$$\begin{gathered}|\omega_k| \lt \rho_\ell \;\Longrightarrow\; \text{peel slow modes} \\[4pt] \text{split window } T \to T/2\end{gathered}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\ell$</span> refinement level</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\rho_\ell$</span> slow-frequency cutoff</span>
@@ -949,7 +949,7 @@
         contentHtml: R`
           <div class="eq-hero is-compact">
             <div class="eq-card-label">Closed-Form Physics Manifolds</div>
-            <div class="eq-math">$$\mathbf{A}^\top\mathbf{A} = \mathbf{I}, \qquad \mathbf{A} = \pm\mathbf{A}^\top, \qquad \mathbf{A} = \mathcal{F}^*\mathbf{D}\mathcal{F}$$</div>
+            <div class="eq-math">$$\begin{gathered}\mathbf{A}^\top\mathbf{A} = \mathbf{I}, \qquad \mathbf{A} = \pm\mathbf{A}^\top \\[4pt] \mathbf{A} = \mathcal{F}^*\mathbf{D}\mathcal{F}\end{gathered}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{A}^\top\mathbf{A}=\mathbf{I}$</span> conservative</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\pm\mathbf{A}^\top$</span> diffusive / Hamiltonian</span>

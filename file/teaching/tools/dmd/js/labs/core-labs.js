@@ -1843,7 +1843,7 @@
         den += xNext[i] * xNext[i];
       }
       const stepErr = Math.sqrt(num) / (Math.sqrt(den) || 1);
-      setReadout(dom.readouts, 'pair', 'x_' + state.frame + ' → x_' + (state.frame + 1));
+      setReadout(dom.readouts, 'pair', 'x(' + state.frame + ') → x(' + (state.frame + 1) + ')');
       setReadout(dom.readouts, 'stepErr', UI.fmt(100 * stepErr, 1) + '%');
       setReadout(dom.readouts, 'globErr', UI.fmt(100 * cache.globErr, 1) + '%');
     }
@@ -1900,8 +1900,8 @@
       drawInlineLegend(
         ctx,
         [
-          { label: 'x_k ∈ X', color: pal.blue, kind: 'box' },
-          { label: 'x_{k+1} ∈ X\'', color: pal.cardinal, kind: 'box' }
+          { label: 'x(k) ∈ X', color: pal.blue, kind: 'box' },
+          { label: 'x(k+1) ∈ X\'', color: pal.cardinal, kind: 'box' }
         ],
         axTop.plotBox.x + axTop.plotBox.w,
         axTop.plotBox.y - 13,
@@ -1922,7 +1922,7 @@
       }
       yLim = Math.min(3.2, yLim * 1.15);
 
-      const stTitle = 'One-Step Linear Fit: A x_' + state.frame + ' ≈ x_' + (state.frame + 1);
+      const stTitle = 'One-Step Fit: A x(' + state.frame + ') ≈ x(' + (state.frame + 1) + ')';
       const axBot = UI.drawGridAxes(ctx, botBox, pal, [-1, 1], [-yLim, yLim], {
         pad: { left: 52, right: 14, top: 28, bottom: 26 },
         title: stTitle,
@@ -1955,9 +1955,9 @@
       drawInlineLegend(
         ctx,
         [
-          { label: 'x_k', color: pal.blue, dash: [4, 3] },
-          { label: 'x_{k+1}', color: pal.text },
-          { label: 'A x_k', color: pal.cardinal, dash: [5, 3] }
+          { label: 'x(k)', color: pal.blue, dash: [4, 3] },
+          { label: 'x(k+1)', color: pal.text },
+          { label: 'A x(k)', color: pal.cardinal, dash: [5, 3] }
         ],
         axBot.plotBox.x + axBot.plotBox.w,
         axBot.plotBox.y - 13,
