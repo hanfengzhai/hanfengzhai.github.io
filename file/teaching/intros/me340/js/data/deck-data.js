@@ -6,7 +6,7 @@
 
   ME340.DECK_DATA = {
     meta: {
-      title: 'Mechanics: Elasticity and Inelasticity',
+      title: 'Elasticity & Inelasticity',
       author: 'Hanfeng Zhai',
       department: 'Department of Mechanical Engineering, Stanford University',
       term: 'Winter 2025-26',
@@ -31,8 +31,8 @@
         partId: 'intro',
         layout: 'hero',
         labId: 'hero-mesh',
-        title: 'Mechanics: Elasticity and Inelasticity',
-        plainTitle: 'Mechanics: Elasticity and Inelasticity',
+        title: 'Elasticity &amp; Inelasticity',
+        plainTitle: 'Elasticity & Inelasticity',
         subtitle: 'A visual guide to Stanford ME 340: how solids stretch elastically, bend permanently, and fracture.',
         overviewHint: 'Title & Live Continuum',
         symbols: []
@@ -44,8 +44,8 @@
         partId: 'intro',
         layout: 'bento',
         labId: 'continuum-mini',
-        title: 'The problem & course at a glance',
-        plainTitle: 'The problem & course at a glance',
+        title: 'Course at a glance',
+        plainTitle: 'Course at a glance',
         lead: 'How do we predict when a solid stretches back, bends permanently, or breaks under load?',
         overviewHint: 'Course Scope & Study Guide',
         contentHtml: R`
@@ -84,8 +84,8 @@
         partId: 'intro',
         layout: 'flow',
         labId: 'course-pipeline',
-        title: 'Three-part course structure',
-        plainTitle: 'Three-part course structure',
+        title: 'Course roadmap',
+        plainTitle: 'Course roadmap',
         overviewHint: 'Elasticity → Plasticity → Fracture',
         contentHtml: R`
           <div class="mini-stat-grid">
@@ -191,8 +191,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'tensor-playground',
-        title: 'Tensors and Einstein notation',
-        plainTitle: 'Tensors and Einstein notation',
+        title: 'Index notation',
+        plainTitle: 'Index notation',
         lectureBadges: ['Lec. 2 · Tensors'],
         contentHtml: R`
           <div class="eq-card">
@@ -220,8 +220,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'continuum-map',
-        title: 'Continuum body: reference &amp; deformed states',
-        plainTitle: 'Continuum body: reference and deformed configurations',
+        title: 'Kinematics &amp; deformation',
+        plainTitle: 'Kinematics & deformation',
         lectureBadges: ['Lec. 1 · Introduction'],
         contentHtml: R`
           <div class="eq-card">
@@ -278,8 +278,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'hooke-energy',
-        title: "Hooke's law and elastic energy",
-        plainTitle: "Hooke's law and elastic energy",
+        title: "Hooke's law &amp; energy",
+        plainTitle: "Hooke's law & energy",
         lectureBadges: ["Lec. 3 · Hooke's Law", 'Lec. 4 · Fundamental Equations'],
         contentHtml: R`
           <div class="eq-card">
@@ -307,8 +307,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'bvp-domain',
-        title: 'Fundamental boundary-value problem',
-        plainTitle: 'Fundamental boundary-value problem',
+        title: 'Elasticity BVP',
+        plainTitle: 'Elasticity BVP',
         lectureBadges: ['Lec. 4 · Fundamental Equations'],
         contentHtml: R`
           <div class="eq-card">
@@ -336,8 +336,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'elastic-rod',
-        title: 'Elastic rod (1D building block)',
-        plainTitle: 'Elastic rod (1D building block)',
+        title: '1D elastic rod',
+        plainTitle: '1D elastic rod',
         lectureBadges: ['Lec. 4 · Fundamental Equations (1D Model)'],
         contentHtml: R`
           <div class="eq-card">
@@ -423,8 +423,8 @@
         partId: 'part-1',
         layout: 'lab-wide',
         labId: 'airy-gallery',
-        title: 'Classic 2D solution routes',
-        plainTitle: 'Classic 2D solution routes',
+        title: '2D elasticity routes',
+        plainTitle: '2D elasticity routes',
         lectureBadges: ['Lec. 6–10 · Beam, Fourier, Half Space, Contact'],
         contentHtml: '',
         symbols: [
@@ -443,8 +443,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'polar-hole-wedge',
-        title: 'Polar coordinates and wedge problems',
-        plainTitle: 'Polar coordinates and wedge problems',
+        title: 'Polar &amp; wedge solutions',
+        plainTitle: 'Polar & wedge solutions',
         lectureBadges: ['Lec. 11–12 · Polar Coordinates, Wedge & Notch'],
         contentHtml: R`
           <div class="eq-card">
@@ -478,8 +478,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'kelvin-image',
-        title: "Green's function approach (3D)",
-        plainTitle: "Green's function approach (3D)",
+        title: "3D Green's functions",
+        plainTitle: "3D Green's functions",
         lectureBadges: ["Extended Notes · 3D Green's Functions & Images"],
         contentHtml: R`
           <div class="eq-card">
@@ -506,8 +506,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'dislocation-glide',
-        title: 'Dislocations and defect fields',
-        plainTitle: 'Dislocations and defect fields',
+        title: 'Dislocation fields',
+        plainTitle: 'Dislocation fields',
         lectureBadges: ['Extended Notes · Dislocations', 'Bridge to Lec. 20 · Crystal Plasticity'],
         contentHtml: R`
           <div class="eq-card">
@@ -535,8 +535,8 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'elas-plas-cycle',
-        title: 'From elasticity to plasticity',
-        plainTitle: 'From elasticity to plasticity',
+        title: 'Elasticity to plasticity',
+        plainTitle: 'Elasticity to plasticity',
         lectureBadges: ["Lec. 3 · Hooke's Law", 'Lec. 13 · Fund. Eqs. of Plasticity'],
         contentHtml: R`
           <div class="eq-card">
@@ -561,8 +561,8 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'yield-surfaces',
-        title: 'Yield criteria: von Mises and Tresca',
-        plainTitle: 'Yield criteria: von Mises and Tresca',
+        title: 'von Mises &amp; Tresca yield',
+        plainTitle: 'von Mises & Tresca yield',
         lectureBadges: ['Lec. 13–14 · Yield Surface / Graphical'],
         contentHtml: R`
           <div class="eq-card">
@@ -591,8 +591,8 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'radial-return',
-        title: R`$J_2$ associated flow rule`,
-        plainTitle: 'J2 associated flow rule',
+        title: R`$J_2$ flow rule`,
+        plainTitle: 'J2 flow rule',
         lectureBadges: ['Lec. 13–15 · Flow Rule, Tension & Shear'],
         contentHtml: R`
           <div class="eq-card">
@@ -618,8 +618,8 @@
         partId: 'part-3',
         layout: 'split',
         labId: 'fracture-lefm',
-        title: 'Fracture: LEFM and energy release',
-        plainTitle: 'Fracture: LEFM and energy release',
+        title: 'LEFM &amp; fracture energy',
+        plainTitle: 'LEFM & fracture energy',
         lectureBadges: ['Lec. 22–26 · Slit Crack, LEFM, Fatigue'],
         contentHtml: R`
           <div class="eq-card">

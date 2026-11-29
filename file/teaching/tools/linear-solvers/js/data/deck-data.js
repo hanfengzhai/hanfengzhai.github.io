@@ -103,8 +103,8 @@
         partId: 'intro',
         layout: 'bento',
         labId: 'complexity-scaling',
-        title: 'The problem: solving Ax = b at scale',
-        plainTitle: 'The problem: solving Ax = b',
+        title: 'Solving Ax = b at scale',
+        plainTitle: 'Solving Ax = b at scale',
         lead: 'As $Ax = b$ grows large, pick the solver that matches matrix size, sparsity, and conditioning.',
         overviewHint: 'Solving Ax = b: Scaling Bottlenecks',
         contentHtml: R`
@@ -149,7 +149,7 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'conditioning-svd-lab',
-        title: 'How sensitive is Ax = b? SVD &amp; conditioning',
+        title: 'SVD &amp; conditioning',
         plainTitle: 'SVD & conditioning',
         overviewHint: 'Singular Values, κ₂ & Tikhonov',
         contentHtml: R`

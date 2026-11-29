@@ -133,7 +133,7 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'fdm-taylor-lab',
-        title: 'Finite Difference Method (FDM)',
+        title: 'Finite Difference (FDM)',
         plainTitle: 'FDM: Taylor stencils',
         overviewHint: 'Pointwise Nodes & Truncation Error',
         contentHtml: R`
@@ -173,7 +173,7 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'fvm-flux-lab',
-        title: 'Finite Volume Method (FVM)',
+        title: 'Finite Volume (FVM)',
         plainTitle: 'FVM: Conservative fluxes',
         overviewHint: 'Control Volumes & Flux Cancellation',
         contentHtml: R`
@@ -213,7 +213,7 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'fem-basis-lab',
-        title: 'Finite Element Method (FEM)',
+        title: 'Finite Element (FEM)',
         plainTitle: 'FEM: Weak form & basis',
         overviewHint: 'Galerkin Projection & Hat Basis',
         contentHtml: R`
@@ -253,7 +253,7 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'geometry-mesh-lab',
-        title: 'Geometry and mesh conformity',
+        title: 'Geometry &amp; meshes',
         plainTitle: 'Geometry & meshes',
         overviewHint: 'Curved Boundaries & Area Error',
         contentHtml: R`
@@ -286,7 +286,7 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'discontinuity-lab',
-        title: 'Discontinuous diffusivity jump',
+        title: 'Material jump k₁ ≠ k₂',
         plainTitle: 'Material jump k₁ ≠ k₂',
         overviewHint: 'Interface Flux & Harmonic Mean',
         contentHtml: R`
@@ -326,7 +326,7 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'convergence-rate-lab',
-        title: 'Convergence rates vs. spacing h',
+        title: 'Convergence rates',
         plainTitle: 'Convergence rates',
         overviewHint: 'Log-Log L² Error Slope p',
         contentHtml: R`
@@ -359,7 +359,7 @@
         partId: 'synthesis',
         layout: 'lab-wide',
         labId: 'discretization-arena-lab',
-        title: 'FDM, FVM, and FEM side by side',
+        title: 'Side-by-side arena',
         plainTitle: 'Side-by-side arena',
         lead: 'Test all three methods side by side to compare accuracy, wiggles, and balance.',
         overviewHint: 'Live Three-Method Arena',

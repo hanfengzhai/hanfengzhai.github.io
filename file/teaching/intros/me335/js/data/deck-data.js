@@ -50,8 +50,8 @@
         partId: 'intro',
         layout: 'bento',
         labId: 'domain-dimensions',
-        title: 'The problem & course at a glance',
-        plainTitle: 'The problem & course at a glance',
+        title: 'Course at a glance',
+        plainTitle: 'Course at a glance',
         lead: 'How do we solve heat and solid mechanics PDEs accurately on curved 2D and 3D engineering shapes?',
         overviewHint: 'Course Scope & Study Guide',
         contentHtml: R`
@@ -90,8 +90,8 @@
         partId: 'intro',
         layout: 'flow',
         labId: 'fem-pipeline',
-        title: 'Three-part course structure',
-        plainTitle: 'Three-part course structure',
+        title: 'Course roadmap',
+        plainTitle: 'Course roadmap',
         overviewHint: 'Variational → Elements → Theory',
         contentHtml: R`
           <div class="airy-banner-card">
@@ -200,8 +200,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'weighted-residuals',
-        title: 'Strong form, residuals, and weak form',
-        plainTitle: 'Strong form, residuals, and weak form',
+        title: 'Strong vs. weak form',
+        plainTitle: 'Strong vs. weak form',
         lectureBadges: ['FEARev §2 · PS1 · Variational Form'],
         contentHtml: R`
           <div class="eq-card is-accent">
@@ -235,8 +235,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'spaces-nitsche',
-        title: 'Function spaces and calculus of variations',
-        plainTitle: 'Function spaces and calculus of variations',
+        title: 'Variational calculus',
+        plainTitle: 'Variational calculus',
         lectureBadges: ['PS2 · Vector Spaces, Euler-Lagrange, Ex. 2.20'],
         contentHtml: R`
           <div class="content-tabs">
@@ -280,8 +280,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'advection-diffusion-1d',
-        title: '1D Galerkin and advection-diffusion',
-        plainTitle: '1D Galerkin and advection-diffusion',
+        title: '1D Galerkin FEM',
+        plainTitle: '1D Galerkin FEM',
         lectureBadges: ['PS3 · Hat Basis & Non-Symmetric Stiffness'],
         contentHtml: R`
           <div class="eq-card is-accent">
@@ -315,8 +315,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'lg-assembly-lab',
-        title: 'Local-to-global map (LG) and assembly',
-        plainTitle: 'Local-to-global map (LG) and assembly',
+        title: 'Element assembly',
+        plainTitle: 'Element assembly',
         lectureBadges: ['PS4 · LG(a,e), Ex. 3.11 P2 & Scatter'],
         contentHtml: R`
           <div class="eq-card is-accent">
@@ -342,8 +342,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'hermite-beam-lab',
-        title: R`$C^1$ Hermite elements and beams`,
-        plainTitle: 'C1 Hermite elements and beams',
+        title: R`$C^1$ Hermite beams`,
+        plainTitle: 'C1 Hermite beams',
         lectureBadges: ['PS5 · Eqns. 4.29, Ex. 4.8 & Euler-Bernoulli'],
         contentHtml: R`
           <div class="content-tabs">
@@ -387,8 +387,8 @@
         partId: 'part-1',
         layout: 'compare',
         labId: 'bc-methods-compare',
-        title: 'Essential vs. natural boundary conditions',
-        plainTitle: 'Essential vs. natural boundary conditions',
+        title: 'Boundary conditions',
+        plainTitle: 'Boundary conditions',
         lectureBadges: ['PS1-PS2 · FEA Notes · Dirichlet Enforcement'],
         contentHtml: R`
           <div class="airy-banner-card">
@@ -426,8 +426,8 @@
         partId: 'part-2',
         layout: 'lab-wide',
         labId: 'isoparametric-gallery',
-        title: 'Standard elements and isoparametric maps',
-        plainTitle: 'Standard elements and isoparametric maps',
+        title: 'Isoparametric maps',
+        plainTitle: 'Isoparametric maps',
         lectureBadges: ['Hughes Ch. 3 · Standard Elements · P1/P2/Q4'],
         contentHtml: R`
           <div class="airy-banner-card">
@@ -453,8 +453,8 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'gauss-quadrature-lab',
-        title: 'Gauss-Legendre quadrature and integration',
-        plainTitle: 'Gauss-Legendre quadrature and integration',
+        title: 'Gauss-Legendre quadrature',
+        plainTitle: 'Gauss-Legendre quadrature',
         lectureBadges: ['Hughes Ch. 3-4 · Quadrature & Reduced Integration'],
         contentHtml: R`
           <div class="eq-card is-accent">
@@ -479,8 +479,8 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'assembly-2d-lab',
-        title: '2D assembly with P1 triangles',
-        plainTitle: '2D assembly with P1 triangles',
+        title: '2D P1 triangles',
+        plainTitle: '2D P1 triangles',
         lectureBadges: ['PS6 · 2D Advection-Diffusion · LG & Reduced LGe'],
         contentHtml: R`
           <div class="eq-card is-accent">
@@ -512,8 +512,8 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'heat-fin-solver',
-        title: 'Capstone: 2D heterogeneous heat transfer',
-        plainTitle: 'Capstone: 2D heterogeneous heat transfer',
+        title: '2D heat capstone',
+        plainTitle: '2D heat capstone',
         lectureBadges: ['PS9 Final Review · 4-Triangle Fin · P1 & P2'],
         contentHtml: R`
           <div class="eq-card is-accent">
@@ -545,8 +545,8 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'elasticity-locking-lab',
-        title: 'From scalar PDEs to linear elasticity',
-        plainTitle: 'From scalar PDEs to linear elasticity',
+        title: '2D linear elasticity',
+        plainTitle: '2D linear elasticity',
         lectureBadges: ['Hughes Ch. 2 & 4 · Linear Elasticity & Locking'],
         contentHtml: R`
           <div class="eq-card is-accent">
@@ -572,8 +572,8 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'constraints-ufl-lab',
-        title: 'Constraints and modern FEM software',
-        plainTitle: 'Constraints and modern FEM software',
+        title: 'Constraints &amp; FEM tools',
+        plainTitle: 'Constraints & FEM tools',
         lectureBadges: ['ExploreCourses · Week 7 Firedrake & FEniCS Tutorials'],
         contentHtml: R`
           <div class="content-tabs">
@@ -616,8 +616,8 @@
         partId: 'part-3',
         layout: 'split',
         labId: 'sobolev-norms-lab',
-        title: 'Norms and Sobolev spaces ($L^2$, $H^1$)',
-        plainTitle: 'Norms and Sobolev spaces (L2, H1)',
+        title: 'Sobolev spaces ($L^2$, $H^1$)',
+        plainTitle: 'Sobolev spaces (L2, H1)',
         lectureBadges: ['PS8 · Appendix B Defs B.1-B.11'],
         contentHtml: R`
           <div class="eq-card is-accent">
@@ -649,8 +649,8 @@
         partId: 'part-3',
         layout: 'split',
         labId: 'cea-orthogonality-lab',
-        title: "Coercivity, Galerkin orthogonality, and Céa's lemma",
-        plainTitle: "Coercivity, Galerkin orthogonality, and Céa's lemma",
+        title: "Céa's lemma",
+        plainTitle: "Céa's lemma",
         lectureBadges: ['PS8 · FEA_notes p. 133 · Fundamental Theorem'],
         contentHtml: R`
           <div class="eq-card is-accent">
@@ -683,8 +683,8 @@
         partId: 'part-3',
         layout: 'split',
         labId: 'convergence-rates-lab',
-        title: 'A priori convergence, duality, and singularities',
-        plainTitle: 'A priori convergence, duality, and singularities',
+        title: 'Error &amp; convergence',
+        plainTitle: 'Error & convergence',
         lectureBadges: ['PS8 · Convergence & Aubin-Nitsche Duality'],
         contentHtml: R`
           <div class="eq-card is-accent">
@@ -716,8 +716,8 @@
         partId: 'synthesis',
         layout: 'split',
         labId: 'workflow-stepper-fea',
-        title: 'Standard 7-step FEA workflow',
-        plainTitle: 'Standard 7-step FEA workflow',
+        title: '7-step FEA workflow',
+        plainTitle: '7-step FEA workflow',
         lectureBadges: ['FEARev §3 · Verification Mindset'],
         contentHtml: R`
           <ul class="point-list is-numbered">
@@ -743,8 +743,8 @@
         partId: 'synthesis',
         layout: 'atlas',
         labId: null,
-        title: 'Problem session &amp; resource map',
-        plainTitle: 'Problem session & resource map',
+        title: 'Sessions &amp; resources',
+        plainTitle: 'Sessions & resources',
         lead: "Navigate Hanfeng Zhai's Stanford ME 335A problem sessions, tutorials, and notes, and jump straight to the matching interactive slide.",
         overviewHint: 'Interactive Session & PDF Atlas',
         symbols: []

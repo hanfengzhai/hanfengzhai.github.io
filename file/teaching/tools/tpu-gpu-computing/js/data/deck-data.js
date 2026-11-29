@@ -107,8 +107,8 @@
         partId: 'intro',
         layout: 'hero',
         labId: 'hero-systolic-warp',
-        title: 'CPU, GPU, TPU &amp; Quantum Computing',
-        plainTitle: 'CPU, GPU, TPU & Quantum Computing',
+        title: 'CPU, GPU, TPU &amp; Quantum',
+        plainTitle: 'CPU, GPU, TPU & Quantum',
         subtitle: 'Matching real compute problems to CPUs, GPUs, TPUs, supercomputers, and quantum hardware.',
         overviewHint: 'Title & Live Stage',
         symbols: []
@@ -120,8 +120,8 @@
         partId: 'intro',
         layout: 'split',
         labId: 'cpu-power-wall-lab',
-        title: 'The problem: faster clocks hit a heat wall',
-        plainTitle: 'The problem: the clock heat wall',
+        title: 'The clock heat wall',
+        plainTitle: 'The clock heat wall',
         overviewHint: 'The Clock & Power Wall',
         contentHtml: R`
           <div class="eq-card">
@@ -146,7 +146,7 @@
         partId: 'intro',
         layout: 'split',
         labId: 'die-budget-lab',
-        title: 'The hardware answer: specialize chip area',
+        title: 'Specializing chip area',
         plainTitle: 'Specializing chip area',
         overviewHint: 'CPU vs. GPU vs. TPU Silicon',
         contentHtml: R`
@@ -229,8 +229,8 @@
         partId: 'part-cpu',
         layout: 'split',
         labId: 'cpu-pipeline-lab',
-        title: 'Inside a CPU instruction pipeline',
-        plainTitle: 'Inside a CPU instruction pipeline',
+        title: 'CPU instruction pipeline',
+        plainTitle: 'CPU instruction pipeline',
         overviewHint: '5-Stage CPU Pipeline',
         contentHtml: R`
           <div class="eq-card">
@@ -280,8 +280,8 @@
         partId: 'part-cpu',
         layout: 'split',
         labId: 'amdahl-law-lab',
-        title: 'Amdahl’s limit on speedups',
-        plainTitle: 'Amdahl’s limit on speedups',
+        title: 'Amdahl’s speedup limit',
+        plainTitle: 'Amdahl’s speedup limit',
         overviewHint: 'Serial Fraction Bottleneck',
         contentHtml: R`
           <div class="eq-card">
@@ -306,8 +306,8 @@
         partId: 'part-cpu',
         layout: 'split',
         labId: 'hw-peak-bw-lab',
-        title: 'From CPUs to parallel chips',
-        plainTitle: 'From CPUs to parallel chips',
+        title: 'Parallel chip shift',
+        plainTitle: 'Parallel chip shift',
         overviewHint: 'Math Speed vs. Memory Speed',
         contentHtml: R`
           <div class="eq-card">
@@ -336,8 +336,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'simt-divergence-lab',
-        title: 'GPU thread teams & branches',
-        plainTitle: 'GPU thread teams & branches',
+        title: 'GPU thread teams',
+        plainTitle: 'GPU thread teams',
         overviewHint: '32-Thread Warps & Branches',
         contentHtml: R`
           <div class="eq-card">
@@ -414,8 +414,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'occupancy-grid-lab',
-        title: 'Packing 64 thread-team slots',
-        plainTitle: 'Packing 64 thread-team slots',
+        title: 'Filling GPU slots',
+        plainTitle: 'Filling GPU slots',
         overviewHint: '64-Slot GPU Core Grid',
         contentHtml: R`
           <div class="eq-card">
@@ -465,8 +465,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'systolic-reuse-lab',
-        title: 'Data reuse & pipeline fill time',
-        plainTitle: 'Data reuse & pipeline fill time',
+        title: 'Data reuse & fill time',
+        plainTitle: 'Data reuse & fill time',
         overviewHint: 'Grid Reuse & Startup Cycles',
         contentHtml: R`
           <div class="eq-card">
@@ -491,8 +491,8 @@
         partId: 'part-1',
         layout: 'compare',
         labId: 'tile-padding-lab',
-        title: 'Small GPU tiles vs. large TPU grids',
-        plainTitle: 'Small GPU tiles vs. large TPU grids',
+        title: 'GPU tiles vs. TPU grids',
+        plainTitle: 'GPU tiles vs. TPU grids',
         overviewHint: 'Tile Size & Padding Waste',
         contentHtml: R`
           <div class="compare-cols">
@@ -520,8 +520,8 @@
         partId: 'part-1',
         layout: 'split',
         labId: 'irregularity-lab',
-        title: 'Regular vs. irregular workloads',
-        plainTitle: 'Regular vs. irregular workloads',
+        title: 'Regular vs. irregular',
+        plainTitle: 'Regular vs. irregular',
         overviewHint: 'Dynamic GPU vs. Static TPU',
         contentHtml: R`
           <ul class="point-list">
@@ -566,8 +566,8 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'hbm-coalesce-lab',
-        title: 'Reading memory in clean blocks',
-        plainTitle: 'Reading memory in clean blocks',
+        title: 'Clean memory blocks',
+        plainTitle: 'Clean memory blocks',
         overviewHint: 'Coalesced Memory Fetches',
         contentHtml: R`
           <div class="eq-card">
@@ -591,8 +591,8 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'smem-banks-lab',
-        title: 'Avoiding fast-memory traffic jams',
-        plainTitle: 'Avoiding fast-memory traffic jams',
+        title: 'Fast-memory bank jams',
+        plainTitle: 'Fast-memory bank jams',
         overviewHint: '32-Lane Bank Conflicts',
         contentHtml: R`
           <div class="eq-card">
@@ -642,8 +642,8 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'roofline-kernels-lab',
-        title: 'Where real tasks sit on the roofline',
-        plainTitle: 'Where real tasks sit on the roofline',
+        title: 'Tasks on the roofline',
+        plainTitle: 'Tasks on the roofline',
         overviewHint: 'Batch Size & GEMM Reuse',
         contentHtml: R`
           <div class="eq-card">
@@ -667,8 +667,8 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'sram-tiling-lab',
-        title: 'Reuse via small on-chip tiles',
-        plainTitle: 'Reuse via small on-chip tiles',
+        title: 'On-chip tiling',
+        plainTitle: 'On-chip tiling',
         overviewHint: 'On-Chip Block Tiling',
         contentHtml: R`
           <div class="eq-card">
@@ -693,8 +693,8 @@
         partId: 'part-2',
         layout: 'split',
         labId: 'flash-hbm-lab',
-        title: 'Fast attention on-chip (FlashAttention)',
-        plainTitle: 'Fast attention on-chip (FlashAttention)',
+        title: 'On-chip FlashAttention',
+        plainTitle: 'On-chip FlashAttention',
         overviewHint: 'IO-Aware FlashAttention',
         contentHtml: R`
           <div class="eq-card">
@@ -722,8 +722,8 @@
         partId: 'part-3',
         layout: 'split',
         labId: 'fp-bits-lab',
-        title: 'How computers store decimals',
-        plainTitle: 'How computers store decimals',
+        title: 'Storing decimals',
+        plainTitle: 'Storing decimals',
         overviewHint: 'Sign, Scale & Detail Bits',
         contentHtml: R`
           <div class="eq-card">
@@ -747,8 +747,8 @@
         partId: 'part-3',
         layout: 'split',
         labId: 'fp-range-lab',
-        title: 'Trading decimal bits for speed',
-        plainTitle: 'Trading decimal bits for speed',
+        title: 'Fewer bits, more speed',
+        plainTitle: 'Fewer bits, more speed',
         overviewHint: 'FP64 to FP8 Range & Error',
         contentHtml: R`
           <div class="eq-card">
@@ -773,8 +773,8 @@
         partId: 'part-3',
         layout: 'split',
         labId: 'scicomp-intensity-lab',
-        title: 'Why physics grids wait on memory',
-        plainTitle: 'Why physics grids wait on memory',
+        title: 'Memory-bound grids',
+        plainTitle: 'Memory-bound grids',
         overviewHint: 'Sparse Physics & Stencils',
         contentHtml: R`
           <div class="eq-card">
@@ -799,8 +799,8 @@
         partId: 'part-3',
         layout: 'split',
         labId: 'scicomp-fp64-lab',
-        title: '64-bit accuracy for science',
-        plainTitle: '64-bit accuracy for science',
+        title: '64-bit science math',
+        plainTitle: '64-bit science math',
         overviewHint: 'FP64 Physics vs. 16-Bit AI',
         contentHtml: R`
           <ul class="point-list">
@@ -820,8 +820,8 @@
         partId: 'part-3',
         layout: 'split',
         labId: 'mixed-prec-lab',
-        title: 'Fast multiply, accurate sum',
-        plainTitle: 'Fast multiply, accurate sum',
+        title: 'Mixed-precision sums',
+        plainTitle: 'Mixed-precision sums',
         overviewHint: 'Mixed-Precision Accumulation',
         contentHtml: R`
           <div class="eq-card">
@@ -849,8 +849,8 @@
         partId: 'part-4',
         layout: 'compare',
         labId: 'topology-graph-lab',
-        title: 'Connecting chips into supercomputers',
-        plainTitle: 'Connecting chips into supercomputers',
+        title: 'Linking chips at scale',
+        plainTitle: 'Linking chips at scale',
         overviewHint: 'GPU Switch vs. TPU 3D Mesh',
         contentHtml: R`
           <div class="compare-cols">
@@ -903,8 +903,8 @@
         partId: 'part-4',
         layout: 'split',
         labId: 'collective-flow-lab',
-        title: 'Sharing updates across chips',
-        plainTitle: 'Sharing updates across chips',
+        title: 'Sharing chip updates',
+        plainTitle: 'Sharing chip updates',
         overviewHint: 'AllReduce & AllToAll Flows',
         contentHtml: R`
           <ul class="point-list">
@@ -924,8 +924,8 @@
         partId: 'part-4',
         layout: 'split',
         labId: 'collective-alpha-beta-lab',
-        title: 'Ring vs. tree communication',
-        plainTitle: 'Ring vs. tree communication',
+        title: 'Ring vs. tree links',
+        plainTitle: 'Ring vs. tree links',
         overviewHint: 'Latency vs. Bandwidth Cost',
         contentHtml: R`
           <div class="eq-card">
@@ -949,8 +949,8 @@
         partId: 'part-4',
         layout: 'split',
         labId: 'zero-mem-lab',
-        title: 'Splitting model memory across chips',
-        plainTitle: 'Splitting model memory across chips',
+        title: 'Sharding model memory',
+        plainTitle: 'Sharding model memory',
         overviewHint: 'ZeRO / FSDP Sharding',
         contentHtml: R`
           <div class="eq-card">
@@ -975,8 +975,8 @@
         partId: 'part-4',
         layout: 'split',
         labId: 'pipeline-gantt-lab',
-        title: 'Assembly-line training (1F1B)',
-        plainTitle: 'Assembly-line training (1F1B)',
+        title: 'Pipeline training (1F1B)',
+        plainTitle: 'Pipeline training (1F1B)',
         overviewHint: '1F1B Pipeline Bubbles',
         contentHtml: R`
           <div class="eq-card">
@@ -1000,8 +1000,8 @@
         partId: 'part-4',
         layout: 'split',
         labId: 'tp-comm-lab',
-        title: 'Splitting one layer across chips',
-        plainTitle: 'Splitting one layer across chips',
+        title: 'Splitting one layer',
+        plainTitle: 'Splitting one layer',
         overviewHint: 'Tensor Parallelism Links',
         contentHtml: R`
           <div class="eq-card">
@@ -1042,8 +1042,8 @@
         partId: 'part-4',
         layout: 'split',
         labId: 'kernel-fusion-lab',
-        title: 'Merging steps to skip memory trips',
-        plainTitle: 'Merging steps to skip memory trips',
+        title: 'Fusing memory steps',
+        plainTitle: 'Fusing memory steps',
         overviewHint: 'Eager vs. Fused Speedup',
         contentHtml: R`
           <div class="eq-card">
@@ -1071,8 +1071,8 @@
         partId: 'part-quantum',
         layout: 'split',
         labId: 'quantum-speedup-lab',
-        title: 'The problem quantum solves',
-        plainTitle: 'The problem quantum solves',
+        title: 'Why quantum helps',
+        plainTitle: 'Why quantum helps',
         overviewHint: 'Quantum vs. Classical Scaling',
         contentHtml: R`
           <div class="eq-card">
@@ -1096,8 +1096,8 @@
         partId: 'part-quantum',
         layout: 'split',
         labId: 'quantum-qubit-lab',
-        title: 'Bits vs. qubits & superposition',
-        plainTitle: 'Bits vs. qubits & superposition',
+        title: 'Qubits & superposition',
+        plainTitle: 'Qubits & superposition',
         overviewHint: 'Bloch Sphere & Qubit Blend',
         contentHtml: R`
           <div class="eq-card">
@@ -1121,8 +1121,8 @@
         partId: 'part-quantum',
         layout: 'split',
         labId: 'quantum-gate-lab',
-        title: 'Quantum gates & wave interference',
-        plainTitle: 'Quantum gates & wave interference',
+        title: 'Gates & interference',
+        plainTitle: 'Gates & interference',
         overviewHint: 'Hadamard & Wave Cancellation',
         contentHtml: R`
           <div class="eq-card">
@@ -1146,8 +1146,8 @@
         partId: 'part-quantum',
         layout: 'split',
         labId: 'quantum-entangle-lab',
-        title: R`Entanglement &amp; $2^n$ states`,
-        plainTitle: 'Entanglement & 2^n states',
+        title: R`Entanglement &amp; $2^n$`,
+        plainTitle: 'Entanglement & 2^n',
         overviewHint: 'Bell Pairs & Exponential Space',
         contentHtml: R`
           <div class="eq-card">
@@ -1171,8 +1171,8 @@
         partId: 'part-quantum',
         layout: 'split',
         labId: 'quantum-noise-lab',
-        title: 'Quantum noise & error correction',
-        plainTitle: 'Quantum noise & error correction',
+        title: 'Noise & error codes',
+        plainTitle: 'Noise & error codes',
         lead: 'Fragile qubits lose coherence fast; logical qubits bundle many physical ones.',
         overviewHint: 'Decoherence & Error Codes',
         contentHtml: R`
@@ -1227,8 +1227,8 @@
         partId: 'synthesis',
         layout: 'split',
         labId: 'workload-advisor-lab',
-        title: 'Choosing CPU, GPU, TPU, or Quantum',
-        plainTitle: 'Choosing CPU, GPU, TPU, or Quantum',
+        title: 'Choosing the right chip',
+        plainTitle: 'Choosing the right chip',
         overviewHint: '4-Chip Workload Advisor',
         contentHtml: R`
           <ul class="point-list">
