@@ -760,6 +760,11 @@
       label: slide.partLabel || partId
     };
 
+    const appEl = document.getElementById('app');
+    if (appEl) {
+      appEl.className = 'deck-app part-' + partId;
+    }
+
     const topPart = document.getElementById('topbar-part');
     const topTitle = document.getElementById('topbar-title');
     const counter = document.getElementById('slide-counter');

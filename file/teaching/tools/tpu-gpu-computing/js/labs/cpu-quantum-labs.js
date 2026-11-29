@@ -227,8 +227,8 @@
 
       // Dashed thermal ceiling line
       U.drawDashed(ctx, plot.x, limY, plot.x + plot.w, limY, pal.cardinal, [6, 4], 1.8);
-      U.drawLabelPill(ctx, 'Thermal Ceiling (160 W)', plot.x + plot.w - 8, limY - 16, pal, {
-        align: 'right',
+      U.drawLabelPill(ctx, 'Thermal Ceiling (160 W)', xOf(3.55), limY - 16, pal, {
+        align: 'center',
         font: U.FONT_SANS_BOLD,
         border: pal.cardinal,
         color: pal.cardinal,
@@ -236,27 +236,30 @@
         clampTo: plot
       });
 
-      // Draw both power curves (active thick solid, inactive subtle dashed)
+      // Draw both power curves strictly clipped inside plot bounds
       function drawCurve(cores, color, isActive) {
         ctx.save();
+        ctx.beginPath();
+        ctx.rect(plot.x, plot.y, plot.w, plot.h);
+        ctx.clip();
         ctx.strokeStyle = isActive ? color : U.withAlpha(color, 0.42);
         ctx.lineWidth = isActive ? 2.8 : 1.6;
         if (!isActive) ctx.setLineDash([5, 4]);
         ctx.beginPath();
         let started = false;
-        const steps = 60;
+        const steps = 80;
         for (let i = 0; i <= steps; i++) {
           const f = U.lerp(minF, maxF, i / steps);
           const p = M.evaluateCpuPowerWall({ freqGHz: f, numCores: cores }).totalPowerW;
-          if (p > maxW * 1.15 && started) break;
           const px = xOf(f);
-          const py = yOf(p);
+          const py = plot.y + plot.h - (p / maxW) * plot.h;
           if (!started) {
             ctx.moveTo(px, py);
             started = true;
           } else {
             ctx.lineTo(px, py);
           }
+          if (p > maxW * 1.25) break;
         }
         ctx.stroke();
         ctx.restore();
@@ -366,25 +369,29 @@
       }
     );
 
-    const playCtrl = U.createPillGroup(
-      dom.toolbar,
-      [
-        { id: 'step', label: 'Step', actionOnly: true },
-        { id: 'toggle', label: 'Pause', actionOnly: true }
-      ],
-      '',
-      function (id) {
-        if (id === 'step') {
-          state.playing = false;
-          playCtrl.buttons.toggle.textContent = 'Play';
-          state.cycle = (state.cycle + 1) % 12;
-          draw();
-        } else {
-          state.playing = !state.playing;
-          playCtrl.buttons.toggle.textContent = state.playing ? 'Pause' : 'Play';
-        }
-      }
-    );
+    const playGroup = document.createElement('div');
+    playGroup.className = 'lab-pill-group';
+    const stepBtn = document.createElement('button');
+    stepBtn.type = 'button';
+    stepBtn.className = 'lab-btn';
+    stepBtn.textContent = 'Step';
+    stepBtn.addEventListener('click', function () {
+      state.playing = false;
+      toggleBtn.textContent = 'Play';
+      state.cycle = (state.cycle + 1) % 12;
+      draw();
+    });
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'lab-btn';
+    toggleBtn.textContent = 'Pause';
+    toggleBtn.addEventListener('click', function () {
+      state.playing = !state.playing;
+      toggleBtn.textContent = state.playing ? 'Pause' : 'Play';
+    });
+    playGroup.appendChild(stepBtn);
+    playGroup.appendChild(toggleBtn);
+    dom.toolbar.appendChild(playGroup);
 
     function draw() {
       const fit = U.resizeCanvas(dom.canvas, 265);
@@ -612,8 +619,8 @@
         pal
       );
 
-      const leftW = 118;
-      const rightW = 86;
+      const leftW = 116;
+      const rightW = 112;
       const plot = {
         x: leftW,
         y: 50,
@@ -690,7 +697,8 @@
         ctx.fillStyle = i === 1 ? pal.text : pal.textMuted;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(U.fmt(r.total, 1) + ' cyc', endX + 8, midY + 0.5);
+        const cycLabel = (Math.abs(r.total - Math.round(r.total)) < 0.05 ? String(Math.round(r.total)) : U.fmt(r.total, 1)) + ' cyc';
+        ctx.fillText(cycLabel, endX + 10, midY + 0.5);
       }
 
       // Bottom ticks
@@ -948,16 +956,16 @@
       state.sampleOnes = 100 - zeros;
     }
 
-    U.createPillGroup(
-      dom.toolbar,
-      [{ id: 'sample', label: 'Sample 100x', actionOnly: true }],
-      '',
-      function () {
-        const q = M.evaluateQubitState({ thetaDeg: state.thetaDeg, phiDeg: state.phiDeg });
-        runSample(q.p0);
-        draw();
-      }
-    );
+    const sampleBtn = document.createElement('button');
+    sampleBtn.type = 'button';
+    sampleBtn.className = 'lab-btn';
+    sampleBtn.textContent = 'Sample 100x';
+    sampleBtn.addEventListener('click', function () {
+      const q = M.evaluateQubitState({ thetaDeg: state.thetaDeg, phiDeg: state.phiDeg });
+      runSample(q.p0);
+      draw();
+    });
+    dom.toolbar.appendChild(sampleBtn);
 
     function draw() {
       const fit = U.resizeCanvas(dom.canvas, 280);
@@ -1361,16 +1369,16 @@
       caption: 'Every added qubit doubles classical RAM needed to store the state; entangled pairs always match.'
     });
 
-    U.createPillGroup(
-      dom.toolbar,
-      [{ id: 'bell', label: 'Measure Bell Pair', actionOnly: true }],
-      '',
-      function () {
-        state.bellFlips += 1;
-        state.bellOutcome = Math.random() < 0.5 ? '00' : '11';
-        draw();
-      }
-    );
+    const bellBtn = document.createElement('button');
+    bellBtn.type = 'button';
+    bellBtn.className = 'lab-btn';
+    bellBtn.textContent = 'Measure Bell Pair';
+    bellBtn.addEventListener('click', function () {
+      state.bellFlips += 1;
+      state.bellOutcome = Math.random() < 0.5 ? '00' : '11';
+      draw();
+    });
+    dom.toolbar.appendChild(bellBtn);
 
     function draw() {
       const fit = U.resizeCanvas(dom.canvas, 275);
@@ -1787,7 +1795,7 @@
       ctx.fillText(res.title + ' (' + res.sizeLabel + ')', 14, 12);
 
       const leftW = 112;
-      const rightW = 114;
+      const rightW = 136;
       const plot = {
         x: leftW,
         y: 46,

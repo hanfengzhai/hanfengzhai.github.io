@@ -334,7 +334,7 @@
           const sw = 30;
           const sh = 20;
           U.drawRect(ctx, item.x - sw * 0.5, item.y - sh * 0.5, sw, sh, {
-            fill: onPath ? pal.cardinalSoft : pal.surface2,
+            fill: onPath ? U.mixColors(pal.surface, pal.cardinal, 0.16) : pal.surface2,
             stroke: onPath ? pal.cardinal : pal.axis,
             lineWidth: onPath ? 2 : 1.2,
             r: 2
@@ -350,7 +350,7 @@
             : isDst
               ? pal.cardinal
               : onPath
-                ? pal.cardinalSoft
+                ? U.mixColors(pal.surface, pal.cardinal, 0.14)
                 : pal.surface;
           const stroke = isSrc
             ? pal.teal
@@ -1593,6 +1593,8 @@
         title: 'High-Level Python (PyTorch / JAX)',
         gpuTarget: 'PyTorch / Triton',
         tpuTarget: 'JAX / jax.jit',
+        gpuNote: 'Traces tensor ops via torch.compile into an FX graph.',
+        tpuNote: 'Traces pure Python arrays via jax.jit into a static jaxpr.',
         transform: 'y = gelu(x @ W + b)',
         detail: 'Records tensor shapes and math steps into a clean blueprint before running on hardware.'
       },
@@ -1603,6 +1605,8 @@
         title: 'Intermediate Math Graph (IR)',
         gpuTarget: 'Inductor / TTIR',
         tpuTarget: 'StableHLO / HLO',
+        gpuNote: 'Lowers ops into Triton block IR with explicit memory shapes.',
+        tpuNote: 'Lowers ops into XLA StableHLO for whole-program sharding.',
         transform: '%0 = dot(%x, %W) -> %1 = add(%0, %b) -> %2 = gelu(%1)',
         detail: 'Turns Python code into a simplified dependency map so the compiler can safely reorder math.'
       },
@@ -1613,6 +1617,8 @@
         title: 'Memory Tiling & Op Fusion',
         gpuTarget: 'SRAM Tile + Fuse',
         tpuTarget: 'VMEM + MXU Fuse',
+        gpuNote: 'Packs tiles into GPU shared SRAM and merges bias + GELU.',
+        tpuNote: 'Streams VMEM blocks through the MXU and fuses VPU activations.',
         transform: 'fused_kernel = fuse(dot, add, gelu) [in-SRAM epilogue]',
         detail: 'Combines chained steps inside fast on-chip memory, skipping slow round trips to main memory.'
       },
@@ -1623,6 +1629,8 @@
         title: 'Native Chip Instructions',
         gpuTarget: 'PTX -> SASS',
         tpuTarget: 'TPU VLIW Bundle',
+        gpuNote: 'Emits Tensor Core wgmma instructions and warp register plans.',
+        tpuNote: 'Packs MXU, VPU, and DMA prefetches into fixed VLIW clock slots.',
         transform: 'GPU: wgmma.mma_async  |  TPU: MXU + VPU VLIW slot',
         detail: 'Generates low-level matrix instructions, register schedules, and background data prefetches.'
       }
@@ -1756,6 +1764,45 @@
       const lines = wrapLines(ctx, active.detail, availW - 32);
       for (let l = 0; l < Math.min(2, lines.length); l++) {
         ctx.fillText(lines[l], padX + 16, codeY + codeH + 14 + l * 21);
+      }
+
+      // GPU vs TPU stack breakdown panels (fills lower card with real side-by-side detail)
+      const splitTop = codeY + codeH + 14 + Math.min(2, lines.length) * 21 + 18;
+      const splitH = cardY + cardH - splitTop - 16;
+      if (splitH >= 74) {
+        const colGap = 16;
+        const innerW = availW - 32;
+        const colW = (innerW - colGap) * 0.5;
+        const tracks = [
+          { tag: 'GPU Path', tool: active.gpuTarget, note: active.gpuNote, color: pal.cardinal, x: padX + 16 },
+          { tag: 'TPU Path', tool: active.tpuTarget, note: active.tpuNote, color: pal.teal, x: padX + 16 + colW + colGap }
+        ];
+        tracks.forEach(function (tr) {
+          U.drawRect(ctx, tr.x, splitTop, colW, splitH, {
+            fill: pal.canvasBg,
+            stroke: pal.border,
+            lineWidth: 1,
+            r: 4
+          });
+          ctx.font = U.FONT_MONO_BOLD;
+          ctx.fillStyle = tr.color;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(tr.tag, tr.x + 14, splitTop + 12);
+
+          ctx.font = U.FONT_MONO;
+          ctx.fillStyle = pal.text;
+          ctx.textAlign = 'right';
+          ctx.fillText(fitText(ctx, tr.tool, colW - 110), tr.x + colW - 14, splitTop + 12);
+
+          ctx.font = U.FONT_SANS;
+          ctx.fillStyle = pal.textMuted;
+          ctx.textAlign = 'left';
+          const nLines = wrapLines(ctx, tr.note, colW - 28);
+          for (let k = 0; k < Math.min(3, nLines.length); k++) {
+            ctx.fillText(nLines[k], tr.x + 14, splitTop + 40 + k * 21);
+          }
+        });
       }
     }
 
@@ -2059,10 +2106,10 @@
       }
     ];
 
-    const state = { step: 0, nodeHits: [] };
+    const state = { step: 0, nodeHits: [], barHits: [] };
 
     const dom = U.createLabDom(mountEl, {
-      hasToolbar: true,
+      hasToolbar: false,
       cursor: 'pointer',
       readouts: [
         { id: 'step', label: 'Active Step', value: '--' },
@@ -2072,19 +2119,9 @@
       caption: 'Click any step on the slide or ladder above to see the bottleneck, fix, and utilization gain.'
     });
 
-    const pills = U.createPillGroup(
-      dom.toolbar,
-      STEPS.map(function (s, idx) { return { id: String(idx), label: s.num }; }),
-      '0',
-      function (id) {
-        setStep(parseInt(id, 10), true);
-      }
-    );
-
     function setStep(idx, syncSlideList) {
       const clamped = U.clamp(Math.round(idx), 0, STEPS.length - 1);
       state.step = clamped;
-      pills.setActive(String(clamped));
       if (syncSlideList) {
         const slideRoot = mountEl.closest ? mountEl.closest('.slide') : null;
         if (slideRoot) {
@@ -2163,16 +2200,16 @@
         ctx.fillText(STEPS[i].num, cx, ladderY + 0.5);
       }
 
-      // Diagnostic card (clean uniform hairline border)
+      // Snug diagnostic card (eliminates empty vertical void)
       const cardY = ladderY + nodeSize * 0.5 + 14;
-      const gaugeBlockH = 52;
-      const cardH = Math.max(132, h - cardY - gaugeBlockH - 16);
+      const chartMinH = 128;
+      const cardH = U.clamp(h - cardY - chartMinH - 30, 128, 160);
 
       U.drawRect(ctx, padX, cardY, availW, cardH, {
         fill: pal.surface,
         stroke: pal.border,
-        lineWidth: 1.2,
-        r: 2
+        lineWidth: 1.1,
+        r: 4
       });
 
       ctx.font = U.FONT_TITLE;
@@ -2187,7 +2224,7 @@
       const toolW = ctx.measureText(cur.tool).width + 20;
       const sameRowTool = headW + toolW + 40 < availW;
 
-      let textY = cardY + 44;
+      let textY = cardY + 42;
       if (sameRowTool) {
         U.drawLabelPill(ctx, cur.tool, padX + availW - 14, cardY + 21, pal, {
           align: 'right',
@@ -2201,7 +2238,7 @@
         ctx.font = U.FONT_MONO;
         ctx.fillStyle = pal.textMuted;
         ctx.fillText('Tool: ' + cur.tool, padX + 16, cardY + 36);
-        textY = cardY + 58;
+        textY = cardY + 56;
       }
       ctx.font = U.FONT_SANS_BOLD;
       ctx.fillStyle = pal.cardinal;
@@ -2216,7 +2253,7 @@
         ctx.fillText(symLines[i], padX + 84, textY + i * 20);
       }
 
-      textY += Math.max(26, Math.min(2, symLines.length) * 20 + 8);
+      textY += Math.max(24, Math.min(2, symLines.length) * 20 + 6);
       ctx.font = U.FONT_SANS_BOLD;
       ctx.fillStyle = pal.teal;
       ctx.fillText('Fix:', padX + 16, textY);
@@ -2228,34 +2265,59 @@
         ctx.fillText(fixLines[i], padX + 84, textY + i * 20);
       }
 
-      // Cumulative Utilization Lift Gauge at bottom
-      const gY = cardY + cardH + 14;
+      // 6-step Chip Busy % progression bar chart (fills lower canvas with clear visual story)
+      const chartTop = cardY + cardH + 16;
       ctx.font = U.FONT_SANS_BOLD;
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Typical Chip Busy % After Step ' + cur.num, padX, gY);
+      ctx.fillText('Cumulative Useful Chip Speed (Step 01 to 06)', padX, chartTop);
 
       ctx.font = U.FONT_MONO_BOLD;
       ctx.fillStyle = pal.teal;
       ctx.textAlign = 'right';
-      ctx.fillText(cur.mfuPct + '% Busy', padX + availW, gY);
+      ctx.fillText(cur.mfuPct + '% Busy', padX + availW, chartTop);
 
-      const barY = gY + 22;
-      const barH = 14;
-      U.drawRect(ctx, padX, barY, availW, barH, {
-        fill: pal.surface2,
-        stroke: pal.border,
-        lineWidth: 1,
-        r: 1
-      });
-      U.drawRect(ctx, padX, barY, (cur.mfuPct / 100) * availW, barH, {
-        fill: pal.teal,
-        r: 1
-      });
-      // 55% sustained target notch
-      const tgtX = padX + 0.55 * availW;
-      U.drawDashed(ctx, tgtX, barY - 3, tgtX, barY + barH + 3, pal.amber, [3, 2], 1.6);
+      const plotY = chartTop + 26;
+      const plotH = Math.max(66, h - plotY - 28);
+      const maxPct = 80;
+      const barGap = Math.max(12, Math.min(26, availW * 0.032));
+      const barW = (availW - barGap * (STEPS.length - 1)) / STEPS.length;
+
+      // Baseline + 55% sustained target dashed line
+      const baseLineY = plotY + plotH;
+      const tgtY = baseLineY - (55 / maxPct) * plotH;
+      U.drawDivider(ctx, padX, baseLineY, padX + availW, baseLineY, pal);
+      U.drawDashed(ctx, padX, tgtY, padX + availW, tgtY, U.withAlpha(pal.amber, 0.72), [5, 4], 1.4);
+
+      state.barHits = [];
+      for (let i = 0; i < STEPS.length; i++) {
+        const st = STEPS[i];
+        const bx = padX + i * (barW + barGap);
+        const bh = Math.max(6, (st.mfuPct / maxPct) * plotH);
+        const by = baseLineY - bh;
+        const isSel = i === state.step;
+        const isPast = i < state.step;
+        state.barHits.push({ x: bx, y: plotY, w: barW, h: plotH + 22, idx: i });
+
+        U.drawRect(ctx, bx, by, barW, bh, {
+          fill: isSel ? pal.cardinal : isPast ? pal.teal : pal.surface2,
+          stroke: isSel ? pal.cardinal : isPast ? pal.teal : pal.border,
+          lineWidth: isSel ? 1.5 : 1,
+          r: 2
+        });
+
+        ctx.font = U.FONT_MONO_BOLD;
+        ctx.fillStyle = isSel ? pal.cardinal : isPast ? pal.teal : pal.textMuted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(st.mfuPct + '%', bx + barW * 0.5, by - 4);
+
+        ctx.font = U.FONT_MONO;
+        ctx.fillStyle = isSel ? pal.text : pal.textMuted;
+        ctx.textBaseline = 'top';
+        ctx.fillText(st.num, bx + barW * 0.5, baseLineY + 6);
+      }
     }
 
     dom.canvas.addEventListener('click', function (ev) {
@@ -2264,6 +2326,13 @@
         const nd = state.nodeHits[i];
         if (Math.hypot(pt.x - nd.x, pt.y - nd.y) <= nd.r) {
           setStep(nd.idx, true);
+          return;
+        }
+      }
+      for (let i = 0; i < state.barHits.length; i++) {
+        const b = state.barHits[i];
+        if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
+          setStep(b.idx, true);
           return;
         }
       }
