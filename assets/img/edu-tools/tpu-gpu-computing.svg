@@ -4,112 +4,96 @@
       <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1A1917" stroke-opacity="0.055" stroke-width="1"/>
     </pattern>
     <radialGradient id="glow-q" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#5B3B8C" stop-opacity="0.22"/>
+      <stop offset="0%" stop-color="#5B3B8C" stop-opacity="0.24"/>
       <stop offset="100%" stop-color="#5B3B8C" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="glow-tpu" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#146E66" stop-opacity="0.16"/>
+      <stop offset="0%" stop-color="#146E66" stop-opacity="0.18"/>
       <stop offset="100%" stop-color="#146E66" stop-opacity="0"/>
     </radialGradient>
     <marker id="arr-q" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#5B3B8C"/>
-    </marker>
-    <marker id="arr-hw-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8C1515"/>
     </marker>
   </defs>
 
   <rect width="608" height="336" fill="#FAF7F0"/>
   <rect width="608" height="336" fill="url(#grid-hw)"/>
 
-  <!-- Left: GPU Parallel Warp Lanes -->
-  <text x="108" y="54" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="14" font-weight="600" fill="#8C1515" letter-spacing="1.2">CPU / GPU</text>
-  <g transform="translate(40, 88)">
-    <!-- 4 parallel SIMD/SIMT warp bars -->
-    <rect x="0" y="0" width="136" height="24" fill="#8C1515" fill-opacity="0.12" stroke="#8C1515" stroke-width="1.6"/>
-    <rect x="0" y="34" width="136" height="24" fill="#8C1515" fill-opacity="0.12" stroke="#8C1515" stroke-width="1.6"/>
-    <rect x="0" y="68" width="136" height="24" fill="#8C1515" fill-opacity="0.12" stroke="#8C1515" stroke-width="1.6"/>
-    <rect x="0" y="102" width="136" height="24" fill="#8C1515" fill-opacity="0.12" stroke="#8C1515" stroke-width="1.6"/>
-    <!-- Active lane blocks -->
-    <g fill="#8C1515" fill-opacity="0.78">
-      <rect x="6" y="5" width="24" height="14"/><rect x="36" y="5" width="24" height="14"/><rect x="66" y="5" width="24" height="14"/><rect x="96" y="5" width="24" height="14"/>
-      <rect x="6" y="39" width="24" height="14"/><rect x="36" y="39" width="24" height="14"/><rect x="66" y="39" width="24" height="14"/><rect x="96" y="39" width="24" height="14"/>
-      <rect x="6" y="73" width="24" height="14"/><rect x="36" y="73" width="24" height="14"/><rect x="66" y="73" width="24" height="14"/><rect x="96" y="73" width="24" height="14"/>
-      <rect x="6" y="107" width="24" height="14"/><rect x="36" y="107" width="24" height="14"/><rect x="66" y="107" width="24" height="14"/>
+  <!-- Left: GPU Parallel Warp Lanes + Roofline -->
+  <g transform="translate(36, 68)">
+    <rect x="0" y="0" width="144" height="26" fill="#8C1515" fill-opacity="0.12" stroke="#8C1515" stroke-width="1.7"/>
+    <rect x="0" y="38" width="144" height="26" fill="#8C1515" fill-opacity="0.12" stroke="#8C1515" stroke-width="1.7"/>
+    <rect x="0" y="76" width="144" height="26" fill="#8C1515" fill-opacity="0.12" stroke="#8C1515" stroke-width="1.7"/>
+    <rect x="0" y="114" width="144" height="26" fill="#8C1515" fill-opacity="0.12" stroke="#8C1515" stroke-width="1.7"/>
+    <g fill="#8C1515" fill-opacity="0.8">
+      <rect x="7" y="5" width="26" height="16"/><rect x="39" y="5" width="26" height="16"/><rect x="71" y="5" width="26" height="16"/><rect x="103" y="5" width="26" height="16"/>
+      <rect x="7" y="43" width="26" height="16"/><rect x="39" y="43" width="26" height="16"/><rect x="71" y="43" width="26" height="16"/><rect x="103" y="43" width="26" height="16"/>
+      <rect x="7" y="81" width="26" height="16"/><rect x="39" y="81" width="26" height="16"/><rect x="71" y="81" width="26" height="16"/><rect x="103" y="81" width="26" height="16"/>
+      <rect x="7" y="119" width="26" height="16"/><rect x="39" y="119" width="26" height="16"/><rect x="71" y="119" width="26" height="16"/>
     </g>
-    <!-- Mini roofline inset -->
-    <polyline points="4,174 56,144 134,144" fill="none" stroke="#9A5A12" stroke-width="2.2"/>
-    <line x1="56" y1="144" x2="56" y2="174" stroke="#9A5A12" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 3"/>
-    <circle cx="56" cy="144" r="4" fill="#9A5A12"/>
+    <!-- Roofline curve -->
+    <line x1="2" y1="200" x2="144" y2="200" stroke="#1A1917" stroke-opacity="0.24" stroke-width="1.2"/>
+    <line x1="2" y1="158" x2="2" y2="200" stroke="#1A1917" stroke-opacity="0.24" stroke-width="1.2"/>
+    <polyline points="4,198 62,164 142,164" fill="none" stroke="#9A5A12" stroke-width="2.6"/>
+    <line x1="62" y1="164" x2="62" y2="198" stroke="#9A5A12" stroke-opacity="0.48" stroke-width="1.3" stroke-dasharray="3 3"/>
+    <circle cx="62" cy="164" r="4.8" fill="#9A5A12"/>
   </g>
-  <text x="108" y="298" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" fill="#524B40">WARPS · ROOFLINE</text>
 
   <!-- Center: 4x4 TPU Systolic Array Wavefront -->
-  <circle cx="312" cy="172" r="88" fill="url(#glow-tpu)"/>
-  <text x="312" y="54" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="14" font-weight="600" fill="#146E66" letter-spacing="1.2">TPU SYSTOLIC</text>
-  <g transform="translate(232, 92)">
-    <!-- Connecting systolic data buses -->
-    <g stroke="#146E66" stroke-opacity="0.38" stroke-width="1.4">
-      <line x1="-14" y1="18" x2="164" y2="18"/>
-      <line x1="-14" y1="58" x2="164" y2="58"/>
-      <line x1="-14" y1="98" x2="164" y2="98"/>
-      <line x1="-14" y1="138" x2="164" y2="138"/>
-      <line x1="18" y1="-12" x2="18" y2="164"/>
-      <line x1="58" y1="-12" x2="58" y2="164"/>
-      <line x1="98" y1="-12" x2="98" y2="164"/>
-      <line x1="138" y1="-12" x2="138" y2="164"/>
+  <circle cx="312" cy="168" r="102" fill="url(#glow-tpu)"/>
+  <g transform="translate(224, 80)">
+    <g stroke="#146E66" stroke-opacity="0.4" stroke-width="1.5">
+      <line x1="-16" y1="20" x2="180" y2="20"/>
+      <line x1="-16" y1="64" x2="180" y2="64"/>
+      <line x1="-16" y1="108" x2="180" y2="108"/>
+      <line x1="-16" y1="152" x2="180" y2="152"/>
+      <line x1="20" y1="-16" x2="20" y2="180"/>
+      <line x1="64" y1="-16" x2="64" y2="180"/>
+      <line x1="108" y1="-16" x2="108" y2="180"/>
+      <line x1="152" y1="-16" x2="152" y2="180"/>
     </g>
-    <!-- 4x4 MAC tiles with diagonal active wavefront -->
-    <g stroke="#146E66" stroke-width="1.6">
-      <rect x="4" y="4" width="28" height="28" fill="#146E66" fill-opacity="0.14"/>
-      <rect x="44" y="4" width="28" height="28" fill="#146E66" fill-opacity="0.28"/>
-      <rect x="84" y="4" width="28" height="28" fill="#146E66" fill-opacity="0.82"/>
-      <rect x="124" y="4" width="28" height="28" fill="#FAF7F0"/>
+    <g stroke="#146E66" stroke-width="1.8">
+      <rect x="4" y="4" width="32" height="32" fill="#146E66" fill-opacity="0.14"/>
+      <rect x="48" y="4" width="32" height="32" fill="#146E66" fill-opacity="0.30"/>
+      <rect x="92" y="4" width="32" height="32" fill="#146E66" fill-opacity="0.84"/>
+      <rect x="136" y="4" width="32" height="32" fill="#FAF7F0"/>
 
-      <rect x="4" y="44" width="28" height="28" fill="#146E66" fill-opacity="0.28"/>
-      <rect x="44" y="44" width="28" height="28" fill="#146E66" fill-opacity="0.82"/>
-      <rect x="84" y="44" width="28" height="28" fill="#146E66" fill-opacity="0.28"/>
-      <rect x="124" y="44" width="28" height="28" fill="#FAF7F0"/>
+      <rect x="4" y="48" width="32" height="32" fill="#146E66" fill-opacity="0.30"/>
+      <rect x="48" y="48" width="32" height="32" fill="#146E66" fill-opacity="0.84"/>
+      <rect x="92" y="48" width="32" height="32" fill="#146E66" fill-opacity="0.30"/>
+      <rect x="136" y="48" width="32" height="32" fill="#FAF7F0"/>
 
-      <rect x="4" y="84" width="28" height="28" fill="#146E66" fill-opacity="0.82"/>
-      <rect x="44" y="84" width="28" height="28" fill="#146E66" fill-opacity="0.28"/>
-      <rect x="84" y="84" width="28" height="28" fill="#FAF7F0"/>
-      <rect x="124" y="84" width="28" height="28" fill="#FAF7F0"/>
+      <rect x="4" y="92" width="32" height="32" fill="#146E66" fill-opacity="0.84"/>
+      <rect x="48" y="92" width="32" height="32" fill="#146E66" fill-opacity="0.30"/>
+      <rect x="92" y="92" width="32" height="32" fill="#FAF7F0"/>
+      <rect x="136" y="92" width="32" height="32" fill="#FAF7F0"/>
 
-      <rect x="4" y="124" width="28" height="28" fill="#146E66" fill-opacity="0.28"/>
-      <rect x="44" y="124" width="28" height="28" fill="#FAF7F0"/>
-      <rect x="84" y="124" width="28" height="28" fill="#FAF7F0"/>
-      <rect x="124" y="124" width="28" height="28" fill="#FAF7F0"/>
+      <rect x="4" y="136" width="32" height="32" fill="#146E66" fill-opacity="0.30"/>
+      <rect x="48" y="136" width="32" height="32" fill="#FAF7F0"/>
+      <rect x="92" y="136" width="32" height="32" fill="#FAF7F0"/>
+      <rect x="136" y="136" width="32" height="32" fill="#FAF7F0"/>
     </g>
-    <!-- Diagonal wavefront highlight line -->
-    <line x1="6" y1="112" x2="112" y2="6" stroke="#FAF7F0" stroke-opacity="0.85" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <line x1="6" y1="122" x2="122" y2="6" stroke="#FAF7F0" stroke-opacity="0.88" stroke-width="1.8" stroke-dasharray="5 3"/>
   </g>
-  <text x="312" y="298" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" fill="#524B40">MXU 4×4 WAVE</text>
 
-  <!-- Right: Quantum Bloch Sphere |psi> -->
-  <circle cx="508" cy="172" r="82" fill="url(#glow-q)"/>
-  <text x="508" y="54" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="14" font-weight="600" fill="#5B3B8C" letter-spacing="1.2">QUANTUM |ψ⟩</text>
-  <!-- Sphere outer & meridians -->
-  <circle cx="508" cy="172" r="64" fill="#5B3B8C" fill-opacity="0.06" stroke="#5B3B8C" stroke-width="2"/>
-  <ellipse cx="508" cy="172" rx="64" ry="20" fill="none" stroke="#5B3B8C" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="4 3"/>
-  <ellipse cx="508" cy="172" rx="22" ry="64" fill="none" stroke="#5B3B8C" stroke-opacity="0.25" stroke-width="1.2"/>
-  <!-- Z axis -->
-  <line x1="508" y1="96" x2="508" y2="248" stroke="#1A1917" stroke-opacity="0.35" stroke-width="1.2"/>
-  <circle cx="508" cy="108" r="3.5" fill="#5B3B8C"/>
-  <circle cx="508" cy="236" r="3.5" fill="#5B3B8C"/>
-  <text x="518" y="102" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" fill="#5B3B8C">|0⟩</text>
-  <text x="518" y="252" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" fill="#5B3B8C">|1⟩</text>
-  <!-- State vector |psi> -->
-  <line x1="508" y1="172" x2="544" y2="128" stroke="#5B3B8C" stroke-width="2.8" marker-end="url(#arr-q)"/>
-  <circle cx="508" cy="172" r="4" fill="#1A1917"/>
-  <circle cx="546" cy="126" r="5" fill="#8C1515"/>
-  <text x="508" y="298" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" fill="#524B40">QUBITS · GATES</text>
+  <!-- Right: Quantum Bloch Sphere -->
+  <circle cx="508" cy="168" r="94" fill="url(#glow-q)"/>
+  <circle cx="508" cy="168" r="74" fill="#5B3B8C" fill-opacity="0.065" stroke="#5B3B8C" stroke-width="2.2"/>
+  <ellipse cx="508" cy="168" rx="74" ry="23" fill="none" stroke="#5B3B8C" stroke-opacity="0.48" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <ellipse cx="508" cy="168" rx="25" ry="74" fill="none" stroke="#5B3B8C" stroke-opacity="0.26" stroke-width="1.3"/>
+  <line x1="508" y1="80" x2="508" y2="256" stroke="#1A1917" stroke-opacity="0.34" stroke-width="1.3"/>
+  <circle cx="508" cy="94" r="4" fill="#5B3B8C"/>
+  <circle cx="508" cy="242" r="4" fill="#5B3B8C"/>
+  <line x1="508" y1="168" x2="550" y2="116" stroke="#5B3B8C" stroke-width="3" marker-end="url(#arr-q)"/>
+  <circle cx="508" cy="168" r="4.5" fill="#1A1917"/>
+  <circle cx="552" cy="114" r="5.5" fill="#8C1515"/>
+  <circle cx="552" cy="114" r="11" fill="none" stroke="#8C1515" stroke-opacity="0.35" stroke-width="1.4"/>
 
-  <!-- Subtle bus connectors between paradigms -->
-  <line x1="184" y1="172" x2="212" y2="172" stroke="#1A1917" stroke-opacity="0.25" stroke-width="1.3" stroke-dasharray="3 3"/>
-  <line x1="406" y1="172" x2="434" y2="172" stroke="#1A1917" stroke-opacity="0.25" stroke-width="1.3" stroke-dasharray="3 3"/>
+  <!-- Subtle bus connectors -->
+  <line x1="184" y1="168" x2="206" y2="168" stroke="#1A1917" stroke-opacity="0.26" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <line x1="406" y1="168" x2="430" y2="168" stroke="#1A1917" stroke-opacity="0.26" stroke-width="1.4" stroke-dasharray="3 3"/>
 
-  <!-- Corner frame ticks -->
+  <!-- Corner registration ticks -->
   <g stroke="#1A1917" stroke-opacity="0.28" stroke-width="1.2" fill="none">
     <path d="M 16 28 L 16 16 L 28 16"/>
     <path d="M 592 28 L 592 16 L 580 16"/>
