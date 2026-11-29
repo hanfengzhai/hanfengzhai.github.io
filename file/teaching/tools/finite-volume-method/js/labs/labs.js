@@ -76,6 +76,34 @@
     return tv;
   }
 
+  function drawFitted(ctx, text, x, y, maxW) {
+    if (typeof K.drawFittedText === 'function') {
+      K.drawFittedText(ctx, text, x, y, maxW);
+    } else if (maxW && maxW > 0) {
+      ctx.fillText(text, x, y, maxW);
+    } else {
+      ctx.fillText(text, x, y);
+    }
+  }
+
+  function countLegendRows(ctx, items, maxW) {
+    if (!maxW || !items.length) return 1;
+    ctx.save();
+    ctx.font = K.FONTS.sans;
+    let cx = 0;
+    let rows = 1;
+    for (let i = 0; i < items.length; i++) {
+      const drawnW = 23 + ctx.measureText(items[i].label).width;
+      if (cx > 0 && cx + drawnW > maxW) {
+        cx = 0;
+        rows += 1;
+      }
+      cx += drawnW + 16;
+    }
+    ctx.restore();
+    return rows;
+  }
+
   function drawLegendRow(ctx, x, y, items, pal, maxW) {
     ctx.save();
     ctx.font = K.FONTS.sans;
@@ -86,8 +114,9 @@
     let cy = y;
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
-      const itemW = 23 + ctx.measureText(it.label).width + 16;
-      if (cx > x && cx + itemW > limitX) {
+      const textW = ctx.measureText(it.label).width;
+      const drawnW = 23 + textW;
+      if (cx > x && cx + drawnW > limitX) {
         cx = x;
         cy += 20;
       }
@@ -108,8 +137,13 @@
       }
       ctx.restore();
       ctx.fillStyle = pal.text;
-      ctx.fillText(it.label, cx + 23, cy);
-      cx += itemW;
+      const availTextW = Number.isFinite(limitX) ? Math.max(24, limitX - (cx + 23)) : 0;
+      if (availTextW > 0 && textW > availTextW) {
+        drawFitted(ctx, it.label, cx + 23, cy, availTextW);
+      } else {
+        ctx.fillText(it.label, cx + 23, cy);
+      }
+      cx += drawnW + 16;
     }
     ctx.restore();
   }
@@ -461,12 +495,17 @@
       const sim = runBurgersBoth(N, tCur);
       const dx = sim.dx;
 
-      const plotRect = { x: 64, y: 46, w: Math.max(60, w - 84), h: Math.max(60, h - 102) };
-      drawLegendRow(ctx, plotRect.x, 22, [
+      const legendItems = [
         { label: 'Exact', color: pal.inkMuted, dash: [6, 4], lw: 2 },
         { label: 'Conservative FVM', color: pal.teal, lw: 2.8 },
         { label: 'Non-Cons. Point', color: pal.cardinal, lw: 2.8 }
-      ], pal, plotRect.w);
+      ];
+      const legendMaxW = Math.max(80, w - 64 - 10);
+      const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
+      const legendY = legendRows > 1 ? 14 : 22;
+      const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 46;
+      const plotRect = { x: 64, y: plotTop, w: Math.max(60, w - 84), h: Math.max(60, h - plotTop - 56) };
+      drawLegendRow(ctx, plotRect.x, legendY, legendItems, pal, legendMaxW);
 
       const axes = K.drawAxesFrame(ctx, plotRect, pal, {
         xMin: 0,
@@ -1091,12 +1130,17 @@
       if (!ctx || w < 40 || h < 40) return;
 
       K.clearCanvas(ctx, w, h, pal);
-      const plotRect = { x: 62, y: 46, w: Math.max(60, w - 82), h: Math.max(60, h - 102) };
-
-      drawLegendRow(ctx, plotRect.x, 22, [
+      const legendItems = [
         { label: 'Continuous u(x)', color: pal.inkStrong, lw: 2.2 },
         { label: 'Cell Average ū_i', color: pal.teal, box: true, lw: 2.2 }
-      ], pal);
+      ];
+      const legendMaxW = Math.max(80, w - 62 - 10);
+      const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
+      const legendY = legendRows > 1 ? 14 : 22;
+      const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 46;
+      const plotRect = { x: 62, y: plotTop, w: Math.max(60, w - 82), h: Math.max(60, h - plotTop - 56) };
+
+      drawLegendRow(ctx, plotRect.x, legendY, legendItems, pal, legendMaxW);
 
       const axes = K.drawAxesFrame(ctx, plotRect, pal, {
         xMin: 0,
@@ -1293,11 +1337,11 @@
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(
-        mode === 'sum' ? 'Interior pairs (+F and -F) cancel identically' : 'Every cell shares its face flux with neighbors',
-        18,
-        14
-      );
+      const captionX = w < 440 ? 10 : 18;
+      const caption = w < 440
+        ? (mode === 'sum' ? 'Interior (+F, -F) cancel identically' : 'Adjacent cells share every face flux')
+        : (mode === 'sum' ? 'Interior pairs (+F and -F) cancel identically' : 'Every cell shares its face flux with neighbors');
+      drawFitted(ctx, caption, captionX, 12, Math.max(80, w - captionX - 10));
 
       let interiorNet = 0;
       let totalNet = 0;
@@ -1321,7 +1365,7 @@
         ctx.fillStyle = pal.inkStrong;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('Cell ' + (i + 1), x0 + cellW * 0.5, cy - 12);
+        ctx.fillText((cellW < 44 ? 'C' : 'Cell ') + (i + 1), x0 + cellW * 0.5, cy - 12);
 
         ctx.font = K.FONTS.mono;
         ctx.fillStyle = netI >= 0 ? pal.teal : pal.cardinal;
@@ -1418,10 +1462,12 @@
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(
+      drawFitted(
+        ctx,
         'Σ(F_L - F_R) = ' + K.fmt(fIn, 1) + ' - ' + K.fmt(fOut, 1) + ' = ' + (totalNet >= 0 ? '+' : '') + K.fmt(totalNet, 1),
         w * 0.5,
-        h - 10
+        h - 10,
+        Math.max(80, w - 16)
       );
 
       ui.setReadout([
@@ -1540,12 +1586,17 @@
       yMin = Math.floor((yMin - pad) * 5) / 5;
       yMax = Math.ceil((yMax + pad) * 5) / 5;
 
-      const plotRect = { x: 64, y: 44, w: Math.max(60, w - 84), h: Math.max(80, h - 100) };
-      drawLegendRow(ctx, plotRect.x, 20, [
+      const legendItems = [
         { label: 'Exact u(x)', color: pal.inkMuted, dash: [6, 4], lw: 2 },
         { label: 'FVM Cell Avg', color: pal.teal, box: true, lw: 2.4 },
         { label: 'Face Flux F', color: pal.amber, lw: 2.2 }
-      ], pal);
+      ];
+      const legendMaxW = Math.max(80, w - 64 - 10);
+      const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
+      const legendY = legendRows > 1 ? 14 : 20;
+      const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 44;
+      const plotRect = { x: 64, y: plotTop, w: Math.max(60, w - 84), h: Math.max(80, h - plotTop - 56) };
+      drawLegendRow(ctx, plotRect.x, legendY, legendItems, pal, legendMaxW);
 
       const axes = K.drawAxesFrame(ctx, plotRect, pal, {
         xMin: 0,
@@ -1746,19 +1797,24 @@
       const resArith = solveComposite(N, k1, k2, 'arithmetic');
       const dx = 1 / N;
 
-      const plotRect = { x: 64, y: 46, w: Math.max(60, w - 84), h: Math.max(60, h - 102) };
-      drawLegendRow(ctx, plotRect.x, 22, [
+      const legendItems = [
         { label: 'Exact', color: pal.inkMuted, dash: [6, 4], lw: 2.2 },
         { label: 'Harmonic FVM', color: pal.teal, lw: 2.8 },
         { label: 'Arithmetic Mean', color: pal.cardinal, lw: 2.6 }
-      ], pal);
+      ];
+      const legendMaxW = Math.max(80, w - 64 - 10);
+      const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
+      const legendY = legendRows > 1 ? 14 : 22;
+      const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 46;
+      const plotRect = { x: 64, y: plotTop, w: Math.max(60, w - 84), h: Math.max(60, h - plotTop - 56) };
+      drawLegendRow(ctx, plotRect.x, legendY, legendItems, pal, legendMaxW);
 
       const axes = K.drawAxesFrame(ctx, plotRect, pal, {
         xMin: 0,
         xMax: 1,
         yMin: 0,
         yMax: 1.05,
-        xLabel: 'Composite Domain x (Seam at x = 0.5)',
+        xLabel: w < 420 ? 'Domain x (Seam at x = 0.5)' : 'Composite Domain x (Seam at x = 0.5)',
         yLabel: 'Temperature u(x)',
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
@@ -1939,12 +1995,15 @@
       errCen = Math.sqrt(errCen);
 
       const yLow = Math.min(-0.15, Math.floor((minCen - 0.08) * 5) / 5);
-      const plotRect = { x: 64, y: 46, w: Math.max(60, w - 84), h: Math.max(60, h - 102) };
-
       const legend = [{ label: 'Exact', color: pal.inkMuted, dash: [6, 4], lw: 2.2 }];
       if (viewMode !== 'central') legend.push({ label: 'Upwind FVM', color: pal.teal, lw: 2.6 });
       if (viewMode !== 'upwind') legend.push({ label: 'Central FVM', color: pal.cardinal, lw: 2.6 });
-      drawLegendRow(ctx, plotRect.x, 22, legend, pal);
+      const legendMaxW = Math.max(80, w - 64 - 10);
+      const legendRows = countLegendRows(ctx, legend, legendMaxW);
+      const legendY = legendRows > 1 ? 14 : 22;
+      const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 46;
+      const plotRect = { x: 64, y: plotTop, w: Math.max(60, w - 84), h: Math.max(60, h - plotTop - 56) };
+      drawLegendRow(ctx, plotRect.x, legendY, legend, pal, legendMaxW);
 
       const axes = K.drawAxesFrame(ctx, plotRect, pal, {
         xMin: 0,
@@ -2090,14 +2149,19 @@
         if (uCen[i] < minCen) minCen = uCen[i];
       }
 
-      const topH = Math.max(120, Math.round(h * 0.60));
-      const plotRect = { x: 64, y: 40, w: Math.max(60, w - 84), h: topH - 54 };
-
-      drawLegendRow(ctx, plotRect.x, 18, [
+      const legendItems = [
         { label: 'Exact', color: pal.inkMuted, dash: [6, 4], lw: 2 },
         { label: 'Central', color: pal.cardinal, lw: 2.6 },
         { label: 'Upwind', color: pal.teal, lw: 2.4 }
-      ], pal);
+      ];
+      const legendMaxW = Math.max(80, w - 64 - 10);
+      const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
+      const legendY = legendRows > 1 ? 14 : 18;
+      const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 40;
+      const topH = Math.max(120, Math.round(h * 0.60));
+      const plotRect = { x: 64, y: plotTop, w: Math.max(60, w - 84), h: Math.max(60, topH - plotTop - 14) };
+
+      drawLegendRow(ctx, plotRect.x, legendY, legendItems, pal, legendMaxW);
 
       const yMin = Math.min(-0.25, Math.floor((minCen - 0.1) * 4) / 4);
       const axes = K.drawAxesFrame(ctx, plotRect, pal, {
@@ -2190,9 +2254,9 @@
       ctx.textBaseline = 'middle';
       ctx.fillStyle = pal.teal;
       ctx.textAlign = 'center';
-      ctx.fillText('a_E ≥ 0 (Safe)', 0.5 * (gaugeRect.x + splitX), gaugeRect.y + gaugeRect.h * 0.5);
+      drawFitted(ctx, w < 440 ? 'a_E ≥ 0' : 'a_E ≥ 0 (Safe)', 0.5 * (gaugeRect.x + splitX), gaugeRect.y + gaugeRect.h * 0.5, Math.max(40, splitX - gaugeRect.x - 8));
       ctx.fillStyle = pal.cardinal;
-      ctx.fillText('a_E < 0 (Oscillates)', 0.5 * (splitX + gaugeRect.x + gaugeRect.w), gaugeRect.y + gaugeRect.h * 0.5);
+      drawFitted(ctx, w < 440 ? 'a_E < 0 (Osc.)' : 'a_E < 0 (Oscillates)', 0.5 * (splitX + gaugeRect.x + gaugeRect.w), gaugeRect.y + gaugeRect.h * 0.5, Math.max(40, gaugeRect.x + gaugeRect.w - splitX - 8));
 
       /* Current Pe_Δ marker needle */
       const curX = toGX(peCell);
@@ -2207,7 +2271,7 @@
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Threshold Pe_Δ = 2', splitX + 6, gaugeRect.y - 6);
+      drawFitted(ctx, w < 440 ? 'Pe_Δ = 2' : 'Threshold Pe_Δ = 2', splitX + 6, gaugeRect.y - 6, Math.max(40, w - splitX - 14));
 
       const aERatio = 1 - 0.5 * peCell;
       ui.setReadout([
@@ -2329,12 +2393,17 @@
       const dx = sim.dx;
       const tBreak = icType === 'sine' ? (1 / Math.PI) : 0.17;
 
-      const plotRect = { x: 64, y: 46, w: Math.max(60, w - 84), h: Math.max(60, h - 102) };
-      drawLegendRow(ctx, plotRect.x, 22, [
+      const legendItems = [
         { label: 'Initial u(x,0)', color: pal.inkMuted, dash: [5, 4], lw: 2 },
         { label: 'FVM u(x,t)', color: pal.cardinal, lw: 2.8 },
         { label: 'Wave Speed u', color: pal.teal, lw: 2.2 }
-      ], pal);
+      ];
+      const legendMaxW = Math.max(80, w - 64 - 10);
+      const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
+      const legendY = legendRows > 1 ? 14 : 22;
+      const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 46;
+      const plotRect = { x: 64, y: plotTop, w: Math.max(60, w - 84), h: Math.max(60, h - plotTop - 56) };
+      drawLegendRow(ctx, plotRect.x, legendY, legendItems, pal, legendMaxW);
 
       const axes = K.drawAxesFrame(ctx, plotRect, pal, {
         xMin: 0,
@@ -3036,11 +3105,16 @@
       const tv = computeTV(uCur) + Math.abs(uCur[0] - uCur[N - 1]);
       const overshoot = uMax > 1.005 || uMin < -0.005;
 
-      const plotRect = { x: 64, y: 46, w: Math.max(60, w - 84), h: Math.max(60, h - 102) };
-      drawLegendRow(ctx, plotRect.x, 22, [
+      const legendItems = [
         { label: 'Exact Advected', color: pal.inkMuted, dash: [5, 4], lw: 2 },
         { label: 'FVM Scheme', color: overshoot ? pal.cardinal : pal.teal, lw: 2.8 }
-      ], pal);
+      ];
+      const legendMaxW = Math.max(80, w - 64 - 10);
+      const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
+      const legendY = legendRows > 1 ? 14 : 22;
+      const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 46;
+      const plotRect = { x: 64, y: plotTop, w: Math.max(60, w - 84), h: Math.max(60, h - plotTop - 56) };
+      drawLegendRow(ctx, plotRect.x, legendY, legendItems, pal, legendMaxW);
 
       const axes = K.drawAxesFrame(ctx, plotRect, pal, {
         xMin: 0,

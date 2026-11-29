@@ -109,18 +109,60 @@
     return fontStr;
   }
 
+  function drawFittedText(ctx, text, x, y, maxW) {
+    const str = String(text == null ? '' : text);
+    if (!ctx || !str) return '';
+    if (!maxW || maxW <= 0 || ctx.measureText(str).width <= maxW) {
+      ctx.fillText(str, x, y);
+      return str;
+    }
+    const ell = '…';
+    const ellW = ctx.measureText(ell).width;
+    if (maxW <= ellW) return '';
+    let lo = 0;
+    let hi = str.length;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (ctx.measureText(str.slice(0, mid) + ell).width <= maxW) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    const out = lo > 0 ? str.slice(0, lo).replace(/\s+$/, '') + ell : ell;
+    ctx.fillText(out, x, y);
+    return out;
+  }
+
   function fitCanvas(canvas, fallbackMinH) {
     if (!canvas) return { ctx: null, w: 0, h: 0, dpr: 1, ready: false };
+    const parent = canvas.parentElement;
     let rect = canvas.getBoundingClientRect();
-    if ((!rect.width || !rect.height) && canvas.parentElement) {
-      rect = canvas.parentElement.getBoundingClientRect();
+    if ((!rect.width || !rect.height) && parent) {
+      rect = parent.getBoundingClientRect();
     }
-    const w = Math.round(rect.width);
+    let w = Math.round(rect.width);
     const minH = fallbackMinH || 240;
-    const h = Math.round(rect.height || minH);
+    let h = Math.round(rect.height || minH);
     const ctx = canvas.getContext('2d');
     if (w < 2 || h < 2 || !ctx) {
       return { ctx: ctx, w: 0, h: 0, dpr: 1, ready: false };
+    }
+    const isPhone = typeof window !== 'undefined' && window.innerWidth <= 640;
+    if (isPhone || h > (canvas.clientHeight || 0) + 2) {
+      canvas.style.height = h + 'px';
+      canvas.dataset.syncedH = '1';
+      if (parent && parent.classList && parent.classList.contains('lab-stage')) {
+        parent.style.minHeight = h + 'px';
+      }
+      const cRect = canvas.getBoundingClientRect();
+      if (cRect.width >= 2 && cRect.height >= 2) {
+        w = Math.round(cRect.width);
+        h = Math.round(cRect.height);
+      }
+    } else if (canvas.dataset.syncedH === '1') {
+      canvas.style.height = '';
+      delete canvas.dataset.syncedH;
     }
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const targetW = Math.round(w * dpr);
@@ -731,6 +773,7 @@
     FONT_SANS: FONT_SANS,
     FONT_MONO: FONT_MONO,
     setFont: setFont,
+    drawFittedText: drawFittedText,
     clamp: clamp,
     lerp: lerp,
     withAlpha: withAlpha,

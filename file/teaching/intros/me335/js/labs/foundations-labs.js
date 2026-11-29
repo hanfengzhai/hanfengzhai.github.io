@@ -229,10 +229,41 @@
       canvas.width = tw;
       canvas.height = th;
     }
+    if (h > (canvas.clientHeight || 0) || (typeof window !== 'undefined' && window.innerWidth <= 640)) {
+      canvas.style.height = h + 'px';
+      if (parent && parent.classList && parent.classList.contains('lab-stage')) {
+        parent.style.minHeight = h + 'px';
+      }
+    }
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx: ctx, w: w, h: h, dpr: dpr };
+  }
+
+  function drawFittedText(ctx, text, x, y, maxW) {
+    const s = String(text);
+    if (!maxW || maxW <= 0) {
+      ctx.fillText(s, x, y);
+      return;
+    }
+    if (ctx.measureText(s).width <= maxW) {
+      ctx.fillText(s, x, y);
+      return;
+    }
+    const ell = '…';
+    let lo = 0;
+    let hi = s.length;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) * 0.5);
+      if (ctx.measureText(s.slice(0, mid).trimEnd() + ell).width <= maxW) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    const out = lo > 0 ? (s.slice(0, lo).trimEnd() + ell) : ell;
+    ctx.fillText(out, x, y, maxW);
   }
 
   function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth, headLen) {
@@ -365,26 +396,27 @@
 
   function drawPlotFrame(ctx, box, pal, title, xLabel, yLabel) {
     ctx.save();
+    const maxW = Math.max(40, box.w - 16);
     if (title) {
       ctx.font = FONT_SANS_BOLD;
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(title, box.x + 8, box.y + 6);
+      drawFittedText(ctx, title, box.x + 8, box.y + 6, maxW);
     }
     if (xLabel) {
       ctx.font = FONT_SANS;
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(xLabel, box.x + box.w - 8, box.y + box.h - 4);
+      drawFittedText(ctx, xLabel, box.x + box.w - 8, box.y + box.h - 4, maxW);
     }
     if (yLabel) {
       ctx.font = FONT_SANS;
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(yLabel, box.x + 8, box.y + (title ? 26 : 6));
+      drawFittedText(ctx, yLabel, box.x + 8, box.y + (title ? 26 : 6), maxW);
     }
     ctx.restore();
   }
@@ -1591,19 +1623,27 @@
 
       const pad = 8;
       const gap = 12;
-      const topH = Math.round((h - 2 * pad - gap) * 0.54);
+      const isNarrow = w < 440;
+      const topH = Math.round((h - 2 * pad - gap) * (isNarrow ? 0.56 : 0.54));
       const botH = h - 2 * pad - gap - topH;
       const topBox = { x: pad, y: pad, w: w - 2 * pad, h: topH };
       const botBox = { x: pad, y: pad + topH + gap, w: w - 2 * pad, h: botH };
 
       drawDivider(ctx, pad, topBox.y + topBox.h + gap * 0.5, w - pad, topBox.y + topBox.h + gap * 0.5, pal);
       drawPlotFrame(ctx, topBox, pal, 'Exact u(x) vs. Trial û(x)', 'x ∈ [0, 1]', '');
-      drawPlotFrame(ctx, botBox, pal, 'Strong Residual: R_Ω(x) = -û"(x) - (1+4x)', 'x', '');
+      drawPlotFrame(
+        ctx,
+        botBox,
+        pal,
+        isNarrow ? 'Residual R_Ω(x) = -û"(x) - (1+4x)' : 'Strong Residual: R_Ω(x) = -û"(x) - (1+4x)',
+        'x',
+        ''
+      );
 
       // Top plot coordinates
       const tx0 = topBox.x + 48;
       const tx1 = topBox.x + topBox.w - 18;
-      const ty0 = topBox.y + 34;
+      const ty0 = topBox.y + (isNarrow ? 50 : 34);
       const ty1 = topBox.y + topBox.h - 24;
       const uMaxY = 2.15;
 
@@ -1654,14 +1694,14 @@
       }
       ctx.stroke();
 
-      // Compact top legend (top-right inside frame)
+      // Compact top legend (top-right on wide, row 2 below title on narrow screens)
       const legX = tx1 - 6;
-      const legY = topBox.y + 15;
+      const legY = isNarrow ? topBox.y + 27 : topBox.y + 6;
       ctx.font = FONT_SANS;
       ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
+      ctx.textBaseline = 'top';
       ctx.fillStyle = pal.teal;
-      ctx.fillText('--- Exact u', legX - 78, legY);
+      ctx.fillText('--- Exact u', legX - 88, legY);
       ctx.fillStyle = pal.cardinal;
       ctx.fillText('─ Trial û', legX, legY);
 
@@ -2279,6 +2319,7 @@
       ctx.clearRect(0, 0, w, h);
 
       const pad = 8;
+      const isNarrow = w < 440;
       const hatH = showHats ? Math.round(h * 0.27) : 0;
       const gap = showHats ? 10 : 0;
       const mainBox = { x: pad, y: pad, w: w - 2 * pad, h: h - 2 * pad - hatH - gap };
@@ -2287,7 +2328,7 @@
 
       const px0 = mainBox.x + 54;
       const px1 = mainBox.x + mainBox.w - 18;
-      const py0 = mainBox.y + 38;
+      const py0 = mainBox.y + (isNarrow ? 50 : 38);
       const py1 = mainBox.y + mainBox.h - 24;
 
       // Determine robust y-bounds around exact & active FEM curve
@@ -2392,14 +2433,15 @@
         ctx.stroke();
       }
 
-      // Legend
+      // Legend (row 2 below title on narrow screens so title and legend never collide)
+      const legY = isNarrow ? mainBox.y + 27 : mainBox.y + 8;
       ctx.font = FONT_SANS;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'top';
       ctx.fillStyle = pal.teal;
-      ctx.fillText('--- Exact', px1 - 92, mainBox.y + 8);
+      ctx.fillText('--- Exact', px1 - 96, legY);
       ctx.fillStyle = curveColor;
-      ctx.fillText(useSupg ? '─ SUPG' : '─ Galerkin', px1 - 4, mainBox.y + 8);
+      ctx.fillText(useSupg ? '─ SUPG' : '─ Galerkin', px1 - 4, legY);
 
       // Optional Hat Basis Strip
       if (showHats) {
@@ -2979,7 +3021,14 @@
         const botBox = { x: pad, y: pad + topH + gap, w: w - 2 * pad, h: botH };
 
         drawDivider(ctx, pad, topBox.y + topBox.h + gap * 0.5, w - pad, topBox.y + topBox.h + gap * 0.5, pal);
-        drawPlotFrame(ctx, topBox, pal, 'Deflection: Exact Quartic vs C¹ Hermite u_h', 'x ∈ [0, 1]', '');
+        drawPlotFrame(
+          ctx,
+          topBox,
+          pal,
+          w < 440 ? 'Deflection: Exact vs C¹ Hermite u_h' : 'Deflection: Exact Quartic vs C¹ Hermite u_h',
+          'x ∈ [0, 1]',
+          ''
+        );
         drawPlotFrame(ctx, botBox, pal, 'Bending Moment: M(x) = EI u"(x)', 'x', '');
 
         // Top: Deflection (68px left margin so y-ticks clear the clamped wall hatch cleanly)
@@ -3126,7 +3175,14 @@
         badge.textContent = 'Parent ξ ∈ [0, 1]';
 
         const box = { x: pad, y: pad, w: w - 2 * pad, h: h - 2 * pad };
-        drawPlotFrame(ctx, box, pal, 'Cubic Hermite Shape Functions N1..N4 (l_e = 1)', 'ξ ∈ [0, 1]', '');
+        drawPlotFrame(
+          ctx,
+          box,
+          pal,
+          w < 440 ? 'Cubic Hermite Basis N1..N4 (l_e=1)' : 'Cubic Hermite Shape Functions N1..N4 (l_e = 1)',
+          'ξ ∈ [0, 1]',
+          ''
+        );
 
         const px0 = box.x + 54;
         const px1 = box.x + box.w - 22;
@@ -3198,13 +3254,16 @@
         });
 
         // Clean horizontal legend row along bottom inside plot
-        const spacing = (px1 - px0) / 4;
+        const legLeft = w < 440 ? box.x + 10 : px0;
+        const legRight = w < 440 ? box.x + box.w - 10 : px1;
+        const spacing = (legRight - legLeft) / 4;
         curveDefs.forEach(function (cd, k) {
           ctx.font = FONT_MONO_BOLD;
           ctx.fillStyle = cd.color;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'bottom';
-          ctx.fillText(cd.label, px0 + (k + 0.5) * spacing, box.y + box.h - 6);
+          const lbl = w < 440 ? cd.label.replace(' ', '') : cd.label;
+          ctx.fillText(lbl, legLeft + (k + 0.5) * spacing, box.y + box.h - 6);
         });
       }
     }

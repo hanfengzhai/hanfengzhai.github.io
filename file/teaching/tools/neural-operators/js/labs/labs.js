@@ -284,8 +284,9 @@
     const maxX = rightLimit || 9999;
     items.forEach(function (it) {
       const labelW = ctx.measureText(it.label).width;
-      const itemW = 24 + labelW + 16;
-      if (cx > x && cx + itemW > maxX) {
+      const drawW = 24 + labelW;
+      const itemW = drawW + 16;
+      if (cx > x && cx + drawW > maxX) {
         cx = x;
         cy += 20;
       }
@@ -299,7 +300,11 @@
       ctx.stroke();
       ctx.restore();
       ctx.fillStyle = pal.text;
-      ctx.fillText(it.label, cx + 24, cy);
+      if (maxX < 9000) {
+        K.drawFittedText(ctx, it.label, cx + 24, cy, Math.max(24, maxX - (cx + 24)));
+      } else {
+        ctx.fillText(it.label, cx + 24, cy);
+      }
       cx += itemW;
     });
     ctx.restore();
@@ -650,17 +655,22 @@
       const maxCost = Math.max(costClassic, costNO, 2.0);
       const breakEven = Math.ceil(trainCost / (0.045 - 0.0004));
 
+      const narrow = w < 440;
       const barY0 = topH + 34;
       const barH = 24;
-      const barX = padL + 112;
-      const barMaxW = Math.max(80, w - barX - 96);
+      const barX = narrow ? 104 : (padL + 112);
+      const barMaxW = Math.max(80, w - barX - (narrow ? 84 : 96));
+      const titleX = narrow ? 14 : padL;
+      const titleText = narrow
+        ? ('Compute Time (M = ' + K.fmtInt(queries) + ' Queries)')
+        : ('Total Compute Time for M = ' + K.fmtInt(queries) + ' PDE Queries');
 
       ctx.save();
       ctx.font = K.FONTS.title;
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Total Compute Time for M = ' + K.fmtInt(queries) + ' PDE Queries', padL, barY0 - 10);
+      K.drawFittedText(ctx, titleText, titleX, barY0 - 10, Math.max(120, w - titleX - padR));
 
       const rows = [
         { label: 'PDE Solver', val: costClassic, color: pal.cardinal },
@@ -673,7 +683,7 @@
         ctx.fillStyle = pal.text;
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        ctx.fillText(r.label, barX - 12, ry + barH * 0.5);
+        K.drawFittedText(ctx, r.label, barX - 10, ry + barH * 0.5, Math.max(40, barX - 16));
 
         ctx.fillStyle = pal.surface2;
         ctx.fillRect(barX, ry, barMaxW, barH);
@@ -685,7 +695,8 @@
         ctx.font = K.FONTS.mono;
         ctx.fillStyle = pal.inkStrong;
         ctx.textAlign = 'left';
-        ctx.fillText(K.fmt(r.val, 2) + ' s', barX + bw + 10, ry + barH * 0.5);
+        const valX = barX + bw + 10;
+        K.drawFittedText(ctx, K.fmt(r.val, 2) + ' s', valX, ry + barH * 0.5, Math.max(36, w - valX - 8));
       });
       ctx.restore();
 
@@ -1877,10 +1888,11 @@
       K.clearCanvas(ctx, w, h, pal);
       const res = evalFamily(opType);
 
-      const topH = Math.round(h * 0.47);
+      const narrow = w < 440;
+      const topH = Math.round(h * 0.45);
       const padL = 62;
       const padR = 18;
-      const rectTop = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(76, topH - 56) };
+      const rectTop = { x: padL, y: 32, w: Math.max(80, w - padL - padR), h: Math.max(70, topH - 54) };
       const b = arrayBounds([res.sampleTrue, res.sampleApprox], 0.20);
       const ax = K.drawAxesFrame(ctx, rectTop, pal, {
         xMin: 0, xMax: 1, yMin: b.min, yMax: b.max,
@@ -1895,21 +1907,96 @@
         { label: 'p-Term Approx', color: pal.cardinal }
       ], rectTop.x + 10, rectTop.y + 16, pal, rectTop.x + rectTop.w - 8);
 
-      const logRect = { x: 8, y: topH + 6, w: w - 16, h: Math.max(115, h - topH - 12) };
-      K.drawLogPlot(ctx, logRect, [
-        { label: 'Sup Error (K)', xs: res.ps, values: res.maxErrs, color: pal.cardinal, marker: true, activeIndex: widthP - 1 },
-        { label: 'Mean Error', xs: res.ps, values: res.meanErrs, color: pal.teal, dash: [5, 3], activeIndex: widthP - 1 }
-      ], pal, {
-        title: 'Uniform Approximation Error vs. Basis Width p',
-        xLabel: 'Latent Basis Width p',
+      const botY = rectTop.y + rectTop.h + 52;
+      const rectBot = { x: padL, y: botY, w: rectTop.w, h: Math.max(84, h - botY - 46) };
+      const axB = K.drawAxesFrame(ctx, rectBot, pal, {
         xMin: 1,
         xMax: 20,
-        yMinExp: -5,
-        yMaxExp: 0,
-        tol: 0.01,
-        tolLabel: '1% target',
-        legendPos: 'top-right'
+        yMin: -5,
+        yMax: 0,
+        title: narrow ? 'Uniform Error vs. Basis Width p' : 'Uniform Approximation Error vs. Basis Width p',
+        xLabel: 'Latent Basis Width p',
+        xInt: true,
+        xTicks: [1, 5, 10, 15, 20],
+        yTicks: rectBot.h < 130 ? [-4, -2, 0] : [-5, -4, -3, -2, -1, 0],
+        yFormat: function (v) { return '1e' + Math.round(v); }
       });
+
+      const logMax = res.maxErrs.map(function (v) { return K.clamp(Math.log10(Math.max(1e-5, v)), -5, 0); });
+      const logMean = res.meanErrs.map(function (v) { return K.clamp(Math.log10(Math.max(1e-5, v)), -5, 0); });
+
+      /* 1% target threshold line with label placed bottom-left below line, clear of top-right legend */
+      const yTol = axB.toY(-2);
+      ctx.save();
+      ctx.strokeStyle = K.withAlpha(pal.amber, 0.85);
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(rectBot.x, yTol);
+      ctx.lineTo(rectBot.x + rectBot.w, yTol);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = K.FONTS.sans;
+      ctx.fillStyle = pal.amber;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      K.drawFittedText(ctx, '1% target', rectBot.x + 8, yTol + 5, Math.max(60, rectBot.w * 0.42));
+      ctx.restore();
+
+      drawCurve(ctx, res.ps, logMean, axB.toX, axB.toY, pal.teal, 2.2, [5, 3], rectBot);
+      drawCurve(ctx, res.ps, logMax, axB.toX, axB.toY, pal.cardinal, 2.4, null, rectBot);
+
+      /* Markers on Sup Error curve + active highlights at widthP */
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(rectBot.x, rectBot.y, rectBot.w, rectBot.h);
+      ctx.clip();
+      for (let i = 0; i < res.ps.length; i++) {
+        const px = axB.toX(res.ps[i]);
+        const pyM = axB.toY(logMax[i]);
+        ctx.fillStyle = pal.cardinal;
+        ctx.beginPath();
+        ctx.arc(px, pyM, i === widthP - 1 ? 5.2 : 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const actX = axB.toX(res.ps[widthP - 1]);
+      ctx.fillStyle = pal.teal;
+      ctx.beginPath();
+      ctx.arc(actX, axB.toY(logMean[widthP - 1]), 4.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      /* Top-right stacked legend strictly clear of bottom-left 1% target label */
+      ctx.save();
+      ctx.font = K.FONTS.sans;
+      const legEntries = [
+        { label: 'Sup Error (K)', color: pal.cardinal, dash: null },
+        { label: 'Mean Error', color: pal.teal, dash: [5, 3] }
+      ];
+      let maxLblW = 0;
+      legEntries.forEach(function (e) {
+        const mw = ctx.measureText(e.label).width;
+        if (mw > maxLblW) maxLblW = mw;
+      });
+      const legX = Math.max(rectBot.x + rectBot.w * 0.5, rectBot.x + rectBot.w - (24 + maxLblW) - 8);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      legEntries.forEach(function (e, idx) {
+        const ly = rectBot.y + 13 + idx * 19;
+        ctx.save();
+        ctx.strokeStyle = e.color;
+        ctx.lineWidth = 2.4;
+        if (e.dash) ctx.setLineDash(e.dash);
+        ctx.beginPath();
+        ctx.moveTo(legX, ly);
+        ctx.lineTo(legX + 18, ly);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = pal.text;
+        K.drawFittedText(ctx, e.label, legX + 24, ly, Math.max(40, rectBot.x + rectBot.w - (legX + 24) - 6));
+      });
+      ctx.restore();
 
       const curMax = res.maxErrs[widthP - 1];
       const curMean = res.meanErrs[widthP - 1];
@@ -2690,6 +2777,10 @@
       const toY = function (vy) { return cy - vy * scale; };
       lastGeom = { cx: cx, cy: cy, scale: scale };
 
+      const narrow = w < 440;
+      const titleX = narrow ? 14 : pad;
+      const maxTitleW = Math.max(120, w - titleX - 12);
+
       ctx.save();
       ctx.font = K.FONTS.title;
       ctx.fillStyle = pal.inkStrong;
@@ -2698,12 +2789,12 @@
 
       if (method === 'geofno') {
         const alpha = param;
-        ctx.fillText(
-          alpha < 0.08
-            ? 'Geo-FNO: Physical Airfoil Mesh (α = 0.00)'
-            : (alpha > 0.92 ? 'Geo-FNO: Uniform Latent FFT Grid (α = 1.00)' : 'Geo-FNO: Diffeomorphism Warp φ (α = ' + K.fmt(alpha, 2) + ')'),
-          pad, 12
-        );
+        const geoTitle = alpha < 0.08
+          ? (narrow ? 'Geo-FNO: Airfoil Mesh (α = 0.00)' : 'Geo-FNO: Physical Airfoil Mesh (α = 0.00)')
+          : (alpha > 0.92
+            ? (narrow ? 'Geo-FNO: Latent FFT Grid (α = 1.00)' : 'Geo-FNO: Uniform Latent FFT Grid (α = 1.00)')
+            : (narrow ? 'Geo-FNO: Warp φ (α = ' + K.fmt(alpha, 2) + ')' : 'Geo-FNO: Diffeomorphism Warp φ (α = ' + K.fmt(alpha, 2) + ')'));
+        K.drawFittedText(ctx, geoTitle, titleX, 12, maxTitleW);
 
         const cur = physPts.map(function (pt, idx) {
           return {
@@ -2772,7 +2863,8 @@
           : selectedGnoIdx;
         const qPt = physPts[qIdx];
 
-        ctx.fillText('GNO: Local Ball B_r(x*) (click node)', pad, 12);
+        const gnoTitle = narrow ? 'GNO: Ball B_r(x*) (tap node)' : 'GNO: Local Ball B_r(x*) (click node)';
+        K.drawFittedText(ctx, gnoTitle, titleX, 12, maxTitleW);
 
         /* Draw airfoil boundary silhouette */
         ctx.fillStyle = pal.surface2;
@@ -3547,17 +3639,22 @@
       const activeId = focus === 'best' ? topPick.model.id : focus;
       const activeEntry = ranked.find(function (r) { return r.model.id === activeId; }) || topPick;
 
-      const splitX = Math.round(w * 0.56);
-      const cx = Math.round(splitX * 0.5);
-      const cy = Math.round(h * 0.55);
-      const rad = Math.max(42, Math.min(splitX * 0.5 - 86, (h - 90) * 0.40));
+      const stacked = w < 480;
+      const splitX = stacked ? w : Math.round(w * 0.56);
+      const radarH = stacked ? Math.round(h * 0.50) : h;
+      const cx = stacked ? Math.round(w * 0.5) : Math.round(splitX * 0.5);
+      const cy = stacked ? Math.round(28 + (radarH - 28) * 0.52) : Math.round(h * 0.55);
+      const rad = stacked
+        ? Math.max(30, Math.min(w * 0.5 - 94, (radarH - 54) * 0.42))
+        : Math.max(36, Math.min(splitX * 0.5 - 92, (h - 90) * 0.40));
+      const lblOffset = stacked ? 8 : 10;
 
       ctx.save();
       ctx.font = K.FONTS.title;
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Profile: ' + activeEntry.model.id, 18, 12);
+      K.drawFittedText(ctx, 'Profile: ' + activeEntry.model.id, stacked ? 12 : 18, stacked ? 8 : 12, Math.max(100, splitX - 24));
 
       /* Radar concentric rings */
       for (let ring = 1; ring <= 5; ring++) {
@@ -3576,8 +3673,10 @@
         ctx.stroke();
       }
 
-      /* Radar spokes & >= 15px labels */
+      /* Radar spokes & >= 15px labels fitted strictly inside bounds */
       ctx.font = K.FONTS.sans;
+      const radarLeftBound = 8;
+      const radarRightBound = stacked ? (w - 8) : (splitX - 4);
       for (let a = 0; a < 5; a++) {
         const ang = -Math.PI / 2 + (a * 2 * Math.PI) / 5;
         const ex = cx + rad * Math.cos(ang);
@@ -3589,12 +3688,17 @@
         ctx.lineTo(ex, ey);
         ctx.stroke();
 
-        const lx = cx + (rad + 10) * Math.cos(ang);
-        const ly = cy + (rad + 10) * Math.sin(ang);
+        const lx = cx + (rad + lblOffset) * Math.cos(ang);
+        const ly = cy + (rad + lblOffset) * Math.sin(ang);
+        const cosA = Math.cos(ang);
+        const sinA = Math.sin(ang);
         ctx.fillStyle = pal.text;
-        ctx.textAlign = Math.abs(Math.cos(ang)) < 0.2 ? 'center' : (Math.cos(ang) > 0 ? 'left' : 'right');
-        ctx.textBaseline = Math.sin(ang) < -0.5 ? 'bottom' : (Math.sin(ang) > 0.5 ? 'top' : 'middle');
-        ctx.fillText(axesLabels[a], lx, ly);
+        ctx.textAlign = Math.abs(cosA) < 0.2 ? 'center' : (cosA > 0 ? 'left' : 'right');
+        ctx.textBaseline = sinA < -0.5 ? 'bottom' : (sinA > 0.5 ? 'top' : 'middle');
+        const availW = Math.abs(cosA) < 0.2
+          ? Math.max(40, Math.min(lx - radarLeftBound, radarRightBound - lx) * 2)
+          : (cosA > 0 ? Math.max(36, radarRightBound - lx) : Math.max(36, lx - radarLeftBound));
+        K.drawFittedText(ctx, axesLabels[a], lx, ly, availW);
       }
 
       /* Target scenario requirement polygon (faint dashed blue) */
@@ -3634,22 +3738,37 @@
       ctx.fill();
       ctx.stroke();
 
-      /* Right side: Ranked Suitability Bar Panel */
-      const rightX = splitX + 12;
-      const rightW = Math.max(120, w - rightX - 16);
+      /* Ranked Suitability Bar Panel (bottom on phone, right side on desktop) */
+      if (stacked) {
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(12, radarH);
+        ctx.lineTo(w - 12, radarH);
+        ctx.stroke();
+      }
+      const rightX = stacked ? 12 : (splitX + 12);
+      const rightEdge = w - 12;
+      const rightW = Math.max(120, rightEdge - rightX);
+      const barTitleY = stacked ? (radarH + 4) : 12;
       ctx.font = K.FONTS.title;
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Fit (' + scenarios[scenario].name + ')', rightX, 12);
+      K.drawFittedText(ctx, 'Fit (' + scenarios[scenario].name + ')', rightX, barTitleY, rightW);
 
-      const barStartY = 58;
-      const rowH = Math.min(48, Math.floor((h - 86) / 5));
+      const barStartY = stacked ? (barTitleY + 22) : 58;
+      const rowH = stacked
+        ? Math.max(22, Math.floor((h - barStartY - 6) / 5))
+        : Math.min(48, Math.floor((h - 86) / 5));
+      const barH = stacked ? Math.min(18, Math.max(12, rowH - 8)) : 20;
       const labelW = 84;
-      const trackW = Math.max(46, rightW - labelW - 48);
+      const scorePad = 48;
+      const trackW = Math.max(40, rightW - labelW - scorePad - 8);
 
       ranked.forEach(function (entry, idx) {
         const ry = barStartY + idx * rowH;
+        const midY = ry + rowH * 0.5;
         const isSel = entry.model.id === activeId;
         const isTop = idx === 0;
 
@@ -3657,20 +3776,21 @@
         ctx.fillStyle = isSel ? pal.inkStrong : pal.text;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(entry.model.id, rightX, ry + 12);
+        K.drawFittedText(ctx, entry.model.id, rightX, midY, labelW - 6);
 
         const tx = rightX + labelW;
         ctx.fillStyle = pal.surface2;
-        ctx.fillRect(tx, ry + 2, trackW, 20);
+        ctx.fillRect(tx, midY - barH * 0.5, trackW, barH);
 
         const bw = Math.max(4, (entry.score / 5) * trackW);
         ctx.fillStyle = isTop ? pal.teal : (isSel ? pal.cardinal : K.withAlpha(pal.blue, 0.72));
-        ctx.fillRect(tx, ry + 2, bw, 20);
+        ctx.fillRect(tx, midY - barH * 0.5, bw, barH);
 
         ctx.font = K.FONTS.mono;
         ctx.fillStyle = pal.inkStrong;
-        ctx.textAlign = 'left';
-        ctx.fillText(K.fmt(entry.score, 2), tx + trackW + 8, ry + 12);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        K.drawFittedText(ctx, K.fmt(entry.score, 2), rightEdge, midY, scorePad);
       });
 
       ctx.restore();

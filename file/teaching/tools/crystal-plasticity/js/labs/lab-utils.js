@@ -331,9 +331,29 @@
         rect = parent.getBoundingClientRect();
       }
     }
-    const w = Math.floor(rect.width);
-    const h = Math.floor(rect.height);
+    let w = Math.floor(parent.clientWidth || rect.width);
+    let h = Math.floor(rect.height);
     if (w < 24 || h < 24) return null;
+    const isPhone = typeof window !== 'undefined' && window.innerWidth <= 640;
+    if (isPhone || h > (canvas.clientHeight || 0) + 2) {
+      canvas.style.height = h + 'px';
+      canvas.style.maxHeight = 'none';
+      canvas.dataset.syncedH = '1';
+      if (parent && parent.classList && parent.classList.contains('lab-stage')) {
+        parent.style.minHeight = h + 'px';
+      }
+    } else if (canvas.dataset.syncedH === '1') {
+      canvas.style.height = '100%';
+      canvas.style.maxHeight = '';
+      delete canvas.dataset.syncedH;
+    }
+    const cRect = canvas.getBoundingClientRect();
+    const cw = Math.floor(cRect.width);
+    const ch = Math.floor(cRect.height);
+    if (cw >= 24 && ch >= 24 && (Math.abs(cw - w) > 2 || Math.abs(ch - h) > 2)) {
+      w = cw;
+      h = ch;
+    }
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     const tw = Math.round(w * dpr);
     const th = Math.round(h * dpr);
@@ -350,6 +370,65 @@
   function clearCanvas(ctx, w, h, pal) {
     ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, w, h);
+  }
+
+  function drawFittedText(ctx, text, x, y, maxW) {
+    const str = String(text == null ? '' : text);
+    if (!str) return '';
+    if (!maxW || maxW <= 0 || ctx.measureText(str).width <= maxW) {
+      ctx.fillText(str, x, y);
+      return str;
+    }
+    const ell = '…';
+    const ellW = ctx.measureText(ell).width;
+    if (maxW <= ellW) return '';
+    let lo = 0;
+    let hi = str.length;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (ctx.measureText(str.slice(0, mid) + ell).width <= maxW) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    const out = lo > 0 ? str.slice(0, lo).replace(/\s+$/, '') + ell : ell;
+    ctx.fillText(out, x, y);
+    return out;
+  }
+
+  function drawWrappedText(ctx, text, x, y, maxW, lineH, maxLines) {
+    const str = String(text == null ? '' : text).trim();
+    if (!str || maxW <= 12) return 0;
+    const lim = Math.max(1, maxLines || 2);
+    if (lim === 1 || ctx.measureText(str).width <= maxW) {
+      drawFittedText(ctx, str, x, y, maxW);
+      return 1;
+    }
+    const words = str.split(/\s+/);
+    const lines = [];
+    let cur = '';
+    for (let i = 0; i < words.length; i++) {
+      const cand = cur ? cur + ' ' + words[i] : words[i];
+      if (!cur || ctx.measureText(cand).width <= maxW) {
+        cur = cand;
+      } else {
+        lines.push(cur);
+        cur = words[i];
+        if (lines.length === lim - 1) {
+          if (i + 1 < words.length) {
+            cur = cur + ' ' + words.slice(i + 1).join(' ');
+          }
+          break;
+        }
+      }
+    }
+    if (cur) lines.push(cur);
+    const count = Math.min(lines.length, lim);
+    for (let k = 0; k < count; k++) {
+      drawFittedText(ctx, lines[k], x, y + k * lineH, maxW);
+    }
+    return count;
   }
 
   function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth, headLen) {
@@ -489,26 +568,34 @@
       }
     }
 
+    let yLabelW = 0;
+    if (o.yLabel) {
+      ctx.font = FONT_SANS;
+      yLabelW = ctx.measureText(o.yLabel).width;
+    }
     if (o.title) {
       ctx.font = FONT_SANS_BOLD;
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(o.title, box.x, box.y - 8);
+      const titleMaxW = o.yLabel ? Math.max(60, box.w - yLabelW - 12) : Math.max(60, box.w);
+      drawFittedText(ctx, o.title, box.x, box.y - 8, titleMaxW);
     }
     if (o.xLabel) {
       ctx.font = FONT_SANS;
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(o.xLabel, box.x + box.w * 0.5, box.y + box.h + 25);
+      const xCenter = box.x + box.w * 0.5;
+      const xMaxW = Math.max(80, Math.min(box.w, (xCenter - 8) * 2));
+      drawFittedText(ctx, o.xLabel, xCenter, box.y + box.h + 25, xMaxW);
     }
     if (o.yLabel) {
       ctx.font = FONT_SANS;
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(o.yLabel, box.x + box.w, box.y - 8);
+      drawFittedText(ctx, o.yLabel, box.x + box.w, box.y - 8, Math.max(50, box.w));
     }
     ctx.restore();
   }
@@ -716,6 +803,8 @@
     solveLinearSystem: solveLinearSystem,
     setupCanvas: setupCanvas,
     clearCanvas: clearCanvas,
+    drawFittedText: drawFittedText,
+    drawWrappedText: drawWrappedText,
     drawArrow: drawArrow,
     drawDashed: drawDashed,
     drawLabelPill: drawLabelPill,

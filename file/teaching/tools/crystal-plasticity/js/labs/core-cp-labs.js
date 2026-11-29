@@ -105,14 +105,15 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(title, box.x, box.y - 8);
+      const maxTW = showBoth ? Math.max(60, box.w - yW - 16) : Math.max(60, box.w);
+      U.drawFittedText(ctx, title, box.x, box.y - 8, maxTW);
     }
     if (yLabel && (showBoth || !title)) {
       ctx.font = U.FONT_SANS;
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(yLabel, box.x + box.w, box.y - 8);
+      U.drawFittedText(ctx, yLabel, box.x + box.w, box.y - 8, Math.max(50, box.w));
     }
     ctx.restore();
   }
@@ -431,6 +432,7 @@
         num: '02',
         title: 'Dislocation-Density',
         shortTitle: 'Disloc.-Density',
+        phoneTitle: 'Disloc. ρ',
         sub: 'Taylor / KM',
         targetId: 'taylor-passing',
         topicLabel: 'Dislocations',
@@ -555,10 +557,11 @@
       const activeIdx = hoveredIdx >= 0 ? hoveredIdx : selectedIdx;
       updateReadouts(activeIdx);
 
-      const padX = 18;
+      const narrowPhone = w < 440;
+      const padX = narrowPhone ? 10 : 18;
       const twoRows = w < 960;
       const extraH = !twoRows ? U.clamp(h - 340, 0, 180) : U.clamp(h - 430, 0, 120);
-      const topY = Math.round((twoRows ? 14 : 18) + extraH * 0.14);
+      const topY = Math.round((narrowPhone ? 10 : (twoRows ? 14 : 18)) + extraH * 0.12);
       cardRects = [];
 
       let cardsBottomY = 0;
@@ -579,15 +582,17 @@
           U.drawArrow(ctx, r1.x + r1.w + 3, cy, r2.x - 3, cy, pal.axis, 1.6, 7);
         }
       } else {
-        const gapX = 14;
-        const gapY = 14;
-        const cardH = Math.round(88 + extraH * 0.14);
+        const gapX = narrowPhone ? 8 : 14;
+        const gapY = narrowPhone ? 10 : 14;
+        const cardH = Math.round((narrowPhone ? 82 : 86) + extraH * 0.12);
         const wTop = (w - padX * 2 - gapX * 2) / 3;
         for (let i = 0; i < 3; i++) {
           cardRects.push({ x: padX + i * (wTop + gapX), y: topY, w: wTop, h: cardH });
         }
         const row2Y = topY + cardH + gapY;
-        const wBot = Math.min(wTop * 1.15, (w - padX * 2 - gapX) / 2);
+        const wBot = narrowPhone
+          ? (w - padX * 2 - gapX) / 2
+          : Math.min(wTop * 1.15, (w - padX * 2 - gapX) / 2);
         const startX2 = (w - (wBot * 2 + gapX)) * 0.5;
         for (let i = 0; i < 2; i++) {
           cardRects.push({ x: startX2 + i * (wBot + gapX), y: row2Y, w: wBot, h: cardH });
@@ -596,11 +601,13 @@
       }
 
       // Render 5 clean uniform-bordered architectural tier blocks (no left stripe bars)
+      const innerPad = narrowPhone ? 8 : 12;
       for (let i = 0; i < TIERS.length; i++) {
         const t = TIERS[i];
         const r = cardRects[i];
         const isSel = i === activeIdx;
         const accent = pal[t.colorKey] || pal.blue;
+        const maxCardTxtW = Math.max(24, r.w - innerPad * 2);
 
         ctx.save();
         ctx.fillStyle = isSel
@@ -612,29 +619,31 @@
         ctx.lineWidth = isSel ? 2.0 : 1.1;
         ctx.strokeRect(r.x, r.y, r.w, r.h);
 
-        ctx.beginPath();
-        ctx.rect(r.x + 8, r.y + 6, r.w - 16, r.h - 12);
-        ctx.clip();
-
         ctx.font = U.FONT_MONO_BOLD;
         ctx.fillStyle = isSel ? accent : pal.textMuted;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText('TIER ' + t.num, r.x + 12, r.y + 12);
+        U.drawFittedText(ctx, 'TIER ' + t.num, r.x + innerPad, r.y + (narrowPhone ? 9 : 11), maxCardTxtW);
 
         ctx.font = U.FONT_SANS_BOLD;
         ctx.fillStyle = pal.text;
-        const cardTitle = ctx.measureText(t.title).width > r.w - 24 ? t.shortTitle : t.title;
-        ctx.fillText(cardTitle, r.x + 12, r.y + 38);
+        let cardTitle = t.title;
+        if (ctx.measureText(cardTitle).width > maxCardTxtW) {
+          cardTitle = t.shortTitle;
+        }
+        if (ctx.measureText(cardTitle).width > maxCardTxtW && t.phoneTitle) {
+          cardTitle = t.phoneTitle;
+        }
+        U.drawFittedText(ctx, cardTitle, r.x + innerPad, r.y + (narrowPhone ? 33 : 36), maxCardTxtW);
 
         ctx.font = U.FONT_SANS;
         ctx.fillStyle = pal.textMuted;
-        ctx.fillText(t.sub, r.x + 12, r.y + 64);
+        U.drawFittedText(ctx, t.sub, r.x + innerPad, r.y + (narrowPhone ? 57 : 61), maxCardTxtW);
 
         if (r.h >= 122) {
           ctx.font = U.FONT_MONO;
           ctx.fillStyle = isSel ? pal.text : pal.textMuted;
-          ctx.fillText(t.scaleText, r.x + 12, r.y + r.h - 28);
+          U.drawFittedText(ctx, t.scaleText, r.x + innerPad, r.y + r.h - 28, maxCardTxtW);
         }
         ctx.restore();
       }
@@ -642,11 +651,11 @@
       // Physical Length-Scale Bar: 10^-3 um (1 nm) to 10^5 um (100 mm)
       const logMin = -3.0;
       const logMax = 5.0;
-      const scaleTop = cardsBottomY + Math.round(22 + extraH * 0.16);
-      const barX = padX + 12;
-      const barW = w - (padX + 12) * 2;
-      const barY = scaleTop + 26;
-      const barH = Math.round(50 + extraH * 0.22);
+      const scaleTop = cardsBottomY + Math.round((narrowPhone ? 16 : 18) + extraH * 0.12);
+      const barX = narrowPhone ? 10 : padX + 12;
+      const barW = w - barX * 2;
+      const barY = scaleTop + 24;
+      const barH = Math.round((narrowPhone ? 42 : 46) + extraH * 0.18);
       const sel = TIERS[activeIdx];
       const selAccent = pal[sel.colorKey] || pal.blue;
 
@@ -655,13 +664,21 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Physical Length Scale (log scale)', barX, scaleTop);
+      const scaleHdr = 'Physical Length Scale (log scale)';
+      const scaleHdrW = ctx.measureText(scaleHdr).width;
+      const rightHdrTxt = sel.title + ': ' + sel.scaleText;
+      ctx.font = U.FONT_MONO;
+      const rightHdrW = ctx.measureText(rightHdrTxt).width;
+      const showRightHdr = barW >= 440 && scaleHdrW + rightHdrW + 16 <= barW;
 
-      if (barW >= 440) {
+      ctx.font = U.FONT_SANS_BOLD;
+      U.drawFittedText(ctx, scaleHdr, barX, scaleTop, showRightHdr ? barW - rightHdrW - 14 : barW);
+
+      if (showRightHdr) {
         ctx.font = U.FONT_MONO;
         ctx.fillStyle = selAccent;
         ctx.textAlign = 'right';
-        ctx.fillText(sel.title + ': ' + sel.scaleText, barX + barW, scaleTop);
+        ctx.fillText(rightHdrTxt, barX + barW, scaleTop);
       }
 
       ctx.fillStyle = pal.surface;
@@ -670,8 +687,8 @@
       ctx.lineWidth = 1;
       ctx.strokeRect(barX, barY, barW, barH);
 
-      // Tick marks along log scale
-      const ticks = [
+      // Tick marks along log scale (spaced cleanly with collision guard on narrow widths)
+      const allTicks = [
         { log: -3, label: '1 nm' },
         { log: -1, label: '100 nm' },
         { log: 0, label: '1 μm' },
@@ -679,8 +696,21 @@
         { log: 3, label: '1 mm' },
         { log: 5, label: '100 mm' }
       ];
+      const ticks = barW < 420
+        ? [
+            { log: -3, label: '1 nm' },
+            { log: 0, label: '1 μm' },
+            { log: 3, label: '1 mm' },
+            { log: 5, label: '100 mm' }
+          ]
+        : allTicks;
+
       ctx.font = U.FONT_MONO;
       ctx.textBaseline = 'top';
+      const lastTickW = ctx.measureText(ticks[ticks.length - 1].label).width;
+      const lastTickLeft = barX + barW - lastTickW;
+      let prevTickRight = -Infinity;
+
       for (let k = 0; k < ticks.length; k++) {
         const frac = (ticks[k].log - logMin) / (logMax - logMin);
         const tx = barX + frac * barW;
@@ -691,11 +721,33 @@
         ctx.lineTo(tx, barY + barH);
         ctx.stroke();
 
+        const tw = ctx.measureText(ticks[k].label).width;
+        let align = 'center';
+        let leftEdge = tx - tw * 0.5;
+        let rightEdge = tx + tw * 0.5;
+        if (k === 0) {
+          align = 'left';
+          leftEdge = tx;
+          rightEdge = tx + tw;
+        } else if (k === ticks.length - 1) {
+          align = 'right';
+          leftEdge = tx - tw;
+          rightEdge = tx;
+        }
+
+        // Guard against tick overlap on any viewport width
+        const isLast = k === ticks.length - 1;
+        if (k > 0 && leftEdge < prevTickRight + 10) {
+          if (!isLast) continue;
+        }
+        if (!isLast && k > 0 && rightEdge > lastTickLeft - 10) {
+          continue;
+        }
+
         ctx.fillStyle = pal.textMuted;
-        if (k === 0) ctx.textAlign = 'left';
-        else if (k === ticks.length - 1) ctx.textAlign = 'right';
-        else ctx.textAlign = 'center';
-        ctx.fillText(ticks[k].label, tx, barY + barH + 7);
+        ctx.textAlign = align;
+        ctx.fillText(ticks[k].label, tx, barY + barH + 6);
+        prevTickRight = rightEdge;
       }
 
       // Draw all 5 tier scale spans as clean bands, highlighting active tier
@@ -715,8 +767,12 @@
       ctx.restore();
 
       // Bottom detail bar + explicit clickable slide jump button
-      const detailH = Math.min(70, Math.max(48, Math.round(48 + extraH * 0.14)));
-      const detailY = Math.min(h - detailH - 12, barY + barH + Math.round(36 + extraH * 0.12));
+      const ticksBottomY = barY + barH + 26;
+      const detailTopMin = ticksBottomY + 8;
+      const detailH = narrowPhone
+        ? Math.max(96, h - detailTopMin - 10)
+        : Math.min(76, Math.max(60, h - detailTopMin - 10));
+      const detailY = Math.min(h - detailH - 10, Math.max(detailTopMin, h - detailH - 10));
 
       ctx.save();
       ctx.fillStyle = pal.surface;
@@ -727,37 +783,67 @@
 
       ctx.font = U.FONT_SANS_BOLD;
       const jumpTxt = resolveTierLabel(sel) + ' ->';
-      const measuredBtnW = ctx.measureText(jumpTxt).width + 26;
-      const btnW = Math.min(250, Math.max(168, measuredBtnW));
-      const btnH = Math.min(38, detailH - 12);
-      const btnX = barX + barW - btnW - 10;
-      const btnY = detailY + (detailH - btnH) * 0.5;
-      jumpBtnRect = { x: btnX, y: btnY, w: btnW, h: btnH };
+      const measuredBtnW = ctx.measureText(jumpTxt).width + 24;
 
-      ctx.fillStyle = U.withAlpha(selAccent, dark ? 0.24 : 0.16);
-      ctx.fillRect(btnX, btnY, btnW, btnH);
-      ctx.strokeStyle = selAccent;
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(btnX, btnY, btnW, btnH);
+      if (narrowPhone) {
+        // Stacked layout on phone: 2 wrapped description lines above, full-width jump button below
+        const textMaxW = Math.max(60, barW - 24);
+        ctx.font = U.FONT_SANS;
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        U.drawWrappedText(ctx, sel.title + ': ' + sel.detail, barX + 12, detailY + 10, textMaxW, 21, 2);
 
-      ctx.font = U.FONT_SANS_BOLD;
-      ctx.fillStyle = pal.text;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(jumpTxt, btnX + btnW * 0.5, btnY + btnH * 0.5 + 0.5);
+        const btnH = 34;
+        const btnW = Math.min(barW - 20, Math.max(180, measuredBtnW));
+        const btnX = barX + (barW - btnW) * 0.5;
+        const btnY = detailY + detailH - btnH - 10;
+        jumpBtnRect = { x: btnX, y: btnY, w: btnW, h: btnH };
 
-      // Clipped summary prose to the left of the jump button
-      const textMaxW = Math.max(40, btnX - barX - 20);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(barX + 12, detailY + 2, textMaxW, detailH - 4);
-      ctx.clip();
-      ctx.font = U.FONT_SANS;
-      ctx.fillStyle = pal.text;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(sel.title + ': ' + sel.detail, barX + 14, detailY + detailH * 0.5 + 0.5);
-      ctx.restore();
+        ctx.fillStyle = U.withAlpha(selAccent, dark ? 0.24 : 0.16);
+        ctx.fillRect(btnX, btnY, btnW, btnH);
+        ctx.strokeStyle = selAccent;
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(btnX, btnY, btnW, btnH);
+
+        ctx.font = U.FONT_SANS_BOLD;
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        U.drawFittedText(ctx, jumpTxt, btnX + btnW * 0.5, btnY + btnH * 0.5 + 0.5, btnW - 16);
+      } else {
+        // Side-by-side on desktop: wrapped 2-line description on left, clickable jump button on right
+        const btnW = Math.min(240, Math.max(168, measuredBtnW));
+        const btnH = Math.min(38, detailH - 16);
+        const btnX = barX + barW - btnW - 10;
+        const btnY = detailY + (detailH - btnH) * 0.5;
+        jumpBtnRect = { x: btnX, y: btnY, w: btnW, h: btnH };
+
+        ctx.fillStyle = U.withAlpha(selAccent, dark ? 0.24 : 0.16);
+        ctx.fillRect(btnX, btnY, btnW, btnH);
+        ctx.strokeStyle = selAccent;
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(btnX, btnY, btnW, btnH);
+
+        ctx.font = U.FONT_SANS_BOLD;
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        U.drawFittedText(ctx, jumpTxt, btnX + btnW * 0.5, btnY + btnH * 0.5 + 0.5, btnW - 16);
+
+        const textMaxW = Math.max(60, btnX - (barX + 14) - 14);
+        ctx.font = U.FONT_SANS;
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'left';
+        const fullDesc = sel.title + ': ' + sel.detail;
+        if (ctx.measureText(fullDesc).width <= textMaxW) {
+          ctx.textBaseline = 'middle';
+          ctx.fillText(fullDesc, barX + 14, detailY + detailH * 0.5 + 0.5);
+        } else {
+          ctx.textBaseline = 'middle';
+          U.drawWrappedText(ctx, fullDesc, barX + 14, detailY + detailH * 0.5 - 10, textMaxW, 21, 2);
+        }
+      }
       ctx.restore();
     }
 
@@ -4050,7 +4136,7 @@
           yTicks: 4,
           yDigits: 0,
           showXTicks: false,
-          xLabel: 'Crystal loading orientation along stereographic boundary',
+          xLabel: w < 480 ? 'Crystal loading orientation' : 'Crystal loading orientation along stereographic boundary',
           title: ''
         });
         safePlotTitle(ctx, box, pal, 'BCC Yield Stress σy (MPa)', 'T/Ta = ' + U.fmt(tRatio, 2));
@@ -4061,9 +4147,9 @@
         ctx.fillStyle = pal.text;
         ctx.textBaseline = 'top';
         const orientLabels = [
-          { s: 0, text: '[001]', align: 'center' },
+          { s: 0, text: '[001]', align: w < 440 ? 'left' : 'center' },
           { s: 1, text: '[011]', align: 'center' },
-          { s: 2, text: '[111]', align: 'center' }
+          { s: 2, text: '[111]', align: w < 440 ? 'right' : 'center' }
         ];
         for (let k = 0; k < orientLabels.length; k++) {
           const tx = box.x + (orientLabels[k].s / 2) * box.w;
@@ -4126,7 +4212,7 @@
           yTicks: 4,
           xDigits: 2,
           yDigits: 0,
-          xLabel: 'Normalized temperature T / Ta',
+          xLabel: w < 440 ? 'Normalized T / Ta' : 'Normalized temperature T / Ta',
           title: ''
         });
         safePlotTitle(ctx, box, pal, 'Peierls Kink-Pair CRSS τy(T) (MPa)', 'p=0.75, q=1.25');

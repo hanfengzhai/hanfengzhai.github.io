@@ -91,6 +91,34 @@
     ctx.font = w + ' ' + size + 'px ' + (mono ? FONT_MONO : FONT_SANS);
   }
 
+  function drawFittedText(ctx, text, x, y, maxW) {
+    if (DECK.labUtils && typeof DECK.labUtils.drawFittedText === 'function') {
+      return DECK.labUtils.drawFittedText(ctx, text, x, y, maxW);
+    }
+    const str = String(text == null ? '' : text);
+    if (!ctx || !str) return '';
+    if (!maxW || maxW <= 0 || ctx.measureText(str).width <= maxW) {
+      ctx.fillText(str, x, y);
+      return str;
+    }
+    const ell = '…';
+    const ellW = ctx.measureText(ell).width;
+    if (maxW <= ellW) return '';
+    let lo = 0;
+    let hi = str.length;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (ctx.measureText(str.slice(0, mid) + ell).width <= maxW) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    const out = lo > 0 ? str.slice(0, lo).replace(/\s+$/, '') + ell : ell;
+    ctx.fillText(out, x, y);
+    return out;
+  }
+
   function withAlpha(color, alpha) {
     const a = clamp(alpha, 0, 1);
     if (!color || typeof color !== 'string') return 'rgba(128,128,128,' + a.toFixed(3) + ')';
@@ -113,16 +141,33 @@
   }
 
   function fitCanvas(canvas) {
+    const parent = canvas.parentElement;
     const rect = canvas.getBoundingClientRect();
     let w = Math.floor(rect.width);
     let h = Math.floor(rect.height);
-    if ((w < 10 || h < 10) && canvas.parentElement) {
-      const pr = canvas.parentElement.getBoundingClientRect();
+    if ((w < 10 || h < 10) && parent) {
+      const pr = parent.getBoundingClientRect();
       w = Math.floor(pr.width);
       h = Math.floor(pr.height);
     }
     if (w < 10 || h < 10) {
       return { ctx: null, w: 0, h: 0, dpr: 1, ready: false };
+    }
+    const isPhone = typeof window !== 'undefined' && window.innerWidth <= 640;
+    if (isPhone || h > (canvas.clientHeight || 0) + 2) {
+      canvas.style.height = h + 'px';
+      canvas.dataset.syncedH = '1';
+      if (parent && parent.classList && parent.classList.contains('lab-stage')) {
+        parent.style.minHeight = h + 'px';
+      }
+      const cRect = canvas.getBoundingClientRect();
+      if (cRect.width >= 10 && cRect.height >= 10) {
+        w = Math.floor(cRect.width);
+        h = Math.floor(cRect.height);
+      }
+    } else if (canvas.dataset.syncedH === '1') {
+      canvas.style.height = '';
+      delete canvas.dataset.syncedH;
     }
     const dpr = Math.max(1, window.devicePixelRatio || 1);
     const bw = Math.round(w * dpr);
@@ -1579,6 +1624,24 @@
       }
 
       // Default 'both' split layout
+      if (w < 460) {
+        const pL = 10;
+        const pR = 16;
+        const pT = 32;
+        const pB = 46;
+        const avH = Math.max(120, h - pT - pB);
+        const qSide = Math.max(88, Math.min(Math.floor(w * 0.34), Math.floor(avH * 0.58)));
+        const qRect = { x: pL, y: pT, w: qSide, h: qSide };
+        const cX = pL + qSide + 48;
+        const cRect = {
+          x: cX,
+          y: pT,
+          w: Math.max(110, w - cX - pR),
+          h: avH
+        };
+        return { qRect: qRect, infoRect: null, cRect: cRect };
+      }
+
       const gap = 36;
       const availW = Math.max(200, w - padL - padR - gap);
       const leftW = Math.floor(availW * 0.50);
@@ -1706,7 +1769,8 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Adaptive Quadtree (64 segs)', qr.x, qr.y - 8);
+      const qTitle = qr.w < 190 ? 'Quadtree (64)' : 'Adaptive Quadtree (64 segs)';
+      drawFittedText(ctx, qTitle, qr.x, qr.y - 8, Math.max(80, qr.w + (infoRect ? 40 : 12)));
 
       if (infoRect) {
         // Dedicated Swiss-editorial MAC breakdown card on the right (full-width quadtree mode)
@@ -1805,33 +1869,45 @@
         }
         ctx.restore();
       } else {
-        // Compact horizontal legend below quadtree
-        const ly = qr.y + qr.h + 22;
+        // Legend below quadtree: vertical stack on narrow phone split, horizontal row on wide
         setFont(ctx, 15, false, 500);
         ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
         const legItems = [
           { col: pal.amber, label: 'Target' },
           { col: pal.cardinal, label: 'Near' },
           { col: pal.teal, label: 'Far (FMM)' }
         ];
-        let legTotalW = 0;
-        for (let i = 0; i < legItems.length; i++) {
-          legTotalW += 14 + ctx.measureText(legItems[i].label).width + (i < legItems.length - 1 ? 12 : 0);
-        }
-        let lx = qr.x + Math.max(0, Math.floor((qr.w - legTotalW) * 0.5));
-        for (let i = 0; i < legItems.length; i++) {
-          const it = legItems[i];
-          ctx.fillStyle = it.col;
-          ctx.fillRect(lx, ly - 5, 10, 10);
-          ctx.fillStyle = pal.text;
-          ctx.textAlign = 'left';
-          ctx.fillText(it.label, lx + 14, ly);
-          lx += 14 + ctx.measureText(it.label).width + 12;
+        if (qr.w < 195) {
+          const lx = qr.x + 2;
+          for (let i = 0; i < legItems.length; i++) {
+            const it = legItems[i];
+            const ly = qr.y + qr.h + 18 + i * 22;
+            ctx.fillStyle = it.col;
+            ctx.fillRect(lx, ly - 5, 10, 10);
+            ctx.fillStyle = pal.text;
+            drawFittedText(ctx, it.label, lx + 14, ly, Math.max(60, qr.w - 14));
+          }
+        } else {
+          const ly = qr.y + qr.h + 22;
+          let legTotalW = 0;
+          for (let i = 0; i < legItems.length; i++) {
+            legTotalW += 14 + ctx.measureText(legItems[i].label).width + (i < legItems.length - 1 ? 12 : 0);
+          }
+          let lx = qr.x + Math.max(0, Math.floor((qr.w - legTotalW) * 0.5));
+          for (let i = 0; i < legItems.length; i++) {
+            const it = legItems[i];
+            ctx.fillStyle = it.col;
+            ctx.fillRect(lx, ly - 5, 10, 10);
+            ctx.fillStyle = pal.text;
+            ctx.fillText(it.label, lx + 14, ly);
+            lx += 14 + ctx.measureText(it.label).width + 12;
+          }
         }
       }
     }
 
-    function drawScalingPanel(ctx, cr, pal, showErrorInset) {
+    function drawScalingPanel(ctx, cr, pal, showErrorInset, canvasW) {
       drawPlotFrame(ctx, cr, pal, true);
 
       const logNMin = 2;
@@ -1849,6 +1925,7 @@
       setFont(ctx, 15, true, 500);
       ctx.strokeStyle = pal.grid;
       ctx.lineWidth = 1;
+      const xStep = cr.w < 200 ? 2 : 1;
       for (let ln = 2; ln <= 6; ln++) {
         const gx = mapX(ln);
         ctx.beginPath();
@@ -1856,10 +1933,14 @@
         ctx.lineTo(gx, cr.y + cr.h);
         ctx.stroke();
 
-        ctx.fillStyle = pal.textMuted;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'top';
-        ctx.fillText(pow10Label(ln), gx, cr.y + cr.h + 6);
+        if ((ln - 2) % xStep === 0) {
+          ctx.fillStyle = pal.textMuted;
+          if (cr.w < 210 && ln === 6) ctx.textAlign = 'right';
+          else if (cr.w < 170 && ln === 2) ctx.textAlign = 'left';
+          else ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(pow10Label(ln), gx, cr.y + cr.h + 6);
+        }
       }
 
       const yTicks = [4, 6, 8, 10, 12];
@@ -1974,15 +2055,24 @@
         ctx.stroke();
       }
 
-      // Clean legend in top-left of chart box
-      const legX = cr.x + 10;
-      const legY = cr.y + 10;
+      // Clean legend in top-left of chart box (auto-fitted inside cr.w)
+      const narrowChart = cr.w < 200;
+      const legX = cr.x + (narrowChart ? 6 : 10);
+      const legY = cr.y + (narrowChart ? 6 : 10);
       const rows = [
         { label: 'Direct O(N²)', col: pal.cardinal, dash: false },
         { label: 'FMM O(N)', col: pal.teal, dash: false },
-        { label: 'FFT O(M log M)', col: pal.amber, dash: true }
+        { label: narrowChart ? 'FFT M log M' : 'FFT O(M log M)', col: pal.amber, dash: true }
       ];
-      const boxW = 158;
+      setFont(ctx, 15, false, 500);
+      let maxRowW = 0;
+      for (let r = 0; r < rows.length; r++) {
+        const rw = ctx.measureText(rows[r].label).width;
+        if (rw > maxRowW) maxRowW = rw;
+      }
+      const swLen = narrowChart ? 14 : 18;
+      const txtOff = 8 + swLen + 6;
+      const boxW = Math.min(cr.w - (narrowChart ? 12 : 20), Math.max(118, Math.ceil(txtOff + maxRowW + 8)));
       const boxH = 68;
       ctx.fillStyle = withAlpha(pal.surface, 0.94);
       ctx.fillRect(legX, legY, boxW, boxH);
@@ -1990,7 +2080,6 @@
       ctx.lineWidth = 1;
       ctx.strokeRect(legX + 0.5, legY + 0.5, boxW - 1, boxH - 1);
 
-      setFont(ctx, 15, false, 500);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       for (let r = 0; r < rows.length; r++) {
@@ -2001,11 +2090,11 @@
         if (rows[r].dash) ctx.setLineDash([5, 3]);
         ctx.beginPath();
         ctx.moveTo(legX + 8, ry);
-        ctx.lineTo(legX + 26, ry);
+        ctx.lineTo(legX + 8 + swLen, ry);
         ctx.stroke();
         ctx.restore();
         ctx.fillStyle = pal.text;
-        ctx.fillText(rows[r].label, legX + 32, ry);
+        drawFittedText(ctx, rows[r].label, legX + txtOff, ry, Math.max(40, boxW - txtOff - 6));
       }
 
       // Accuracy error inset ~ theta^p in bottom-right (dedicated scaling view)
@@ -2111,12 +2200,18 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(showErrorInset ? 'Complexity & Accuracy Scaling (Ops)' : 'Complexity Scaling (Ops)', cr.x, cr.y - 8);
+      const sTitle = cr.w < 200
+        ? 'Scaling (Ops)'
+        : (showErrorInset ? 'Complexity & Accuracy Scaling (Ops)' : 'Complexity Scaling (Ops)');
+      const maxTitleW = Math.max(80, (canvasW || (cr.x + cr.w + 8)) - cr.x - 8);
+      drawFittedText(ctx, sTitle, cr.x, cr.y - 8, maxTitleW);
 
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('Segment Count N', cr.x + cr.w * 0.5, cr.y + cr.h + 24);
+      const xCenter = cr.x + cr.w * 0.5;
+      const maxXLabelW = canvasW ? Math.min(cr.w + 20, 2 * (canvasW - 8 - xCenter)) : cr.w + 16;
+      drawFittedText(ctx, 'Segment Count N', xCenter, cr.y + cr.h + 24, Math.max(80, maxXLabelW));
     }
 
     function draw() {
@@ -2134,7 +2229,7 @@
         drawQuadtreePanel(ctx, lay.qRect, lay.infoRect, pal);
       }
       if (lay.cRect) {
-        drawScalingPanel(ctx, lay.cRect, pal, state.view === 'scaling');
+        drawScalingPanel(ctx, lay.cRect, pal, state.view === 'scaling', w);
       }
     }
 
@@ -2643,25 +2738,34 @@
 
       fillStageBg(ctx, w, h, pal);
 
-      const padL = 16;
-      const padR = 16;
-      const padT = 34;
+      const compact = w < 460;
+      const padL = compact ? 10 : 16;
+      const padR = compact ? 10 : 16;
+      const padT = compact ? 32 : 34;
       const padB = 34;
-      const gap = 24;
-      const availW = Math.max(240, w - padL - padR - gap);
       const availH = Math.max(140, h - padT - padB);
 
-      const leftW = Math.floor(availW * 0.54);
-      const boxSide = Math.min(leftW, availH);
-      const box = {
-        x: padL + Math.floor((leftW - boxSide) * 0.5),
-        y: padT + Math.floor((availH - boxSide) * 0.5),
-        w: boxSide,
-        h: boxSide
-      };
+      let box, rightX, rightW;
+      if (compact) {
+        const boxSide = Math.max(96, Math.min(Math.floor(w * 0.41), availH - 54));
+        box = { x: padL, y: padT + 4, w: boxSide, h: boxSide };
+        rightX = padL + boxSide + 58;
+        rightW = Math.max(96, w - rightX - padR);
+      } else {
+        const gap = 24;
+        const availW = Math.max(240, w - padL - padR - gap);
+        const leftW = Math.floor(availW * 0.54);
+        const boxSide = Math.min(leftW, availH);
+        box = {
+          x: padL + Math.floor((leftW - boxSide) * 0.5),
+          y: padT + Math.floor((availH - boxSide) * 0.5),
+          w: boxSide,
+          h: boxSide
+        };
+        rightX = padL + leftW + gap + 56;
+        rightW = Math.max(110, w - rightX - padR);
+      }
 
-      const rightX = padL + leftW + gap + 56;
-      const rightW = Math.max(110, w - rightX - padR);
       const chartGap = 34;
       const chH = Math.max(54, Math.floor((availH - chartGap) * 0.5));
       const cTop = { x: rightX, y: padT, w: rightW, h: chH };
@@ -2784,9 +2888,9 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Periodic 2D Glide Box (L = 2 μm)', box.x, box.y - 8);
+      const boxTitle = compact ? '2D Glide Box (2 μm)' : 'Periodic 2D Glide Box (L = 2 μm)';
+      drawFittedText(ctx, boxTitle, box.x, box.y - 8, Math.max(90, box.w + (compact ? 12 : 40)));
 
-      const legY = box.y + box.h + 18;
       setFont(ctx, 15, false, 500);
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
@@ -2796,12 +2900,23 @@
         { col: pal.amber, txt: '■ Pin' },
         { col: pal.teal, txt: '□ Src' }
       ];
-      const legGap = box.w < 215 ? 8 : 14;
-      let slx = box.x;
-      for (let i = 0; i < simLeg.length; i++) {
-        ctx.fillStyle = simLeg[i].col;
-        ctx.fillText(simLeg[i].txt, slx, legY);
-        slx += ctx.measureText(simLeg[i].txt).width + legGap;
+      if (box.w < 190) {
+        const colW = Math.floor(box.w * 0.5);
+        for (let i = 0; i < simLeg.length; i++) {
+          const row = i >> 1;
+          const col = i & 1;
+          ctx.fillStyle = simLeg[i].col;
+          drawFittedText(ctx, simLeg[i].txt, box.x + col * colW, box.y + box.h + 18 + row * 22, colW - 4);
+        }
+      } else {
+        const legY = box.y + box.h + 18;
+        const legGap = box.w < 215 ? 8 : 14;
+        let slx = box.x;
+        for (let i = 0; i < simLeg.length; i++) {
+          ctx.fillStyle = simLeg[i].col;
+          ctx.fillText(simLeg[i].txt, slx, legY);
+          slx += ctx.measureText(simLeg[i].txt).width + legGap;
+        }
       }
 
       const hist = state.history;
@@ -2812,7 +2927,8 @@
         ctx.fillStyle = pal.text;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('Plastic Shear γp(t)', rect.x, rect.y - 7);
+        const gTitle = compact ? 'Shear γp(t)' : 'Plastic Shear γp(t)';
+        drawFittedText(ctx, gTitle, rect.x, rect.y - 7, Math.max(60, w - rect.x - 8));
 
         if (hist.length > 1) {
           let maxG = 0.0005;
@@ -2851,7 +2967,8 @@
         ctx.fillStyle = pal.text;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('Max Substep |Δx| [nm]', cTop.x, cTop.y - 7);
+        const jTitle = compact ? 'Max |Δx| [nm]' : 'Max Substep |Δx| [nm]';
+        drawFittedText(ctx, jTitle, cTop.x, cTop.y - 7, Math.max(60, w - cTop.x - 8));
 
         const capNm = drMaxUm * 1000;
         let maxNm = 120;
@@ -2925,7 +3042,8 @@
         ctx.fillStyle = pal.text;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('Dislocation Count Nd(t)', cBot.x, cBot.y - 7);
+        const ndTitle = compact ? 'Count Nd(t)' : 'Dislocation Count Nd(t)';
+        drawFittedText(ctx, ndTitle, cBot.x, cBot.y - 7, Math.max(60, w - cBot.x - 8));
 
         const ndMin = 0;
         const ndMax = 60;
@@ -3839,12 +3957,13 @@
     }
 
     function drawTaylor(ctx, w, h, pal) {
-      const padL = 58;
-      const padR = 18;
+      const compact = w < 460;
+      const padL = compact ? 46 : 58;
+      const padR = compact ? 14 : 18;
       const padT = 36;
       const padB = 44;
-      const gap = 64;
-      const panelW = Math.max(120, Math.floor((w - padL - padR - gap) * 0.5));
+      const gap = compact ? 48 : 64;
+      const panelW = Math.max(96, Math.floor((w - padL - padR - gap) * 0.5));
       const panelH = Math.max(110, h - padT - padB);
       const rL = { x: padL, y: padT, w: panelW, h: panelH };
       const rR = { x: padL + panelW + gap, y: padT, w: w - (padL + panelW + gap) - padR, h: panelH };
@@ -3866,7 +3985,7 @@
       function mapTY(t) { return rL.y + rL.h - (clamp(t, 0, maxTau) / maxTau) * rL.h; }
 
       setFont(ctx, 15, true, 500);
-      const gTicks = [0, 0.1, 0.2, 0.3];
+      const gTicks = compact ? [0, 0.15, 0.3] : [0, 0.1, 0.2, 0.3];
       for (let i = 0; i < gTicks.length; i++) {
         const px = mapGX(gTicks[i]);
         ctx.strokeStyle = pal.grid;
@@ -3877,7 +3996,7 @@
         ctx.fillStyle = pal.textMuted;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText(gTicks[i].toFixed(1), px, rL.y + rL.h + 6);
+        ctx.fillText(gTicks[i].toFixed(compact && gTicks[i] === 0.15 ? 2 : 1), px, rL.y + rL.h + 6);
       }
 
       for (let i = 0; i <= 4; i++) {
@@ -3951,18 +4070,18 @@
       ctx.stroke();
 
       const stLabelY = mapTY(ptEnd.tau) < rL.y + rL.h * 0.55 ? (rL.y + rL.h - 18) : (rL.y + 18);
-      drawLabelBox(ctx, 'Stage II Θ = ' + km.theta0.toFixed(0) + ' MPa', rL.x + rL.w - 8, stLabelY, pal, { align: 'right', color: pal.amber, px: 15, mono: true });
+      drawLabelBox(ctx, compact ? ('Θ = ' + km.theta0.toFixed(0)) : ('Stage II Θ = ' + km.theta0.toFixed(0) + ' MPa'), rL.x + rL.w - 8, stLabelY, pal, { align: 'right', color: pal.amber, px: 15, mono: true });
       ctx.restore();
 
       setFont(ctx, 15, false, 500);
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Flow Stress τ(γ) [MPa]', rL.x, rL.y - 8);
+      drawFittedText(ctx, compact ? 'Stress τ(γ) [MPa]' : 'Flow Stress τ(γ) [MPa]', rL.x, rL.y - 8, Math.max(80, rL.w + 8));
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('Shear Strain γ', rL.x + rL.w * 0.5, rL.y + rL.h + 24);
+      drawFittedText(ctx, compact ? 'Strain γ' : 'Shear Strain γ', rL.x + rL.w * 0.5, rL.y + rL.h + 24, rL.w + 12);
 
       /* --- Right Panel: Straight Taylor Scaling τ_f vs. √ρ --- */
       drawPlotFrame(ctx, rR, pal, true);
@@ -3970,7 +4089,7 @@
       function mapRY(t) { return rR.y + rR.h - (clamp(t, 0, maxTau) / maxTau) * rR.h; }
 
       setFont(ctx, 15, true, 500);
-      const nSqTicks = 4;
+      const nSqTicks = compact ? 2 : 4;
       for (let i = 0; i <= nSqTicks; i++) {
         const sv = (i / nSqTicks) * sqMax;
         const px = mapSqX(sv);
@@ -3980,7 +4099,7 @@
         ctx.lineTo(px, rR.y + rR.h);
         ctx.stroke();
         ctx.fillStyle = pal.textMuted;
-        ctx.textAlign = 'center';
+        ctx.textAlign = (compact && i === nSqTicks) ? 'right' : 'center';
         ctx.textBaseline = 'top';
         ctx.fillText(sv.toFixed(0), px, rR.y + rR.h + 6);
       }
@@ -4072,20 +4191,21 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Taylor Law τf vs. √ρ [MPa]', rR.x, rR.y - 8);
+      drawFittedText(ctx, compact ? 'Taylor τf vs √ρ' : 'Taylor Law τf vs. √ρ [MPa]', rR.x, rR.y - 8, Math.max(80, w - rR.x - 8));
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('√ρ [μm⁻¹]', rR.x + rR.w * 0.5, rR.y + rR.h + 24);
+      drawFittedText(ctx, '√ρ [μm⁻¹]', rR.x + rR.w * 0.5, rR.y + rR.h + 24, rR.w + 16);
     }
 
     function drawKM(ctx, w, h, pal) {
-      const padL = 58;
-      const padR = 18;
+      const compact = w < 460;
+      const padL = compact ? 46 : 58;
+      const padR = compact ? 14 : 18;
       const padT = 36;
       const padB = 42;
-      const gap = 64;
-      const panelW = Math.max(120, Math.floor((w - padL - padR - gap) * 0.5));
+      const gap = compact ? 48 : 64;
+      const panelW = Math.max(96, Math.floor((w - padL - padR - gap) * 0.5));
       const panelH = Math.max(110, h - padT - padB);
       const rL = { x: padL, y: padT, w: panelW, h: panelH };
       const rR = { x: padL + panelW + gap, y: padT, w: w - (padL + panelW + gap) - padR, h: panelH };
@@ -4114,7 +4234,7 @@
         /* --- Left Top: τ(γ) saturating to τ_sat --- */
         drawPlotFrame(ctx, rLTop, pal, true);
         setFont(ctx, 15, true, 500);
-        const gTicks = [0, 0.1, 0.2, 0.3];
+        const gTicks = compact ? [0, 0.15, 0.3] : [0, 0.1, 0.2, 0.3];
         for (let i = 0; i < gTicks.length; i++) {
           const px = mapGX(gTicks[i]);
           ctx.strokeStyle = pal.grid;
@@ -4160,13 +4280,13 @@
         ctx.stroke();
 
         const satTLblY = ySatT > rLTop.y + rLTop.h * 0.60 ? (rLTop.y + 15) : (rLTop.y + rLTop.h - 15);
-        drawLabelBox(ctx, 'τsat = ' + km.tauSat.toFixed(0), rLTop.x + rLTop.w - 8, satTLblY, pal, { align: 'right', color: pal.teal, px: 15, mono: true, padY: 2 });
+        drawLabelBox(ctx, (compact ? 'τs=' : 'τsat = ') + km.tauSat.toFixed(0), rLTop.x + rLTop.w - 6, satTLblY, pal, { align: 'right', color: pal.teal, px: 15, mono: true, padY: 2 });
 
         setFont(ctx, 15, false, 500);
         ctx.fillStyle = pal.text;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('Flow Stress τ(γ) [MPa]', rLTop.x, rLTop.y - 7);
+        drawFittedText(ctx, compact ? 'Stress τ(γ) [MPa]' : 'Flow Stress τ(γ) [MPa]', rLTop.x, rLTop.y - 7, Math.max(80, rLTop.w + 8));
 
         /* --- Left Bottom: ρ(γ) saturating to ρ_sat --- */
         drawPlotFrame(ctx, rLBot, pal, true);
@@ -4181,7 +4301,7 @@
           ctx.fillStyle = pal.textMuted;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
-          ctx.fillText(gTicks[i].toFixed(1), px, rLBot.y + rLBot.h + 6);
+          ctx.fillText(gTicks[i].toFixed(compact && gTicks[i] === 0.15 ? 2 : 1), px, rLBot.y + rLBot.h + 6);
         }
         for (let i = 0; i <= 2; i++) {
           const rv = (i / 2) * maxRhoNice;
@@ -4220,17 +4340,20 @@
         ctx.stroke();
 
         const satRLblY = ySatR > rLBot.y + rLBot.h * 0.60 ? (rLBot.y + 15) : (rLBot.y + rLBot.h - 15);
-        drawLabelBox(ctx, 'ρsat = ' + (km.rhoSat / rhoScale).toFixed(1), rLBot.x + rLBot.w - 8, satRLblY, pal, { align: 'right', color: pal.teal, px: 15, mono: true, padY: 2 });
+        drawLabelBox(ctx, (compact ? 'ρs=' : 'ρsat = ') + (km.rhoSat / rhoScale).toFixed(1), rLBot.x + rLBot.w - 6, satRLblY, pal, { align: 'right', color: pal.teal, px: 15, mono: true, padY: 2 });
 
         setFont(ctx, 15, false, 500);
         ctx.fillStyle = pal.text;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('Density ρ(γ) [' + pow10Label(rhoExp) + ' m⁻²]', rLBot.x, rLBot.y - 7);
+        const rhoTitle = compact
+          ? ('ρ(γ) [' + pow10Label(rhoExp) + ' m⁻²]')
+          : ('Density ρ(γ) [' + pow10Label(rhoExp) + ' m⁻²]');
+        drawFittedText(ctx, rhoTitle, rLBot.x, rLBot.y - 7, Math.max(80, rLBot.w + 8));
         ctx.fillStyle = pal.textMuted;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText('Shear Strain γ', rLBot.x + rLBot.w * 0.5, rLBot.y + rLBot.h + 24);
+        drawFittedText(ctx, compact ? 'Strain γ' : 'Shear Strain γ', rLBot.x + rLBot.w * 0.5, rLBot.y + rLBot.h + 24, rLBot.w + 12);
       } else {
         /* --- Compact Fallback Left Panel: τ(γ) --- */
         drawPlotFrame(ctx, rL, pal, true);
@@ -4238,7 +4361,7 @@
         const mapTY = function (t) { return rL.y + rL.h - (t / maxTau) * rL.h; };
 
         setFont(ctx, 15, true, 500);
-        const gTicks = [0, 0.1, 0.2, 0.3];
+        const gTicks = compact ? [0, 0.15, 0.3] : [0, 0.1, 0.2, 0.3];
         for (let i = 0; i < gTicks.length; i++) {
           const px = mapGX(gTicks[i]);
           ctx.strokeStyle = pal.grid;
@@ -4249,7 +4372,7 @@
           ctx.fillStyle = pal.textMuted;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
-          ctx.fillText(gTicks[i].toFixed(1), px, rL.y + rL.h + 6);
+          ctx.fillText(gTicks[i].toFixed(compact && gTicks[i] === 0.15 ? 2 : 1), px, rL.y + rL.h + 6);
         }
         for (let i = 0; i <= 4; i++) {
           const tv = (i / 4) * maxTau;
@@ -4287,17 +4410,17 @@
         }
         ctx.stroke();
 
-        drawLabelBox(ctx, 'τsat = ' + km.tauSat.toFixed(0) + ' MPa', rL.x + rL.w - 8, clamp(ySat - 16, rL.y + 18, rL.y + rL.h - 24), pal, { align: 'right', color: pal.teal, px: 15, mono: true });
+        drawLabelBox(ctx, (compact ? 'τs=' : 'τsat = ') + km.tauSat.toFixed(0) + (compact ? '' : ' MPa'), rL.x + rL.w - 6, clamp(ySat - 16, rL.y + 18, rL.y + rL.h - 24), pal, { align: 'right', color: pal.teal, px: 15, mono: true });
 
         setFont(ctx, 15, false, 500);
         ctx.fillStyle = pal.text;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('Taylor Flow Stress τ(γ) [MPa]', rL.x, rL.y - 8);
+        drawFittedText(ctx, compact ? 'Stress τ(γ) [MPa]' : 'Taylor Flow Stress τ(γ) [MPa]', rL.x, rL.y - 8, Math.max(80, rL.w + 8));
         ctx.fillStyle = pal.textMuted;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText('Shear Strain γ', rL.x + rL.w * 0.5, rL.y + rL.h + 24);
+        drawFittedText(ctx, compact ? 'Strain γ' : 'Shear Strain γ', rL.x + rL.w * 0.5, rL.y + rL.h + 24, rL.w + 12);
       }
 
       /* --- Right Panel: Linear Kocks-Mecking Plot Θ(τ) --- */
@@ -4306,8 +4429,9 @@
       function mapThY(th) { return rR.y + rR.h - (clamp(th, 0, maxTheta) / maxTheta) * rR.h; }
 
       setFont(ctx, 15, true, 500);
-      for (let i = 0; i <= 4; i++) {
-        const tv = (i / 4) * maxTau;
+      const nTauTicks = compact ? 2 : 4;
+      for (let i = 0; i <= nTauTicks; i++) {
+        const tv = (i / nTauTicks) * maxTau;
         const px = mapTX(tv);
         ctx.strokeStyle = pal.grid;
         ctx.beginPath();
@@ -4315,7 +4439,7 @@
         ctx.lineTo(px, rR.y + rR.h);
         ctx.stroke();
         ctx.fillStyle = pal.textMuted;
-        ctx.textAlign = 'center';
+        ctx.textAlign = (compact && i === nTauTicks) ? 'right' : 'center';
         ctx.textBaseline = 'top';
         ctx.fillText(String(Math.round(tv)), px, rR.y + rR.h + 6);
       }
@@ -4372,26 +4496,39 @@
       ctx.arc(mapTX(km.tauSat), mapThY(0), 5, 0, Math.PI * 2);
       ctx.fill();
 
-      drawLabelBox(ctx, 'Θ₀', mapTX(tau0) + 8, clamp(mapThY(km.theta0), rR.y + 16, rR.y + rR.h - 42), pal, { align: 'left', color: pal.amber, px: 15, mono: true });
-      drawLabelBox(ctx, 'Θ = 0 at τsat', clamp(mapTX(km.tauSat) - 8, rR.x + 122, rR.x + rR.w - 6), rR.y + rR.h - 18, pal, { align: 'right', color: pal.cardinal, px: 15, mono: true });
+      drawLabelBox(ctx, 'Θ₀', clamp(mapTX(tau0) + 8, rR.x + 4, rR.x + rR.w - 38), clamp(mapThY(km.theta0), rR.y + 16, rR.y + rR.h - 42), pal, { align: 'left', color: pal.amber, px: 15, mono: true });
+      drawLabelBox(
+        ctx,
+        compact ? 'τsat' : 'Θ = 0 at τsat',
+        clamp(mapTX(km.tauSat) - 8, rR.x + (compact ? 56 : 122), rR.x + rR.w - 6),
+        rR.y + rR.h - 18,
+        pal,
+        { align: 'right', color: pal.cardinal, px: 15, mono: true }
+      );
 
       setFont(ctx, 15, false, 500);
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Kocks-Mecking Rate Θ = dτ/dγ [MPa]', rR.x, rR.y - 8);
+      const kmTitle = compact
+        ? 'KM Θ = dτ/dγ'
+        : (rR.w < 275 ? 'Kocks-Mecking Θ = dτ/dγ [MPa]' : 'Kocks-Mecking Rate Θ = dτ/dγ [MPa]');
+      drawFittedText(ctx, kmTitle, rR.x, rR.y - 8, Math.max(80, w - rR.x - 8));
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('Flow Stress τ [MPa]', rR.x + rR.w * 0.5, rR.y + rR.h + 24);
+      const kmXLabel = compact ? 'Stress τ [MPa]' : 'Flow Stress τ [MPa]';
+      const kmXCenter = rR.x + rR.w * 0.5;
+      drawFittedText(ctx, kmXLabel, kmXCenter, rR.y + rR.h + 24, Math.max(70, Math.min(rR.w + 16, 2 * (w - 8 - kmXCenter))));
     }
 
     function drawLinks(ctx, w, h, pal) {
-      const padL = 56;
-      const padR = 16;
+      const compact = w < 460;
+      const padL = compact ? 40 : 56;
+      const padR = compact ? 12 : 16;
       const padT = 36;
       const padB = 42;
-      const gap = 30;
+      const gap = compact ? 18 : 30;
       const availW = Math.max(220, w - padL - padR - gap);
       const panelH = Math.max(110, h - padT - padB);
       const rL = { x: padL, y: padT, w: Math.floor(availW * 0.54), h: panelH };
@@ -4493,9 +4630,9 @@
       ctx.stroke();
 
       // Clean legend top-right
-      const lw = 166;
+      const lw = Math.min(rL.w - 12, 166);
       const lh = 50;
-      const lx = rL.x + rL.w - lw - 8;
+      const lx = rL.x + rL.w - lw - 6;
       const ly = rL.y + 8;
       ctx.fillStyle = withAlpha(pal.surface, 0.92);
       ctx.fillRect(lx, ly, lw, lh);
@@ -4510,10 +4647,10 @@
       ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(lx + 8, ly + 15);
-      ctx.lineTo(lx + 26, ly + 15);
+      ctx.lineTo(lx + 24, ly + 15);
       ctx.stroke();
       ctx.fillStyle = pal.text;
-      ctx.fillText('Active (2-exp)', lx + 32, ly + 15);
+      drawFittedText(ctx, compact ? 'Active 2-exp' : 'Active (2-exp)', lx + 30, ly + 15, Math.max(40, lw - 34));
 
       ctx.save();
       ctx.strokeStyle = pal.blue;
@@ -4521,11 +4658,11 @@
       ctx.setLineDash([5, 3]);
       ctx.beginPath();
       ctx.moveTo(lx + 8, ly + 35);
-      ctx.lineTo(lx + 26, ly + 35);
+      ctx.lineTo(lx + 24, ly + 35);
       ctx.stroke();
       ctx.restore();
       ctx.fillStyle = pal.text;
-      ctx.fillText('Inactive (1-exp)', lx + 32, ly + 35);
+      drawFittedText(ctx, compact ? 'Inact. 1-exp' : 'Inactive (1-exp)', lx + 30, ly + 35, Math.max(40, lw - 34));
 
       ctx.restore(); // end clip
 
@@ -4533,11 +4670,11 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Semi-Log Link PDF ln[ℓ̄·P(ℓ)]', rL.x, rL.y - 8);
+      drawFittedText(ctx, compact ? 'Link PDF ln P(ℓ)' : 'Semi-Log Link PDF ln[ℓ̄·P(ℓ)]', rL.x, rL.y - 8, Math.max(80, rL.w + 8));
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('Link Length ℓ [nm]', rL.x + rL.w * 0.5, rL.y + rL.h + 24);
+      drawFittedText(ctx, compact ? 'Length ℓ [nm]' : 'Link Length ℓ [nm]', rL.x + rL.w * 0.5, rL.y + rL.h + 24, rL.w + 12);
 
       /* --- Right Panel: Live Network Link Sample Schematic --- */
       drawPlotFrame(ctx, rR, pal, true);
@@ -4632,31 +4769,38 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Network Links by Activity', rR.x, rR.y - 8);
+      drawFittedText(ctx, compact ? 'Network Links' : 'Network Links by Activity', rR.x, rR.y - 8, Math.max(70, w - rR.x - 8));
 
-      // Compact legend below right panel (drawn line swatches)
-      const bly = rR.y + rR.h + 22;
+      // Compact legend below right panel (wraps cleanly onto 2 rows when narrow)
+      const bly = rR.y + rR.h + (compact ? 14 : 22);
       setFont(ctx, 15, false, 500);
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
       const linkLeg = [
         { col: pal.amber, txt: 'Short' },
         { col: pal.cardinal, txt: 'Long' },
-        { col: pal.blue, txt: 'Inactive' }
+        { col: pal.blue, txt: compact ? 'Inact.' : 'Inactive' }
       ];
       const lGap = rR.w < 215 ? 7 : 12;
       let blx = rR.x;
+      let curLy = bly;
+      const rightLim = w - 8;
       for (let i = 0; i < linkLeg.length; i++) {
         const item = linkLeg[i];
+        const itemW = 16 + ctx.measureText(item.txt).width;
+        if (i > 0 && blx + itemW > rightLim) {
+          blx = rR.x;
+          curLy += 19;
+        }
         ctx.strokeStyle = item.col;
         ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.moveTo(blx, bly);
-        ctx.lineTo(blx + 12, bly);
+        ctx.moveTo(blx, curLy);
+        ctx.lineTo(blx + 12, curLy);
         ctx.stroke();
         ctx.fillStyle = pal.text;
-        ctx.fillText(item.txt, blx + 16, bly);
-        blx += 16 + ctx.measureText(item.txt).width + lGap;
+        drawFittedText(ctx, item.txt, blx + 16, curLy, Math.max(30, rightLim - (blx + 16)));
+        blx += itemW + lGap;
       }
     }
 
@@ -5175,7 +5319,9 @@
         idx: 0,
         num: '01',
         title: 'DFT / MD',
+        phoneTitle: 'DFT/MD',
         sub: 'γsf, Cij, M(τ,T)',
+        phoneSub: 'γsf, Cij, M',
         colorKey: 'blue',
         inputs: 'Lattice constants, EAM / DFT potential',
         operator: 'GSF curve, NEB Peierls barrier, MD drag',
@@ -5186,7 +5332,9 @@
         idx: 1,
         num: '02',
         title: 'Network Init',
+        phoneTitle: 'Init Net',
         sub: 'FR sources, ρ₀',
+        phoneSub: 'FR src, ρ₀',
         colorKey: 'teal',
         inputs: 'Slip systems, target ρ₀, domain size L',
         operator: 'Seed Frank-Read links, relax equilibrium',
@@ -5197,7 +5345,9 @@
         idx: 2,
         num: '03',
         title: 'Stress & PK',
+        phoneTitle: 'Stress/PK',
         sub: 'Cai + FMM / FFT',
+        phoneSub: 'Cai+FMM',
         colorKey: 'cardinal',
         inputs: 'Segment geometry, σext, image BCs',
         operator: 'Non-singular Cai kernel + FMM / FFT',
@@ -5208,7 +5358,9 @@
         idx: 3,
         num: '04',
         title: 'Time & Topology',
+        phoneTitle: 'Time/Topo',
         sub: 'Heun, junctions',
+        phoneSub: 'Heun, junc',
         colorKey: 'amber',
         inputs: 'Nodal forces Fi, mobility law M(τ,T)',
         operator: 'Subcycled Heun, split/coarsen, cross-slip',
@@ -5219,7 +5371,9 @@
         idx: 4,
         num: '05',
         title: 'Observables',
+        phoneTitle: 'Observ.',
         sub: 'τ(γ), ρ, P(ℓ), α',
+        phoneSub: 'τ, ρ, P(ℓ)',
         colorKey: 'teal',
         inputs: 'Evolved trajectories, segment lengths ℓ',
         operator: 'Taylor/KM fits, link PDF, Nye coarse-grain',
@@ -5230,7 +5384,9 @@
         idx: 5,
         num: '06',
         title: 'CPFEM / FEM',
+        phoneTitle: 'CPFEM',
         sub: 'Hardening, states',
+        phoneSub: 'Hardening',
         colorKey: 'cardinal',
         inputs: 'Calibrated hardening laws & αij closure',
         operator: 'Crystal plasticity constitutive update',
@@ -5364,18 +5520,19 @@
       fillStageBg(ctx, w, h, pal);
 
       // Reserve bottom strip for stage telemetry (always visible, even in layout-flow!)
-      const padX = 14;
-      const padT = 14;
-      const padB = 12;
-      const teleH = h >= 330 ? 96 : 84;
-      const teleGap = 14;
-      const flowH = Math.max(150, h - padT - padB - teleH - teleGap);
+      const compact = w < 460;
+      const padX = compact ? 8 : 14;
+      const padT = compact ? 8 : 14;
+      const padB = compact ? 8 : 12;
+      const teleH = compact ? 114 : (h >= 330 ? 96 : 84);
+      const teleGap = compact ? 10 : 14;
+      const flowH = Math.max(140, h - padT - padB - teleH - teleGap);
 
       // 2 rows x 3 cols grid of stage boxes
-      const colGap = clamp(Math.floor(w * 0.045), 22, 42);
-      const rowGap = clamp(Math.floor(flowH * 0.24), 40, 56);
+      const colGap = compact ? 12 : clamp(Math.floor(w * 0.045), 22, 42);
+      const rowGap = compact ? 32 : clamp(Math.floor(flowH * 0.24), 40, 56);
       const boxW = Math.floor((w - padX * 2 - colGap * 2) / 3);
-      const boxH = Math.min(76, Math.floor((flowH - rowGap) * 0.5));
+      const boxH = Math.min(compact ? 64 : 76, Math.floor((flowH - rowGap) * 0.5));
       const topY = padT + Math.max(0, Math.floor((flowH - (boxH * 2 + rowGap)) * 0.5));
 
       state.nodeRects = [];
@@ -5443,10 +5600,11 @@
       ctx.fillStyle = pal.amber;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      drawLabelBox(ctx, 't → t+Δt loop', 0.5 * (loopX1 + loopX2), midY, pal, { align: 'center', color: pal.amber, px: 15, mono: true, padY: 2 });
+      drawLabelBox(ctx, compact ? 't → t+Δt' : 't → t+Δt loop', 0.5 * (loopX1 + loopX2), midY, pal, { align: 'center', color: pal.amber, px: 15, mono: true, padY: 2 });
       ctx.restore();
 
       // Draw all 6 uniform-bordered Swiss-editorial stage boxes (no left vertical stripes!)
+      const usePhoneStageLabels = boxW < 155;
       for (let i = 0; i < 6; i++) {
         const st = STAGES[i];
         const r = rects[i];
@@ -5462,32 +5620,35 @@
         ctx.lineWidth = isAct ? 2.2 : 1.1;
         ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
 
-        // Top row inside box: Stage number + Title (clipped cleanly inside box)
+        // Top row inside box: Stage number + Title (strictly fitted inside box width)
         ctx.save();
-        ctx.beginPath();
-        ctx.rect(r.x + 4, r.y + 4, r.w - 8, r.h - 8);
-        ctx.clip();
+        const padIn = compact ? 6 : 10;
+        const topPad = compact ? 8 : 10;
+        const botPad = compact ? 7 : 9;
 
-        const padIn = 10;
         setFont(ctx, 15, true, 500);
         ctx.fillStyle = accent;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText(st.num, r.x + padIn, r.y + 10);
+        ctx.fillText(st.num, r.x + padIn, r.y + topPad);
+        const numW = ctx.measureText(st.num).width;
+        const titleOff = Math.max(compact ? 23 : 26, Math.ceil(numW) + (compact ? 5 : 6));
 
         setFont(ctx, 15, false, 500);
         ctx.fillStyle = pal.text;
-        ctx.fillText(st.title, r.x + padIn + 26, r.y + 10);
+        const titleTxt = usePhoneStageLabels && st.phoneTitle ? st.phoneTitle : st.title;
+        drawFittedText(ctx, titleTxt, r.x + padIn + titleOff, r.y + topPad, Math.max(24, r.w - padIn * 2 - titleOff));
 
         // Second row: crisp physical signature
         setFont(ctx, 15, false, 400);
         ctx.fillStyle = pal.textMuted;
         ctx.textBaseline = 'bottom';
-        ctx.fillText(st.sub, r.x + padIn, r.y + r.h - 9);
+        const subTxt = usePhoneStageLabels && st.phoneSub ? st.phoneSub : st.sub;
+        drawFittedText(ctx, subTxt, r.x + padIn, r.y + r.h - botPad, Math.max(30, r.w - padIn * 2));
         ctx.restore();
       }
 
-      /* --- Bottom Telemetry Strip (2x2 clean grid inside uniform border) --- */
+      /* --- Bottom Telemetry Strip (1x4 stacked on phone, 2x2 grid on desktop) --- */
       const st = STAGES[state.activeIdx];
       const accent = pal[st.colorKey] || pal.teal;
       const teleRect = { x: padX, y: h - padB - teleH, w: w - padX * 2, h: teleH };
@@ -5498,47 +5659,73 @@
       ctx.lineWidth = 1.1;
       ctx.strokeRect(teleRect.x + 0.5, teleRect.y + 0.5, teleRect.w - 1, teleRect.h - 1);
 
-      // Center hairlines dividing 2x2 cells
-      const midTX = teleRect.x + Math.floor(teleRect.w * 0.5);
-      const midTY = teleRect.y + Math.floor(teleRect.h * 0.5);
-      ctx.strokeStyle = pal.border;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(midTX, teleRect.y + 4);
-      ctx.lineTo(midTX, teleRect.y + teleRect.h - 4);
-      ctx.moveTo(teleRect.x + 4, midTY);
-      ctx.lineTo(teleRect.x + teleRect.w - 4, midTY);
-      ctx.stroke();
-
-      const cells = [
-        { k: 'INPUTS', v: st.inputs, x: teleRect.x + 12, y: teleRect.y + teleRect.h * 0.25, col: accent },
-        { k: 'OPERATOR', v: st.operator, x: midTX + 12, y: teleRect.y + teleRect.h * 0.25, col: accent },
-        { k: 'EXPORTS', v: st.exports, x: teleRect.x + 12, y: teleRect.y + teleRect.h * 0.75, col: pal.teal },
-        { k: 'GATE', v: st.gate, x: midTX + 12, y: teleRect.y + teleRect.h * 0.75, col: pal.amber }
-      ];
-
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      for (let c = 0; c < cells.length; c++) {
-        const ce = cells[c];
-        setFont(ctx, 15, true, 500);
-        ctx.fillStyle = ce.col;
-        const kLabel = ce.k + ': ';
-        ctx.fillText(kLabel, ce.x, ce.y);
-        const kw = ctx.measureText(kLabel).width;
-
-        setFont(ctx, 15, false, 500);
-        ctx.fillStyle = pal.text;
-        // Clip cleanly within cell width so text never spills across divider
-        const maxW = (teleRect.w * 0.5) - kw - 20;
-        let txt = ce.v;
-        if (ctx.measureText(txt).width > maxW && maxW > 40) {
-          while (txt.length > 6 && ctx.measureText(txt + '…').width > maxW) {
-            txt = txt.slice(0, -1);
-          }
-          txt += '…';
+      if (compact) {
+        const rowH = teleRect.h / 4;
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1;
+        for (let rIdx = 1; rIdx < 4; rIdx++) {
+          const ry = Math.round(teleRect.y + rIdx * rowH) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(teleRect.x + 4, ry);
+          ctx.lineTo(teleRect.x + teleRect.w - 4, ry);
+          ctx.stroke();
         }
-        ctx.fillText(txt, ce.x + kw, ce.y);
+        const rowsTele = [
+          { k: 'IN', v: st.inputs, col: accent },
+          { k: 'OP', v: st.operator, col: accent },
+          { k: 'OUT', v: st.exports, col: pal.teal },
+          { k: 'GATE', v: st.gate, col: pal.amber }
+        ];
+        for (let rIdx = 0; rIdx < rowsTele.length; rIdx++) {
+          const ce = rowsTele[rIdx];
+          const cy = teleRect.y + (rIdx + 0.5) * rowH;
+          const cx = teleRect.x + 8;
+          setFont(ctx, 15, true, 500);
+          ctx.fillStyle = ce.col;
+          const kLabel = ce.k + ': ';
+          ctx.fillText(kLabel, cx, cy);
+          const kw = ctx.measureText(kLabel).width;
+
+          setFont(ctx, 15, false, 500);
+          ctx.fillStyle = pal.text;
+          const maxW = Math.max(40, teleRect.x + teleRect.w - 8 - (cx + kw));
+          drawFittedText(ctx, ce.v, cx + kw, cy, maxW);
+        }
+      } else {
+        // Center hairlines dividing 2x2 cells
+        const midTX = teleRect.x + Math.floor(teleRect.w * 0.5);
+        const midTY = teleRect.y + Math.floor(teleRect.h * 0.5);
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(midTX, teleRect.y + 4);
+        ctx.lineTo(midTX, teleRect.y + teleRect.h - 4);
+        ctx.moveTo(teleRect.x + 4, midTY);
+        ctx.lineTo(teleRect.x + teleRect.w - 4, midTY);
+        ctx.stroke();
+
+        const cells = [
+          { k: 'INPUTS', v: st.inputs, x: teleRect.x + 12, rightLim: midTX - 8, y: teleRect.y + teleRect.h * 0.25, col: accent },
+          { k: 'OPERATOR', v: st.operator, x: midTX + 12, rightLim: teleRect.x + teleRect.w - 8, y: teleRect.y + teleRect.h * 0.25, col: accent },
+          { k: 'EXPORTS', v: st.exports, x: teleRect.x + 12, rightLim: midTX - 8, y: teleRect.y + teleRect.h * 0.75, col: pal.teal },
+          { k: 'GATE', v: st.gate, x: midTX + 12, rightLim: teleRect.x + teleRect.w - 8, y: teleRect.y + teleRect.h * 0.75, col: pal.amber }
+        ];
+
+        for (let c = 0; c < cells.length; c++) {
+          const ce = cells[c];
+          setFont(ctx, 15, true, 500);
+          ctx.fillStyle = ce.col;
+          const kLabel = ce.k + ': ';
+          ctx.fillText(kLabel, ce.x, ce.y);
+          const kw = ctx.measureText(kLabel).width;
+
+          setFont(ctx, 15, false, 500);
+          ctx.fillStyle = pal.text;
+          const maxW = Math.max(30, ce.rightLim - (ce.x + kw));
+          drawFittedText(ctx, ce.v, ce.x + kw, ce.y, maxW);
+        }
       }
     }
 

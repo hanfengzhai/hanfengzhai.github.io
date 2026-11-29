@@ -52,11 +52,12 @@
   }
 
   function fitCanvas(canvas) {
+    const parent = canvas.parentElement;
     const rect = canvas.getBoundingClientRect();
     let w = Math.floor(rect.width);
     let h = Math.floor(rect.height);
-    if ((w < 10 || h < 10) && canvas.parentElement) {
-      const pr = canvas.parentElement.getBoundingClientRect();
+    if ((w < 10 || h < 10) && parent) {
+      const pr = parent.getBoundingClientRect();
       w = Math.floor(pr.width);
       h = Math.floor(pr.height);
     }
@@ -69,6 +70,12 @@
     if (canvas.width !== bw || canvas.height !== bh) {
       canvas.width = bw;
       canvas.height = bh;
+    }
+    if (h > (canvas.clientHeight || 0) || (typeof window !== 'undefined' && window.innerWidth <= 640)) {
+      canvas.style.height = h + 'px';
+      if (parent && parent.classList && parent.classList.contains('lab-stage')) {
+        parent.style.minHeight = h + 'px';
+      }
     }
     const ctx = canvas.getContext('2d');
     if (!ctx) return { ctx: null, w: 0, h: 0, dpr: dpr, ready: false };
@@ -790,13 +797,14 @@
 
       if (isNarrow) {
         // Vertical 3-stage stacked pipeline for narrow mobile viewports (W < 560)
+        const compact = h < 336;
         const padX = 12;
-        const padY = 12;
-        const gapY = 44;
+        const padY = compact ? 8 : 12;
+        const gapY = compact ? 34 : 44;
         const cardW = Math.max(180, w - padX * 2);
-        const cardH = Math.max(78, Math.floor((h - padY * 2 - gapY * 2) / 3));
+        const cardH = Math.max(60, Math.floor((h - padY * 2 - gapY * 2) / 3));
         const totalStackH = cardH * 3 + gapY * 2;
-        const startY = Math.max(8, Math.floor((h - totalStackH) * 0.5));
+        const startY = Math.max(6, Math.floor((h - totalStackH) * 0.5));
 
         nodeRects = parts.map(function (_, i) {
           return {
@@ -855,7 +863,7 @@
             bg: pal.surface2,
             border: pal.border,
             padX: 9,
-            padY: 4,
+            padY: compact ? 2 : 4,
             radius: 2
           });
         }
@@ -885,9 +893,9 @@
           ctx.textBaseline = 'middle';
           setFont(ctx, cardW < 300 ? 15 : 16, false, 600);
           ctx.fillStyle = boost ? col : pal.text;
-          ctx.fillText(p.title + ' · ' + p.sub, textX, r.y + r.h * 0.34);
+          ctx.fillText(p.title + ' · ' + p.sub, textX, r.y + r.h * (compact ? 0.30 : 0.34));
 
-          drawMathRun(ctx, p.sym, textX, r.y + r.h * 0.70, {
+          drawMathRun(ctx, p.sym, textX, r.y + r.h * (compact ? 0.68 : 0.70), {
             px: 15,
             mono: true,
             weight: 500,
@@ -3933,12 +3941,13 @@
 
       if (isNarrow) {
         // Crisp 5-row vertical stacked workflow DAG with parallel Step 3 / FEM verification split
+        const compact = h < 340;
         const padX = 12;
-        const padY = 10;
-        const gapY = clamp(Math.floor((h - padY * 2) * 0.062), 12, 24);
-        const boxH = Math.max(38, Math.floor((h - padY * 2 - gapY * 4) / 5));
+        const padY = compact ? 7 : 10;
+        const gapY = compact ? 11 : clamp(Math.floor((h - padY * 2) * 0.062), 12, 24);
+        const boxH = Math.max(42, Math.floor((h - padY * 2 - gapY * 4) / 5));
         const totalH = boxH * 5 + gapY * 4;
-        const startY = Math.max(8, Math.floor((h - totalH) * 0.5));
+        const startY = Math.max(6, Math.floor((h - totalH) * 0.5));
         const fullW = Math.max(180, w - padX * 2);
         const splitGap = 12;
         const halfW = Math.floor((fullW - splitGap) * 0.5);
@@ -4079,20 +4088,35 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        ctx.textAlign = 'center';
+        const inlineRow = isNarrow && b.w >= 230;
         ctx.textBaseline = 'middle';
         setFont(ctx, b.w < 156 ? 15 : 16, false, 600);
         ctx.fillStyle = isSelected || (isFemBox && femActive) ? accent : pal.text;
-        ctx.fillText(b.title, b.x + b.w * 0.5, b.y + b.h * 0.33);
+        if (inlineRow) {
+          ctx.textAlign = 'left';
+          ctx.fillText(b.title, b.x + 14, b.y + b.h * 0.5);
 
-        drawMathRun(ctx, b.sub, b.x + b.w * 0.5, b.y + b.h * 0.72, {
-          px: 15,
-          mono: false,
-          weight: 500,
-          align: 'center',
-          baseline: 'middle',
-          color: pal.textMuted
-        });
+          drawMathRun(ctx, b.sub, b.x + b.w - 14, b.y + b.h * 0.5, {
+            px: 15,
+            mono: false,
+            weight: 500,
+            align: 'right',
+            baseline: 'middle',
+            color: pal.textMuted
+          });
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillText(b.title, b.x + b.w * 0.5, b.y + b.h * 0.28);
+
+          drawMathRun(ctx, b.sub, b.x + b.w * 0.5, b.y + b.h * 0.74, {
+            px: 15,
+            mono: false,
+            weight: 500,
+            align: 'center',
+            baseline: 'middle',
+            color: pal.textMuted
+          });
+        }
         ctx.restore();
       });
     }
@@ -4532,7 +4556,7 @@
       ctx.textBaseline = 'middle';
       setFont(ctx, 15, false, 600);
       ctx.fillStyle = dimmed ? pal.textMuted : card.col;
-      ctx.fillText(card.title, x + 12, y + h * 0.31);
+      ctx.fillText(card.title, x + 12, y + h * 0.29);
 
       drawMathRun(ctx, card.sub, x + 12, y + h * 0.72, {
         px: 15,
@@ -4607,8 +4631,11 @@
       if (isNarrow) {
         // Vertical stacked layout for narrow mobile (W < 450):
         // Top zone: engineering component schematic; Bottom zone: left collector bus -> 4 full-width synthesis cards
-        const schemY = 28;
-        const schemH = Math.max(86, Math.min(132, Math.floor(h * 0.29)));
+        const compact = h < 360;
+        const schemY = compact ? 24 : 28;
+        const schemH = compact
+          ? Math.max(66, Math.floor(h * 0.23))
+          : Math.max(86, Math.min(132, Math.floor(h * 0.29)));
         let hotspot;
         if (compKey === 'notch') {
           hotspot = drawNotchedPlate(ctx, 12, schemY, w - 24, schemH, st, pal);
@@ -4623,13 +4650,13 @@
         ctx.fillStyle = pal.text;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText(st.c.label, 12, 8);
+        ctx.fillText(st.c.label, 12, compact ? 6 : 8);
 
-        const corrY = schemY + schemH + 8;
-        const cardsTop = corrY + 10;
-        const padB = 10;
-        const gapY = 7;
-        const cardH = Math.max(38, Math.floor((h - cardsTop - padB - gapY * 3) / 4));
+        const corrY = schemY + schemH + (compact ? 6 : 8);
+        const cardsTop = corrY + (compact ? 7 : 10);
+        const padB = compact ? 7 : 10;
+        const gapY = compact ? 5 : 7;
+        const cardH = Math.max(36, Math.floor((h - cardsTop - padB - gapY * 3) / 4));
         const busX = 18;
         const cardX = 34;
         const cardW = Math.max(180, w - cardX - 12);

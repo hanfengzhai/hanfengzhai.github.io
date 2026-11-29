@@ -115,28 +115,43 @@
     ctx.closePath();
   }
 
-  function drawLegendRow(ctx, x, y, items, pal) {
+  function drawLegendRow(ctx, x, y, items, pal, maxRight) {
     ctx.save();
     ctx.font = K.FONTS.sans;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
+    const limit = maxRight || 9999;
     let cx = x;
+    let cy = y;
+    let rows = 1;
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
+      const labelW = ctx.measureText(it.label).width;
+      const drawW = 24 + labelW;
+      if (cx > x && cx + drawW > limit) {
+        cx = x;
+        cy += 20;
+        rows += 1;
+      }
       ctx.save();
       ctx.strokeStyle = it.color;
       ctx.lineWidth = it.lw || 2.4;
       if (it.dash) ctx.setLineDash(it.dash);
       ctx.beginPath();
-      ctx.moveTo(cx, y);
-      ctx.lineTo(cx + 18, y);
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + 18, cy);
       ctx.stroke();
       ctx.restore();
       ctx.fillStyle = pal.text;
-      ctx.fillText(it.label, cx + 24, y);
-      cx += 24 + ctx.measureText(it.label).width + 18;
+      if (limit < 9000) {
+        K.drawFittedText(ctx, it.label, cx + 24, cy, Math.max(24, limit - (cx + 24)));
+      } else {
+        ctx.fillText(it.label, cx + 24, cy);
+      }
+      cx += drawW + 16;
     }
     ctx.restore();
+    return { rows: rows, bottomY: cy + 10 };
   }
 
   function drawPolyline(ctx, xs, ys, toX, toY, color, lw, dash) {
@@ -529,19 +544,21 @@
 
       K.clearCanvas(ctx, w, h, pal);
 
+      const narrow = w < 440;
       const padL = 62;
       const padR = 18;
-      const topY = 42;
       const splitGap = 24;
-      const errH = Math.max(58, Math.round(h * 0.23));
-      const mainH = Math.max(110, h - topY - errH - splitGap - 46);
+      const errH = Math.max(54, Math.round(h * 0.22));
 
-      /* Top legend */
-      drawLegendRow(ctx, padL, 18, [
+      /* Top legend (wraps cleanly onto 2 rows on narrow phones) */
+      const leg = drawLegendRow(ctx, narrow ? 14 : padL, narrow ? 14 : 18, [
         { label: 'True x(t+1)', color: pal.inkStrong, lw: 2.2 },
         { label: 'Stateful RNN', color: pal.teal, lw: 2.5 },
         { label: 'Memoryless MLP', color: pal.cardinal, lw: 2.2, dash: [6, 4] }
-      ], pal);
+      ], pal, w - 10);
+
+      const topY = Math.max(42, leg.bottomY + 8);
+      const mainH = Math.max(88, h - topY - errH - splitGap - 46);
 
       /* Main trajectory plot */
       const mainRect = { x: padL, y: topY, w: w - padL - padR, h: mainH };
@@ -810,15 +827,17 @@
       ctx.restore();
 
       /* Trajectory chart below schematic */
+      const narrow = w < 440;
       const padL = 62;
       const padR = 18;
-      const plotY = stripH + 34;
-      const plotH = Math.max(120, h - plotY - 48);
 
-      drawLegendRow(ctx, padL, stripH + 14, [
+      const leg = drawLegendRow(ctx, narrow ? 14 : padL, stripH + 14, [
         { label: 'Hidden state h_t', color: pal.cardinal, lw: 2.6 },
         { label: 'Input x_t', color: pal.blue, lw: 2.0, dash: [5, 4] }
-      ], pal);
+      ], pal, w - 10);
+
+      const plotY = Math.max(stripH + 34, leg.bottomY + 8);
+      const plotH = Math.max(100, h - plotY - 48);
 
       const rect = { x: padL, y: plotY, w: w - padL - padR, h: plotH };
       const ax = K.drawAxesFrame(ctx, rect, pal, {
@@ -1404,16 +1423,18 @@
       const raw = rollout(false);
       const clipped = rollout(true);
 
-      const padL = 60;
+      const narrow = w < 440;
+      const padL = 78;
       const padR = 18;
-      const padT = 40;
       const padB = 48;
-      const rect = { x: padL, y: padT, w: w - padL - padR, h: h - padT - padB };
 
-      drawLegendRow(ctx, padL, 18, [
+      const leg = drawLegendRow(ctx, narrow ? 14 : padL, narrow ? 14 : 18, [
         { label: 'Clipped GD', color: pal.teal, lw: 2.6 },
         { label: 'Unclipped GD', color: pal.cardinal, lw: 2.2, dash: [6, 4] }
-      ], pal);
+      ], pal, w - 10);
+
+      const padT = Math.max(40, leg.bottomY + 8);
+      const rect = { x: padL, y: padT, w: w - padL - padR, h: h - padT - padB };
 
       const xMin = -1.75;
       const xMax = 1.25;
@@ -1442,9 +1463,10 @@
         xMax: xMax,
         yMin: yMin,
         yMax: yMax,
-        xLabel: 'Recurrent weight w_1 (cliff wall on right)',
+        yTicks: [-1, -0.5, 0, 0.5, 1],
+        xLabel: narrow ? 'Weight w_1 (cliff wall on right)' : 'Recurrent weight w_1 (cliff wall on right)',
         yLabel: 'Weight w_2',
-        yLabelOffset: 42
+        yLabelOffset: 60
       });
 
       ctx.save();
@@ -1522,14 +1544,14 @@
         ctx.fill();
       }
 
-      /* Start label */
+      /* Start label placed below start marker so it stays clear of Steep cliff label */
       const sx = ax.toX(0.94);
       const sy = ax.toY(0.76);
       ctx.font = K.FONTS.monoBold;
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'right';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText('start', sx - 7, sy - 4);
+      ctx.textBaseline = 'top';
+      ctx.fillText('start', Math.min(rect.x + rect.w - 6, sx + 14), sy + 10);
 
       ctx.restore();
 
@@ -1642,7 +1664,8 @@
         });
       } else {
         /* Top highway schematic strip */
-        const hy = 30;
+        const narrow = w < 440;
+        const hy = narrow ? 26 : 30;
         const padL = 62;
         const padR = 18;
 
@@ -1670,12 +1693,13 @@
         }
         ctx.restore();
 
-        drawLegendRow(ctx, padL, 58, [
+        const leg = drawLegendRow(ctx, narrow ? 14 : padL, narrow ? 52 : 58, [
           { label: 'LSTM cell c_t (f=' + K.fmt(forgetF, 2) + ')', color: pal.teal, lw: 2.6 },
           { label: 'Vanilla RNN h_t', color: pal.cardinal, lw: 2.2, dash: [6, 4] }
-        ], pal);
+        ], pal, w - 10);
 
-        const rect = { x: padL, y: 76, w: w - padL - padR, h: h - 76 - 48 };
+        const plotY = Math.max(76, leg.bottomY + 8);
+        const rect = { x: padL, y: plotY, w: w - padL - padR, h: Math.max(96, h - plotY - 48) };
         const ax = K.drawAxesFrame(ctx, rect, pal, {
           xMin: 0,
           xMax: T,
@@ -1683,7 +1707,7 @@
           yMax: 1.25,
           yTicks: [0, 0.5, 1],
           xInt: true,
-          xLabel: 'Time step t (initial memory pulse at t = 2)',
+          xLabel: narrow ? 'Time step t (pulse at t = 2)' : 'Time step t (initial memory pulse at t = 2)',
           yLabel: 'Stored state',
           yLabelOffset: 44
         });
@@ -2023,16 +2047,18 @@
       }
 
       /* Top panel: state trajectory (GRU vs matched LSTM) */
+      const narrow = w < 440;
       const padL = 60;
       const padR = 18;
       const barPanelH = 82;
-      const topPlotY = 38;
-      const topPlotH = Math.max(110, h - topPlotY - barPanelH - 48);
 
-      drawLegendRow(ctx, padL, 18, [
+      const leg = drawLegendRow(ctx, narrow ? 14 : padL, narrow ? 14 : 18, [
         { label: 'GRU h_t (3 gates)', color: pal.teal, lw: 2.6 },
         { label: 'Matched LSTM h_t (4 gates)', color: pal.blue, lw: 2.2, dash: [6, 4] }
-      ], pal);
+      ], pal, w - 10);
+
+      const topPlotY = Math.max(38, leg.bottomY + 8);
+      const topPlotH = Math.max(90, h - topPlotY - barPanelH - 48);
 
       const rect = { x: padL, y: topPlotY, w: w - padL - padR, h: topPlotH };
       const ax = K.drawAxesFrame(ctx, rect, pal, {
@@ -2089,7 +2115,8 @@
         ctx.font = K.FONTS.mono;
         ctx.fillStyle = pal.textMuted;
         ctx.textAlign = 'left';
-        ctx.fillText(row.tag, barLeft + barMaxW + 10, ry + 8);
+        const tagX = barLeft + barMaxW + 10;
+        K.drawFittedText(ctx, row.tag, tagX, ry + 8, Math.max(40, w - tagX - 8));
       });
       ctx.restore();
 
@@ -2165,23 +2192,25 @@
 
       K.clearCanvas(ctx, w, h, pal);
 
+      const narrow = w < 440;
       const S = tokens.length;
       const padL = 44;
       const padR = 14;
-      const topY = 48;
+
+      /* Legend header (wraps cleanly on narrow screens) */
+      const leg = drawLegendRow(ctx, narrow ? 12 : 18, narrow ? 14 : 18, [
+        { label: 'Forward →', color: pal.teal, lw: 2.3 },
+        { label: 'Backward ←', color: pal.blue, lw: 2.3 },
+        { label: 'Visible cue', color: pal.cardinal, lw: 2.6 }
+      ], pal, w - 10);
+
+      const topY = Math.max(48, leg.bottomY + 14);
       const botY = h - 42;
       const colSpan = (w - padL - padR) / S;
       const rowStep = (botY - topY) / (layers + 1);
 
       const xPos = function (s) { return padL + (s + 0.5) * colSpan; };
       const yPos = function (l) { return botY - l * rowStep; }; /* l=0 tokens, l=1..L layers */
-
-      /* Legend header */
-      drawLegendRow(ctx, 18, 18, [
-        { label: 'Forward →', color: pal.teal, lw: 2.3 },
-        { label: 'Backward ←', color: pal.blue, lw: 2.3 },
-        { label: 'Visible cue', color: pal.cardinal, lw: 2.6 }
-      ], pal);
 
       /* Draw horizontal layer arrows */
       for (let l = 1; l <= layers; l++) {
@@ -2251,7 +2280,7 @@
       /* Output stem above selected query node */
       const qx = xPos(queryIdx);
       const qy = yPos(layers);
-      K.drawArrow(ctx, qx, qy - 13, qx, Math.max(30, qy - 34), pal.cardinal, 2.4, 7);
+      K.drawArrow(ctx, qx, qy - 13, qx, Math.max(topY - 10, qy - 34), pal.cardinal, 2.4, 7);
 
       /* Bottom input token row */
       for (let s = 0; s < S; s++) {
@@ -2351,7 +2380,8 @@
       K.clearCanvas(ctx, w, h, pal);
 
       /* Top compact Encoder -> Bottleneck c -> Decoder schematic */
-      const diagY = 40;
+      const narrow = w < 440;
+      const diagY = narrow ? 36 : 40;
       const midX = w * 0.5;
       const nEnc = Math.min(5, Math.max(3, Math.round(seqLen / 8)));
       const encLeft = 30;
@@ -2421,13 +2451,14 @@
       /* Bottom accuracy vs length curve */
       const padL = 62;
       const padR = 18;
-      const plotY = 104;
-      const plotH = Math.max(110, h - plotY - 48);
 
-      drawLegendRow(ctx, padL, 84, [
+      const leg = drawLegendRow(ctx, narrow ? 14 : padL, 84, [
         { label: 'Fixed bottleneck c', color: pal.cardinal, lw: 2.6 },
         { label: 'With Attention', color: pal.teal, lw: 2.1, dash: [5, 4] }
-      ], pal);
+      ], pal, w - 10);
+
+      const plotY = Math.max(104, leg.bottomY + 8);
+      const plotH = Math.max(96, h - plotY - 48);
 
       const rect = { x: padL, y: plotY, w: w - padL - padR, h: plotH };
       const ax = K.drawAxesFrame(ctx, rect, pal, {
@@ -2986,16 +3017,6 @@
       const T = 4;
       const padL = 62;
       const padR = 24;
-      const topY = 48;
-      const botY = h - 42;
-      const colStep = (w - padL - padR) / T;
-      const rowStep = (botY - topY) / Math.max(1, depthL - 1);
-
-      const cellX = function (t) { return padL + (t + 0.5) * colStep; };
-      const cellY = function (l) { return botY - l * rowStep; }; /* l=0 bottom, l=depthL-1 top */
-
-      const bw = Math.min(62, Math.max(42, colStep * 0.44));
-      const bh = Math.min(38, Math.max(28, (botY - topY) / (depthL + 0.5)));
 
       /* Legend strip */
       const legItems = arch === 'predrnn'
@@ -3009,7 +3030,18 @@
             { label: 'Horizontal C_t', color: pal.teal, lw: 2.4 },
             { label: 'Vertical H_t', color: pal.blue, lw: 2.0 }
           ]);
-      drawLegendRow(ctx, 18, 18, legItems, pal);
+      const leg = drawLegendRow(ctx, w < 440 ? 12 : 18, 16, legItems, pal, w - 10);
+
+      const topY = Math.max(48, leg.bottomY + 14);
+      const botY = h - 42;
+      const colStep = (w - padL - padR) / T;
+      const rowStep = (botY - topY) / Math.max(1, depthL - 1);
+
+      const cellX = function (t) { return padL + (t + 0.5) * colStep; };
+      const cellY = function (l) { return botY - l * rowStep; }; /* l=0 bottom, l=depthL-1 top */
+
+      const bw = Math.min(62, Math.max(42, colStep * 0.44));
+      const bh = Math.min(38, Math.max(28, (botY - topY) / (depthL + 0.5)));
 
       /* Horizontal & vertical links */
       for (let l = 0; l < depthL; l++) {
@@ -3274,12 +3306,10 @@
       K.clearCanvas(ctx, w, h, pal);
 
       const res = runEsn();
+      const narrow = w < 440;
       const padL = 60;
       const padR = 18;
       const resStripH = Math.max(52, Math.round(h * 0.22));
-      const gap = 28;
-      const predY = 34 + resStripH + gap;
-      const predH = Math.max(110, h - predY - 48);
 
       /* Top strip: 3 sample reservoir neuron echoes */
       const resRect = { x: padL, y: 28, w: w - padL - padR, h: resStripH };
@@ -3310,13 +3340,16 @@
       ctx.restore();
 
       /* Bottom plot: Trained Ridge Readout on Train & Held-out Test */
-      drawLegendRow(ctx, padL, predY - 12, [
+      const legY = 28 + resStripH + 18;
+      const leg = drawLegendRow(ctx, narrow ? 14 : padL, legY, [
         { label: 'Target wave', color: pal.inkStrong, lw: 2.0 },
         { label: 'Train fit', color: pal.blue, lw: 2.4 },
         { label: 'Held-out test', color: rho > 1.05 ? pal.cardinal : pal.teal, lw: 2.6 }
-      ], pal);
+      ], pal, w - 10);
 
-      const predRect = { x: padL, y: predY + 6, w: w - padL - padR, h: predH };
+      const predY = leg.bottomY + 8;
+      const predH = Math.max(96, h - predY - 48);
+      const predRect = { x: padL, y: predY, w: w - padL - padR, h: predH };
       const axP = K.drawAxesFrame(ctx, predRect, pal, {
         xMin: res.wash,
         xMax: res.total - 1,
@@ -3537,7 +3570,13 @@
         ctx.fillStyle = pal.inkStrong;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('Parallel Associative Scan Tree: Depth = log₂(T)', 24, treeTop - 6);
+        K.drawFittedText(
+          ctx,
+          w < 440 ? 'Parallel Scan Tree: Depth = log₂(T)' : 'Parallel Associative Scan Tree: Depth = log₂(T)',
+          w < 440 ? 14 : 24,
+          treeTop - 6,
+          Math.max(120, w - 28)
+        );
 
         const lvlY = [treeBot - 6, (treeTop + treeBot) * 0.52, treeTop + 14];
         for (let lv = 0; lv < 3; lv++) {
@@ -3567,16 +3606,18 @@
         ctx.restore();
       } else {
         /* Recurrence / Selective gating plot */
+        const narrow = w < 440;
         const padL = 60;
         const padR = 18;
-        const plotY = 40;
-        const plotH = Math.max(160, h - plotY - 50);
 
-        drawLegendRow(ctx, padL, 18, [
+        const leg = drawLegendRow(ctx, narrow ? 12 : padL, narrow ? 14 : 18, [
           { label: 'Selective Mamba h_t', color: pal.teal, lw: 2.7 },
           { label: 'LTI Linear SSM h_t', color: pal.blue, lw: 2.1, dash: [6, 4] },
           { label: 'Input x_t', color: pal.amber, lw: 1.8 }
-        ], pal);
+        ], pal, w - 10);
+
+        const plotY = Math.max(40, leg.bottomY + 8);
+        const plotH = Math.max(140, h - plotY - 50);
 
         const rect = { x: padL, y: plotY, w: w - padL - padR, h: plotH };
         const ax = K.drawAxesFrame(ctx, rect, pal, {
@@ -3692,22 +3733,24 @@
 
       const sel = getModel(selectedId);
 
+      const narrow = w < 440;
+
       if (viewMode === 'radar') {
         const cx = w * 0.5;
         const cy = h * 0.54;
-        const R = Math.min(w * 0.25, h * 0.32);
+        const R = narrow ? Math.min(w * 0.18, h * 0.27) : Math.min(w * 0.25, h * 0.32);
 
         const axes = [
-          { lbl: 'Memory Horizon', key: 'mem', ang: -Math.PI * 0.5 },
-          { lbl: 'Parallel Train', key: 'parallel', ang: 0 },
-          { lbl: 'O(1) Inference', key: 'infer', ang: Math.PI * 0.5 },
-          { lbl: '2D Spatial', key: 'spatial', ang: Math.PI }
+          { lbl: narrow ? 'Memory' : 'Memory Horizon', key: 'mem', ang: -Math.PI * 0.5 },
+          { lbl: narrow ? 'Parallel' : 'Parallel Train', key: 'parallel', ang: 0 },
+          { lbl: narrow ? 'O(1) Step' : 'O(1) Inference', key: 'infer', ang: Math.PI * 0.5 },
+          { lbl: narrow ? '2D Grid' : '2D Spatial', key: 'spatial', ang: Math.PI }
         ];
 
-        drawLegendRow(ctx, 18, 18, [
+        drawLegendRow(ctx, narrow ? 12 : 18, 16, [
           { label: sel.name, color: pal.cardinal, lw: 2.8 },
           { label: 'LSTM ref', color: pal.teal, lw: 2.0, dash: [5, 4] }
-        ], pal);
+        ], pal, w - 10);
 
         ctx.save();
         /* Concentric grid rings */
@@ -3726,6 +3769,7 @@
         });
 
         /* Axis spokes & labels */
+        const lblGap = narrow ? 10 : 18;
         axes.forEach(function (a) {
           const ex = cx + Math.cos(a.ang) * R;
           const ey = cy + Math.sin(a.ang) * R;
@@ -3738,11 +3782,16 @@
 
           ctx.font = K.FONTS.sansBold;
           ctx.fillStyle = pal.inkStrong;
-          const lx = cx + Math.cos(a.ang) * (R + 18);
-          const ly = cy + Math.sin(a.ang) * (R + 18);
-          ctx.textAlign = Math.abs(Math.cos(a.ang)) < 0.2 ? 'center' : (Math.cos(a.ang) > 0 ? 'left' : 'right');
-          ctx.textBaseline = Math.abs(Math.sin(a.ang)) < 0.2 ? 'middle' : (Math.sin(a.ang) > 0 ? 'top' : 'bottom');
-          ctx.fillText(a.lbl, lx, ly);
+          const cosA = Math.cos(a.ang);
+          const sinA = Math.sin(a.ang);
+          const lx = cx + cosA * (R + lblGap);
+          const ly = cy + sinA * (R + lblGap);
+          ctx.textAlign = Math.abs(cosA) < 0.2 ? 'center' : (cosA > 0 ? 'left' : 'right');
+          ctx.textBaseline = Math.abs(sinA) < 0.2 ? 'middle' : (sinA > 0 ? 'top' : 'bottom');
+          const maxW = Math.abs(cosA) < 0.2
+            ? Math.max(60, w - 16)
+            : (cosA > 0 ? Math.max(40, w - 8 - lx) : Math.max(40, lx - 8));
+          K.drawFittedText(ctx, a.lbl, lx, ly, maxW);
         });
 
         function drawPoly(model, stroke, fill, lw, dash) {
@@ -3772,27 +3821,27 @@
         ctx.restore();
       } else {
         /* 8-row clean architectural score matrix across 4 dimensions */
-        const nameW = 122;
-        const padR = 16;
+        const nameW = narrow ? 116 : 122;
+        const padR = narrow ? 10 : 16;
         const headY = 24;
         const cols = [
-          { key: 'mem', label: 'Memory', col: pal.teal },
-          { key: 'spatial', label: '2D Grid', col: pal.blue },
-          { key: 'parallel', label: 'Parallel', col: pal.amber },
-          { key: 'infer', label: 'O(1) Step', col: pal.cardinal }
+          { key: 'mem', label: narrow ? 'Mem' : 'Memory', col: pal.teal },
+          { key: 'spatial', label: narrow ? '2D' : '2D Grid', col: pal.blue },
+          { key: 'parallel', label: narrow ? 'Par' : 'Parallel', col: pal.amber },
+          { key: 'infer', label: narrow ? 'O(1)' : 'O(1) Step', col: pal.cardinal }
         ];
         const colW = (w - nameW - padR) / cols.length;
         const rowTop = 44;
         const rowH = Math.max(26, (h - rowTop - 12) / MODELS.length);
 
         ctx.save();
-        /* Column headers */
+        /* Column headers fitted strictly within each column */
         ctx.font = K.FONTS.sansBold;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         cols.forEach(function (c, ci) {
           ctx.fillStyle = c.col;
-          ctx.fillText(c.label, nameW + (ci + 0.5) * colW, headY);
+          K.drawFittedText(ctx, c.label, nameW + (ci + 0.5) * colW, headY, Math.max(24, colW - 8));
         });
 
         /* Rows */
@@ -3812,11 +3861,11 @@
           ctx.fillStyle = isSel ? pal.cardinal : pal.inkStrong;
           ctx.textAlign = 'right';
           ctx.textBaseline = 'middle';
-          ctx.fillText(m.name, nameW - 10, y + rowH * 0.5);
+          K.drawFittedText(ctx, m.name, nameW - 10, y + rowH * 0.5, Math.max(40, nameW - 18));
 
           cols.forEach(function (c, ci) {
-            const bx = nameW + ci * colW + 8;
-            const bw = Math.max(24, colW - 16);
+            const bx = nameW + ci * colW + (narrow ? 6 : 8);
+            const bw = Math.max(20, colW - (narrow ? 12 : 16));
             const by = y + (rowH - 12) * 0.5;
             const frac = K.clamp(m[c.key] / 10, 0, 1);
 

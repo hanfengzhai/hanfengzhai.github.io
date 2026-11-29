@@ -33,6 +33,18 @@
     return EduDeck.getThemePalette ? EduDeck.getThemePalette() : {};
   }
 
+  function drawFitted(ctx, text, x, y, maxW) {
+    if (LK && typeof LK.drawFittedText === 'function') {
+      return LK.drawFittedText(ctx, text, x, y, maxW);
+    }
+    const s = String(text || '');
+    if (maxW > 0 && ctx.measureText(s).width > maxW) {
+      ctx.fillText(s, x, y, maxW);
+    } else {
+      ctx.fillText(s, x, y);
+    }
+  }
+
   function prefersReducedMotion() {
     return typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
@@ -1652,11 +1664,19 @@
       ctx.save();
       ctx.font = F.mono;
       ctx.fillStyle = p.textMuted || '#9E988C';
-      ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Local basis N_j(x)', botRect.x, botRect.y - 7);
+      const isNarrow = w < 420 || botRect.w < 310;
+      const leftLbl = isNarrow ? 'Local N_j(x)' : 'Local basis N_j(x)';
+      const rightLbl = isNarrow ? '\u03a3N_j = 1' : '\u03a3 N_j(x) = 1';
+      const subGap = 12;
+      const rightAlloc = Math.min(ctx.measureText(rightLbl).width, Math.max(40, botRect.w * 0.44));
+      const leftMaxW = Math.max(40, botRect.w - rightAlloc - subGap);
+      const leftActualW = Math.min(ctx.measureText(leftLbl).width, leftMaxW);
+      const rightMaxW = Math.max(40, botRect.w - leftActualW - subGap);
+      ctx.textAlign = 'left';
+      drawFitted(ctx, leftLbl, botRect.x, botRect.y - 7, leftMaxW);
       ctx.textAlign = 'right';
-      ctx.fillText('\u03a3 N_j(x) = 1', botRect.x + botRect.w, botRect.y - 7);
+      drawFitted(ctx, rightLbl, botRect.x + botRect.w, botRect.y - 7, rightMaxW);
       ctx.restore();
 
       ctx.save();

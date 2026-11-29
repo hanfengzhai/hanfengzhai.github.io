@@ -166,6 +166,14 @@
     w = Math.max(1, Math.round(w));
     h = Math.max(1, Math.round(h));
 
+    /* Keep CSS box height aligned with backing logical height so phone canvases never squash */
+    if (parent && parent.classList && parent.classList.contains('lab-stage') && (isNarrow || h > (parent.clientHeight || 0))) {
+      parent.style.minHeight = h + 'px';
+    }
+    if (isNarrow || h > (canvas.clientHeight || 0)) {
+      canvas.style.height = h + 'px';
+    }
+
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const targetW = Math.round(w * dpr);
     const targetH = Math.round(h * dpr);
@@ -254,6 +262,33 @@
     return ticks;
   }
 
+  function drawFittedText(ctx, text, x, y, maxW) {
+    const s = String(text == null ? '' : text);
+    if (!s) return;
+    if (!(maxW > 12)) {
+      ctx.fillText(s, x, y);
+      return;
+    }
+    const tw = ctx.measureText(s).width;
+    if (tw <= maxW) {
+      ctx.fillText(s, x, y);
+      return;
+    }
+    if (tw <= maxW * 1.24) {
+      ctx.fillText(s, x, y, maxW);
+      return;
+    }
+    let lo = 1;
+    let hi = s.length;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (ctx.measureText(s.slice(0, mid).trimEnd() + '…').width <= maxW) lo = mid;
+      else hi = mid - 1;
+    }
+    const out = s.slice(0, Math.max(1, lo)).trimEnd() + '…';
+    ctx.fillText(out, x, y, maxW);
+  }
+
   function drawAxesFrame(ctx, rect, pal, opts) {
     const o = opts || {};
     const p = pal || (EduDeck.getThemePalette ? EduDeck.getThemePalette() : {});
@@ -261,6 +296,18 @@
     const xMax = o.xMax !== undefined ? o.xMax : 1;
     const yMin = o.yMin !== undefined ? o.yMin : 0;
     const yMax = o.yMax !== undefined ? o.yMax : 1;
+    const dprGuess = (typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1);
+    const canvasW = (ctx.canvas && ctx.canvas.width) ? Math.round(ctx.canvas.width / dprGuess) : 0;
+    const canvasH = (ctx.canvas && ctx.canvas.height) ? Math.round(ctx.canvas.height / dprGuess) : 0;
+    const bottomNeed = o.xLabel ? 42 : 23;
+    if (canvasH > 100 && rect.y + rect.h + bottomNeed > canvasH - 2) {
+      const nextH = Math.max(48, canvasH - 2 - bottomNeed - rect.y);
+      if (nextH < rect.h) rect.h = nextH;
+    }
+    if (canvasW > 120 && rect.x + rect.w > canvasW - 8) {
+      rect.w = Math.max(60, canvasW - 8 - rect.x);
+    }
+
     const xSpan = Math.max(1e-12, xMax - xMin);
     const ySpan = Math.max(1e-12, yMax - yMin);
 
@@ -334,8 +381,8 @@
 
       const lbl = xFmt(tv);
       const halfW = ctx.measureText(lbl).width * 0.5;
-      if (px - halfW >= lastRightX + 10) {
-        ctx.fillText(lbl, px, rect.y + rect.h + 8);
+      if (px - halfW >= lastRightX + 10 && px - halfW >= 2 && (canvasW <= 0 || px + halfW <= canvasW - 2)) {
+        ctx.fillText(lbl, px, rect.y + rect.h + 5);
         lastRightX = px + halfW;
       }
     });
@@ -366,9 +413,9 @@
       ctx.fillStyle = p.text || '#ECE8DF';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      const cssH = (ctx.canvas && ctx.canvas.clientHeight) ? ctx.canvas.clientHeight : 0;
-      const xLblY = cssH > 40 ? Math.min(rect.y + rect.h + 27, cssH - 18) : (rect.y + rect.h + 27);
-      ctx.fillText(o.xLabel, rect.x + rect.w * 0.5, xLblY);
+      const xMaxW = canvasW > 0 ? Math.max(80, Math.min(rect.w + 40, canvasW - 16)) : rect.w + 40;
+      const xCenter = canvasW > 0 ? clamp(rect.x + rect.w * 0.5, xMaxW * 0.5 + 8, canvasW - xMaxW * 0.5 - 8) : (rect.x + rect.w * 0.5);
+      drawFittedText(ctx, o.xLabel, xCenter, rect.y + rect.h + 24, xMaxW);
     }
 
     if (o.yLabel) {
@@ -380,7 +427,7 @@
       const yLblX = Math.max(18, rect.x - (o.yLabelOffset || 52));
       ctx.translate(yLblX, rect.y + rect.h * 0.5);
       ctx.rotate(-Math.PI / 2);
-      ctx.fillText(o.yLabel, 0, 0);
+      drawFittedText(ctx, o.yLabel, 0, 0, Math.max(60, rect.h));
       ctx.restore();
     }
 
@@ -389,7 +436,11 @@
       ctx.fillStyle = p.inkStrong || p.text || '#F5F2EB';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(o.title, rect.x, rect.y - 10);
+      const isRightSub = canvasW > 0 && rect.x >= canvasW * 0.32;
+      const titleX = (canvasW > 0 && canvasW < 460 && !isRightSub) ? Math.min(rect.x, 12) : rect.x;
+      const panelRight = Math.min(canvasW > 0 ? canvasW - 8 : rect.x + rect.w, rect.x + rect.w + 8);
+      const titleMaxW = Math.max(60, panelRight - titleX);
+      drawFittedText(ctx, o.title, titleX, rect.y - 8, titleMaxW);
     }
 
     ctx.restore();
@@ -531,7 +582,12 @@
       ctx.fillStyle = p.inkStrong || p.text || '#F5F2EB';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(o.title, plotRect.x, rect.y + 4);
+      const dprG = (typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1);
+      const cwG = (ctx.canvas && ctx.canvas.width) ? Math.round(ctx.canvas.width / dprG) : (rect.x + rect.w);
+      const isRightLog = cwG > 0 && plotRect.x >= cwG * 0.32;
+      const txL = (cwG < 460 && !isRightLog) ? Math.min(plotRect.x, 12) : plotRect.x;
+      const rightLog = Math.min(cwG - 8, rect.x + rect.w + 6);
+      drawFittedText(ctx, o.title, txL, rect.y + 4, Math.max(60, rightLog - txL));
     }
 
     /* Draw axes frame in log10 y-coordinates */
@@ -564,7 +620,9 @@
         const w = ctx.measureText(item.label).width;
         if (w > maxLblW) maxLblW = w;
       });
-      const boxW = maxLblW + 42;
+      const maxInlineW = Math.max(56, plotRect.w - 8);
+      const boxW = Math.min(maxLblW + 42, maxInlineW);
+      const insetPad = Math.min(10, Math.max(4, Math.floor((plotRect.w - boxW) * 0.5)));
       const boxH = labeledSeries.length * 22 + 12;
 
       const countHits = function (bx, by) {
@@ -585,10 +643,10 @@
         return hits;
       };
 
-      const tr = { x: plotRect.x + plotRect.w - boxW - 10, y: plotRect.y + 10, w: boxW, h: boxH };
-      const bl = { x: plotRect.x + 10, y: plotRect.y + plotRect.h - boxH - 10, w: boxW, h: boxH };
-      const tl = { x: plotRect.x + 10, y: plotRect.y + 10, w: boxW, h: boxH };
-      const br = { x: plotRect.x + plotRect.w - boxW - 10, y: plotRect.y + plotRect.h - boxH - 10, w: boxW, h: boxH };
+      const tr = { x: plotRect.x + plotRect.w - boxW - insetPad, y: plotRect.y + 10, w: boxW, h: boxH };
+      const bl = { x: plotRect.x + insetPad, y: plotRect.y + plotRect.h - boxH - 10, w: boxW, h: boxH };
+      const tl = { x: plotRect.x + insetPad, y: plotRect.y + 10, w: boxW, h: boxH };
+      const br = { x: plotRect.x + plotRect.w - boxW - insetPad, y: plotRect.y + plotRect.h - boxH - 10, w: boxW, h: boxH };
 
       if (legendPref === 'top-right') {
         inlinePos = tr;
@@ -765,7 +823,7 @@
         ctx.stroke();
         ctx.restore();
         ctx.fillStyle = p.text || '#ECE8DF';
-        ctx.fillText(entry.item.label, lx + 22, ly);
+        drawFittedText(ctx, entry.item.label, lx + 22, ly, Math.max(50, plotRect.x + plotRect.w - (lx + 22)));
       });
     } else if (inlinePos) {
       ctx.save();
@@ -785,12 +843,14 @@
         ctx.lineWidth = item.lw;
         if (item.dash) ctx.setLineDash(item.dash);
         ctx.beginPath();
-        ctx.moveTo(inlinePos.x + 10, ly);
-        ctx.lineTo(inlinePos.x + 28, ly);
+        const lineLen = inlinePos.w < 110 ? 12 : 18;
+        ctx.moveTo(inlinePos.x + 8, ly);
+        ctx.lineTo(inlinePos.x + 8 + lineLen, ly);
         ctx.stroke();
         ctx.restore();
         ctx.fillStyle = p.text || '#ECE8DF';
-        ctx.fillText(item.label, inlinePos.x + 34, ly);
+        const lblX = inlinePos.x + 14 + lineLen;
+        drawFittedText(ctx, item.label, lblX, ly, Math.max(28, inlinePos.x + inlinePos.w - lblX - 6));
       });
       ctx.restore();
     }
@@ -1509,6 +1569,7 @@
     fitCanvas: fitCanvas,
     clearCanvas: clearCanvas,
     drawArrow: drawArrow,
+    drawFittedText: drawFittedText,
     drawAxesFrame: drawAxesFrame,
     drawLogPlot: drawLogPlot,
     drawSparsitySpy: drawSparsitySpy,

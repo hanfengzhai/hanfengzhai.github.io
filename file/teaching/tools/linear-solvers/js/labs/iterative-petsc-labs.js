@@ -98,6 +98,18 @@
     return s + '...';
   }
 
+  function drawFitted(ctx, text, x, y, maxW) {
+    if (LK && typeof LK.drawFittedText === 'function') {
+      return LK.drawFittedText(ctx, text, x, y, maxW);
+    }
+    var s = String(text || '');
+    if (maxW > 0 && ctx.measureText(s).width > maxW) {
+      ctx.fillText(s, x, y, maxW);
+    } else {
+      ctx.fillText(s, x, y);
+    }
+  }
+
   /* Draws a wrapping horizontal legend strip at 15px font; returns total height */
   function drawLegendStrip(ctx, x, y, maxW, items, pal) {
     if (!items || !items.length) return 0;
@@ -168,7 +180,7 @@
     var padX = 9;
     var boxW = tw + padX * 2;
     var boxH = 26;
-    var bx = alignRight ? x - boxW : x;
+    var bx = Math.max(6, alignRight ? x - boxW : x);
     var by = y;
 
     ctx.fillStyle = LK.withAlpha(pal.canvasBg || pal.bg, 0.94);
@@ -953,7 +965,10 @@
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Quadratic Energy φ(x) = ½ xᵀAx  (drag x₀)', rect.x + 4, rect.y + 2);
+      var contourTitle = rect.w < 370
+        ? 'Energy φ(x) = ½ xᵀAx (drag x₀)'
+        : 'Quadratic Energy φ(x) = ½ xᵀAx  (drag x₀)';
+      drawFitted(ctx, contourTitle, rect.x + 4, rect.y + 2, rect.w - 8);
 
       var legH = drawLegendStrip(ctx, rect.x + 4, rect.y + 24, rect.w - 8, [
         { label: 'CG (2 steps)', color: pal.teal, lw: 2.8 },
@@ -1160,7 +1175,7 @@
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Eigenvalues λ_i (n = ' + ND_SIZE + ')', leftR.x + 4, leftR.y + 2);
+      drawFitted(ctx, 'Eigenvalues λ_i (n = ' + ND_SIZE + ')', leftR.x + 4, leftR.y + 2, leftR.w - 8);
 
       var stripBox = {
         x: leftR.x + 10,
@@ -1223,7 +1238,7 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(distCaption, stripBox.x + 12, stripBox.y + 10);
+      drawFitted(ctx, distCaption, stripBox.x + 12, stripBox.y + 10, stripBox.w - 24);
       ctx.restore();
 
       var series = [
@@ -2288,7 +2303,7 @@
       drawHorizontalBarSection(
         fit.ctx,
         { x: rBox.x, y: rBox.y, w: rBox.w, h: topH },
-        'Peak Krylov Vectors Stored',
+        rBox.w < 250 ? 'Peak Krylov Vectors' : 'Peak Krylov Vectors Stored',
         [
           {
             label: 'BiCGSTAB (O(1))',

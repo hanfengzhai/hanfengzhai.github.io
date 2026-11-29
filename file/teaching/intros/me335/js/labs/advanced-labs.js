@@ -57,6 +57,31 @@
     ctx.font = w + ' ' + size + 'px ' + (mono ? FONT_MONO : FONT_SANS);
   }
 
+  function drawFittedText(ctx, text, x, y, maxW) {
+    const s = String(text);
+    if (!maxW || maxW <= 0) {
+      ctx.fillText(s, x, y);
+      return;
+    }
+    if (ctx.measureText(s).width <= maxW) {
+      ctx.fillText(s, x, y);
+      return;
+    }
+    const ell = '…';
+    let lo = 0;
+    let hi = s.length;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) * 0.5);
+      if (ctx.measureText(s.slice(0, mid).trimEnd() + ell).width <= maxW) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    const out = lo > 0 ? (s.slice(0, lo).trimEnd() + ell) : ell;
+    ctx.fillText(out, x, y, maxW);
+  }
+
   function parseHexRgb(color) {
     if (!color || typeof color !== 'string') return [128, 128, 128];
     if (color.charAt(0) === '#') {
@@ -101,11 +126,12 @@
   }
 
   function fitCanvas(canvas) {
+    const parent = canvas.parentElement;
     const rect = canvas.getBoundingClientRect();
     let w = Math.floor(rect.width);
     let h = Math.floor(rect.height);
-    if ((w < 10 || h < 10) && canvas.parentElement) {
-      const pr = canvas.parentElement.getBoundingClientRect();
+    if ((w < 10 || h < 10) && parent) {
+      const pr = parent.getBoundingClientRect();
       w = Math.floor(pr.width);
       h = Math.floor(pr.height);
     }
@@ -118,6 +144,12 @@
     if (canvas.width !== bw || canvas.height !== bh) {
       canvas.width = bw;
       canvas.height = bh;
+    }
+    if (h > (canvas.clientHeight || 0) || (typeof window !== 'undefined' && window.innerWidth <= 640)) {
+      canvas.style.height = h + 'px';
+      if (parent && parent.classList && parent.classList.contains('lab-stage')) {
+        parent.style.minHeight = h + 'px';
+      }
     }
     const ctx = canvas.getContext('2d');
     if (!ctx) return { ctx: null, w: 0, h: 0, dpr: dpr, ready: false };
@@ -334,14 +366,60 @@
     const color = o.color || ctx.fillStyle;
 
     ctx.save();
-    const widths = [];
+    let drawTokens = tokens;
+    let drawWidths = [];
     let totalW = 0;
     for (let i = 0; i < tokens.length; i++) {
       const tk = tokens[i];
       setFont(ctx, tk.kind === 'text' ? basePx : scriptPx, mono, weight);
       const tw = ctx.measureText(tk.t).width;
-      widths.push(tw);
+      drawWidths.push(tw);
       totalW += tw;
+    }
+
+    if (o.maxW && o.maxW > 0 && totalW > o.maxW) {
+      setFont(ctx, basePx, mono, weight);
+      const ellW = ctx.measureText('…').width;
+      const limit = Math.max(0, o.maxW - ellW);
+      const trimmed = [];
+      const trimmedW = [];
+      let acc = 0;
+      for (let i = 0; i < tokens.length; i++) {
+        const tk = tokens[i];
+        const tw = drawWidths[i];
+        if (acc + tw <= limit) {
+          trimmed.push(tk);
+          trimmedW.push(tw);
+          acc += tw;
+        } else {
+          if (tk.kind === 'text' && limit - acc > 4) {
+            setFont(ctx, basePx, mono, weight);
+            const s = tk.t;
+            let lo = 0;
+            let hi = s.length;
+            while (lo < hi) {
+              const mid = Math.ceil((lo + hi) * 0.5);
+              if (ctx.measureText(s.slice(0, mid)).width <= limit - acc) lo = mid;
+              else hi = mid - 1;
+            }
+            if (lo > 0) {
+              const part = s.slice(0, lo).replace(/\s+$/, '');
+              if (part) {
+                const pw = ctx.measureText(part).width;
+                trimmed.push({ kind: 'text', t: part });
+                trimmedW.push(pw);
+                acc += pw;
+              }
+            }
+          }
+          break;
+        }
+      }
+      trimmed.push({ kind: 'text', t: '…' });
+      trimmedW.push(ellW);
+      drawTokens = trimmed;
+      drawWidths = trimmedW;
+      totalW = acc + ellW;
     }
 
     let cx = x;
@@ -369,13 +447,13 @@
     ctx.fillStyle = color;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    for (let i = 0; i < tokens.length; i++) {
-      const tk = tokens[i];
+    for (let i = 0; i < drawTokens.length; i++) {
+      const tk = drawTokens[i];
       const isBase = tk.kind === 'text';
       setFont(ctx, isBase ? basePx : scriptPx, mono, weight);
       const dy = tk.kind === 'sub' ? 4.2 : (tk.kind === 'sup' ? -4.8 : 0);
       ctx.fillText(tk.t, cx, midY + dy);
-      cx += widths[i];
+      cx += drawWidths[i];
     }
     ctx.restore();
     return totalW;
@@ -1553,10 +1631,11 @@
     }
 
     function drawExactness(ctx, w, h, pal) {
-      const padL = 56;
-      const padR = 34;
+      const isNarrow = w < 440;
+      const padL = 70;
+      const padR = isNarrow ? 18 : 34;
       const padT = 28;
-      const midGap = 38;
+      const midGap = 40;
       const padB = 34;
       const topH = Math.floor((h - padT - midGap - padB) * 0.50);
       const botY = padT + topH + midGap;
@@ -1648,10 +1727,15 @@
         ctx.stroke();
       }
 
-      drawMathRun(ctx, 'g(ξ) = (ξ + 0.35)^' + deg + '  ·  Q = ' + Q + ' nodes & weights w_q', padL, padT - 12, {
+      const topHdrX = isNarrow ? 12 : padL;
+      const topHdr = isNarrow
+        ? ('g(ξ)=(ξ+0.35)^' + deg + ' · Q=' + Q + ' (w_q)')
+        : ('g(ξ) = (ξ + 0.35)^' + deg + '  ·  Q = ' + Q + ' nodes & weights w_q');
+      drawMathRun(ctx, topHdr, topHdrX, padT - 12, {
         px: 15,
         weight: 600,
-        color: pal.text
+        color: pal.text,
+        maxW: w - topHdrX - 8
       });
 
       // Bottom panel: log10(rel err) vs degree d = 1..9 (open axes)
@@ -1756,10 +1840,14 @@
         });
       }
 
-      drawMathRun(ctx, 'Log_{10} Relative Error vs. Polynomial Degree d', padL, botY - 12, {
+      const botHdr = isNarrow
+        ? 'Log_{10} Rel. Error vs. Degree d'
+        : 'Log_{10} Relative Error vs. Polynomial Degree d';
+      drawMathRun(ctx, botHdr, padL, botY - 14, {
         px: 15,
         weight: 600,
-        color: pal.text
+        color: pal.text,
+        maxW: w - padL - 8
       });
 
       // Update readouts
@@ -2111,21 +2199,36 @@
 
     function drawMeshPanel(ctx, box, pal) {
       ctx.save();
-      drawMathRun(ctx, 'PS6 Mesh [-1,1]x[0,1] (click Ω^e)', box.x + 10, box.y + 16, {
+      const compact = box.h < 185;
+      const meshTitle = compact ? 'PS6 Mesh [-1,1]×[0,1]' : 'PS6 Mesh [-1,1]x[0,1] (click Ω^e)';
+      drawMathRun(ctx, meshTitle, box.x + 10, box.y + (compact ? 10 : 16), {
         px: 15,
         weight: 600,
-        color: pal.text
+        color: pal.text,
+        maxW: box.w - 20
       });
 
-      const padX = 34;
-      const padT = 46;
-      const padB = 42;
-      const availW = Math.max(80, box.w - padX * 2);
-      const availH = Math.max(60, box.h - padT - padB);
-      // Domain aspect ratio is 2:1
-      const sc = Math.min(availW / 2, availH / 1);
-      const ox = box.x + box.w * 0.5;
-      const oy = box.y + padT + (availH + sc) * 0.5;
+      let sc, ox, oy;
+      if (compact) {
+        const legW = Math.min(144, Math.max(118, box.w * 0.40));
+        const meshAreaW = Math.max(96, box.w - legW - 44);
+        const padT = 40;
+        const padB = 22;
+        const availH = Math.max(52, box.h - padT - padB);
+        sc = Math.min(meshAreaW / 2, availH, 66);
+        ox = box.x + 26 + sc;
+        oy = box.y + padT + (availH + sc) * 0.5;
+      } else {
+        const padX = 34;
+        const padT = 46;
+        const padB = 42;
+        const availW = Math.max(80, box.w - padX * 2);
+        const availH = Math.max(60, box.h - padT - padB);
+        // Domain aspect ratio is 2:1
+        sc = Math.min(availW / 2, availH / 1);
+        ox = box.x + box.w * 0.5;
+        oy = box.y + padT + (availH + sc) * 0.5;
+      }
 
       function toScr(x, y) {
         return [ox + x * sc, oy - y * sc];
@@ -2195,17 +2298,39 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Boundary legend at bottom of mesh panel
-      drawMathRun(ctx, 'Γ_g: Dirichlet (1,2,5,6)', box.x + 12, box.y + box.h - 16, {
-        px: 15,
-        color: pal.cardinal
-      });
-      if (box.w >= 330) {
-        drawMathRun(ctx, 'Γ_h: ∂_n T = 0', box.x + box.w - 12, box.y + box.h - 16, {
+      // Boundary legend (placed cleanly right of mesh on compact heights, bottom on taller panels)
+      if (compact) {
+        const legX = Math.max(ox + sc + 30, box.x + box.w - 144);
+        const legMaxW = Math.max(70, box.x + box.w - legX - 6);
+        const midY = oy - sc * 0.5;
+        drawMathRun(ctx, 'Γ_g: Dirichlet', legX, midY - 22, {
           px: 15,
-          align: 'right',
-          color: pal.teal
+          color: pal.cardinal,
+          maxW: legMaxW
         });
+        drawMathRun(ctx, '(1, 2, 5, 6)', legX, midY + 2, {
+          px: 15,
+          color: pal.cardinal,
+          maxW: legMaxW
+        });
+        drawMathRun(ctx, 'Γ_h: ∂_n T = 0', legX, midY + 26, {
+          px: 15,
+          color: pal.teal,
+          maxW: legMaxW
+        });
+      } else {
+        drawMathRun(ctx, 'Γ_g: Dirichlet (1,2,5,6)', box.x + 12, box.y + box.h - 16, {
+          px: 15,
+          color: pal.cardinal,
+          maxW: box.w - 24
+        });
+        if (box.w >= 330) {
+          drawMathRun(ctx, 'Γ_h: ∂_n T = 0', box.x + box.w - 12, box.y + box.h - 16, {
+            px: 15,
+            align: 'right',
+            color: pal.teal
+          });
+        }
       }
 
       // Draw 6 nodes
@@ -2227,8 +2352,14 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        const offY = nd.y > 0.5 ? -16 : 16;
-        const offX = nd.x < -0.5 ? -12 : (nd.x > 0.5 ? 12 : 0);
+        let offX, offY;
+        if (compact) {
+          offX = nd.x < -0.5 ? -15 : (nd.x > 0.5 ? 15 : 0);
+          offY = Math.abs(nd.x) < 0.5 ? (nd.y > 0.5 ? -15 : 15) : 0;
+        } else {
+          offY = nd.y > 0.5 ? -16 : 16;
+          offX = nd.x < -0.5 ? -12 : (nd.x > 0.5 ? 12 : 0);
+        }
         setFont(ctx, 15, true, 700);
         ctx.fillStyle = isFree ? pal.amber : pal.text;
         ctx.textAlign = 'center';
@@ -2241,21 +2372,54 @@
 
     function drawSpyPanel(ctx, box, pal) {
       ctx.save();
-      const headerTxt = reducedMode ? 'spy(K): Reduced 2x2 Free Block' : 'spy(K): 6x6 Global Scatter';
-      drawMathRun(ctx, headerTxt, box.x + 10, box.y + 16, {
-        px: 15,
-        weight: 600,
-        color: pal.text
-      });
+      const compact = box.h < 185;
+      let gridSide, cell, gx0, gy0;
 
-      const padT = 50;
-      const padL = 36;
-      const padB = 22;
-      const padR = 16;
-      const gridSide = Math.max(108, Math.min(box.w - padL - padR, box.h - padT - padB));
-      const cell = gridSide / 6;
-      const gx0 = box.x + padL + Math.max(0, (box.w - padL - padR - gridSide) * 0.5);
-      const gy0 = box.y + padT + Math.max(0, (box.h - padT - padB - gridSide) * 0.5);
+      if (compact) {
+        const padT = 24;
+        const padB = 10;
+        const padR = 12;
+        gridSide = Math.max(102, Math.min(112, box.h - padT - padB));
+        cell = gridSide / 6;
+        gx0 = box.x + box.w - padR - gridSide;
+        gy0 = box.y + padT + Math.max(0, (box.h - padT - padB - gridSide) * 0.5);
+
+        const leftW = Math.max(90, gx0 - box.x - 30);
+        drawMathRun(ctx, reducedMode ? 'spy(K): 2×2 Free' : 'spy(K): 6×6', box.x + 10, box.y + 34, {
+          px: 15,
+          weight: 600,
+          color: pal.text,
+          maxW: leftW
+        });
+        drawMathRun(ctx, reducedMode ? 'Reduced Block' : 'Global Scatter', box.x + 10, box.y + 58, {
+          px: 15,
+          weight: 500,
+          color: pal.textMuted,
+          maxW: leftW
+        });
+        drawMathRun(ctx, 'Free: nodes 3, 4', box.x + 10, box.y + 84, {
+          px: 15,
+          color: pal.amber,
+          maxW: leftW
+        });
+      } else {
+        const headerTxt = reducedMode ? 'spy(K): Reduced 2x2 Free Block' : 'spy(K): 6x6 Global Scatter';
+        drawMathRun(ctx, headerTxt, box.x + 10, box.y + 16, {
+          px: 15,
+          weight: 600,
+          color: pal.text,
+          maxW: box.w - 20
+        });
+
+        const padT = 50;
+        const padL = 36;
+        const padB = 22;
+        const padR = 16;
+        gridSide = Math.max(108, Math.min(box.w - padL - padR, box.h - padT - padB));
+        cell = gridSide / 6;
+        gx0 = box.x + padL + Math.max(0, (box.w - padL - padR - gridSide) * 0.5);
+        gy0 = box.y + padT + Math.max(0, (box.h - padT - padB - gridSide) * 0.5);
+      }
 
       for (let r = 0; r < 6; r++) {
         // Row & column labels (1..6)
@@ -2325,7 +2489,7 @@
       fillStageBg(fit.ctx, fit.w, fit.h, pal);
       updateReadouts();
 
-      const pad = 10;
+      const pad = isNarrow && fit.h < 340 ? 6 : 10;
       if (isNarrow) {
         const topH = Math.floor((fit.h - pad * 3) * 0.48);
         drawMeshPanel(fit.ctx, { x: pad, y: pad, w: fit.w - pad * 2, h: topH }, pal);
@@ -3243,10 +3407,11 @@
         setStatusBadge(badgeEl, 'COMPRESSIBLE', 'safe');
       }
 
+      const isCompactW = w < 440;
       const padL = 56;
-      const padR = 20;
+      const padR = isCompactW ? 24 : 20;
       const padT = 26;
-      const midGap = 34;
+      const midGap = 36;
       const padB = 34;
       const topH = Math.floor((h - padT - midGap - padB) * 0.52);
       const botY = padT + topH + midGap;
@@ -3297,10 +3462,15 @@
       ctx.fillText('P', tipX + 4, oy - H * beamSc * 0.3);
 
       // Top panel title & color key
-      drawMathRun(ctx, '6x2 Q4 Cantilever: SRI (teal) vs Full Q4 (red)', padL, padT - 12, {
+      const beamHdrX = isCompactW ? 12 : padL;
+      const beamHdr = isCompactW
+        ? 'Q4 Beam: SRI (teal) vs Full (red)'
+        : '6x2 Q4 Cantilever: SRI (teal) vs Full Q4 (red)';
+      drawMathRun(ctx, beamHdr, beamHdrX, padT - 12, {
         px: 15,
         weight: 600,
-        color: pal.text
+        color: pal.text,
+        maxW: w - beamHdrX - 8
       });
 
       // Bottom panel: Normalized tip deflection w / w_ref vs nu (open axes)
@@ -3380,10 +3550,14 @@
         ctx.stroke();
       });
 
-      drawMathRun(ctx, 'Tip Deflection Ratio w / w_{ref} vs. Poisson ν', padL, botY - 12, {
+      const botTitle = isCompactW
+        ? 'w / w_{ref} vs. Poisson ν'
+        : 'Tip Deflection Ratio w / w_{ref} vs. Poisson ν';
+      drawMathRun(ctx, botTitle, padL, botY - 14, {
         px: 15,
         weight: 600,
-        color: pal.text
+        color: pal.text,
+        maxW: w - padL - 8
       });
     }
 
@@ -3652,9 +3826,10 @@
 
     function drawConstraintsTab(ctx, w, h, pal) {
       const cur = solvePenalty(logBeta);
-      const padL = 62;
-      const padR = 62;
-      const padT = 34;
+      const isCompactW = w < 440;
+      const padL = 68;
+      const padR = 60;
+      const padT = 38;
       const padB = 38;
       const plotW = Math.max(120, w - padL - padR);
       const plotH = Math.max(120, h - padT - padB);
@@ -3725,7 +3900,7 @@
       ctx.fillStyle = pal.amber;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Lagrange Mult: exact u(0) = g', padL + 8, yLM - 4);
+      drawFittedText(ctx, isCompactW ? 'LM: exact u(0) = g' : 'Lagrange Mult: exact u(0) = g', padL + 8, yLM - 4, plotW - 14);
 
       // Solution/constraint error curve (Teal): shows O(1/beta) + roundoff degradation at high beta
       ctx.strokeStyle = pal.teal;
@@ -3775,10 +3950,15 @@
         ctx.stroke();
       });
 
-      drawMathRun(ctx, 'Error ‖U_β - U_{LM}‖ (teal)  vs.  Condition κ(K_β) (red)', padL, padT - 14, {
+      const conHdrX = isCompactW ? 10 : padL;
+      const conHdr = isCompactW
+        ? '‖U_β−U_{LM}‖ (teal) vs κ(K_β) (red)'
+        : 'Error ‖U_β - U_{LM}‖ (teal)  vs.  Condition κ(K_β) (red)';
+      drawMathRun(ctx, conHdr, conHdrX, padT - 20, {
         px: 15,
         weight: 600,
-        color: pal.text
+        color: pal.text,
+        maxW: w - conHdrX - 8
       });
 
       // Readouts & badge
@@ -3807,9 +3987,9 @@
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       const uflTxt = w < 440
-        ? 'a = k*dot(grad(u),grad(v))*dx; L = f*v*dx'
+        ? 'a = k·∇u·∇v dx;  L = f·v dx'
         : 'UFL:  a = k * dot(grad(u), grad(v)) * dx;  L = f * v * dx';
-      ctx.fillText(uflTxt, 10, 14);
+      drawFittedText(ctx, uflTxt, 10, 14, w - 20);
       drawHairline(ctx, 10, headerH, w - 10, headerH, pal);
 
       const padT = headerH + 16;
@@ -4002,6 +4182,7 @@
       smooth: {
         label: 'x^2',
         formula: 'v(x) = x^2   |   v\'(x) = 2x',
+        shortFormula: 'v = x^2  |  v\' = 2x',
         inL2: true,
         inH1: true,
         evalV: function (x) { return x * x; },
@@ -4013,6 +4194,7 @@
       hat: {
         label: 'Hat (H^1)',
         formula: 'v(x) = 1 - |x|   |   v\'(x) = -sgn(x)',
+        shortFormula: 'v = 1−|x|  |  v\' = −sgn(x)',
         inL2: true,
         inH1: true,
         evalV: function (x) { return 1 - Math.abs(x); },
@@ -4024,6 +4206,7 @@
       heaviside: {
         label: 'Step',
         formula: 'H_ε(x) = 0.5(1 + tanh(x/ε))   |   H\'_ε -> δ_0',
+        shortFormula: 'H_ε = ½(1+tanh(x/ε)), H\'_ε→δ_0',
         inL2: true,
         inH1: false,
         evalV: function (x, eps) { return 0.5 * (1 + Math.tanh(x / Math.max(0.015, eps))); },
@@ -4042,6 +4225,7 @@
       log: {
         label: 'ln(1+x)',
         formula: 'v(x) = ln(1+x) on [-1+ε, 1]   |   v\'(x) = 1/(1+x)',
+        shortFormula: 'v = ln(1+x),  v\' = 1/(1+x)',
         inL2: true,
         inH1: false,
         evalV: function (x, eps) {
@@ -4139,8 +4323,9 @@
         setStatusBadge(badgeEl, 'L^2 Finite · H^1 ∞', 'danger');
       }
 
+      const isCompactW = w < 440;
       const padL = 56;
-      const padR = 34;
+      const padR = isCompactW ? 24 : 34;
       const padT = 28;
       const midGap = 38;
       const padB = 34;
@@ -4215,7 +4400,13 @@
       ctx.restore();
 
       // Legend tags in top panel
-      drawMathRun(ctx, fn.formula, padL, padT - 12, { px: 15, weight: 600, color: pal.text });
+      const fHdrX = isCompactW ? 12 : padL;
+      drawMathRun(ctx, isCompactW ? fn.shortFormula : fn.formula, fHdrX, padT - 12, {
+        px: 15,
+        weight: 600,
+        color: pal.text,
+        maxW: w - fHdrX - 8
+      });
       setFont(ctx, 15, true, 600);
       ctx.textAlign = 'right';
       ctx.textBaseline = 'top';
@@ -4307,10 +4498,14 @@
         ctx.stroke();
       });
 
-      drawMathRun(ctx, 'Norm Growth as ε -> 0: ‖v‖_{0,2} (teal) vs |v|_{1,2} (red)', padL, botY - 12, {
+      const normHdr = isCompactW
+        ? '‖v‖_{0,2} (teal) vs |v|_{1,2} (red)'
+        : 'Norm Growth as ε -> 0: ‖v‖_{0,2} (teal) vs |v|_{1,2} (red)';
+      drawMathRun(ctx, normHdr, padL, botY - 14, {
         px: 15,
         weight: 600,
-        color: pal.text
+        color: pal.text,
+        maxW: w - padL - 8
       });
     }
 
@@ -4516,8 +4711,9 @@
       });
 
       // Shift arrow from V_h up to S_h = u_bar + V_h
-      drawArrow(ctx, 42, vhY, 42, lineY + 2, pal.textMuted, 1.5, 7);
-      drawMathRun(ctx, '+ū', 50, (vhY + lineY) * 0.5, { px: 15, color: pal.textMuted });
+      const shiftX = w < 460 ? 26 : 42;
+      drawArrow(ctx, shiftX, vhY, shiftX, lineY + 2, pal.textMuted, 1.5, 7);
+      drawMathRun(ctx, '+ū', shiftX + 7, (vhY + lineY) * 0.5, { px: 15, color: pal.textMuted });
 
       // Affine trial space S_h = u_bar + V_h (bold solid line)
       ctx.strokeStyle = pal.text;
@@ -4557,12 +4753,29 @@
       ctx.stroke();
 
       // Points: u, w_h^*, u_h
+      const compactCea = w < 460;
       const pts = [
-        { x: uX, y: uY, col: pal.amber, lbl: 'Exact u', dx: 0, dy: -20, align: 'center' },
-        { x: wStarX, y: wStarY, col: pal.teal, lbl: 'w_h^* (H^1 best)', dx: -8, dy: 20, align: 'center' }
+        { x: uX, y: uY, col: pal.amber, lbl: 'Exact u', lx: clamp(uX, 42, w - 42), ly: uY - 20, align: 'center' },
+        {
+          x: wStarX,
+          y: wStarY,
+          col: pal.teal,
+          lbl: compactCea ? 'w_h^* (best)' : 'w_h^* (H^1 best)',
+          lx: Math.max(compactCea ? 74 : 84, wStarX - 10),
+          ly: wStarY + 20,
+          align: 'left'
+        }
       ];
       if (Math.abs(uhX - wStarX) > 10) {
-        pts.push({ x: uhX, y: uhY, col: pal.cardinal, lbl: 'u_h (Galerkin)', dx: 10, dy: -20, align: 'left' });
+        pts.push({
+          x: uhX,
+          y: uhY,
+          col: pal.cardinal,
+          lbl: 'u_h (Galerkin)',
+          lx: clamp(uhX + 10, 56, w - 118),
+          ly: uhY - 20,
+          align: 'left'
+        });
       }
       pts.forEach(function (p) {
         ctx.beginPath();
@@ -4572,7 +4785,7 @@
         ctx.strokeStyle = pal.white;
         ctx.lineWidth = 2;
         ctx.stroke();
-        drawMathRun(ctx, p.lbl, clamp(p.x + p.dx, 56, w - 95), p.y + p.dy, {
+        drawMathRun(ctx, p.lbl, p.lx, p.ly, {
           px: 15,
           weight: 600,
           align: p.align,
@@ -4585,7 +4798,8 @@
         px: 15,
         mono: true,
         align: 'right',
-        color: pal.amber
+        color: pal.amber,
+        maxW: w - 24
       });
     }
 
@@ -4943,7 +5157,7 @@
       yLogMax = Math.ceil(yLogMax + 0.4);
       if (yLogMax - yLogMin < 2.5) yLogMin = yLogMax - 2.5;
 
-      const padL = 64;
+      const padL = 68;
       const padR = 24;
       const padT = 36;
       const padB = 42;
@@ -5042,13 +5256,18 @@
 
         const slopeVal = key === 'errH1' ? slopeH1 : slopeL2;
         const lbl = (key === 'errH1' ? 'H^1: ' : 'L^2: ') + slopeVal.toFixed(2);
-        const lx = triSide === 'top' ? ax - 6 : bx + 6;
-        const ly = clamp((ay + by) * 0.5 + (triSide === 'top' ? -8 : 8), padT + 18, padT + plotH - 18);
+        const isTop = triSide === 'top';
+        const lx = isTop
+          ? clamp((ax + bx) * 0.5, padL + 48, padL + plotW - 48)
+          : clamp(bx + 6, padL + 8, padL + plotW - 88);
+        const ly = isTop
+          ? clamp(by - 15, padT + 14, padT + plotH - 18)
+          : clamp((ay + by) * 0.5 + 8, padT + 18, padT + plotH - 18);
         drawMathRun(ctx, lbl, lx, ly, {
           px: 15,
           mono: true,
           weight: 600,
-          align: triSide === 'top' ? 'right' : 'left',
+          align: isTop ? 'center' : 'left',
           color: color,
           bg: withAlpha(pal.bg, 0.78),
           padX: 4,
@@ -5060,8 +5279,16 @@
       plotCurve('errL2', pal.teal, false, 'bot');
 
       // Title and x-axis label
-      const headTxt = 'Log-Log Error vs. Mesh Size h = 1/N  (' + (elemOrder === 1 ? 'P1' : 'P2') + ', ' + (probType === 'smooth' ? 'Smooth' : 'γ = ' + gamma.toFixed(2)) + ')';
-      drawMathRun(ctx, headTxt, padL, padT - 14, { px: 15, weight: 600, color: pal.text });
+      const headX = w < 440 ? 12 : padL;
+      const headTxt = w < 440
+        ? ('Error vs. h = 1/N (' + (elemOrder === 1 ? 'P1' : 'P2') + ', ' + (probType === 'smooth' ? 'Smooth' : 'γ=' + gamma.toFixed(2)) + ')')
+        : ('Log-Log Error vs. Mesh Size h = 1/N  (' + (elemOrder === 1 ? 'P1' : 'P2') + ', ' + (probType === 'smooth' ? 'Smooth' : 'γ = ' + gamma.toFixed(2)) + ')');
+      drawMathRun(ctx, headTxt, headX, padT - 14, {
+        px: 15,
+        weight: 600,
+        color: pal.text,
+        maxW: w - headX - 8
+      });
     }
 
     bag.on(btnSmooth, 'click', function () { probType = 'smooth'; syncUi(); draw(); });
@@ -5095,7 +5322,9 @@
         short: 'Strong',
         title: '01 · Strong Form & BCs',
         eq: '-∇·(k∇u) = f in Ω,  u|_D = u_D,  k∂_n u|_N = t_N',
+        shortEq: '-∇·(k∇u)=f, u|_D=u_D, k∂_n u|_N=t_N',
         check: 'Check: Γ_D ∩ Γ_N = ∅ and Γ_D ∪ Γ_N = ∂Ω',
+        shortCheck: 'Γ_D ∩ Γ_N = ∅,  Γ_D ∪ Γ_N = ∂Ω',
         colorKey: 'cardinal'
       },
       {
@@ -5103,7 +5332,9 @@
         short: 'Weak',
         title: '02 · Weak Form (IBP)',
         eq: 'a(u, v) = ∫ k∇u·∇v dΩ = ∫ fv dΩ + ∫_{ΓN} t_N v ds',
+        shortEq: '∫k∇u·∇v dΩ = ∫fv dΩ + ∫_{ΓN}t_N v ds',
         check: 'Check: Natural BCs enter ℓ(v); test v = 0 on Γ_D',
+        shortCheck: 'Natural BCs in ℓ(v); test v = 0 on Γ_D',
         colorKey: 'cardinal'
       },
       {
@@ -5111,7 +5342,9 @@
         short: 'Mesh',
         title: '03 · Mesh & Connectivity',
         eq: 'Ω = ∪ Ω_e,  LV(a,e) CCW  =>  signed area A > 0',
+        shortEq: 'Ω=∪Ω_e, LV(a,e) CCW ⇒ area A>0',
         check: 'Check: Positive Jacobian det(J) > 0 on every cell',
+        shortCheck: 'Check: det(J) > 0 on every cell',
         colorKey: 'teal'
       },
       {
@@ -5119,7 +5352,9 @@
         short: 'Shape',
         title: '04 · Shape Functions & Gauss',
         eq: 'k^e_{ab} = Σ_q w_q (∇N_b · k∇N_a) |det J(ξ_q)|',
+        shortEq: 'k^e_{ab}=Σ_q w_q(∇N_b·k∇N_a)|det J|',
         check: 'Check: Σ_a N_a ≡ 1 and Q exact for degree 2Q - 1',
+        shortCheck: 'Σ_a N_a ≡ 1; Q exact to deg 2Q−1',
         colorKey: 'teal'
       },
       {
@@ -5127,7 +5362,9 @@
         short: 'LG/BC',
         title: '05 · LG Scatter & Essential BCs',
         eq: 'K_{LG(a,e), LG(b,e)} += k^e_{ab},   F -= K_{free,D} U_D',
+        shortEq: 'K_{LG,LG}+=k^e,  F−=K_{f,D} U_D',
         check: 'Check: Partition-of-unity row sum Σ_B K_{AB} = 0',
+        shortCheck: 'Row sum check: Σ_B K_{AB} = 0',
         colorKey: 'amber'
       },
       {
@@ -5135,7 +5372,9 @@
         short: 'Solve',
         title: '06 · Solve KU = F & Fluxes',
         eq: 'U = K^{-1} F,   q^e = -k^e ∇u_h,   σ = C : ε(u_h)',
+        shortEq: 'U=K^{-1}F, q^e=-k^e∇u_h, σ=C:ε',
         check: 'Check: Algebraic residual ‖KU - F‖ / ‖F‖ < 1e-12',
+        shortCheck: 'Residual ‖KU − F‖ / ‖F‖ < 1e-12',
         colorKey: 'blue'
       },
       {
@@ -5143,7 +5382,9 @@
         short: 'Verify',
         title: '07 · Manufactured Verification',
         eq: '‖u - u_h‖_{0,2} = O(h^{k+1}),   ‖u - u_h‖_{1,2} = O(h^k)',
+        shortEq: '‖e‖_{0,2}=O(h^{k+1}), ‖e‖_{1,2}=O(h^k)',
         check: 'Check: Patch test + log-log slope match theory',
+        shortCheck: 'Patch test + log-log slope match',
         colorKey: 'blue'
       }
     ];
@@ -5460,7 +5701,14 @@
       ctx.fillRect(pad, detailY, detailW, 2);
 
       // Detail header & formula
-      drawMathRun(ctx, cur.title, pad + 6, detailY + 20, { px: 16, weight: 700, color: curCol });
+      const detailMaxW = Math.max(120, detailW - 12);
+      const compactText = w < 480;
+      drawMathRun(ctx, cur.title, pad + 6, detailY + 20, {
+        px: 16,
+        weight: 700,
+        color: curCol,
+        maxW: detailMaxW
+      });
 
       // Micro visual inside detail zone
       const visTop = detailY + 38;
@@ -5469,15 +5717,17 @@
       drawMicroVisual(ctx, activeStep, pad + 6, visTop, detailW - 12, visH, curCol, pal);
 
       // Core formula & verification line below micro visual
-      drawMathRun(ctx, cur.eq, pad + 6, detailY + detailH - 36, {
+      drawMathRun(ctx, compactText ? cur.shortEq : cur.eq, pad + 6, detailY + detailH - 38, {
         px: 15,
         mono: true,
-        color: pal.text
+        color: pal.text,
+        maxW: detailMaxW
       });
-      drawMathRun(ctx, cur.check, pad + 6, detailY + detailH - 14, {
+      drawMathRun(ctx, compactText ? cur.shortCheck : cur.check, pad + 6, detailY + detailH - 13, {
         px: 15,
         weight: 500,
-        color: pal.teal
+        color: pal.teal,
+        maxW: detailMaxW
       });
     }
 

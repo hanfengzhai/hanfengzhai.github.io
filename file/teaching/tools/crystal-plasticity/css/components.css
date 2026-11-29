@@ -3672,3 +3672,36 @@ details.math-drawer {
     gap: 10px;
   }
 }
+
+
+/* Mobile phone visual polish (<= 520px): smooth touch interaction, zero equation/toolbar clipping */
+@media (max-width: 520px) {
+  .eq-card .katex-display > .katex,
+  .eq-hero .katex-display > .katex {
+    font-size: clamp(0.84em, 3.6vw, 1.02em);
+  }
+  .eq-card .eq-math,
+  .eq-card .katex-display {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lab-toolbar {
+    gap: 6px 8px;
+  }
+  .lab-control.is-inline {
+    flex: 1 1 135px;
+    min-width: 120px;
+  }
+  .lab-readout-row {
+    gap: 6px;
+  }
+  .lab-readout-chip {
+    font-size: 0.875rem;
+    padding: 3px 7px;
+  }
+  .lab-canvas {
+    touch-action: pan-y;
+  }
+}

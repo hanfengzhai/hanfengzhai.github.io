@@ -148,26 +148,67 @@
     };
   }
 
-  function drawLegendRow(ctx, items, x, y, pal) {
+  function drawFitted(ctx, text, x, y, maxW) {
+    if (typeof K.drawFittedText === 'function') {
+      K.drawFittedText(ctx, text, x, y, maxW);
+    } else if (maxW && maxW > 0) {
+      ctx.fillText(text, x, y, maxW);
+    } else {
+      ctx.fillText(text, x, y);
+    }
+  }
+
+  function countLegendRows(ctx, items, maxW) {
+    if (!maxW || !items.length) return 1;
+    ctx.save();
+    ctx.font = K.FONTS.sans;
+    let cx = 0;
+    let rows = 1;
+    for (let i = 0; i < items.length; i++) {
+      const drawnW = 23 + ctx.measureText(items[i].label).width;
+      if (cx > 0 && cx + drawnW > maxW) {
+        cx = 0;
+        rows += 1;
+      }
+      cx += drawnW + 16;
+    }
+    ctx.restore();
+    return rows;
+  }
+
+  function drawLegendRow(ctx, items, x, y, pal, maxW) {
     ctx.save();
     ctx.font = K.FONTS.sans;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
+    const limitX = maxW ? x + maxW : Infinity;
     let cx = x;
+    let cy = y;
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
+      const textW = ctx.measureText(it.label).width;
+      const drawnW = 23 + textW;
+      if (cx > x && cx + drawnW > limitX) {
+        cx = x;
+        cy += 20;
+      }
       ctx.save();
       ctx.strokeStyle = it.color;
       ctx.lineWidth = it.lw || 2.4;
       if (it.dash) ctx.setLineDash(it.dash);
       ctx.beginPath();
-      ctx.moveTo(cx, y);
-      ctx.lineTo(cx + 18, y);
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + 18, cy);
       ctx.stroke();
       ctx.restore();
       ctx.fillStyle = pal.text;
-      ctx.fillText(it.label, cx + 23, y);
-      cx += 23 + ctx.measureText(it.label).width + 16;
+      const availTextW = Number.isFinite(limitX) ? Math.max(24, limitX - (cx + 23)) : 0;
+      if (availTextW > 0 && textW > availTextW) {
+        drawFitted(ctx, it.label, cx + 23, cy, availTextW);
+      } else {
+        ctx.fillText(it.label, cx + 23, cy);
+      }
+      cx += drawnW + 16;
     }
     ctx.restore();
   }
@@ -678,19 +719,24 @@
 
       const padL = 62;
       const padR = 18;
-      const topH = Math.max(96, Math.round((h - 96) * 0.48));
-      const botH = Math.max(96, h - topH - 94);
-      const rectTop = { x: padL, y: 34, w: w - padL - padR, h: topH };
-      const rectBot = { x: padL, y: rectTop.y + rectTop.h + 40, w: w - padL - padR, h: botH };
+      const topPad = 32;
+      const botPad = 48;
+      const gap = 44;
+      const usableH = h - topPad - botPad - gap;
+      const topH = Math.max(82, Math.round(usableH * 0.50));
+      const botH = Math.max(82, usableH - topH);
+      const rectTop = { x: padL, y: topPad, w: w - padL - padR, h: topH };
+      const rectBot = { x: padL, y: rectTop.y + rectTop.h + gap, w: w - padL - padR, h: botH };
 
       /* Top plot: u(x), u_try(x), and test function v(x) */
       const axTop = K.drawAxesFrame(ctx, rectTop, pal, {
         xMin: 0,
         xMax: 1,
+        xTicks: [],
         yMin: -1.35,
         yMax: 1.65,
         yTicks: [-1, 0, 1],
-        title: 'Trial Solution & Test Function v(x)'
+        title: w < 420 ? 'Trial u & Test v(x)' : 'Trial Solution & Test Function v(x)'
       });
 
       const nSamp = 140;
@@ -745,7 +791,7 @@
         { label: 'u exact', color: pal.teal },
         { label: 'u trial', color: pal.cardinal },
         { label: 'v(x)', color: pal.blue, dash: [5, 4] }
-      ], rectTop.x + 8, rectTop.y + 14, pal);
+      ], rectTop.x + 8, rectTop.y + 14, pal, Math.max(80, rectTop.w - 14));
 
       /* Bottom plot: Weighted integrand R(x) * v(x) */
       let maxRV = 1.0;
@@ -848,7 +894,7 @@
     const ui = K.createLabShell(mountEl, {
       toolbar: true,
       readout: true,
-      stageMinHeight: 330,
+      stageMinHeight: 340,
       ariaLabel: 'Smoothly sharpened corner function comparing diverging u double prime with finite slope energy'
     });
 
@@ -898,7 +944,7 @@
     }
 
     function draw() {
-      const fit = K.fitCanvas(ui.canvas, 330);
+      const fit = K.fitCanvas(ui.canvas, 340);
       const ctx = fit.ctx;
       const w = fit.w;
       const h = fit.h;
@@ -907,11 +953,13 @@
 
       const padL = 62;
       const padR = 16;
-      const gap = 30;
-      const usableH = h - 54 - 2 * gap;
-      const rowH = Math.max(66, Math.floor(usableH / 3));
+      const topPad = 30;
+      const botPad = 28;
+      const gap = 42;
+      const usableH = h - topPad - botPad - 2 * gap;
+      const rowH = Math.max(54, Math.floor(usableH / 3));
 
-      const r1 = { x: padL, y: 28, w: w - padL - padR, h: rowH };
+      const r1 = { x: padL, y: topPad, w: w - padL - padR, h: rowH };
       const r2 = { x: padL, y: r1.y + rowH + gap, w: w - padL - padR, h: rowH };
       const r3 = { x: padL, y: r2.y + rowH + gap, w: w - padL - padR, h: rowH };
 
@@ -921,10 +969,11 @@
       const ax1 = K.drawAxesFrame(ctx, r1, pal, {
         xMin: 0,
         xMax: 1,
+        xTicks: [],
         yMin: -0.05,
         yMax: 1.15,
         yTicks: [0, 1],
-        title: 'Piecewise-Linear Shape u(x)'
+        title: w < 420 ? 'Piecewise-Linear u(x)' : 'Piecewise-Linear Shape u(x)'
       });
       ctx.save();
       ctx.strokeStyle = pal.blue;
@@ -944,10 +993,11 @@
       const ax2 = K.drawAxesFrame(ctx, r2, pal, {
         xMin: 0,
         xMax: 1,
+        xTicks: [],
         yMin: -slopeBound,
         yMax: slopeBound,
         yTicks: [-slopeBound, 0, slopeBound],
-        title: "First Slope u'(x): Finite Jump in L²"
+        title: w < 420 ? "Slope u'(x): Finite Jump" : "First Slope u'(x): Finite Jump in L²"
       });
       ctx.save();
       ctx.fillStyle = K.withAlpha(pal.teal, 0.18);
@@ -982,7 +1032,7 @@
         yMin: -5,
         yMax: d2Cap,
         yTicks: [0, 60, 120],
-        title: "Curvature −u''(x): Blows Up as ε → 0"
+        title: w < 420 ? "Curvature −u''(x) → ∞" : "Curvature −u''(x): Blows Up as ε → 0"
       });
       ctx.save();
       ctx.beginPath();
@@ -1124,20 +1174,25 @@
 
       const padL = 56;
       const padR = 18;
-      const topH = Math.max(120, Math.round((h - 92) * 0.58));
-      const botH = Math.max(76, h - topH - 92);
-      const rTop = { x: padL, y: 34, w: w - padL - padR, h: topH };
-      const rBot = { x: padL, y: rTop.y + topH + 38, w: w - padL - padR, h: botH };
+      const topPad = 32;
+      const botPad = 30;
+      const gap = 44;
+      const usableH = h - topPad - botPad - gap;
+      const topH = Math.max(108, Math.round(usableH * 0.58));
+      const botH = Math.max(72, usableH - topH);
+      const rTop = { x: padL, y: topPad, w: w - padL - padR, h: topH };
+      const rBot = { x: padL, y: rTop.y + topH + gap, w: w - padL - padR, h: botH };
 
       const colors = [pal.blue, pal.teal, pal.cardinal, pal.amber];
 
       const axTop = K.drawAxesFrame(ctx, rTop, pal, {
         xMin: 0,
         xMax: 1,
+        xTicks: [],
         yMin: -0.6,
         yMax: 1.4,
         yTicks: [-0.5, 0, 0.5, 1.0],
-        title: 'Drag Any Node: uₕ(x) = ∑ uᵢ φᵢ(x)'
+        title: w < 440 ? 'Drag Node: uₕ(x) = ∑ uᵢφᵢ(x)' : 'Drag Any Node: uₕ(x) = ∑ uᵢ φᵢ(x)'
       });
       topAxCache = axTop;
 
@@ -1219,7 +1274,7 @@
         yMin: 0,
         yMax: 1.15,
         yTicks: [0, 1],
-        title: 'Unit Basis φᵢ(x) & Partition of Unity ∑φᵢ = 1'
+        title: w < 440 ? 'Unit Hats φᵢ(x) & ∑φᵢ = 1' : 'Unit Basis φᵢ(x) & Partition of Unity ∑φᵢ = 1'
       });
 
       ctx.save();
@@ -1263,6 +1318,7 @@
     }
 
     ui.canvas.style.cursor = 'ns-resize';
+    ui.canvas.style.touchAction = 'none';
 
     function updateFromPointer(ev, pickNearest) {
       if (!topAxCache) return;
@@ -1297,14 +1353,16 @@
       if (!topAxCache) return;
       const pos = pointerCanvasPos(ui.canvas, ev);
       if (pos.y <= topAxCache.rect.y + topAxCache.rect.h + 18) {
+        ev.preventDefault();
         dragging = true;
-        ui.canvas.setPointerCapture(ev.pointerId);
+        try { ui.canvas.setPointerCapture(ev.pointerId); } catch (_) { /* ignore */ }
         updateFromPointer(ev, true);
       }
     });
 
     ui.canvas.addEventListener('pointermove', function (ev) {
       if (!dragging) return;
+      ev.preventDefault();
       updateFromPointer(ev, false);
     });
 
@@ -1482,7 +1540,7 @@
         yMax: 1.5,
         yTicks: [0, 0.5, 1.0, 1.5],
         xLabel: 'Domain x',
-        title: 'Exact u(x) vs. Galerkin FEM uₕ(x)'
+        title: w < 420 ? 'Exact u(x) vs. FEM uₕ(x)' : 'Exact u(x) vs. Galerkin FEM uₕ(x)'
       });
 
       const nSamp = 160;
@@ -1537,7 +1595,7 @@
         { label: 'u(x)', color: pal.teal },
         { label: 'uₕ(x)', color: pal.cardinal },
         { label: 'φ' + testJ, color: pal.amber }
-      ], plotRect.x + 8, plotRect.y + 14, pal);
+      ], plotRect.x + 8, plotRect.y + 14, pal, Math.max(80, plotRect.w - 14));
 
       /* Right side: Geometric Orthogonality Triangle in Energy Space */
       if (!narrow && geomRect.w > 120) {
@@ -1552,15 +1610,19 @@
         ctx.fillStyle = pal.inkStrong;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('Energy Orthogonality', geomRect.x + geomRect.w * 0.5, geomRect.y - 10);
+        drawFitted(ctx, 'Energy Orthogonality', geomRect.x + geomRect.w * 0.5, geomRect.y - 10, geomRect.w + 8);
 
         const normU = Math.sqrt(Math.max(1e-12, normU2));
         const cosT = K.clamp(Math.sqrt(normUh2) / normU, 0.35, 0.985);
         const sinT = Math.sqrt(Math.max(0.02, 1 - cosT * cosT));
 
-        const ox = geomRect.x + 22;
+        ctx.font = K.FONTS.sansBold;
+        const orthoLbl = 'e ⊥ Vₕ';
+        const orthoW = ctx.measureText(orthoLbl).width;
+        const ox = geomRect.x + 18;
         const oy = geomRect.y + geomRect.h - 46;
-        const vecLen = Math.min(geomRect.w - 48, geomRect.h - 90);
+        const maxHoriz = Math.max(48, geomRect.w - 28 - orthoW - 8);
+        const vecLen = Math.min(maxHoriz, geomRect.h - 90);
         const hx = ox + vecLen * cosT;
         const hy = oy;
         const ux = hx;
@@ -1599,7 +1661,7 @@
         ctx.fillStyle = pal.amber;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText('e ⊥ Vₕ', hx + 6, (oy + uy) * 0.5);
+        ctx.fillText(orthoLbl, hx + 6, (oy + uy) * 0.5);
         ctx.restore();
       }
 
@@ -1995,7 +2057,7 @@
     const ui = K.createLabShell(mountEl, {
       toolbar: true,
       readout: true,
-      stageMinHeight: 310,
+      stageMinHeight: 330,
       ariaLabel: 'Element stiffness matrix heatmap for linear P1 and quadratic P2 1D elements'
     });
 
@@ -2060,7 +2122,7 @@
     }
 
     function draw() {
-      const fit = K.fitCanvas(ui.canvas, 310);
+      const fit = K.fitCanvas(ui.canvas, 330);
       const ctx = fit.ctx;
       const w = fit.w;
       const h = fit.h;
@@ -2070,12 +2132,13 @@
       const isP2 = order === 'p2';
       const Ke = assembleElementMatrix(isP2);
       const stacked = w < 520;
+      const leftH = stacked ? Math.max(68, Math.round((h - 76) * 0.34)) : h - 92;
 
       const leftRect = stacked
-        ? { x: 56, y: 34, w: w - 74, h: Math.round((h - 90) * 0.44) }
+        ? { x: 56, y: 30, w: w - 74, h: leftH }
         : { x: 54, y: 40, w: Math.round((w - 86) * 0.48), h: h - 92 };
       const rightRect = stacked
-        ? { x: 24, y: leftRect.y + leftRect.h + 36, w: w - 48, h: h - (leftRect.y + leftRect.h + 44) }
+        ? { x: 16, y: leftRect.y + leftRect.h + 26, w: w - 32, h: Math.max(120, h - (leftRect.y + leftRect.h + 30)) }
         : { x: leftRect.x + leftRect.w + 20, y: 20, w: w - (leftRect.x + leftRect.w + 32), h: h - 36 };
 
       /* Left: Element shape functions */
@@ -2085,9 +2148,11 @@
         yMin: -0.25,
         yMax: 1.15,
         xTicks: [-1, 0, 1],
-        yTicks: [0, 0.5, 1],
-        xLabel: 'Reference ξ',
-        title: isP2 ? 'Quadratic P2 Shape Functions' : 'Linear P1 Shape Functions'
+        yTicks: stacked ? [0, 1] : [0, 0.5, 1],
+        xLabel: stacked ? undefined : 'Reference ξ',
+        title: stacked
+          ? (isP2 ? 'Quadratic P2 Shapes (ξ)' : 'Linear P1 Shapes (ξ)')
+          : (isP2 ? 'Quadratic P2 Shape Functions' : 'Linear P1 Shape Functions')
       });
 
       const cols = [pal.blue, pal.cardinal, pal.teal];
@@ -2115,7 +2180,7 @@
         title: 'Local Matrix Kᵉ',
         rowLabels: labels,
         colLabels: labels,
-        digits: 2,
+        digits: w < 440 ? 1 : 2,
         mode: 'diverging',
         showNumbers: true
       });
@@ -2228,7 +2293,8 @@
         ctx.fillStyle = isActive ? pal.cardinal : (isDone ? pal.teal : pal.textMuted);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('e' + (e + 1) + ' (s=' + stiffBank[e] + ')', (x0 + x1) * 0.5, barY - 10);
+        const elemLbl = segW < 66 ? ('e' + (e + 1) + '(' + stiffBank[e] + ')') : ('e' + (e + 1) + ' (s=' + stiffBank[e] + ')');
+        ctx.fillText(elemLbl, (x0 + x1) * 0.5, barY - 10);
       }
 
       for (let i = 0; i < nNodes; i++) {
@@ -2484,7 +2550,9 @@
         yMin: yMin,
         yMax: yMax,
         xLabel: 'Bar Position x',
-        title: '1D Solution uₕ(x) with ' + (rightBc === 'neumann' ? 'Natural Flux at x = 1' : 'Pinned Ends')
+        title: w < 440
+          ? ('uₕ(x): ' + (rightBc === 'neumann' ? 'Natural Flux (x=1)' : 'Pinned Ends'))
+          : ('1D Solution uₕ(x) with ' + (rightBc === 'neumann' ? 'Natural Flux at x = 1' : 'Pinned Ends'))
       });
 
       /* Exact curve */
@@ -2891,6 +2959,7 @@
     }
 
     ui.canvas.style.cursor = 'grab';
+    ui.canvas.style.touchAction = 'none';
 
     ui.canvas.addEventListener('pointerdown', function (ev) {
       if (!map2D) return;
@@ -2908,13 +2977,15 @@
         }
       }
       if (dragTarget) {
-        ui.canvas.setPointerCapture(ev.pointerId);
+        ev.preventDefault();
+        try { ui.canvas.setPointerCapture(ev.pointerId); } catch (_) { /* ignore */ }
         ui.canvas.style.cursor = 'grabbing';
       }
     });
 
     ui.canvas.addEventListener('pointermove', function (ev) {
       if (!dragTarget || !map2D) return;
+      ev.preventDefault();
       const pos = pointerCanvasPos(ui.canvas, ev);
       const vx = K.clamp((pos.x - map2D.ox) / map2D.side, 0.06, 0.94);
       const vy = K.clamp(1 - (pos.y - map2D.oy) / map2D.side, 0.06, 0.94);
@@ -3535,7 +3606,8 @@
         ctx.fillStyle = pal.inkStrong;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('2D P1 Poisson Heat Field on L-Shaped Domain', w * 0.5, oy - 10);
+        const heatTitle = w < 440 ? '2D P1 Heat Field (L-Shape)' : '2D P1 Poisson Heat Field on L-Shaped Domain';
+        drawFitted(ctx, heatTitle, w * 0.5, oy - 10, w - 16);
 
         for (let t = 0; t < sol.tris.length; t++) {
           const tri = sol.tris[t];
@@ -3562,7 +3634,7 @@
         ctx.beginPath();
         ctx.arc(toX(0.5), toY(0.5), 5.5, 0, Math.PI * 2);
         ctx.fill();
-        drawTag(ctx, '270° Corner', toX(0.5) + 58, toY(0.5) - 18, pal, pal.cardinal, 'center');
+        drawTag(ctx, '270° Corner', K.clamp(toX(0.5) + 58, 64, w - 64), toY(0.5) - 18, pal, pal.cardinal, 'center');
         ctx.restore();
 
         ui.setReadout([
@@ -3587,7 +3659,8 @@
         ctx.fillStyle = pal.inkStrong;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('2D Plane-Stress Cantilever: Deformed Mesh & von Mises σ', w * 0.5, 28);
+        const beamTitle = w < 440 ? '2D Cantilever: Mesh & σ_vM' : '2D Plane-Stress Cantilever: Deformed Mesh & von Mises σ';
+        drawFitted(ctx, beamTitle, w * 0.5, 28, w - 16);
 
         /* Undeformed ghost outline */
         ctx.strokeStyle = pal.borderStrong;
@@ -3777,7 +3850,7 @@
         yMax: 1.5,
         yTicks: [0, 0.5, 1.0, 1.5],
         xLabel: 'Domain x',
-        title: 'u(x), FEM uₕ, Interpolant Iₕu & Perturbed vₕ'
+        title: w < 420 ? 'Exact u, FEM uₕ, Iₕu & vₕ' : 'u(x), FEM uₕ, Interpolant Iₕu & Perturbed vₕ'
       });
 
       const nSamp = 140;
@@ -3836,7 +3909,7 @@
         { label: 'uₕ', color: pal.cardinal },
         { label: 'Iₕu', color: pal.teal, dash: [6, 4] },
         { label: 'vₕ', color: pal.amber, dash: [3, 3] }
-      ], plotRect.x + 6, plotRect.y + 14, pal);
+      ], plotRect.x + 6, plotRect.y + 14, pal, Math.max(80, plotRect.w - 10));
 
       /* Right side: Energy Error Bar Comparison */
       if (!narrow && barRect.w > 110) {
@@ -4114,7 +4187,16 @@
       const yMinExp = caseType === 'smooth' ? -10 : -5;
       const yMaxExp = 1;
 
-      const rect = { x: 68, y: 54, w: w - 88, h: h - 108 };
+      const legendItems = [
+        { label: 'h-FEM (P1)', color: pal.blue },
+        { label: 'h-FEM (P2)', color: pal.teal },
+        { label: 'p-FEM (deg p)', color: pal.cardinal }
+      ];
+      const legendMaxW = Math.max(80, w - 68 - 8);
+      const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
+      const legendY = legendRows > 1 ? 33 : 34;
+      const plotTop = legendRows > 1 ? legendY + (legendRows - 1) * 20 + 17 : 54;
+      const rect = { x: 68, y: plotTop, w: w - 88, h: Math.max(80, h - plotTop - 54) };
 
       /* Title & top legend strip above axes for zero curve collision */
       ctx.save();
@@ -4122,19 +4204,13 @@
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(
-        (caseType === 'smooth' ? 'Smooth Solution' : 'Corner Singularity (s = 2/3)') +
-        ' · ' + (normType === 'h1' ? 'H¹ Energy Error' : 'L² Error'),
-        rect.x,
-        6
-      );
+      const hpTitle = w < 440
+        ? (caseType === 'smooth' ? 'Smooth' : 'Corner (s=2/3)') + ' · ' + (normType === 'h1' ? 'H¹ Error' : 'L² Error')
+        : (caseType === 'smooth' ? 'Smooth Solution' : 'Corner Singularity (s = 2/3)') + ' · ' + (normType === 'h1' ? 'H¹ Energy Error' : 'L² Error');
+      drawFitted(ctx, hpTitle, rect.x, 6, Math.max(80, w - rect.x - 8));
       ctx.restore();
 
-      drawLegendRow(ctx, [
-        { label: 'h-FEM (P1)', color: pal.blue },
-        { label: 'h-FEM (P2)', color: pal.teal },
-        { label: 'p-FEM (deg p)', color: pal.cardinal }
-      ], rect.x, 34, pal);
+      drawLegendRow(ctx, legendItems, rect.x, legendY, pal, legendMaxW);
 
       const yTicks = [];
       for (let e = yMaxExp; e >= yMinExp; e -= 2) yTicks.push(e);
@@ -4148,7 +4224,7 @@
         yTicks: yTicks,
         xFormat: function (v) { return String(Math.round(Math.pow(10, v))); },
         yFormat: function (v) { return '1e' + Math.round(v); },
-        xLabel: 'Degrees of Freedom N_dof (log scale)',
+        xLabel: w < 420 ? 'DOFs N_dof (log)' : 'Degrees of Freedom N_dof (log scale)',
         yLabel: 'Error (log scale)',
         yLabelOffset: 54
       });

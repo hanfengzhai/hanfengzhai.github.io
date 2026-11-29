@@ -84,6 +84,34 @@
     ctx.font = w + ' ' + size + 'px ' + (mono ? FONT_MONO : FONT_SANS);
   }
 
+  function drawFittedText(ctx, text, x, y, maxW) {
+    if (SLIDE_DECK.labUtils && typeof SLIDE_DECK.labUtils.drawFittedText === 'function') {
+      return SLIDE_DECK.labUtils.drawFittedText(ctx, text, x, y, maxW);
+    }
+    const str = String(text == null ? '' : text);
+    if (!ctx || !str) return '';
+    if (!maxW || maxW <= 0 || ctx.measureText(str).width <= maxW) {
+      ctx.fillText(str, x, y);
+      return str;
+    }
+    const ell = '…';
+    const ellW = ctx.measureText(ell).width;
+    if (maxW <= ellW) return '';
+    let lo = 0;
+    let hi = str.length;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (ctx.measureText(str.slice(0, mid) + ell).width <= maxW) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    const out = lo > 0 ? str.slice(0, lo).replace(/\s+$/, '') + ell : ell;
+    ctx.fillText(out, x, y);
+    return out;
+  }
+
   function withAlpha(color, alpha) {
     const a = clamp(alpha, 0, 1);
     if (!color || typeof color !== 'string') return 'rgba(128,128,128,' + a.toFixed(3) + ')';
@@ -107,16 +135,33 @@
 
   function fitCanvas(canvas) {
     if (!canvas) return { ctx: null, w: 0, h: 0, dpr: 1, ready: false };
+    const parent = canvas.parentElement;
     const rect = canvas.getBoundingClientRect();
     let w = Math.floor(rect.width);
     let h = Math.floor(rect.height);
-    if ((w < 10 || h < 10) && canvas.parentElement) {
-      const pr = canvas.parentElement.getBoundingClientRect();
+    if ((w < 10 || h < 10) && parent) {
+      const pr = parent.getBoundingClientRect();
       w = Math.floor(pr.width);
       h = Math.floor(pr.height);
     }
     if (w < 10 || h < 10) {
       return { ctx: null, w: 0, h: 0, dpr: 1, ready: false };
+    }
+    const isPhone = typeof window !== 'undefined' && window.innerWidth <= 640;
+    if (isPhone || h > (canvas.clientHeight || 0) + 2) {
+      canvas.style.height = h + 'px';
+      canvas.dataset.syncedH = '1';
+      if (parent && parent.classList && parent.classList.contains('lab-stage')) {
+        parent.style.minHeight = h + 'px';
+      }
+      const cRect = canvas.getBoundingClientRect();
+      if (cRect.width >= 10 && cRect.height >= 10) {
+        w = Math.floor(cRect.width);
+        h = Math.floor(cRect.height);
+      }
+    } else if (canvas.dataset.syncedH === '1') {
+      canvas.style.height = '';
+      delete canvas.dataset.syncedH;
     }
     const dpr = Math.max(1, Math.min(2.5, window.devicePixelRatio || 1));
     const bw = Math.round(w * dpr);
@@ -2444,16 +2489,22 @@
       rebuildHeatmap(isLight);
 
       const narrow = w < 540;
-      const padT = 32;
-      const padB = 42;
-      const padL = 48;
+      const padT = narrow && showProfile ? 26 : 32;
+      const padB = narrow && showProfile ? 28 : 42;
+      const padL = narrow && showProfile ? 46 : 48;
       let leftW, side, mx, my;
 
       if (showProfile) {
         leftW = narrow ? w : Math.floor(w * 0.56);
-        side = Math.max(96, Math.min(leftW - padL - 18, (narrow ? h * 0.54 : h) - padT - padB));
-        mx = Math.floor(padL + (leftW - padL - 18 - side) * 0.5);
-        my = Math.floor(padT + ((narrow ? h * 0.54 : h) - padT - padB - side) * 0.5);
+        if (narrow) {
+          side = Math.max(76, Math.min(leftW - padL - 18, Math.floor(h * 0.33)));
+          mx = Math.floor(padL + (leftW - padL - 18 - side) * 0.5);
+          my = padT;
+        } else {
+          side = Math.max(96, Math.min(leftW - padL - 18, h - padT - padB));
+          mx = Math.floor(padL + (leftW - padL - 18 - side) * 0.5);
+          my = Math.floor(padT + (h - padT - padB - side) * 0.5);
+        }
       } else {
         // Full-stage centered 2D field visualization with vertical colorbar on right
         const cbGap = 22;
@@ -2531,7 +2582,7 @@
 
       // Axis ticks & titles for 2D map (strict >= 15px)
       const compName = (disType === 'edge' ? edgeLabels : screwLabels)[compIdx];
-      drawMathRun(ctx, compName + ' (x/b, y/b)', mx + side * 0.5, my - 15, {
+      drawMathRun(ctx, compName + ' (x/b, y/b)', mx + side * 0.5, my - (narrow && showProfile ? 13 : 15), {
         px: 15, align: 'center', color: pal.text
       });
 
@@ -2539,9 +2590,10 @@
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('-8', mx, my + side + 6);
-      ctx.fillText('0', mcx, my + side + 6);
-      ctx.fillText('+8', mx + side, my + side + 6);
+      const topTickOff = narrow && showProfile ? 4 : 6;
+      ctx.fillText('-8', mx, my + side + topTickOff);
+      ctx.fillText('0', mcx, my + side + topTickOff);
+      ctx.fillText('+8', mx + side, my + side + topTickOff);
 
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
@@ -2589,10 +2641,10 @@
       }
 
       // Right Panel: 1D Radial Profile Plot (Singular 1/r vs Non-Singular Cai)
-      const px0 = narrow ? 54 : leftW + 46;
-      const py0 = narrow ? Math.floor(h * 0.58) + 22 : padT;
-      const pw = Math.max(120, w - px0 - 20);
-      const ph = Math.max(96, h - py0 - padB);
+      const px0 = narrow ? 50 : leftW + 46;
+      const py0 = narrow ? my + side + 48 : padT;
+      const pw = Math.max(120, w - px0 - 18);
+      const ph = narrow ? Math.max(60, h - py0 - 28) : Math.max(96, h - py0 - padB);
 
       ctx.save();
       ctx.strokeStyle = pal.border;
@@ -2672,7 +2724,7 @@
       ctx.restore();
 
       // Profile chart title & ticks
-      drawMathRun(ctx, '|' + compName + '| along ' + cutAxis + '-axis', px0 + pw * 0.5, py0 - 15, {
+      drawMathRun(ctx, '|' + compName + '| along ' + cutAxis + '-axis', px0 + pw * 0.5, py0 - (narrow ? 13 : 15), {
         px: 15, align: 'center', color: pal.text
       });
 
@@ -2680,9 +2732,10 @@
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('0', px0, py0 + ph + 6);
-      ctx.fillText('r / b', px0 + pw * 0.5, py0 + ph + 6);
-      ctx.fillText('8', px0 + pw, py0 + ph + 6);
+      const botTickY = py0 + ph + (narrow ? 5 : 6);
+      ctx.fillText('0', px0, botTickY);
+      ctx.fillText('r / b', px0 + pw * 0.5, botTickY);
+      ctx.fillText('8', px0 + pw, botTickY);
 
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
@@ -3578,9 +3631,10 @@
     function drawSingle(ctx, w, h, pal) {
       const narrow = w < 540;
       const leftW = narrow ? w : Math.floor(w * 0.60);
+      const zoneH = h;
       const cx = leftW * 0.5;
-      const cy = (narrow ? h * 0.54 : h) * 0.52;
-      const maxVecR = Math.min(leftW * 0.36, (narrow ? h * 0.54 : h) * 0.36);
+      const cy = zoneH * 0.54;
+      const maxVecR = Math.min(leftW * 0.36, zoneH * 0.36);
 
       // Forces in mN/m
       const fg = (tauXY * 1e6 * B) * 1e3;
@@ -3604,7 +3658,7 @@
       ctx.strokeStyle = withAlpha(pal.axis, 0.55);
       ctx.beginPath();
       ctx.moveTo(cx, 34);
-      ctx.lineTo(cx, (narrow ? h * 0.54 : h) - 24);
+      ctx.lineTo(cx, zoneH - 20);
       ctx.stroke();
       ctx.setLineDash([]);
 
@@ -3643,35 +3697,79 @@
       drawDislocationSymbol(ctx, cx, cy, 1, pal.text, 10);
       ctx.restore();
 
-      // Clean non-overlapping labels
+      // Clean non-overlapping labels (quadrant-separated + bounding-box collision guard)
       drawMathRun(ctx, 'Peach-Koehler Force Decomposition', cx, 18, {
         px: 15, align: 'center', color: pal.text
       });
 
-      if (Math.abs(fg) > 3) {
-        drawMathRun(ctx, 'f_g', clamp(fgTipX + (fg > 0 ? 18 : -18), 26, leftW - 26), cy - 16, {
-          px: 15, mono: true, align: 'center', color: pal.teal, bg: pal.bg, padX: 4, padY: 1
+      const placedBoxes = [];
+      function estMathSize(str) {
+        const toks = parseMathTokens(str);
+        const hasSc = toks.some(function (tk) { return tk.kind !== 'text'; });
+        const bPx = hasSc ? 16 : 15;
+        let tw = 0;
+        for (let i = 0; i < toks.length; i++) {
+          setFont(ctx, toks[i].kind === 'text' ? bPx : 15, true, 400);
+          tw += ctx.measureText(toks[i].t).width;
+        }
+        return { w: tw + 8, h: bPx + 8 };
+      }
+      function placeForceLabel(str, prefX, prefY, align, color) {
+        const sz = estMathSize(str);
+        const halfH = sz.h * 0.5;
+        const minY = 38 + halfH;
+        const maxY = zoneH - 10 - halfH;
+        let lx = align === 'center' ? prefX - sz.w * 0.5 : (align === 'right' ? prefX - sz.w : prefX);
+        lx = clamp(lx, 8, Math.max(8, leftW - 8 - sz.w));
+        const cxOut = align === 'center' ? lx + sz.w * 0.5 : (align === 'right' ? lx + sz.w : lx);
+
+        const offsets = [0, -26, 26, -48, 48, -70, 70];
+        let chosenY = clamp(prefY, minY, maxY);
+        for (let k = 0; k < offsets.length; k++) {
+          const candY = clamp(prefY + offsets[k], minY, maxY);
+          const r = { x0: lx - 4, x1: lx + sz.w + 4, y0: candY - halfH - 3, y1: candY + halfH + 3 };
+          let hit = false;
+          for (let j = 0; j < placedBoxes.length; j++) {
+            const b = placedBoxes[j];
+            if (r.x0 < b.x1 && r.x1 > b.x0 && r.y0 < b.y1 && r.y1 > b.y0) {
+              hit = true;
+              break;
+            }
+          }
+          if (!hit) {
+            chosenY = candY;
+            placedBoxes.push(r);
+            break;
+          }
+          if (k === offsets.length - 1) {
+            placedBoxes.push(r);
+          }
+        }
+        drawMathRun(ctx, str, cxOut, chosenY, {
+          px: 15, mono: true, align: align, color: color, bg: pal.bg, padX: 4, padY: 1
         });
       }
+
       if (Math.abs(fc) > 3) {
-        drawMathRun(ctx, 'f_c', cx + 22, clamp(fcTipY, 44, (narrow ? h * 0.54 : h) - 24), {
-          px: 15, mono: true, align: 'left', color: pal.amber, bg: pal.bg, padX: 4, padY: 1
-        });
-      }
-      if (Math.abs(flt) > 2) {
-        drawMathRun(ctx, 'f_{LT}', clamp(fltTipX + (flt > 0 ? 22 : -22), 30, leftW - 30), cy + 26, {
-          px: 15, mono: true, align: 'center', color: pal.blue, bg: pal.bg, padX: 4, padY: 1
-        });
+        const fcOnLeft = fnetX >= 0;
+        placeForceLabel('f_c', cx + (fcOnLeft ? -14 : 14), fcTipY, fcOnLeft ? 'right' : 'left', pal.amber);
       }
       if (Math.hypot(fnetX, fnetY) > 4) {
-        const offX = fnetX >= 0 ? 14 : -14;
-        let offY = fnetY >= 0 ? -16 : 18;
-        if (Math.abs(fnetY) < 6 && Math.abs(fg) > 3 && Math.abs(netTipX - fgTipX) < 68) {
-          offY = (fnetX * flt <= 0) ? 24 : -36;
+        const offX = fnetX >= 0 ? 12 : -12;
+        let offY = fnetY >= 0 ? -16 : 16;
+        if (Math.abs(fnetY) < 6) {
+          offY = -22;
         }
-        drawMathRun(ctx, 'f_{net}', clamp(netTipX + offX, 34, leftW - 34), clamp(netTipY + offY, 42, (narrow ? h * 0.54 : h) - 20), {
-          px: 15, mono: true, align: fnetX >= 0 ? 'left' : 'right', color: pal.cardinal, bg: pal.bg, padX: 4, padY: 1
-        });
+        placeForceLabel('f_{net}', netTipX + offX, netTipY + offY, fnetX >= 0 ? 'left' : 'right', pal.cardinal);
+      }
+      if (Math.abs(fg) > 3) {
+        const fgY = cy + (fc >= 0 ? 20 : -20);
+        placeForceLabel('f_g', fgTipX + (fg > 0 ? 10 : -10), fgY, fg > 0 ? 'left' : 'right', pal.teal);
+      }
+      if (Math.abs(flt) > 2) {
+        const sameSideAsFg = fg * flt > 0;
+        const fltY = sameSideAsFg ? (cy + (fc >= 0 ? -20 : 20)) : (cy + 22);
+        placeForceLabel('f_{LT}', fltTipX + (flt > 0 ? 10 : -10), fltY, flt > 0 ? 'left' : 'right', pal.blue);
       }
 
       // Right Panel: Bowed segment schematic + applied stress block
@@ -3889,7 +3987,9 @@
       ctx.strokeRect(bx + 0.5, by + 0.5, side - 1, side - 1);
 
       // Clear title & legend outside/at corners
-      const eqText = pairSign < 0 ? 'Drag ⊤ · Teal = Glide Attract · □ = ±45° Dipole' : 'Drag ⊥ · Vertical Line = 90° Stable Tilt Wall';
+      const eqText = w < 440
+        ? (pairSign < 0 ? 'Drag ⊤ · Teal = Attract · □ = 45°' : 'Drag ⊥ · Vertical = 90° Tilt Wall')
+        : (pairSign < 0 ? 'Drag ⊤ · Teal = Glide Attract · □ = ±45° Dipole' : 'Drag ⊥ · Vertical Line = 90° Stable Tilt Wall');
       drawMathRun(ctx, eqText, w * 0.5, 16, {
         px: 15, align: 'center', color: pal.text
       });
@@ -5159,9 +5259,10 @@
     function drawJunction(ctx, w, h, pal) {
       const j = computeJunction();
       const rx = j.rx;
+      const compactHdr = w < 440;
       const cx = w * 0.48;
-      const cy = h * 0.52;
-      const scale = Math.min(w * 0.34, h * 0.42);
+      const cy = compactHdr ? h * 0.57 : h * 0.52;
+      const scale = Math.min(w * (compactHdr ? 0.32 : 0.34), h * (compactHdr ? 0.38 : 0.42));
       const yaw = 0.44;
       const pitch = 0.46;
 
@@ -5301,16 +5402,44 @@
         ctx.fillRect(pr.x - 3.5, pr.y - 3.5, 7, 7);
       });
 
-      // Top title showing exact Burgers reaction
-      drawMathRun(ctx, rx.name + ':  ' + rx.eq, w * 0.5, 18, {
-        px: 15, mono: true, align: 'center', color: pal.text, bg: pal.bg, padX: 6, padY: 2
-      });
+      // Top title showing exact Burgers reaction (fitted strictly inside [8, w - 8])
+      if (compactHdr) {
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        setFont(ctx, 15, false, 600);
+        ctx.fillStyle = pal.text;
+        drawFittedText(ctx, rx.name, w * 0.5, 14, w - 16);
+        setFont(ctx, 15, true, 400);
+        ctx.fillStyle = pal.textMuted;
+        drawFittedText(ctx, rx.eq, w * 0.5, 34, w - 16);
+        ctx.restore();
+      } else {
+        const fullHdr = rx.name + ':  ' + rx.eq;
+        ctx.save();
+        setFont(ctx, 15, true, 400);
+        const tw = ctx.measureText(fullHdr).width;
+        ctx.restore();
+        if (tw + 12 <= w - 16) {
+          drawMathRun(ctx, fullHdr, w * 0.5, 18, {
+            px: 15, mono: true, align: 'center', color: pal.text, bg: pal.bg, padX: 6, padY: 2
+          });
+        } else {
+          ctx.save();
+          setFont(ctx, 15, true, 400);
+          ctx.fillStyle = pal.text;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          drawFittedText(ctx, fullHdr, w * 0.5, 18, w - 16);
+          ctx.restore();
+        }
+      }
 
       // Arm labels
       const lb1 = P(p1A[0], p1A[1], p1A[2]);
       const lb2 = P(p2A[0], p2A[1], p2A[2]);
-      drawMathRun(ctx, 'b_1', lb1.x - 18, lb1.y, { px: 15, mono: true, align: 'right', color: pal.teal, bg: pal.bg, padX: 3, padY: 1 });
-      drawMathRun(ctx, 'b_2', lb2.x - 18, lb2.y, { px: 15, mono: true, align: 'right', color: pal.blue, bg: pal.bg, padX: 3, padY: 1 });
+      drawMathRun(ctx, 'b_1', clamp(lb1.x - 18, 36, w - 12), lb1.y, { px: 15, mono: true, align: 'right', color: pal.teal, bg: pal.bg, padX: 3, padY: 1 });
+      drawMathRun(ctx, 'b_2', clamp(lb2.x - 18, 36, w - 12), lb2.y, { px: 15, mono: true, align: 'right', color: pal.blue, bg: pal.bg, padX: 3, padY: 1 });
     }
 
     function drawDipole(ctx, w, h, pal) {
@@ -5384,7 +5513,10 @@
       drawMathRun(ctx, 'h = ' + Math.round(dipHnm) + ' nm', hbx - 10, (yPlane1 + yPlane2) * 0.5, {
         px: 15, mono: true, align: 'right', color: pal.textMuted, bg: pal.bg, padX: 4, padY: 1
       });
-      drawMathRun(ctx, 'Edge Dipole Glide Channel  (τ_{pass} = ' + tp.toFixed(1) + ' MPa)', midX, 16, {
+      const dipTitle = w < 440
+        ? 'Edge Dipole (τ_{pass} = ' + tp.toFixed(1) + ' MPa)'
+        : 'Edge Dipole Glide Channel  (τ_{pass} = ' + tp.toFixed(1) + ' MPa)';
+      drawMathRun(ctx, dipTitle, w * 0.5, 16, {
         px: 15, align: 'center', color: pal.text
       });
 
@@ -5447,7 +5579,10 @@
       ctx.stroke();
       ctx.restore();
 
-      drawMathRun(ctx, 'Interaction Stress σ_{xy}(Δx/h) / τ_{pass}', midX, gy0 - 13, {
+      const intTitle = w < 440
+        ? 'Stress σ_{xy}(Δx/h) / τ_{pass}'
+        : 'Interaction Stress σ_{xy}(Δx/h) / τ_{pass}';
+      drawMathRun(ctx, intTitle, midX, gy0 - 13, {
         px: 15, align: 'center', color: pal.text
       });
 
@@ -5715,7 +5850,7 @@
 
     function drawCrossSlip(ctx, w, h, pal) {
       const cs = computeCrossSlip();
-      const cx = w * 0.44;
+      const cx = w < 460 ? w * 0.49 : w * 0.44;
       const cy = h * 0.56;
       const scale = Math.min(w * 0.27, h * 0.34);
       const yaw = 0.52;
@@ -5867,16 +6002,16 @@
       const lbPar = P(0.85, 0.42, -0.78);
       const lbObs = P(0.14, -0.45, 0.48);
 
-      drawMathRun(ctx, 'Primary (111)', lbP.x, Math.min(h - 18, lbP.y + 16), {
+      drawMathRun(ctx, 'Primary (111)', clamp(lbP.x, 64, w - 64), Math.min(h - 18, lbP.y + 16), {
         px: 15, align: 'center', color: pal.teal, bg: pal.bg, padX: 4, padY: 1
       });
-      drawMathRun(ctx, 'Cross (11̄1)', lbCS.x - 18, Math.max(18, lbCS.y - 26), {
+      drawMathRun(ctx, 'Cross (11̄1)', clamp(lbCS.x - 18, 102, w - 10), Math.max(18, lbCS.y - 26), {
         px: 15, align: 'right', color: pal.amber, bg: pal.bg, padX: 4, padY: 1
       });
-      drawMathRun(ctx, 'Parallel (111)\'', lbPar.x, Math.max(20, lbPar.y - 14), {
+      drawMathRun(ctx, 'Parallel (111)\'', clamp(lbPar.x, 64, w - 64), Math.max(20, lbPar.y - 14), {
         px: 15, align: 'center', color: pal.teal, bg: pal.bg, padX: 4, padY: 1
       });
-      drawMathRun(ctx, 'Barrier', lbObs.x + 14, lbObs.y + 12, {
+      drawMathRun(ctx, 'Barrier', clamp(lbObs.x + 14, 10, w - 68), lbObs.y + 12, {
         px: 15, align: 'left', color: pal.cardinal, bg: pal.bg, padX: 4, padY: 1
       });
 
@@ -6005,7 +6140,7 @@
       }
       ctx.restore();
 
-      drawMathRun(ctx, 'Vacancy-Assisted Edge Climb (□ = Vacancy)', cx, 18, {
+      drawMathRun(ctx, w < 440 ? 'Edge Climb (□ = Vacancy)' : 'Vacancy-Assisted Edge Climb (□ = Vacancy)', cx, 18, {
         px: 15, align: 'center', color: pal.text
       });
 

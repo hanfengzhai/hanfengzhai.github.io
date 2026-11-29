@@ -129,6 +129,36 @@
     return { x: cx, y: cy };
   }
 
+  function drawFitted(ctx, text, x, y, maxW) {
+    if (LK && typeof LK.drawFittedText === 'function') {
+      return LK.drawFittedText(ctx, text, x, y, maxW);
+    }
+    const s = String(text || '');
+    if (maxW > 0 && ctx.measureText(s).width > maxW) {
+      ctx.fillText(s, x, y, maxW);
+    } else {
+      ctx.fillText(s, x, y);
+    }
+  }
+
+  function fitStageCanvas(shell, desktopMinH, stackedMinH, stackThreshold) {
+    const threshold = stackThreshold || 440;
+    const stage = shell && shell.stage;
+    const currW = (stage && stage.clientWidth) || (shell && shell.canvas && shell.canvas.clientWidth) || 320;
+    const isStacked = currW < threshold;
+    const targetMinH = isStacked ? (stackedMinH || 480) : (desktopMinH || 280);
+    if (stage && stage.style && stage.style.minHeight !== targetMinH + 'px') {
+      stage.style.minHeight = targetMinH + 'px';
+    }
+    const fit = LK.fitCanvas(shell.canvas, targetMinH);
+    return {
+      ctx: fit.ctx,
+      w: fit.w,
+      h: fit.h,
+      isStacked: fit.w < threshold
+    };
+  }
+
   /* ========================================================================
      LAB 1: hero-sparse-krylov
      Full-bleed ambient interactive sparse 2D lattice matrix spy constellation +
@@ -1277,7 +1307,7 @@
       ctx.fillStyle = pal.inkStrong || pal.text;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('\u03c6(x) = \u00bdx\u1d40Ax \u2212 b\u1d40x', bx + side * 0.5, rect.y + 4);
+      drawFitted(ctx, '\u03c6(x) = \u00bdx\u1d40Ax \u2212 b\u1d40x', rect.x + rect.w * 0.5, rect.y + 4, rect.w - 12);
 
       /* Background surface tint per cell */
       const cellW = side / gn;
@@ -1396,9 +1426,9 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       const shapeTxt = isSpd
-        ? 'Convex Bowl (\u03bb_min > 0)'
-        : (lamMax < 0 ? 'Concave Cap (Neg. Def.)' : 'Hyperbolic Saddle');
-      ctx.fillText(shapeTxt, bx + side * 0.5, by + side + 6);
+        ? (rect.w < 230 ? 'Convex Bowl (\u03bb > 0)' : 'Convex Bowl (\u03bb_min > 0)')
+        : (lamMax < 0 ? (rect.w < 230 ? 'Concave Cap' : 'Concave Cap (Neg. Def.)') : 'Hyperbolic Saddle');
+      drawFitted(ctx, shapeTxt, rect.x + rect.w * 0.5, by + side + 6, rect.w - 12);
       ctx.restore();
     }
 
@@ -1424,7 +1454,7 @@
       ctx.fillStyle = pal.inkStrong || pal.text;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(opts.title, bx + side * 0.5, rect.y + 4);
+      drawFitted(ctx, opts.title, rect.x + rect.w * 0.5, rect.y + 4, rect.w - 12);
 
       const isLight = pal.theme === 'light';
       for (let r = 0; r < n; r++) {
@@ -1499,7 +1529,7 @@
       ctx.fillStyle = opts.failIndex >= 0 ? (pal.cardinal || '#D14D41') : (pal.textMuted || '#9E988C');
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(opts.caption, bx + side * 0.5, by + side + 6);
+      drawFitted(ctx, opts.caption, rect.x + rect.w * 0.5, by + side + 6, rect.w - 12);
       ctx.restore();
     }
 
@@ -1535,7 +1565,7 @@
       ctx.fillStyle = pal.inkStrong || pal.text;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('Diagonal D & Spectrum \u03bb', rect.x + rect.w * 0.5, rect.y + 4);
+      drawFitted(ctx, 'Diagonal D & Spectrum \u03bb', rect.x + rect.w * 0.5, rect.y + 4, rect.w - 12);
 
       /* Panel background */
       ctx.fillStyle = pal.surface || '#1C1C1A';
@@ -1634,7 +1664,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = inertia.neg > 0 ? (pal.cardinal || '#D14D41') : (pal.teal || '#52A391');
-      ctx.fillText('Inertia (' + inertia.pos + ',' + inertia.zero + ',' + inertia.neg + ')  \u25c6 \u03bb', plotX + plotW * 0.5, plotY + plotH + 26);
+      drawFitted(ctx, 'Inertia (' + inertia.pos + ',' + inertia.zero + ',' + inertia.neg + ')  \u25c6 \u03bb', rect.x + rect.w * 0.5, plotY + plotH + 26, rect.w - 12);
       ctx.restore();
     }
 
@@ -1657,7 +1687,7 @@
 
     function draw(pal) {
       const p = pal || palOf(api);
-      const fitted = LK.fitCanvas(shell.canvas, 280);
+      const fitted = fitStageCanvas(shell, 280, 480, 440);
       const ctx = fitted.ctx;
       const w = fitted.w;
       const h = fitted.h;
@@ -1665,12 +1695,22 @@
 
       LK.clearCanvas(ctx, w, h, p);
 
-      const gap = 12;
       const pad = 8;
-      const leftW = Math.round((w - pad * 2 - gap) * 0.50);
-      const rightW = w - pad * 2 - gap - leftW;
-      const leftRect = { x: pad, y: 6, w: leftW, h: h - 12 };
-      const rightRect = { x: pad + leftW + gap, y: 6, w: rightW, h: h - 12 };
+      let leftRect;
+      let rightRect;
+      if (fitted.isStacked) {
+        const gapV = 10;
+        const topH = Math.round((h - 12 - gapV) * 0.50);
+        const botH = h - 12 - gapV - topH;
+        leftRect = { x: pad, y: 6, w: w - pad * 2, h: topH };
+        rightRect = { x: pad, y: 6 + topH + gapV, w: w - pad * 2, h: botH };
+      } else {
+        const gap = 12;
+        const leftW = Math.round((w - pad * 2 - gap) * 0.50);
+        const rightW = w - pad * 2 - gap - leftW;
+        leftRect = { x: pad, y: 6, w: leftW, h: h - 12 };
+        rightRect = { x: pad + leftW + gap, y: 6, w: rightW, h: h - 12 };
+      }
 
       if (state.view === 'energy') {
         drawEnergySurface(ctx, leftRect, p);
@@ -2832,12 +2872,12 @@
       ctx.fillStyle = o.labelColor || (pal.inkStrong || pal.text);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(label, x, y);
+      drawFitted(ctx, label, x, y, maxW);
 
       const boxY0 = y + 20;
       const cellW = o.cellW || 34;
       const cellH = o.cellH || 24;
-      const colsPerRow = Math.max(4, Math.floor(maxW / cellW));
+      const colsPerRow = Math.max(1, Math.floor(maxW / cellW));
       const rowsUsed = Math.ceil(arr.length / colsPerRow);
 
       for (let i = 0; i < arr.length; i++) {
@@ -2845,6 +2885,7 @@
         const cc = i % colsPerRow;
         const bx = x + cc * cellW;
         const by = boxY0 + rr * (cellH + 2);
+        if (o.maxBottom && by + cellH > o.maxBottom) continue;
 
         const isExact = (typeof o.exactIdx === 'number' && i === o.exactIdx) ||
           (Array.isArray(o.exactPair) && (i === o.exactPair[0] || i === o.exactPair[1]));
@@ -2871,7 +2912,7 @@
         ctx.fillStyle = isExact ? lumContrast(bg) : (pal.inkStrong || pal.text);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(valStr, bx + (cellW - 2) * 0.5, by + cellH * 0.5);
+        drawFitted(ctx, valStr, bx + (cellW - 2) * 0.5, by + cellH * 0.5, cellW - 4);
       }
 
       ctx.restore();
@@ -2912,7 +2953,7 @@
 
     function draw(pal) {
       const p = pal || palOf(api);
-      const fitted = LK.fitCanvas(shell.canvas, 325);
+      const fitted = fitStageCanvas(shell, 325, 560, 480);
       const ctx = fitted.ctx;
       const w = fitted.w;
       const h = fitted.h;
@@ -2922,19 +2963,47 @@
 
       const pad = 10;
       const gap = 12;
-      const leftW = Math.max(165, Math.min(Math.round(w * 0.38), h - 30));
-      const rightX = pad + leftW + gap;
-      const rightW = Math.max(160, w - rightX - pad);
-
-      /* Left Panel: Interactive 6x6 Matrix Spy Grid */
       const n = 6;
-      const titleH = 26;
-      const idxPad = 24;
-      const footH = 24;
-      const side = Math.max(120, Math.min(leftW - idxPad - 8, h - titleH - idxPad - footH - 8));
+      const isStacked = fitted.isStacked;
+      const innerW = Math.max(120, w - pad * 2);
+
+      let leftW;
+      let arrX;
+      let arrY;
+      let arrW;
+      let titleH;
+      let idxPad;
+      let footH;
+      let side;
+      let bx;
+      let by;
+
+      if (isStacked) {
+        titleH = 24;
+        idxPad = 22;
+        footH = 22;
+        const needArrH = state.format === 'coo' ? 274 : (state.format === 'bsr' ? 274 : 250);
+        side = Math.max(108, Math.min(180, innerW - idxPad - 12, h - pad * 2 - titleH - idxPad - footH - 16 - needArrH));
+        bx = Math.round((w - side) * 0.5 + idxPad * 0.25);
+        by = Math.round(pad + titleH + idxPad);
+        leftW = innerW;
+        arrX = pad;
+        arrW = innerW;
+        arrY = by + side + footH + 14;
+      } else {
+        leftW = Math.max(165, Math.min(Math.round(w * 0.38), h - 30));
+        arrX = pad + leftW + gap;
+        arrW = Math.max(160, w - arrX - pad);
+        arrY = pad;
+        titleH = 26;
+        idxPad = 24;
+        footH = 24;
+        side = Math.max(120, Math.min(leftW - idxPad - 8, h - titleH - idxPad - footH - 8));
+        bx = Math.round(pad + idxPad + (leftW - idxPad - side) * 0.5);
+        by = Math.round(pad + titleH + idxPad + (h - pad * 2 - titleH - idxPad - footH - side) * 0.5);
+      }
+
       const cell = side / n;
-      const bx = Math.round(pad + idxPad + (leftW - idxPad - side) * 0.5);
-      const by = Math.round(pad + titleH + idxPad + (h - pad * 2 - titleH - idxPad - footH - side) * 0.5);
       state.spyBox = { x: bx, y: by, w: side, h: side, cell: cell, n: n };
 
       const active = getActiveCell();
@@ -2946,7 +3015,7 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       const spyTitle = ctx.measureText('Matrix A (hover/click)').width <= leftW - 6 ? 'Matrix A (hover/click)' : 'Matrix A';
-      ctx.fillText(spyTitle, bx + side * 0.5, pad);
+      drawFitted(ctx, spyTitle, isStacked ? w * 0.5 : (bx + side * 0.5), pad, leftW - 6);
 
       ctx.fillStyle = p.surface || '#1C1C1A';
       ctx.fillRect(bx, by, side, side);
@@ -3056,12 +3125,26 @@
         ctx.fillStyle = p.amber || '#D49B38';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText('A[' + active.r + ',' + active.c + '] = ' + fmtCompactCell(state.dense[active.r][active.c]),
-          bx + side * 0.5, by + side + 6);
+        drawFitted(
+          ctx,
+          'A[' + active.r + ',' + active.c + '] = ' + fmtCompactCell(state.dense[active.r][active.c]),
+          isStacked ? w * 0.5 : (bx + side * 0.5),
+          by + side + 6,
+          leftW - 6
+        );
       }
 
-      /* Right Panel: Parallel Flat Arrays */
-      let curY = pad;
+      if (isStacked) {
+        ctx.strokeStyle = p.border || 'rgba(236, 232, 224, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad, arrY - 7.5);
+        ctx.lineTo(w - pad, arrY - 7.5);
+        ctx.stroke();
+      }
+
+      /* Right / Bottom Panel: Parallel Flat Arrays */
+      let curY = arrY;
       ctx.font = F.title;
       ctx.fillStyle = p.inkStrong || p.text;
       ctx.textAlign = 'left';
@@ -3072,34 +3155,38 @@
         coo: 'COO Triplet Arrays',
         bsr: 'BSR 2\u00d72 Block Arrays'
       }[state.format];
-      ctx.fillText(fmtTitle, rightX, curY);
-      curY += 28;
+      drawFitted(ctx, fmtTitle, arrX, curY, arrW);
+      curY += isStacked ? 26 : 28;
 
-      const arrCellW = rightW < 305 ? 29 : 34;
+      const arrCellW = Math.min(34, Math.max(28, Math.floor(arrW / 10)));
       const arrCellH = 23;
+      const maxBottom = h - 6;
 
       if (state.format === 'csr') {
         const ptrLbl = info.ptrIdx >= 0
           ? ('row_ptr[' + info.ptrIdx + '..' + (info.ptrIdx + 1) + '] = [' + info.sliceStart + ', ' + info.sliceEnd + ')')
           : 'row_ptr[]';
-        curY = drawArrayStrip(ctx, rightX, curY, rightW, ptrLbl, state.csr.rowPtr, p, {
+        curY = drawArrayStrip(ctx, arrX, curY, arrW, ptrLbl, state.csr.rowPtr, p, {
           cellW: arrCellW,
           cellH: arrCellH,
+          maxBottom: maxBottom,
           exactPair: info.ptrIdx >= 0 ? [info.ptrIdx, info.ptrIdx + 1] : null,
           exactColor: p.teal || '#52A391'
         });
-        curY = drawArrayStrip(ctx, rightX, curY, rightW, 'col_idx[] (p=' + (info.idx >= 0 ? info.idx : '-') + ')', state.csr.colIdx, p, {
+        curY = drawArrayStrip(ctx, arrX, curY, arrW, 'col_idx[] (p=' + (info.idx >= 0 ? info.idx : '-') + ')', state.csr.colIdx, p, {
           cellW: arrCellW,
           cellH: arrCellH,
+          maxBottom: maxBottom,
           sliceStart: info.sliceStart,
           sliceEnd: info.sliceEnd,
           exactIdx: info.idx,
           exactColor: p.amber || '#D49B38',
           sliceColor: p.teal || '#52A391'
         });
-        drawArrayStrip(ctx, rightX, curY, rightW, 'val[]', state.csr.val, p, {
+        drawArrayStrip(ctx, arrX, curY, arrW, 'val[]', state.csr.val, p, {
           cellW: arrCellW,
           cellH: arrCellH,
+          maxBottom: maxBottom,
           sliceStart: info.sliceStart,
           sliceEnd: info.sliceEnd,
           exactIdx: info.idx,
@@ -3111,24 +3198,27 @@
         const ptrLbl = info.ptrIdx >= 0
           ? ('col_ptr[' + info.ptrIdx + '..' + (info.ptrIdx + 1) + '] = [' + info.sliceStart + ', ' + info.sliceEnd + ')')
           : 'col_ptr[]';
-        curY = drawArrayStrip(ctx, rightX, curY, rightW, ptrLbl, state.csc.colPtr, p, {
+        curY = drawArrayStrip(ctx, arrX, curY, arrW, ptrLbl, state.csc.colPtr, p, {
           cellW: arrCellW,
           cellH: arrCellH,
+          maxBottom: maxBottom,
           exactPair: info.ptrIdx >= 0 ? [info.ptrIdx, info.ptrIdx + 1] : null,
           exactColor: p.teal || '#52A391'
         });
-        curY = drawArrayStrip(ctx, rightX, curY, rightW, 'row_idx[] (p=' + (info.idx >= 0 ? info.idx : '-') + ')', state.csc.rowIdx, p, {
+        curY = drawArrayStrip(ctx, arrX, curY, arrW, 'row_idx[] (p=' + (info.idx >= 0 ? info.idx : '-') + ')', state.csc.rowIdx, p, {
           cellW: arrCellW,
           cellH: arrCellH,
+          maxBottom: maxBottom,
           sliceStart: info.sliceStart,
           sliceEnd: info.sliceEnd,
           exactIdx: info.idx,
           exactColor: p.amber || '#D49B38',
           sliceColor: p.teal || '#52A391'
         });
-        drawArrayStrip(ctx, rightX, curY, rightW, 'val[]', state.csc.val, p, {
+        drawArrayStrip(ctx, arrX, curY, arrW, 'val[]', state.csc.val, p, {
           cellW: arrCellW,
           cellH: arrCellH,
+          maxBottom: maxBottom,
           sliceStart: info.sliceStart,
           sliceEnd: info.sliceEnd,
           exactIdx: info.idx,
@@ -3137,36 +3227,42 @@
           formatItem: fmtCompactCell
         });
       } else if (state.format === 'coo') {
-        curY = drawArrayStrip(ctx, rightX, curY, rightW, 'row_idx[] (p=' + (info.idx >= 0 ? info.idx : '-') + ')', state.coo.rowIdx, p, {
+        curY = drawArrayStrip(ctx, arrX, curY, arrW, 'row_idx[] (p=' + (info.idx >= 0 ? info.idx : '-') + ')', state.coo.rowIdx, p, {
           cellW: arrCellW,
           cellH: arrCellH,
+          maxBottom: maxBottom,
           exactIdx: info.idx,
           exactColor: p.amber || '#D49B38'
         });
-        curY = drawArrayStrip(ctx, rightX, curY, rightW, 'col_idx[]', state.coo.colIdx, p, {
+        curY = drawArrayStrip(ctx, arrX, curY, arrW, 'col_idx[]', state.coo.colIdx, p, {
           cellW: arrCellW,
           cellH: arrCellH,
+          maxBottom: maxBottom,
           exactIdx: info.idx,
           exactColor: p.amber || '#D49B38'
         });
-        drawArrayStrip(ctx, rightX, curY, rightW, 'val[]', state.coo.val, p, {
+        drawArrayStrip(ctx, arrX, curY, arrW, 'val[]', state.coo.val, p, {
           cellW: arrCellW,
           cellH: arrCellH,
+          maxBottom: maxBottom,
           exactIdx: info.idx,
           exactColor: p.amber || '#D49B38',
           formatItem: fmtCompactCell
         });
       } else {
         /* BSR 2x2 */
-        curY = drawArrayStrip(ctx, rightX, curY, rightW, 'blk_row_ptr[]', state.bsr.blockRowPtr, p, {
-          cellW: 36,
+        const blkCellW = Math.min(36, Math.max(28, Math.floor(arrW / Math.max(1, state.bsr.blockColIdx.length))));
+        curY = drawArrayStrip(ctx, arrX, curY, arrW, 'blk_row_ptr[]', state.bsr.blockRowPtr, p, {
+          cellW: blkCellW,
           cellH: arrCellH,
+          maxBottom: maxBottom,
           exactPair: info.ptrIdx >= 0 ? [info.ptrIdx, info.ptrIdx + 1] : null,
           exactColor: p.teal || '#52A391'
         });
-        curY = drawArrayStrip(ctx, rightX, curY, rightW, 'blk_col_idx[]', state.bsr.blockColIdx, p, {
-          cellW: 36,
+        curY = drawArrayStrip(ctx, arrX, curY, arrW, 'blk_col_idx[]', state.bsr.blockColIdx, p, {
+          cellW: blkCellW,
           cellH: arrCellH,
+          maxBottom: maxBottom,
           sliceStart: info.sliceStart,
           sliceEnd: info.sliceEnd,
           exactIdx: info.idx,
@@ -3179,19 +3275,19 @@
         ctx.fillStyle = p.inkStrong || p.text;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText('blocks[] (2\u00d72 dense)', rightX, curY);
+        drawFitted(ctx, 'blocks[] (2\u00d72 dense)', arrX, curY, arrW);
         curY += 22;
 
-        const cardW = 68;
+        const cardW = arrW < 360 ? 62 : 68;
         const cardH = 48;
-        const cardGap = 8;
-        const perRow = Math.max(2, Math.floor((rightW + cardGap) / (cardW + cardGap)));
+        const cardGap = arrW < 360 ? 6 : 8;
+        const perRow = Math.max(2, Math.floor((arrW + cardGap) / (cardW + cardGap)));
         for (let bi = 0; bi < state.bsr.blocks.length; bi++) {
           const brRow = Math.floor(bi / perRow);
           const brCol = bi % perRow;
-          const cx = rightX + brCol * (cardW + cardGap);
+          const cx = arrX + brCol * (cardW + cardGap);
           const cy = curY + brRow * (cardH + cardGap);
-          if (cy + cardH > h - 4) break;
+          if (cy + cardH > h - 6) break;
 
           const isSelBlk = bi === info.idx;
           ctx.fillStyle = isSelBlk ? LK.withAlpha(p.teal || '#52A391', 0.16) : (p.surface || '#1C1C1A');
@@ -3430,7 +3526,7 @@
       ctx.fillStyle = pal.inkStrong || pal.text;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('Elimination Graph G\u207d\u1d4f\u207e', bx + boxW * 0.5, rect.y + 4);
+      drawFitted(ctx, 'Elimination Graph G\u207d\u1d4f\u207e', bx + boxW * 0.5, rect.y + 4, boxW - 4);
 
       ctx.fillStyle = pal.surface || '#1C1C1A';
       ctx.fillRect(bx, by, boxW, boxH);
@@ -3530,13 +3626,13 @@
       const footTxt = state.stepK === 0
         ? 'Next pivot: v0'
         : ('Elim v' + (state.stepK - 1) + ': +' + fillInfo.current.length + ' clique edges');
-      ctx.fillText(footTxt, bx + boxW * 0.5, by + boxH + 6);
+      drawFitted(ctx, footTxt, bx + boxW * 0.5, by + boxH + 6, boxW - 4);
       ctx.restore();
     }
 
     function draw(pal) {
       const p = pal || palOf(api);
-      const fitted = LK.fitCanvas(shell.canvas, 280);
+      const fitted = fitStageCanvas(shell, 280, 540, 480);
       const ctx = fitted.ctx;
       const w = fitted.w;
       const h = fitted.h;
@@ -3547,10 +3643,20 @@
       const N = state.graph.n;
       const fillInfo = collectFillUpTo(state.stepK);
       const pad = 8;
-      const gap = 12;
-      const halfW = Math.floor((w - pad * 2 - gap) * 0.5);
-      const leftRect = { x: pad, y: 6, w: halfW, h: h - 12 };
-      const rightRect = { x: pad + halfW + gap, y: 6, w: w - pad * 2 - gap - halfW, h: h - 12 };
+      let leftRect;
+      let rightRect;
+      if (fitted.isStacked) {
+        const gapV = 10;
+        const topH = Math.round((h - 12 - gapV) * 0.50);
+        const botH = h - 12 - gapV - topH;
+        leftRect = { x: pad, y: 6, w: w - pad * 2, h: topH };
+        rightRect = { x: pad, y: 6 + topH + gapV, w: w - pad * 2, h: botH };
+      } else {
+        const gap = 12;
+        const halfW = Math.floor((w - pad * 2 - gap) * 0.5);
+        leftRect = { x: pad, y: 6, w: halfW, h: h - 12 };
+        rightRect = { x: pad + halfW + gap, y: 6, w: w - pad * 2 - gap - halfW, h: h - 12 };
+      }
 
       drawGraphPanel(ctx, leftRect, p, fillInfo);
 
@@ -3723,18 +3829,28 @@
       ]);
     }
 
-    function drawSpyView(ctx, w, h, pal, bench) {
+    function drawSpyView(ctx, w, h, pal, bench, isStacked) {
       const N = bench.N;
       const cur = bench.results[state.ordering];
       const meta = ORDER_META.find(function (m) { return m.id === state.ordering; }) || ORDER_META[0];
 
       const pad = 8;
-      const gap = 14;
-      const halfW = Math.floor((w - pad * 2 - gap) * 0.5);
-      const leftRect = { x: pad, y: 6, w: halfW, h: h - 12 };
-      const rightRect = { x: pad + halfW + gap, y: 6, w: w - pad * 2 - gap - halfW, h: h - 12 };
+      let leftRect;
+      let rightRect;
+      if (isStacked) {
+        const gapV = 10;
+        const topH = Math.round((h - 12 - gapV) * 0.50);
+        const botH = h - 12 - gapV - topH;
+        leftRect = { x: pad, y: 6, w: w - pad * 2, h: topH };
+        rightRect = { x: pad, y: 6 + topH + gapV, w: w - pad * 2, h: botH };
+      } else {
+        const gap = 14;
+        const halfW = Math.floor((w - pad * 2 - gap) * 0.5);
+        leftRect = { x: pad, y: 6, w: halfW, h: h - 12 };
+        rightRect = { x: pad + halfW + gap, y: 6, w: w - pad * 2 - gap - halfW, h: h - 12 };
+      }
 
-      /* Left: Permuted PAP^T */
+      /* Left / Top: Permuted PAP^T */
       const papEntries = [];
       for (let i = 0; i < N; i++) papEntries.push([i, i, 'diag']);
       for (let i = 0; i < cur.origEdges.length; i++) {
@@ -3742,14 +3858,14 @@
         papEntries.push([e[0], e[1], 'orig']);
         papEntries.push([e[1], e[0], 'orig']);
       }
-      const papTitle = halfW < 265 ? ('PAP\u1d40 (' + meta.short + ')') : ('Permuted PAP\u1d40 (' + meta.short + ')');
+      const papTitle = leftRect.w < 265 ? ('PAP\u1d40 (' + meta.short + ')') : ('Permuted PAP\u1d40 (' + meta.short + ')');
       LK.drawSparsitySpy(ctx, leftRect, N, papEntries, pal, {
         title: papTitle,
         showDiagonal: true,
         caption: 'Bandwidth \u03b2 = ' + cur.bandwidth
       });
 
-      /* Right: Symbolic Cholesky factor L (lower triangle: orig in teal, fill in cardinal) */
+      /* Right / Bottom: Symbolic Cholesky factor L (lower triangle: orig in teal, fill in cardinal) */
       const lEntries = [];
       for (let i = 0; i < N; i++) lEntries.push([i, i, 'diag']);
       for (let i = 0; i < cur.origEdges.length; i++) {
@@ -3762,13 +3878,17 @@
         lEntries.push([e[1], e[0], 'fill']);
       }
 
+      const lCaption = rightRect.w < 245
+        ? ('nnz(L)=' + cur.nnzL + ' (+' + cur.fillEdges.length + ')')
+        : ('nnz(L) = ' + cur.nnzL + ' (+' + cur.fillEdges.length + ' fill)');
+
       LK.drawSparsitySpy(ctx, rightRect, N, lEntries, pal, {
         title: 'Cholesky Factor L',
         showDiagonal: true,
         origColor: pal.teal || '#52A391',
         diagColor: pal.teal || '#52A391',
         fillColor: pal.cardinal || '#D14D41',
-        caption: 'nnz(L) = ' + cur.nnzL + ' (+' + cur.fillEdges.length + ' fill)'
+        caption: lCaption
       });
     }
 
@@ -3776,6 +3896,7 @@
       const pad = 12;
       const topH = 38;
       const footH = 14;
+      const isNarrow = w < 420;
       const metrics = [
         { key: 'nnzL', title: 'nnz(L)', shortTitle: 'nnz(L)', color: pal.teal || '#52A391' },
         { key: 'bandwidth', title: 'Bandwidth \u03b2', shortTitle: 'Band \u03b2', color: pal.blue || '#6B96C2' },
@@ -3786,12 +3907,13 @@
       ctx.font = F.sansBold;
       let maxLblW = 0;
       ORDER_META.forEach(function (m) {
-        const tw = ctx.measureText(m.short).width;
+        const lbl = isNarrow && m.id === 'nd' ? 'ND' : m.short;
+        const tw = ctx.measureText(lbl).width;
         if (tw > maxLblW) maxLblW = tw;
       });
-      const labelColW = Math.ceil(maxLblW) + 18;
-      const colGap = w < 560 ? 12 : 20;
-      const availW = Math.max(180, w - pad * 2 - labelColW - colGap * 2);
+      const labelColW = Math.ceil(maxLblW) + (isNarrow ? 12 : 18);
+      const colGap = w < 560 ? 10 : 20;
+      const availW = Math.max(150, w - pad * 2 - labelColW - colGap * 2);
       const colW = availW / 3;
 
       const bodyY = pad + topH;
@@ -3804,7 +3926,7 @@
       ctx.fillStyle = pal.inkStrong || pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Ordering', pad, pad + 4);
+      drawFitted(ctx, 'Ordering', pad, pad + 4, labelColW - 4);
 
       for (let c = 0; c < metrics.length; c++) {
         const cx = pad + labelColW + c * (colW + colGap);
@@ -3813,7 +3935,7 @@
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         const hdr = ctx.measureText(metrics[c].title).width <= colW ? metrics[c].title : metrics[c].shortTitle;
-        ctx.fillText(hdr, cx, pad + 4);
+        drawFitted(ctx, hdr, cx, pad + 4, colW);
       }
 
       /* Compute per-metric maxima */
@@ -3829,6 +3951,7 @@
       /* Draw 4 ordering rows */
       for (let r = 0; r < ORDER_META.length; r++) {
         const m = ORDER_META[r];
+        const rowLbl = isNarrow && m.id === 'nd' ? 'ND' : m.short;
         const isActive = m.id === state.ordering;
         const ry = bodyY + r * rowH;
         const cy = ry + rowH * 0.5;
@@ -3846,7 +3969,7 @@
         ctx.fillStyle = isActive ? (pal.inkStrong || pal.text) : (pal.textMuted || '#9E988C');
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(m.short, pad + 4, cy);
+        drawFitted(ctx, rowLbl, pad + 4, cy, labelColW - 8);
 
         /* Metric bars */
         for (let c = 0; c < metrics.length; c++) {
@@ -3873,17 +3996,17 @@
             ctx.fillStyle = lumContrast(barColor);
             ctx.textAlign = 'right';
             ctx.textBaseline = 'middle';
-            ctx.fillText(valTxt, cx + barW - 6, cy);
+            drawFitted(ctx, valTxt, cx + barW - 6, cy, barW - 8);
           } else if (colW - barW >= tw + 8) {
             ctx.fillStyle = pal.inkStrong || pal.text;
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
-            ctx.fillText(valTxt, cx + barW + 6, cy);
+            drawFitted(ctx, valTxt, cx + barW + 6, cy, colW - barW - 6);
           } else {
             ctx.fillStyle = pal.inkStrong || pal.text;
             ctx.textAlign = 'right';
             ctx.textBaseline = 'middle';
-            ctx.fillText(valTxt, cx + colW - 4, cy);
+            drawFitted(ctx, valTxt, cx + colW - 4, cy, colW - 6);
           }
         }
       }
@@ -3892,7 +4015,7 @@
 
     function draw(pal) {
       const p = pal || palOf(api);
-      const fitted = LK.fitCanvas(shell.canvas, 280);
+      const fitted = fitStageCanvas(shell, 280, state.view === 'spy' ? 540 : 300, 500);
       const ctx = fitted.ctx;
       const w = fitted.w;
       const h = fitted.h;
@@ -3901,7 +4024,7 @@
       LK.clearCanvas(ctx, w, h, p);
       const bench = getBench(state.gridSize);
       if (state.view === 'spy') {
-        drawSpyView(ctx, w, h, p, bench);
+        drawSpyView(ctx, w, h, p, bench, fitted.isStacked);
       } else {
         drawCompareBars(ctx, w, h, p, bench);
       }
