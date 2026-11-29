@@ -691,51 +691,51 @@
       {
         kind: 'Foundational Review',
         title: 'Micromechanics of Crystals and Polycrystals',
-        citation: 'R. J. Asaro, Advances in Applied Mechanics 23, 1-115 (1983).',
+        citation: 'R. J. Asaro, Adv. Appl. Mech. 23, 1-115 (1983).',
         url: null
       },
       {
         kind: 'CPFEM & Open Platform',
-        title: 'CPFEM Overview (2010) & DAMASK Multi-Physics Kit (2019)',
-        citation: 'F. Roters et al., Acta Materialia 58, 1152-1211 (2010); F. Roters et al., Computational Materials Science 158, 420-478 (2019).',
+        title: 'CPFEM Overview & DAMASK Multi-Physics Kit',
+        citation: 'F. Roters et al., Acta Mater. 58 (2010); Comput. Mater. Sci. 158 (2019).',
         url: 'https://damask-multiphysics.org/',
         linkLabel: 'DAMASK'
       },
       {
         kind: 'Implicit Integration',
-        title: 'Crystallographic Texture Evolution in Bulk Deformation Processing of FCC Metals',
-        citation: 'S. R. Kalidindi, C. A. Bronkhorst, and L. Anand, Journal of the Mechanics and Physics of Solids 40, 537-569 (1992).',
+        title: 'Crystallographic Texture Evolution in FCC Metals',
+        citation: 'S. R. Kalidindi, C. A. Bronkhorst, L. Anand, JMPS 40, 537-569 (1992).',
         url: null
       },
       {
         kind: 'Dislocation Hardening',
-        title: 'Physics and Phenomenology of Strain Hardening: The FCC Case',
-        citation: 'U. F. Kocks and H. Mecking, Progress in Materials Science 48, 171-273 (2003).',
+        title: 'Physics and Phenomenology of Strain Hardening',
+        citation: 'U. F. Kocks & H. Mecking, Prog. Mater. Sci. 48, 171-273 (2003).',
         url: null
       },
       {
         kind: 'Strain-Gradient MSG',
         title: 'Mechanism-Based Strain Gradient Plasticity: I. Theory',
-        citation: 'H. Gao, Y. Huang, W. D. Nix, and J. W. Hutchinson, Journal of the Mechanics and Physics of Solids 47, 1239-1263 (1999).',
+        citation: 'H. Gao, Y. Huang, W. D. Nix, J. W. Hutchinson, JMPS 47, 1239-1263 (1999).',
         url: null
       },
       {
         kind: 'Self-Consistent VPSC',
-        title: 'A Self-Consistent Anisotropic Approach for Plastic Deformation and Texture Development of Polycrystals',
-        citation: 'R. A. Lebensohn and C. N. Tomé, Acta Metallurgica et Materialia 41, 2611-2624 (1993).',
+        title: 'Self-Consistent Anisotropic Polycrystal Plasticity',
+        citation: 'R. A. Lebensohn & C. N. Tomé, Acta Metall. Mater. 41, 2611-2624 (1993).',
         url: null
       },
       {
         kind: 'Course Notes',
-        title: 'Elasticity, Crystal Defects & Continuum Mechanics Notes',
-        citation: 'Hanfeng Zhai, Stanford Mechanical Engineering lecture notes.',
+        title: 'Elasticity, Crystal Defects & Continuum Notes',
+        citation: 'Hanfeng Zhai, Stanford Mechanical Engineering.',
         url: 'https://hanfengzhai.com/file/teaching/notes/elasticity_notes.pdf',
         linkLabel: 'Elasticity PDF'
       },
       {
         kind: 'Interactive Tool',
-        title: 'Hydrogen-MSG Strain-Gradient Plasticity Explorer',
-        citation: 'Hanfeng Zhai, interactive web simulator for mechanism-based strain-gradient plasticity.',
+        title: 'Hydrogen-MSG Strain-Gradient Explorer',
+        citation: 'Hanfeng Zhai, interactive MSG plasticity simulator.',
         url: 'https://hanfengzhai.com/HydrogenMSG.html',
         linkLabel: 'Hydrogen-MSG'
       }

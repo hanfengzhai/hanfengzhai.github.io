@@ -138,7 +138,7 @@
       sliders: [
         {
           id: 'sTwRatio',
-          label: 'Twin threshold s_tw/τ_0',
+          label: 'Twin s_tw/τ_0',
           min: 0.8,
           max: 2.6,
           step: 0.05,
@@ -156,7 +156,7 @@
         },
         {
           id: 'dTw',
-          label: 'Twin thickness d_tw',
+          label: 'Twin d_tw',
           min: 20,
           max: 120,
           step: 2,
@@ -3051,7 +3051,7 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Periodic RVE σ / σ̄ (x-load)', rveX, rveY - 8);
+      ctx.fillText('Periodic RVE σ / <σ> (x-load)', rveX, rveY - 8);
 
       // Draw pixel-crisp cells
       const M = rve.M;
@@ -3131,7 +3131,7 @@
         xDigits: 1,
         yDigits: 0,
         title: 'Stress Tail PDF',
-        xLabel: 'Local σ / σ̄',
+        xLabel: 'Local σ / <σ>',
         yLabel: '%'
       });
 
@@ -3601,11 +3601,11 @@
         costTier: 'Low (sec)',
         rows: [
           'FCC {111}<110>, 12 slip systems',
-          'Voce / Bassani-Wu latent matrix',
+          'Voce + latent matrix q_αβ',
           'Local CP (grain D >> 10 μm)',
           'VPSC / Taylor + shell FEM',
-          'Uniaxial + r-values (0/45/90 deg)',
-          'Fast earing/texture, no local bands'
+          'Uniaxial + r-values (0/45/90°)',
+          'Fast earing/texture; no bands'
         ],
         metrics: [
           { name: 'Fidelity', val: 72 },
@@ -3622,11 +3622,11 @@
         costTier: 'Med (min)',
         rows: [
           'BCC {110}/{112}<111> screw core',
-          'Thermal Peierls + forest hardening',
+          'Peierls barrier + forest ρ',
           'Local CP + grain Hall-Petch',
           'CPFEM / DAMASK non-Schmid',
-          'T- & rate-dependent tension/comp.',
-          'Captures T/C asymmetry, more params'
+          'T- & rate-dep. tension/comp.',
+          'T/C asymmetry; extra params'
         ],
         metrics: [
           { name: 'Fidelity', val: 88 },
@@ -3642,12 +3642,12 @@
         solver: 'VPSC / FFT',
         costTier: 'Med-High',
         rows: [
-          'FCC {111}<112> or HCP {10-12} twin',
-          'Polar twin rate + dynamic Λ MFP',
-          'Sub-micron twin spacing (20-100 nm)',
-          'VPSC-PTR or full-field DAMASK',
-          'EBSD twin fraction + Stage B θ(ε)',
-          'Captures polar hump, complex state'
+          'FCC {111}<112> or HCP {10-12}',
+          'Polar twin + dynamic Λ path',
+          'Twin spacing (20-100 nm)',
+          'VPSC-PTR or DAMASK FFT',
+          'EBSD twin frac. + Stage B θ',
+          'Polar hump; rich state vars'
         ],
         metrics: [
           { name: 'Fidelity', val: 90 },
@@ -3663,12 +3663,12 @@
         solver: 'Nonlocal FEM',
         costTier: 'High (hr)',
         rows: [
-          'Single-crystal slip + Nye tensor Λ',
+          'Single-crystal slip + Nye Λ',
           'Taylor forest sqrt(ρS + ρG)',
-          'Nonlocal intrinsic ℓ ~ 1-5 μm',
-          'Higher-order SGCP FEM (micro-BC)',
-          'Multi-diameter pillar / wire tests',
-          'Predicts size boost, extra DOFs/BCs'
+          'Nonlocal length ℓ ~ 1-5 μm',
+          'Higher-order SGCP (micro-BC)',
+          'Multi-diameter pillar / wire',
+          'Size boost; extra DOFs & BCs'
         ],
         metrics: [
           { name: 'Fidelity', val: 94 },
@@ -3684,12 +3684,12 @@
         solver: 'Implicit FEM',
         costTier: 'High (hr)',
         rows: [
-          'Slip-level polarized backstress χ',
-          'Voce isotropic + Armstrong-Frederick',
-          'Grain-scale FIP / persistent bands',
-          'Implicit CPFEM return mapping',
-          'Symmetric + mean-stress hysteresis',
-          'Tracks Bauschinger/ratchet, high cost'
+          'Slip-level backstress χ^α',
+          'Voce iso + Armstrong-Fred.',
+          'Grain-scale FIP / slip bands',
+          'Implicit CPFEM return map',
+          'Symmetric + mean-stress loops',
+          'Bauschinger/ratchet; high cost'
         ],
         metrics: [
           { name: 'Fidelity', val: 91 },
@@ -3705,12 +3705,12 @@
         solver: 'Spectral FFT',
         costTier: 'Med (GPU)',
         rows: [
-          'Full 3D EBSD grain orientations',
-          'Kocks-Mecking dislocation density',
+          '3D EBSD grain orientations',
+          'Kocks-Mecking density ρ^α',
           'Periodic voxel grid 64³-128³',
-          'Lippmann-Schwinger O(N log N) FFT',
+          'Lippmann-Schwinger FFT',
           'DIC local strain + macro σ(ε)',
-          '10-50x faster than FEM, periodic BC'
+          '10-50x faster; periodic BCs'
         ],
         metrics: [
           { name: 'Fidelity', val: 95 },
@@ -3813,7 +3813,7 @@
       const dual = w >= 540;
       let tableBox, profileBox;
       if (dual) {
-        const leftW = Math.round(w * 0.62);
+        const leftW = Math.round(w * 0.65);
         tableBox = { x: 10, y: 10, w: leftW - 14, h: h - 20 };
         profileBox = { x: leftW + 4, y: 10, w: w - leftW - 14, h: h - 20 };
       } else {

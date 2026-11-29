@@ -456,7 +456,7 @@
         shortTitle: 'Strain-Grad.',
         sub: 'Nye GND / MSG',
         targetId: 'gradient-gnd',
-        targetLabel: 'Slide 11: Gradient',
+        targetLabel: 'Slide 12: Gradient',
         scaleText: '0.1 μm to 50 μm',
         scaleLog: [-1.0, 1.7],
         stateVars: 'α = curl F^p, ρ_G',
@@ -471,7 +471,7 @@
         shortTitle: 'Homogeniz.',
         sub: 'VPSC / FFT',
         targetId: 'homogenization',
-        targetLabel: 'Slide 12: Polycrystals',
+        targetLabel: 'Slide 14: Homogenization',
         scaleText: '1 μm to 100 mm',
         scaleLog: [0.0, 5.0],
         stateVars: 'Q_g, σ_g, ε_g',
@@ -1075,16 +1075,22 @@
       U.drawArrow(ctx, cx, cy, cx + sVec[0] * scale, cy - sVec[1] * scale, pal.teal, 2.4, 9);
       U.drawArrow(ctx, cx, cy, cx + mVec[0] * scale, cy - mVec[1] * scale, pal.amber, 2.4, 9);
 
+      // Place s and m labels cleanly outside the crystal box so they never collide with border atoms
+      const sLen = Math.hypot(sVec[0], sVec[1]) || 1;
+      const mLen = Math.hypot(mVec[0], mVec[1]) || 1;
+      const sLx = cx + (sVec[0] / sLen) * (scale * 0.68);
+      const sLy = cy - (sVec[1] / sLen) * (scale * 0.68);
+      const mLx = cx + (mVec[0] / mLen) * (scale * 0.66);
+      const mLy = cy - (mVec[1] / mLen) * (scale * 0.66);
+
       ctx.font = U.FONT_MONO_BOLD;
       ctx.fillStyle = pal.teal;
-      ctx.textAlign = 'left';
+      ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('s', cx + sVec[0] * scale + 5, cy - sVec[1] * scale);
+      ctx.fillText('s', sLx, sLy);
 
       ctx.fillStyle = pal.amber;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText('m', cx + mVec[0] * scale, cy - mVec[1] * scale - 4);
+      ctx.fillText('m', mLx, mLy);
       ctx.restore();
     }
 
@@ -1129,7 +1135,7 @@
         const subY = h - 10;
 
         drawCrystalPanel(ctx, c1, cy, scale, I3, I3, 'B₀ Reference', 'Unstressed lattice', pal, dark, pal.blue, false, titleY, subY);
-        drawCrystalPanel(ctx, c2, cy, scale, Fp, I3, 'B̃ Intermediate', 'Lattice unrotated', pal, dark, pal.teal, true, titleY, subY);
+        drawCrystalPanel(ctx, c2, cy, scale, Fp, I3, 'B* Intermediate', 'Lattice unrotated', pal, dark, pal.teal, true, titleY, subY);
         drawCrystalPanel(ctx, c3, cy, scale, F, Fe, 'B Current', 'Lattice rotated', pal, dark, pal.cardinal, true, titleY, subY);
 
         // Mapping arrows cleanly seated between title band and deformed crystals
@@ -1152,7 +1158,7 @@
         const scale = Math.min(w * 0.32, rowH * 0.40, 84);
         const cx = w * 0.5;
         drawCrystalPanel(ctx, cx, 12 + rowH * 0.52, scale, I3, I3, 'B₀ Reference', 'Unstressed', pal, dark, pal.blue, false, 14, 12 + rowH - 6);
-        drawCrystalPanel(ctx, cx, 12 + rowH * 1.52, scale, Fp, I3, 'B̃ Intermediate (Fp)', 'Lattice fixed', pal, dark, pal.teal, true, 12 + rowH + 2, 12 + rowH * 2 - 6);
+        drawCrystalPanel(ctx, cx, 12 + rowH * 1.52, scale, Fp, I3, 'B* Intermediate (Fp)', 'Lattice fixed', pal, dark, pal.teal, true, 12 + rowH + 2, 12 + rowH * 2 - 6);
         drawCrystalPanel(ctx, cx, 12 + rowH * 2.52, scale, F, Fe, 'B Current (Fe · Fp)', 'Lattice spun', pal, dark, pal.cardinal, true, 12 + rowH * 2 + 2, h - 8);
       }
     }
