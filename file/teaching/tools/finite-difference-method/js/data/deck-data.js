@@ -369,7 +369,7 @@
         overviewHint: 'Sparse Matrix & Thomas Solve',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\frac{-u_{i-1} + 2u_i - u_{i+1}}{h^2} = f_i \quad \Longrightarrow \quad A\,\mathbf{u} = \mathbf{f}$$</div>
+            <div class="eq-math">$$\begin{gathered} \frac{-u_{i-1} + 2u_i - u_{i+1}}{h^2} = f_i \\[5pt] \Longrightarrow \quad A\,\mathbf{u} = \mathbf{f} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Tridiagonal sparsity:</strong> writing one equation per interior node produces a symmetric matrix with only three nonzero diagonals.</li>

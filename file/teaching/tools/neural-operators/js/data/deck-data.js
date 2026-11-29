@@ -514,7 +514,7 @@
         overviewHint: 'Lift P, L Spectral + Skip Layers, Project Q',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$u = Q \circ \mathcal{L}_L \circ \cdots \circ \mathcal{L}_1 \circ P(a, x), \quad \mathcal{L}_\ell(v) = \sigma\!\bigl(W_\ell v + \mathcal{K}_\ell v\bigr)$$</div>
+            <div class="eq-math">$$\begin{gathered} u = Q \circ \mathcal{L}_L \circ \cdots \circ \mathcal{L}_1 \circ P(a, x) \\[5pt] \mathcal{L}_\ell(v) = \sigma\!\bigl(W_\ell v + \mathcal{K}_\ell v\bigr) \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Three stages:</strong> lifting $P$ expands $(a, x)$ to $d_v$ channels, $L$ blocks mix features, and projection $Q$ recovers $u(x)$.</li>
