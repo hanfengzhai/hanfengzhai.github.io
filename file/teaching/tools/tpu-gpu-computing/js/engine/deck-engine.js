@@ -56,7 +56,7 @@
 
   const state = {
     currentIndex: 0,
-    theme: 'dark',
+    theme: 'light',
     autoplay: false,
     autoplayDurationMs: 8000,
     autoplayStartMs: 0,
@@ -80,7 +80,7 @@
   };
 
   TPUGPU.getThemePalette = function () {
-    return PALETTES[state.theme] || PALETTES.dark;
+    return PALETTES[state.theme] || PALETTES.light;
   };
 
   TPUGPU.renderMath = function (el) {
@@ -131,7 +131,7 @@
 
   function getThemeStorageKey(deck) {
     const meta = (deck && deck.meta) || {};
-    return meta.themeStorageKey || 'tpugpu_theme';
+    return (meta.themeStorageKey || 'tpugpu_theme') + '_v2';
   }
 
   function getAllSymbols(deck) {
@@ -642,7 +642,7 @@
         } else if (action === 'open-symbols') {
           openSymbolDrawer('slide');
         } else if (action === 'toggle-theme') {
-          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
         }
         return;
       }
@@ -1091,13 +1091,15 @@
     }
   }
 
-  function applyTheme(theme) {
+  function applyTheme(theme, persist) {
     const deck = getDeck();
-    state.theme = theme === 'light' ? 'light' : 'dark';
+    state.theme = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', state.theme);
-    try {
-      localStorage.setItem(getThemeStorageKey(deck), state.theme);
-    } catch (e) {}
+    if (persist) {
+      try {
+        localStorage.setItem(getThemeStorageKey(deck), state.theme);
+      } catch (e) {}
+    }
 
     const icon = document.getElementById('theme-icon');
     const label = document.getElementById('theme-label');
@@ -1276,7 +1278,7 @@
     }
 
     bind('btn-theme', function (e) {
-      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
       blurIfPointer(e);
     });
     bind('btn-autoplay', function (e) {
@@ -1369,7 +1371,7 @@
         case 't':
         case 'T':
           e.preventDefault();
-          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
           break;
         case '?':
         case 'h':
@@ -1480,7 +1482,7 @@
       state.autoplayDurationMs = meta.autoplayDurationMs;
     }
 
-    let savedTheme = 'dark';
+    let savedTheme = 'light';
     try {
       const stored = localStorage.getItem(getThemeStorageKey(deck));
       if (stored === 'light' || stored === 'dark') savedTheme = stored;
@@ -1493,7 +1495,7 @@
       wireControls();
       state.initialized = true;
     }
-    applyTheme(savedTheme);
+    applyTheme(savedTheme, false);
 
     const startIdx = parseInitialSlide(deck.slides);
     TPUGPU.goToSlide(startIdx, { initial: true });

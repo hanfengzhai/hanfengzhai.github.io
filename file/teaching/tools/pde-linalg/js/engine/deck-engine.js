@@ -49,7 +49,7 @@
 
   const state = {
     currentIndex: 0,
-    theme: 'dark',
+    theme: 'light',
     autoplay: false,
     autoplayDurationMs: 8500,
     autoplayStartMs: 0,
@@ -71,7 +71,7 @@
   };
 
   DECK.getThemePalette = function () {
-    return PALETTES[state.theme] || PALETTES.dark;
+    return PALETTES[state.theme] || PALETTES.light;
   };
 
   DECK.renderMath = function (el) {
@@ -672,10 +672,12 @@
     if (modal) { modal.classList.toggle('is-open', next); modal.setAttribute('aria-hidden', next ? 'false' : 'true'); }
   }
 
-  function applyTheme(theme) {
-    state.theme = theme === 'light' ? 'light' : 'dark';
+  function applyTheme(theme, persist) {
+    state.theme = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', state.theme);
-    try { localStorage.setItem('pdela_theme', state.theme); } catch (e) {}
+    if (persist) {
+      try { localStorage.setItem('pdela_theme_v2', state.theme); } catch (e) {}
+    }
 
     const icon = document.getElementById('theme-icon');
     const label = document.getElementById('theme-label');
@@ -758,7 +760,7 @@
     const helpModal = document.getElementById('help-modal');
     if (helpModal) helpModal.addEventListener('click', function (e) { if (e.target === helpModal) toggleHelp(false); });
 
-    bind('btn-theme', function () { applyTheme(state.theme === 'dark' ? 'light' : 'dark'); });
+    bind('btn-theme', function () { applyTheme(state.theme === 'dark' ? 'light' : 'dark', true); });
     bind('btn-autoplay', function () { setAutoplay(!state.autoplay); });
     bind('btn-fullscreen', toggleFullscreen);
 
@@ -797,7 +799,7 @@
         case 'f': case 'F': e.preventDefault(); toggleFullscreen(); break;
         case 'g': case 'G': case 'o': case 'O': e.preventDefault(); toggleOverview(); break;
         case 's': case 'S': e.preventDefault(); if (state.drawerOpen) closeSymbolDrawer(); else openSymbolDrawer('slide'); break;
-        case 't': case 'T': e.preventDefault(); applyTheme(state.theme === 'dark' ? 'light' : 'dark'); break;
+        case 't': case 'T': e.preventDefault(); applyTheme(state.theme === 'dark' ? 'light' : 'dark', true); break;
         case '?': case 'h': case 'H': e.preventDefault(); toggleHelp(); break;
       }
     });
@@ -828,9 +830,9 @@
     const deck = getDeck();
     if (!deck.slides || deck.slides.length === 0) return;
 
-    let savedTheme = 'dark';
+    let savedTheme = 'light';
     try {
-      const stored = localStorage.getItem('pdela_theme');
+      const stored = localStorage.getItem('pdela_theme_v2');
       if (stored === 'light' || stored === 'dark') savedTheme = stored;
     } catch (e) {}
 
@@ -838,7 +840,7 @@
     buildProgressTicks();
     buildOverviewGrid();
     wireControls();
-    applyTheme(savedTheme);
+    applyTheme(savedTheme, false);
     DECK.goToSlide(parseInitialSlide(deck.slides), { initial: true });
 
     window.addEventListener('load', function () {

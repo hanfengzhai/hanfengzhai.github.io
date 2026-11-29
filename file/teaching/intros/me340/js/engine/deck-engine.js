@@ -49,7 +49,7 @@
 
   const state = {
     currentIndex: 0,
-    theme: 'dark',
+    theme: 'light',
     autoplay: false,
     autoplayDurationMs: 8000,
     autoplayStartMs: 0,
@@ -71,7 +71,7 @@
   };
 
   ME340.getThemePalette = function () {
-    return PALETTES[state.theme] || PALETTES.dark;
+    return PALETTES[state.theme] || PALETTES.light;
   };
 
   ME340.renderMath = function (el) {
@@ -885,12 +885,14 @@
     }
   }
 
-  function applyTheme(theme) {
-    state.theme = theme === 'light' ? 'light' : 'dark';
+  function applyTheme(theme, persist) {
+    state.theme = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', state.theme);
-    try {
-      localStorage.setItem('me340_theme', state.theme);
-    } catch (e) {}
+    if (persist) {
+      try {
+        localStorage.setItem('me340_theme_v2', state.theme);
+      } catch (e) {}
+    }
 
     const icon = document.getElementById('theme-icon');
     const label = document.getElementById('theme-label');
@@ -1055,7 +1057,7 @@
     }
 
     bind('btn-theme', function (e) {
-      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
       blurIfPointer(e);
     });
     bind('btn-autoplay', function (e) {
@@ -1149,7 +1151,7 @@
         case 't':
         case 'T':
           e.preventDefault();
-          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
           break;
         case '?':
         case 'h':
@@ -1243,10 +1245,10 @@
       return;
     }
 
-    // Restore persisted theme if set; default is Dark Studio
-    let savedTheme = 'dark';
+    // Restore persisted theme if set; default is Light Paper
+    let savedTheme = 'light';
     try {
-      const stored = localStorage.getItem('me340_theme');
+      const stored = localStorage.getItem('me340_theme_v2');
       if (stored === 'light' || stored === 'dark') savedTheme = stored;
     } catch (e) {}
 
@@ -1254,7 +1256,7 @@
     buildProgressTicks();
     buildOverviewGrid();
     wireControls();
-    applyTheme(savedTheme);
+    applyTheme(savedTheme, false);
 
     const startIdx = parseInitialSlide(deck.slides);
     ME340.goToSlide(startIdx, { initial: true });

@@ -55,7 +55,7 @@
     initialized: false,
     controlsWired: false,
     currentIndex: 0,
-    theme: 'dark',
+    theme: 'light',
     autoplay: false,
     autoplayDurationMs: 8000,
     autoplayStartMs: 0,
@@ -78,7 +78,7 @@
   };
 
   SLIDE_DECK.getThemePalette = function () {
-    return PALETTES[state.theme] || PALETTES.dark;
+    return PALETTES[state.theme] || PALETTES.light;
   };
 
   SLIDE_DECK.renderMath = function (el) {
@@ -129,7 +129,7 @@
 
   function getThemeStorageKey() {
     const meta = getDeck().meta || {};
-    return meta.themeStorageKey || 'slide_deck_theme';
+    return (meta.themeStorageKey || 'slide_deck_theme') + '_v2';
   }
 
   function collectAllSymbols(deck) {
@@ -605,7 +605,7 @@
         } else if (action === 'open-symbols') {
           openSymbolDrawer('slide');
         } else if (action === 'toggle-theme') {
-          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
         }
         return;
       }
@@ -1071,12 +1071,14 @@
     }
   }
 
-  function applyTheme(theme) {
-    state.theme = theme === 'light' ? 'light' : 'dark';
+  function applyTheme(theme, persist) {
+    state.theme = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', state.theme);
-    try {
-      localStorage.setItem(getThemeStorageKey(), state.theme);
-    } catch (e) {}
+    if (persist) {
+      try {
+        localStorage.setItem(getThemeStorageKey(), state.theme);
+      } catch (e) {}
+    }
 
     const icon = document.getElementById('theme-icon');
     const label = document.getElementById('theme-label');
@@ -1246,7 +1248,7 @@
     }
 
     bind('btn-theme', function (e) {
-      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
       blurIfPointer(e);
     });
     bind('btn-autoplay', function (e) {
@@ -1339,7 +1341,7 @@
         case 't':
         case 'T':
           e.preventDefault();
-          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
           break;
         case '?':
         case 'h':
@@ -1436,7 +1438,7 @@
       return;
     }
 
-    let savedTheme = 'dark';
+    let savedTheme = 'light';
     try {
       const stored = localStorage.getItem(getThemeStorageKey());
       if (stored === 'light' || stored === 'dark') savedTheme = stored;
@@ -1446,7 +1448,7 @@
     buildProgressTicks();
     buildOverviewGrid();
     wireControls();
-    applyTheme(savedTheme);
+    applyTheme(savedTheme, false);
 
     const startIdx = parseInitialSlide(deck.slides);
     state.initialized = true;
