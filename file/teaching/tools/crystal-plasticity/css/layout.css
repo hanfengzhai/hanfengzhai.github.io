@@ -94,14 +94,14 @@
 .slide-inner {
   position: relative;
   z-index: 1;
-  max-width: 1340px;
+  max-width: 1360px;
   width: 100%;
   margin: 0 auto;
-  padding: 24px 48px 20px;
+  padding: 28px 60px 22px;
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 28px;
 }
 
 .slide-header {
@@ -515,6 +515,7 @@ p.slide-lead {
   .split-grid > .col-content {
     justify-content: center;
     justify-content: safe center;
+    padding-bottom: 18px;
   }
 
   .bento-grid > .bento-content {
@@ -529,8 +530,8 @@ p.slide-lead {
   .slide:not(.layout-hero) > .slide-inner {
     min-height: 100%;
     height: auto;
-    padding: 14px 36px 14px;
-    gap: 12px;
+    padding: 18px 48px 16px;
+    gap: 18px;
   }
 
   .slide-header {
