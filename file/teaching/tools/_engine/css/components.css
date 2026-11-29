@@ -1,8 +1,8 @@
 /* ==========================================================================
-   Stanford ME 335A Design System: Components, Chrome, Labs, Drawer, and Modals
-   Swiss-Editorial Engineering Monograph Aesthetic (ETH / MIT Press / Braun)
+   Interactive Educational Tools Design System: Components, Chrome & Labs
+   Swiss-Editorial Engineering Monograph Aesthetic
    Strict >= 15px (0.9375rem) floor across every visible text element.
-   Zero rounded accent-bar cards, zero gradient washes, zero glassmorphism.
+   Zero thick vertical left accent stripes, zero gradient washes, zero glass.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -63,6 +63,35 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
   color: inherit;
+}
+
+.topbar-part-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--part-accent);
+  white-space: nowrap;
+}
+
+.topbar-part-badge.part-intro,
+.topbar-part-badge.part-part-1,
+.topbar-part-badge.part-synthesis {
+  color: var(--cardinal);
+}
+
+.topbar-part-badge.part-part-2 {
+  color: var(--teal);
+}
+
+.topbar-part-badge.part-part-3 {
+  color: var(--amber);
+}
+
+.topbar-part-badge.part-part-4 {
+  color: var(--blue);
 }
 
 .topbar-sep,
@@ -169,7 +198,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Slide Header Metadata & Monograph Footnote Symbol Strip
+   Slide Header Metadata, CLI/Option Flag Strip & Symbol Strip
    -------------------------------------------------------------------------- */
 
 .part-pill {
@@ -196,6 +225,7 @@
   flex-shrink: 0;
 }
 
+.meta-pill,
 .lecture-pill {
   display: inline-flex;
   align-items: center;
@@ -209,10 +239,101 @@
   color: var(--ink-muted);
 }
 
+.meta-pill::before,
 .lecture-pill::before {
   content: "/";
   margin-right: 10px;
   color: var(--border-strong);
+}
+
+/* Compact Option / Flag Strip (.flag-strip & .flag-pill, strictly >= 15px) */
+.flag-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 6px;
+  min-width: 0;
+}
+
+.flag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--ink-strong);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.flag-pill.is-accent {
+  border-color: var(--part-border);
+  background: var(--part-soft);
+  color: var(--ink-strong);
+}
+
+/* Compact Key-Value Micro-Cues (.cue-grid, .cue-list & .cue-row, >= 15px) */
+.cue-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+
+.cue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+
+.cue-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  min-width: 0;
+}
+
+.cue-grid > .cue-row {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 4px 0;
+  border-bottom: none;
+}
+
+.cue-key {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.cue-val {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-strong);
+  line-height: 1.38;
+  overflow-wrap: break-word;
+}
+
+.cue-val.mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
 }
 
 .sym-strip-kicker {
@@ -339,7 +460,7 @@ h1.hero-title {
   line-height: 1.03;
   letter-spacing: -0.032em;
   color: var(--ink-strong);
-  max-width: 14.5ch;
+  max-width: 15ch;
 }
 
 .hero-subtitle {
@@ -386,14 +507,9 @@ h1.hero-title {
   padding: 6px 0 0;
   width: min(560px, 100%);
   border: none;
-  border-top: none;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-}
-
-.stanford-emblem {
-  display: none;
 }
 
 .hero-author-text {
@@ -469,6 +585,7 @@ h1.hero-title {
 
 /* --------------------------------------------------------------------------
    Content Blocks (Equations, Lists, Callouts, Ledgers, Compare)
+   Clean hairline borders only; zero vertical left accent bars.
    -------------------------------------------------------------------------- */
 
 .nowrap {
@@ -476,14 +593,14 @@ h1.hero-title {
 }
 
 .eq-card {
-  padding: 6px 0 10px;
+  padding: 10px 0 12px;
   border-radius: 0;
   background: transparent;
   border: none;
   box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -494,9 +611,12 @@ h1.hero-title {
 }
 
 .eq-card.is-accent {
-  background: transparent;
-  border-top: 1px solid var(--border);
-  padding-top: 14px;
+  padding: 14px 18px;
+  gap: 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  border-top-color: var(--part-border);
+  background: var(--bg-elevated);
 }
 
 .eq-card .katex-display,
@@ -537,6 +657,7 @@ h1.hero-title {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  line-height: 1.5;
 }
 
 .point-list li {
@@ -561,7 +682,7 @@ h1.hero-title {
 
 .point-list.is-numbered {
   counter-reset: workflow-step;
-  gap: 9px;
+  gap: 10px;
 }
 
 .point-list.is-numbered li {
@@ -593,7 +714,7 @@ h1.hero-title {
   font-weight: 600;
 }
 
-/* Slide 20 Interactive Workflow Stepper Sync */
+/* Interactive Workflow Stepper Sync */
 .point-list.is-numbered li[data-workflow-step] {
   cursor: pointer;
   padding: 4px 8px 4px 40px;
@@ -622,7 +743,7 @@ h1.hero-title {
 }
 
 /* --------------------------------------------------------------------------
-   Swiss Progressive-Disclosure Primitives (.content-tabs & details.math-drawer)
+   Progressive-Disclosure Primitives (.content-tabs & details.math-drawer)
    Strict >= 15px (var(--fs-sm)) minimum font floor.
    -------------------------------------------------------------------------- */
 
@@ -684,7 +805,7 @@ h1.hero-title {
 
 details.math-drawer {
   border-top: 1px solid var(--border);
-  padding-top: 9px;
+  padding-top: 12px;
   min-width: 0;
 }
 
@@ -725,19 +846,19 @@ details.math-drawer > summary:hover {
 }
 
 .math-drawer-body {
-  margin-top: 8px;
+  margin-top: 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   font-size: var(--fs-sm);
-  line-height: 1.48;
+  line-height: 1.5;
   color: var(--ink);
   min-width: 0;
 }
 
 .math-drawer-body p {
   font-size: var(--fs-sm);
-  line-height: 1.48;
+  line-height: 1.5;
   color: var(--ink);
 }
 
@@ -755,7 +876,7 @@ details.math-drawer > summary:hover {
 
 .callout-card {
   display: block;
-  padding: 12px 0 0;
+  padding: 14px 0 0;
   border-radius: 0;
   background: transparent;
   border: none;
@@ -817,7 +938,7 @@ details.math-drawer > summary:hover {
   text-decoration-color: var(--part-accent);
 }
 
-/* Slide 3 Open 3-Column Summary */
+/* Open 3-Column Summary Strip */
 .mini-stat-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -874,9 +995,9 @@ details.math-drawer > summary:hover {
   line-height: 1.42;
 }
 
-/* Open Editorial Blocks (Slides 2 & 22) */
+/* Open Editorial Bento Cards */
 .bento-card {
-  padding: 12px 0 0;
+  padding: 14px 0 0;
   border-radius: 0;
   background: transparent;
   border: none;
@@ -884,7 +1005,7 @@ details.math-drawer > summary:hover {
   box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -920,8 +1041,8 @@ details.math-drawer > summary:hover {
   background: transparent;
 }
 
-/* Compare Layout (Slide 10: Essential vs Natural Boundary Conditions) */
-.airy-banner-card {
+/* Compare Layout Cards & Banner */
+.banner-eq-card {
   padding: 6px 0 10px;
   border-radius: 0;
   background: transparent;
@@ -936,7 +1057,7 @@ details.math-drawer > summary:hover {
   color: var(--ink);
 }
 
-.airy-eq-tokens {
+.banner-eq-tokens {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -949,7 +1070,7 @@ details.math-drawer > summary:hover {
   white-space: nowrap;
 }
 
-.airy-banner-math {
+.banner-eq-math {
   margin: 0;
   color: var(--ink-strong);
   overflow-x: auto;
@@ -957,7 +1078,7 @@ details.math-drawer > summary:hover {
   max-width: 100%;
 }
 
-.airy-banner-math .katex-display {
+.banner-eq-math .katex-display {
   margin: 0;
 }
 
@@ -973,19 +1094,29 @@ details.math-drawer > summary:hover {
   min-width: 0;
 }
 
-.compare-card.is-strain {
+.compare-cols > .compare-card + .compare-card {
   padding-left: 28px;
   border-left: 1px solid var(--border);
 }
 
-.compare-card.is-stress .eq-card-label,
-.compare-card.is-stress .card-kicker {
+.compare-card.is-a .eq-card-label,
+.compare-card.is-a .card-kicker {
   color: var(--cardinal);
 }
 
-.compare-card.is-strain .eq-card-label,
-.compare-card.is-strain .card-kicker {
+.compare-card.is-b .eq-card-label,
+.compare-card.is-b .card-kicker {
   color: var(--teal);
+}
+
+.compare-card.is-c .eq-card-label,
+.compare-card.is-c .card-kicker {
+  color: var(--amber);
+}
+
+.compare-card.is-d .eq-card-label,
+.compare-card.is-d .card-kicker {
+  color: var(--blue);
 }
 
 .compare-card h3,
@@ -1027,7 +1158,7 @@ details.math-drawer > summary:hover {
 /* Flow Story & Wide Note Blocks */
 .flow-story-card {
   padding: 12px 16px;
-  border-radius: 0;
+  border-radius: var(--r-sm);
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   display: flex;
@@ -1055,7 +1186,7 @@ details.math-drawer > summary:hover {
 }
 
 /* --------------------------------------------------------------------------
-   Swiss 4x2 Index Grid Cards (Slide 4: Course Outline)
+   Swiss Outline Index Cards (.outline-card)
    -------------------------------------------------------------------------- */
 
 .outline-card {
@@ -1071,6 +1202,32 @@ details.math-drawer > summary:hover {
   gap: 8px;
   cursor: pointer;
   transition: border-color 0.14s ease;
+}
+
+.outline-card.part-intro,
+.outline-card.part-part-1,
+.outline-card.part-synthesis {
+  --part-accent: var(--cardinal);
+  --part-soft: var(--cardinal-soft);
+  --part-border: var(--cardinal-border);
+}
+
+.outline-card.part-part-2 {
+  --part-accent: var(--teal);
+  --part-soft: var(--teal-soft);
+  --part-border: var(--teal-border);
+}
+
+.outline-card.part-part-3 {
+  --part-accent: var(--amber);
+  --part-soft: var(--amber-soft);
+  --part-border: var(--amber-border);
+}
+
+.outline-card.part-part-4 {
+  --part-accent: var(--blue);
+  --part-soft: var(--blue-soft);
+  --part-border: var(--blue-border);
 }
 
 .outline-card:hover {
@@ -1154,7 +1311,7 @@ details.math-drawer > summary:hover {
 }
 
 /* --------------------------------------------------------------------------
-   Problem Session & Resource Directory (Slide 21: Atlas)
+   Filterable Directory Atlas (.atlas-*)
    -------------------------------------------------------------------------- */
 
 .atlas-col {
@@ -1164,16 +1321,42 @@ details.math-drawer > summary:hover {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   min-width: 0;
   box-shadow: none;
+}
+
+.atlas-col.part-intro,
+.atlas-col.part-part-1,
+.atlas-col.part-synthesis {
+  --part-accent: var(--cardinal);
+  --part-soft: var(--cardinal-soft);
+  --part-border: var(--cardinal-border);
+}
+
+.atlas-col.part-part-2 {
+  --part-accent: var(--teal);
+  --part-soft: var(--teal-soft);
+  --part-border: var(--teal-border);
+}
+
+.atlas-col.part-part-3 {
+  --part-accent: var(--amber);
+  --part-soft: var(--amber-soft);
+  --part-border: var(--amber-border);
+}
+
+.atlas-col.part-part-4 {
+  --part-accent: var(--blue);
+  --part-soft: var(--blue-soft);
+  --part-border: var(--blue-border);
 }
 
 .atlas-col-head {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding-bottom: 8px;
+  gap: 2px;
+  padding-bottom: 6px;
   border-bottom: 2px solid var(--ink-strong);
 }
 
@@ -1212,7 +1395,7 @@ details.math-drawer > summary:hover {
   gap: 0;
 }
 
-.lecture-row-wrap {
+.atlas-row-wrap {
   display: flex;
   align-items: stretch;
   gap: 4px;
@@ -1220,7 +1403,7 @@ details.math-drawer > summary:hover {
   min-width: 0;
 }
 
-.lecture-row {
+.atlas-row {
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
@@ -1228,44 +1411,66 @@ details.math-drawer > summary:hover {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  padding: 8px 8px;
+  padding: 5px 8px;
   border-radius: 0;
   border: none;
   background: transparent;
   color: var(--ink);
   font-size: var(--fs-sm);
-  line-height: 1.36;
+  line-height: 1.28;
   cursor: default;
   transition: background 0.14s ease, color 0.14s ease;
 }
 
-.lecture-row.is-clickable {
+.atlas-row.is-clickable {
   cursor: pointer;
 }
 
-.lecture-row.is-clickable:hover {
+.atlas-row.is-clickable:hover {
   background: var(--bg-elevated);
   color: var(--ink-strong);
 }
 
-.lecture-num {
+.atlas-code {
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--part-accent);
-  min-width: 50px;
+  min-width: 54px;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-.lecture-name {
+.atlas-item-body {
   flex: 1 1 auto;
   min-width: 0;
-  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.lecture-arrow {
+.atlas-name {
+  color: inherit;
+  font-weight: 500;
+}
+
+.atlas-sub {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--ink-muted);
+  line-height: 1.24;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5em;
+}
+
+.atlas-sub .nowrap,
+.nowrap {
+  white-space: nowrap;
+}
+
+.atlas-arrow {
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
   color: var(--ink-subtle);
@@ -1273,11 +1478,11 @@ details.math-drawer > summary:hover {
   transition: color 0.14s ease;
 }
 
-.lecture-row.is-clickable:hover .lecture-arrow {
+.atlas-row.is-clickable:hover .atlas-arrow {
   color: var(--part-accent);
 }
 
-.lecture-pdf-badge {
+.atlas-link-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1295,14 +1500,14 @@ details.math-drawer > summary:hover {
   transition: background 0.14s ease, color 0.14s ease;
 }
 
-.lecture-pdf-badge:hover {
+.atlas-link-badge:hover {
   background: var(--bg-elevated);
   color: var(--part-accent);
   text-decoration: none;
 }
 
 /* --------------------------------------------------------------------------
-   Closing Bibliography & Colophon (Slide 23)
+   Closing Bibliography & Colophon (.closing-*)
    -------------------------------------------------------------------------- */
 
 .ref-list {
@@ -1438,7 +1643,7 @@ details.math-drawer > summary:hover {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   padding: 0;
   border-radius: 0;
   background: transparent;
@@ -1456,9 +1661,9 @@ details.math-drawer > summary:hover {
   min-height: 240px;
   width: 100%;
   max-width: 100%;
-  border-radius: 2px;
-  background: transparent;
-  border: none;
+  border-radius: var(--r-sm);
+  background: var(--canvas-bg);
+  border: 1px solid var(--border);
   overflow: hidden;
   display: flex;
   align-items: stretch;
@@ -1496,8 +1701,16 @@ details.math-drawer > summary:hover {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 14px;
   flex-shrink: 0;
+}
+
+.lab-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
 }
 
 .lab-controls-grid {
@@ -1512,6 +1725,12 @@ details.math-drawer > summary:hover {
   flex-direction: column;
   gap: 4px;
   min-width: 0;
+}
+
+.lab-control.is-inline {
+  min-width: 145px;
+  flex: 0 1 190px;
+  gap: 2px;
 }
 
 .lab-control-head {
@@ -1594,6 +1813,170 @@ details.math-drawer > summary:hover {
   background: var(--part-accent);
 }
 
+/* Architectural Toolbar Buttons (.lab-btn, >= 15px) */
+.lab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: none;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.lab-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--ink-strong);
+  color: var(--ink-strong);
+}
+
+.lab-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.lab-btn.is-primary {
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  font-weight: 600;
+}
+
+.lab-btn.is-primary:hover:not(:disabled) {
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
+  color: var(--btn-primary-ink);
+}
+
+.lab-btn.is-active {
+  background: var(--part-soft);
+  border-color: var(--part-accent);
+  color: var(--ink-strong);
+  font-weight: 600;
+}
+
+.lab-toggle::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--ink-muted);
+  background: transparent;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.lab-toggle.is-active::before {
+  border-color: var(--part-accent);
+  background: var(--part-accent);
+}
+
+/* Segmented Control (.lab-seg & .lab-seg-btn, >= 15px) */
+.lab-seg {
+  display: inline-flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.lab-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 11px;
+  border: none;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.lab-seg-btn:last-child {
+  border-right: none;
+}
+
+.lab-seg-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink-strong);
+}
+
+.lab-seg-btn.is-active,
+.lab-seg-btn.is-active:hover {
+  background: var(--ink-strong);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+/* Architectural Select (.lab-select, >= 15px) */
+.lab-select-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lab-select-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.lab-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+.lab-select {
+  min-height: 32px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-strong);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.lab-select:hover {
+  border-color: var(--ink-strong);
+  background: var(--surface-2);
+}
+
 /* Minimal Borderless Underline Tabs */
 .lab-pill-group {
   display: flex;
@@ -1636,16 +2019,17 @@ details.math-drawer > summary:hover {
   box-shadow: none;
 }
 
-/* Open Typographic Readout Strip (Zero Box Clutter) */
+/* Open Typographic Readout Strip */
 .lab-readout-row,
 .lab-readout-grid {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 24px;
+  gap: 8px 20px;
   background: transparent;
   border: none;
-  padding-top: 2px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 8px;
   flex-shrink: 0;
 }
 
@@ -1679,36 +2063,6 @@ details.math-drawer > summary:hover {
   font-variant-numeric: tabular-nums;
   color: var(--ink-strong);
   white-space: nowrap;
-}
-
-.lab-readout-key sub,
-.lab-control-head sub,
-.lab-badge-status sub,
-.lab-caption sub,
-.lab-pill sub,
-.lab-readout-key sup,
-.lab-control-head sup,
-.lab-caption sup,
-.lab-pill sup {
-  font-size: 0.78em;
-  line-height: 0;
-  position: relative;
-  vertical-align: baseline;
-}
-
-.lab-readout-key sub,
-.lab-control-head sub,
-.lab-badge-status sub,
-.lab-caption sub,
-.lab-pill sub {
-  bottom: -0.22em;
-}
-
-.lab-readout-key sup,
-.lab-control-head sup,
-.lab-caption sup,
-.lab-pill sup {
-  top: -0.35em;
 }
 
 .lab-caption {
@@ -1784,7 +2138,7 @@ details.math-drawer > summary:hover {
   justify-content: space-between;
   gap: 24px;
   background: var(--bg);
-  border-top: 1px solid var(--border-subtle);
+  border-top: none;
   position: relative;
   z-index: 30;
 }
@@ -1862,12 +2216,7 @@ details.math-drawer > summary:hover {
   transition: width 0.24s var(--ease-out);
 }
 
-.progress-ticks {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
+.progress-ticks,
 .key-hints {
   display: none;
 }
@@ -1876,8 +2225,8 @@ details.math-drawer > summary:hover {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 2px;
-  height: 9px;
+  width: 3px;
+  height: 10px;
   padding: 0;
   border-radius: 0;
   border: none;
@@ -1902,15 +2251,15 @@ details.math-drawer > summary:hover {
 }
 
 .progress-tick.is-current {
-  width: 3px;
-  height: 15px;
+  width: 4px;
+  height: 16px;
   background: var(--part-accent);
   z-index: 2;
 }
 
 .progress-tick:hover {
-  width: 3px;
-  height: 15px;
+  width: 4px;
+  height: 16px;
   background: var(--part-accent);
   z-index: 3;
 }
@@ -1943,14 +2292,6 @@ details.math-drawer > summary:hover {
   transform: translateX(-50%) translateY(0);
 }
 
-.bottombar-site-links {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.nav-home-btn,
 .bottombar-home-link {
   display: inline-flex;
   align-items: center;
@@ -1972,7 +2313,6 @@ details.math-drawer > summary:hover {
   transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
 }
 
-.nav-home-btn:hover,
 .bottombar-home-link:hover {
   text-decoration: none;
   color: var(--ink-strong);
@@ -2313,6 +2653,24 @@ kbd {
   flex-shrink: 0;
 }
 
+.legend-dot.part-intro::before,
+.legend-dot.part-part-1::before,
+.legend-dot.part-synthesis::before {
+  background: var(--cardinal);
+}
+
+.legend-dot.part-part-2::before {
+  background: var(--teal);
+}
+
+.legend-dot.part-part-3::before {
+  background: var(--amber);
+}
+
+.legend-dot.part-part-4::before {
+  background: var(--blue);
+}
+
 .overview-grid {
   padding: 0;
   margin: 18px 22px 22px;
@@ -2338,6 +2696,24 @@ kbd {
   gap: 5px;
   cursor: pointer;
   transition: background 0.14s ease;
+}
+
+.overview-card.part-intro,
+.overview-card.part-part-1,
+.overview-card.part-synthesis {
+  --part-accent: var(--cardinal);
+}
+
+.overview-card.part-part-2 {
+  --part-accent: var(--teal);
+}
+
+.overview-card.part-part-3 {
+  --part-accent: var(--amber);
+}
+
+.overview-card.part-part-4 {
+  --part-accent: var(--blue);
 }
 
 .overview-card:hover {
@@ -2389,6 +2765,7 @@ kbd {
   color: var(--ink-strong);
 }
 
+.overview-card-meta,
 .overview-card-lec {
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
@@ -2455,11 +2832,11 @@ kbd {
 /* Compact desktop viewport fit (e.g. 1280x800 laptops & projectors) */
 @media (min-width: 981px) and (max-height: 860px) {
   .bento-card {
-    padding: 10px 0 0;
-    gap: 5px;
+    padding: 12px 0 0;
+    gap: 6px;
   }
 
-  .airy-banner-card {
+  .banner-eq-card {
     padding: 4px 0 8px;
   }
 
@@ -2468,8 +2845,8 @@ kbd {
     gap: 3px;
   }
 
-  .compare-card.is-strain {
-    padding-left: 28px;
+  .compare-cols > .compare-card + .compare-card {
+    padding-left: 24px;
   }
 
   .compare-card h3,
@@ -2479,7 +2856,7 @@ kbd {
 
   .compare-lab .lab-shell {
     padding: 0;
-    gap: 8px;
+    gap: 10px;
   }
 
   .compare-lab .lab-stage {
@@ -2500,11 +2877,11 @@ kbd {
     padding-bottom: 6px;
   }
 
-  .lecture-row {
+  .atlas-row {
     padding: 6px 4px;
   }
 
-  .lecture-pdf-badge {
+  .atlas-link-badge {
     padding: 5px 7px;
   }
 
@@ -2518,7 +2895,7 @@ kbd {
   }
 
   .lab-controls-grid {
-    gap: 8px 18px;
+    gap: 8px 16px;
   }
 
   .lab-control {
@@ -2542,7 +2919,7 @@ kbd {
     padding-right: max(18px, env(safe-area-inset-right, 0px));
   }
 
-  .compare-card.is-strain {
+  .compare-cols > .compare-card + .compare-card {
     padding-left: 0;
     border-left: none;
     border-top: 1px solid var(--border);
@@ -2567,6 +2944,7 @@ kbd {
 }
 
 @media (max-width: 640px) {
+  .meta-pill::before,
   .lecture-pill::before {
     display: none;
   }
@@ -2650,7 +3028,7 @@ kbd {
     display: inline;
   }
 
-  /* Slide 1 Hero Mobile Polish */
+  /* Hero Mobile Polish */
   .hero-top-pill-row {
     flex-direction: column;
     align-items: flex-start;
@@ -2722,23 +3100,29 @@ kbd {
     gap: 12px;
   }
 
-  /* Compact content spacing so interactive canvases sit closer to the fold */
+  .cue-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
   .eq-card {
-    padding: 4px 0 6px;
-    gap: 4px;
+    padding: 6px 0 8px;
+    gap: 6px;
   }
 
   .eq-card.is-accent {
-    padding-top: 10px;
+    padding: 12px 14px;
+    gap: 6px;
   }
 
   .point-list {
-    gap: 8px;
+    gap: 10px;
+    line-height: 1.5;
   }
 
   .point-list li {
-    padding-left: 15px;
-    line-height: 1.46;
+    padding-left: 16px;
+    line-height: 1.5;
   }
 
   .callout-card {
@@ -2751,7 +3135,7 @@ kbd {
     gap: 4px;
   }
 
-  .airy-banner-card {
+  .banner-eq-card {
     padding: 4px 0 8px;
     gap: 6px 12px;
   }
@@ -2760,7 +3144,7 @@ kbd {
     gap: 4px;
   }
 
-  .compare-card.is-strain {
+  .compare-cols > .compare-card + .compare-card {
     padding-top: 12px;
   }
 
@@ -2769,21 +3153,21 @@ kbd {
     gap: 6px;
   }
 
-  .lecture-row {
+  .atlas-row {
     padding: 9px 6px;
     min-height: 40px;
     align-items: center;
   }
 
-  .lecture-pdf-badge {
+  .atlas-link-badge {
     min-height: 40px;
     padding: 6px 10px;
   }
 
   /* Mobile Lab Shell, Dynamic Stacked Stage, 2-Column Readouts & 20px Sliders */
   .lab-shell {
-    padding: 10px 8px;
-    gap: 10px;
+    padding: 4px 0;
+    gap: 12px;
   }
 
   .lab-stage {
@@ -2792,7 +3176,18 @@ kbd {
   }
 
   .lab-toolbar {
-    gap: 6px 12px;
+    gap: 8px 12px;
+  }
+
+  .lab-btn,
+  .lab-seg-btn,
+  .lab-select {
+    min-height: 38px;
+  }
+
+  .lab-control.is-inline {
+    flex: 1 1 100%;
+    min-width: 0;
   }
 
   .lab-pill-group {
@@ -2820,7 +3215,7 @@ kbd {
     gap: 1px;
     min-width: 0;
     padding: 4px 0;
-    border-top: 1px solid var(--border-subtle);
+    border-top: none;
   }
 
   .lab-readout-key,
@@ -2913,7 +3308,7 @@ kbd {
 @media (max-width: 480px) {
   .eq-card .katex,
   .compare-card .katex,
-  .airy-banner-card .katex {
+  .banner-eq-card .katex {
     font-size: 0.96rem;
   }
 }
@@ -2927,125 +3322,4 @@ kbd {
     min-width: 32px;
     padding: 0 6px;
   }
-}
-
-
-/* ==========================================================================
-   PDE Linear Algebra & PETSc Workbench Extensions (strict >= 15px floor)
-   ========================================================================== */
-
-.lab-btn-cluster {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.lab-action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 5px 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  line-height: 1.25;
-  cursor: pointer;
-  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
-}
-
-.lab-action-btn:hover {
-  border-color: var(--ink-strong);
-  color: var(--ink-strong);
-  background: var(--bg-elevated);
-}
-
-.lab-action-btn.is-primary {
-  border-color: var(--btn-primary-bg);
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-ink);
-}
-
-.lab-action-btn.is-primary:hover {
-  border-color: var(--btn-primary-hover);
-  background: var(--btn-primary-hover);
-}
-
-.petsc-cmd-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 14px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-elevated);
-  min-width: 0;
-}
-
-.petsc-cmd-text {
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  color: var(--ink-strong);
-  overflow-x: auto;
-  white-space: nowrap;
-  flex: 1 1 auto;
-}
-
-.spec-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 20px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-}
-
-.spec-item {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: var(--fs-sm);
-}
-
-.spec-k {
-  font-family: var(--font-mono);
-  color: var(--ink-muted);
-}
-
-.spec-v {
-  font-family: var(--font-mono);
-  font-weight: 600;
-  color: var(--ink-strong);
-}
-
-.solver-matrix-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--fs-sm);
-  margin-bottom: 14px;
-}
-
-.solver-matrix-table th,
-.solver-matrix-table td {
-  text-align: left;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
-}
-
-.solver-matrix-table th {
-  font-family: var(--font-mono);
-  font-weight: 600;
-  color: var(--ink-strong);
-  border-bottom: 1px solid var(--border-strong);
-}
-
-.solver-matrix-table code {
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  color: var(--part-accent);
 }

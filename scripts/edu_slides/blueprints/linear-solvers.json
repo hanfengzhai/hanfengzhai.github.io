@@ -1,0 +1,2001 @@
+{
+  "schemaVersion": "1.2.0",
+  "forbiddenConcepts": [
+    "fem",
+    "fdm",
+    "fvm",
+    "finite element",
+    "finite difference",
+    "finite volume",
+    "pde",
+    "poisson",
+    "convection",
+    "advection",
+    "stokes",
+    "navier",
+    "peclet",
+    "péclet",
+    "mesh",
+    "physics",
+    "stencil",
+    "flux",
+    "control volume",
+    "weak form",
+    "galerkin"
+  ],
+  "meta": {
+    "slug": "linear-solvers",
+    "brandCode": "LIN-SOLV",
+    "title": "Linear Solvers",
+    "subtitle": "Direct factorizations, sparse fill-in, Krylov subspaces, and PETSc preconditioning for Ax = b.",
+    "author": "Hanfeng Zhai",
+    "affiliation": "Department of Mechanical Engineering, Stanford University",
+    "term": "Computational Methods Studio",
+    "themeDefault": "light",
+    "siteHomeUrl": "https://hanfengzhai.com/",
+    "heroCtaLabel": "Start Deck",
+    "heroCanvasHint": "Move pointer across the stage to perturb x0 and watch Krylov trajectories converge.",
+    "heroLinks": [
+      {
+        "label": "PETSc Manual",
+        "url": "https://petsc.org/release/manual/"
+      },
+      {
+        "label": "Linear Algebra Notes (PDF)",
+        "url": "https://hanfengzhai.com/file/teaching/notes/ME300A_LinAlg.pdf"
+      },
+      {
+        "label": "Numerical Methods Notes (PDF)",
+        "url": "https://hanfengzhai.com/file/teaching/notes/ME300C_NumMeth.pdf"
+      }
+    ],
+    "signoff": {
+      "kicker": "Linear Solvers Studio",
+      "heading": "Ready to solve.",
+      "body": "Press S for the symbol glossary, G for the overview grid, or T for paper mode."
+    }
+  },
+  "parts": {
+    "intro": {
+      "label": "Overview",
+      "shortLabel": "Intro",
+      "accent": "cardinal"
+    },
+    "part-1": {
+      "label": "Part I · Direct & Conditioning",
+      "shortLabel": "Part I · Direct",
+      "accent": "cardinal"
+    },
+    "part-2": {
+      "label": "Part II · Sparse & Fill-In",
+      "shortLabel": "Part II · Sparse",
+      "accent": "teal"
+    },
+    "part-3": {
+      "label": "Part III · Iterative & Krylov",
+      "shortLabel": "Part III · Krylov",
+      "accent": "amber"
+    },
+    "part-4": {
+      "label": "Part IV · Preconditioning",
+      "shortLabel": "Part IV · Precond",
+      "accent": "blue"
+    },
+    "synthesis": {
+      "label": "Synthesis & PETSc",
+      "shortLabel": "Synthesis",
+      "accent": "blue"
+    }
+  },
+  "slides": [
+    {
+      "id": "hero",
+      "partId": "intro",
+      "layout": "hero",
+      "labId": "hero-sparse-krylov",
+      "focus": "Linear systems Ax = b: direct, sparse, Krylov, and preconditioning roadmap",
+      "title": "Linear Solvers",
+      "plainTitle": "Linear Solvers",
+      "subtitle": "Direct factorizations, sparse fill-in, Krylov subspaces, and PETSc preconditioning for Ax = b.",
+      "overviewHint": "Title & Live Krylov Canvas",
+      "symbols": []
+    },
+    {
+      "id": "landscape",
+      "partId": "intro",
+      "layout": "bento",
+      "labId": "complexity-scaling",
+      "focus": "Asymptotic FLOPs and memory scaling across linear solver families",
+      "title": "Solver landscape",
+      "plainTitle": "Solver landscape",
+      "lead": "Match solver to size n, sparsity, symmetry, and spectrum.",
+      "overviewHint": "Direct & Iterative Scaling",
+      "cards": [
+        {
+          "kicker": "01 · Dense Direct",
+          "title": "LU, Cholesky, QR",
+          "body": "$\\mathcal{O}(n^3)$ flops; exact to machine roundoff."
+        },
+        {
+          "kicker": "02 · Sparse Direct",
+          "title": "Fill-In & Ordering",
+          "body": "2D $\\mathcal{O}(n^{3/2})$, 3D $\\mathcal{O}(n^2)$ via separators."
+        },
+        {
+          "kicker": "03 · Krylov",
+          "title": "CG, MINRES, GMRES",
+          "body": "$\\mathcal{O}(\\mathrm{nnz})$ matvecs; speed follows spectrum."
+        },
+        {
+          "kicker": "04 · Preconditioning",
+          "title": "ILU, GAMG, ASM",
+          "body": "Cluster spectrum near $1$; optimal $\\mathcal{O}(n)$."
+        }
+      ],
+      "symbols": [
+        {
+          "sym": "$n, \\mathrm{nnz}$",
+          "short": "Size & nonzeros",
+          "desc": "System dimension $n$ and total stored nonzero entries $\\mathrm{nnz}(A)$."
+        },
+        {
+          "sym": "$\\kappa_2(A)$",
+          "short": "Condition number",
+          "desc": "Spectral ratio $\\sigma_1 / \\sigma_n$ governing error sensitivity and Krylov convergence."
+        }
+      ]
+    },
+    {
+      "id": "lu-pivoting",
+      "partId": "part-1",
+      "layout": "split",
+      "labId": "lu-pivoting-lab",
+      "focus": "Gaussian elimination (PA = LU) and partial pivoting",
+      "title": "LU & partial pivoting",
+      "plainTitle": "LU & partial pivoting",
+      "overviewHint": "PA = LU & Growth Factor",
+      "cliBadges": [
+        "-ksp_type preonly",
+        "-pc_type lu"
+      ],
+      "equations": [
+        {
+          "label": "Factorization",
+          "accent": false,
+          "tex": "$$PA = LU, \\qquad \\frac{2}{3}n^3\\text{ flops}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Partial pivoting",
+          "text": "row swaps bound $|L_{ij}| \\le 1$."
+        },
+        {
+          "lead": "Factor reuse",
+          "text": "each triangular solve costs $2n^2$ flops."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "Backward Error & Growth Factor",
+        "note": "Partial pivoting keeps growth $\\rho_n = \\mathcal{O}(1)$ in practice, with worst case $2^{n-1}$.",
+        "tex": "$$\\begin{aligned} \\frac{\\|\\Delta A\\|_\\infty}{\\|A\\|_\\infty} &\\le c_n\\,\\rho_n\\,\\varepsilon_{\\mathrm{mach}} \\\\[4pt] \\rho_n &= \\frac{\\max_{i,j,k}|a_{ij}^{(k)}|}{\\max_{i,j}|a_{ij}|} \\end{aligned}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$P, L, U$",
+          "short": "Permutation & factors",
+          "desc": "Row permutation $P$, unit lower triangular $L$, and upper triangular $U$ satisfying $PA = LU$."
+        },
+        {
+          "sym": "$\\rho_n$",
+          "short": "Growth factor",
+          "desc": "Peak ratio of intermediate elimination entries to $\\max |a_{ij}|$ controlling backward stability."
+        },
+        {
+          "sym": "$\\varepsilon_{\\mathrm{mach}}$",
+          "short": "Machine epsilon",
+          "desc": "IEEE-754 double-precision unit roundoff ($\\approx 1.11 \\times 10^{-16}$)."
+        }
+      ]
+    },
+    {
+      "id": "cholesky-spd",
+      "partId": "part-1",
+      "layout": "split",
+      "labId": "cholesky-spd-lab",
+      "focus": "Cholesky factorization (A = LL^T) for SPD matrices",
+      "title": "Cholesky (SPD)",
+      "plainTitle": "Cholesky (SPD)",
+      "overviewHint": "LLᵀ, LDLᵀ & Energy Bowl",
+      "cliBadges": [
+        "-pc_type cholesky",
+        "-mat_type sbaij"
+      ],
+      "equations": [
+        {
+          "label": "SPD Factor",
+          "accent": false,
+          "tex": "$$\\begin{aligned} A &= A^\\top \\succ 0 \\;\\Longrightarrow\\; A = L L^\\top \\\\[4pt] \\text{Cost} &= \\tfrac{1}{3}n^3\\text{ flops} \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Half cost",
+          "text": "symmetry halves flops and memory."
+        },
+        {
+          "lead": "No pivoting",
+          "text": "positive pivots guarantee stability."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "Column Recursion & Root-Free LDLᵀ",
+        "note": "First non-positive radicand signals indefiniteness; root-free $LDL^\\top$ avoids square roots.",
+        "tex": "$$\\begin{aligned} L_{kk} &= \\sqrt{A_{kk} - \\sum_{j=1}^{k-1} L_{kj}^2} \\\\[4pt] L_{ik} &= \\frac{1}{L_{kk}}\\!\\left(A_{ik} - \\sum_{j=1}^{k-1} L_{ij} L_{kj}\\right) \\end{aligned}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$\\phi(x)$",
+          "short": "Quadratic energy",
+          "desc": "Strictly convex bowl $\\frac{1}{2}x^\\top A x - b^\\top x$ whose unique minimizer solves $Ax = b$."
+        },
+        {
+          "sym": "$L, D$",
+          "short": "Cholesky & diagonal",
+          "desc": "Lower triangular factor $L$ ($LL^\\top$) or unit lower $L$ plus diagonal $D$ ($LDL^\\top$)."
+        }
+      ]
+    },
+    {
+      "id": "qr-orthog",
+      "partId": "part-1",
+      "layout": "split",
+      "labId": "qr-orthog-lab",
+      "focus": "QR factorization (A = QR) and orthogonalization stability",
+      "title": "QR orthogonalization",
+      "plainTitle": "QR orthogonalization",
+      "overviewHint": "Householder, Givens, CGS & MGS",
+      "cliBadges": [
+        "-pc_type qr",
+        "-pc_factor_mat_solver_type spqr"
+      ],
+      "equations": [
+        {
+          "label": "Householder QR",
+          "accent": false,
+          "tex": "$$\\begin{aligned} A &= QR, \\qquad Q^\\top Q = I \\\\[4pt] H &= I - 2\\frac{vv^\\top}{v^\\top v} \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Condition safe",
+          "text": "orthogonal $Q$ avoids squaring $\\kappa_2(A)$."
+        },
+        {
+          "lead": "Reflectors",
+          "text": "Householder keeps full machine orthogonality."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "Orthogonality Loss Across Algorithms",
+        "note": "Normal equations square $\\kappa_2(A)$; Householder and Givens remain backward stable.",
+        "tex": "$$\\|Q^\\top Q - I\\|_F \\sim \\begin{cases} \\mathcal{O}(\\varepsilon_{\\mathrm{mach}}) & \\text{Householder / Givens} \\\\ \\mathcal{O}(\\kappa_2(A)\\,\\varepsilon_{\\mathrm{mach}}) & \\text{MGS} \\\\ \\mathcal{O}(\\kappa_2(A)^2\\,\\varepsilon_{\\mathrm{mach}}) & \\text{CGS} \\end{cases}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$Q, R$",
+          "short": "Orthogonal & triangular",
+          "desc": "Orthonormal columns $Q^\\top Q = I$ and upper triangular $R$ solving $\\min_x \\|Ax - b\\|_2$."
+        },
+        {
+          "sym": "$H, G$",
+          "short": "Householder & Givens",
+          "desc": "Orthogonal reflector $H = I - 2vv^\\top/(v^\\top v)$ and plane rotation $G(i,j,\\theta)$."
+        }
+      ]
+    },
+    {
+      "id": "conditioning-svd",
+      "partId": "part-1",
+      "layout": "split",
+      "labId": "conditioning-svd-lab",
+      "focus": "SVD and matrix conditioning κ₂(A)",
+      "title": "SVD & conditioning",
+      "plainTitle": "SVD & conditioning",
+      "overviewHint": "Singular Values, κ₂ & Tikhonov",
+      "cliBadges": [
+        "-ksp_compute_singularvalues"
+      ],
+      "equations": [
+        {
+          "label": "Condition Bound",
+          "accent": false,
+          "tex": "$$\\begin{aligned} A &= U\\Sigma V^\\top, \\qquad \\kappa_2(A) = \\frac{\\sigma_1}{\\sigma_n} \\\\[4pt] \\frac{\\|\\delta x\\|}{\\|x\\|} &\\le \\kappa_2(A)\\frac{\\|\\delta b\\|}{\\|b\\|} \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Digits lost",
+          "text": "$\\kappa_2(A) \\approx 10^k$ loses roughly $k$ digits."
+        },
+        {
+          "lead": "Tikhonov",
+          "text": "parameter $\\lambda$ damps noisy small singular values."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "Tikhonov Spectral Filter",
+        "note": "Minimizes $\\|Ax - b\\|_2^2 + \\lambda^2\\|x\\|_2^2$ by attenuating modes with $\\sigma_i \\ll \\lambda$.",
+        "tex": "$$x_\\lambda = \\sum_{i=1}^{n}\\frac{\\sigma_i}{\\sigma_i^2 + \\lambda^2}(u_i^\\top b)\\,v_i$$"
+      },
+      "symbols": [
+        {
+          "sym": "$U, \\Sigma, V$",
+          "short": "SVD factors",
+          "desc": "Orthogonal singular vector bases $U, V$ and diagonal singular values $\\sigma_1 \\ge \\dots \\ge \\sigma_n \\ge 0$."
+        },
+        {
+          "sym": "$\\lambda$",
+          "short": "Tikhonov parameter",
+          "desc": "Regularization weight filtering singular modes via $\\sigma_i^2 / (\\sigma_i^2 + \\lambda^2)$."
+        }
+      ]
+    },
+    {
+      "id": "sparse-formats",
+      "partId": "part-2",
+      "layout": "split",
+      "labId": "sparse-formats-lab",
+      "focus": "Sparse storage formats (COO, CSR, CSC, BSR) and SpMV",
+      "title": "Sparse storage formats",
+      "plainTitle": "Sparse storage formats",
+      "overviewHint": "COO, CSR, CSC, BSR & PETSc Mat",
+      "cliBadges": [
+        "-mat_type seqaij",
+        "-mat_type baij"
+      ],
+      "equations": [
+        {
+          "label": "CSR & SpMV",
+          "accent": false,
+          "tex": "$$\\begin{aligned} \\text{CSR} &: (\\texttt{row\\_ptr},\\;\\texttt{col\\_idx},\\;\\texttt{val}) \\\\[4pt] I_{\\mathrm{SpMV}} &\\approx \\frac{2\\,\\mathrm{nnz}}{12\\,\\mathrm{nnz} + 12n} \\lt 0.17\\;\\frac{\\text{flop}}{\\text{byte}} \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "CSR (seqaij)",
+          "text": "contiguous rows accelerate $y = Ax$."
+        },
+        {
+          "lead": "BSR (baij)",
+          "text": "$b \\times b$ dense blocks amortize index overhead."
+        }
+      ],
+      "mathDrawer": null,
+      "symbols": [
+        {
+          "sym": "$\\mathrm{nnz}$",
+          "short": "Nonzero count",
+          "desc": "Number of explicitly stored nonzero entries; storage scales as $\\mathcal{O}(\\mathrm{nnz} + n)$."
+        },
+        {
+          "sym": "$I_{\\mathrm{SpMV}}$",
+          "short": "Arithmetic intensity",
+          "desc": "Flops executed per byte transferred from DRAM; SpMV sits below hardware compute roofs."
+        }
+      ]
+    },
+    {
+      "id": "fill-in-graph",
+      "partId": "part-2",
+      "layout": "split",
+      "labId": "fill-in-graph-lab",
+      "focus": "Symbolic elimination graph and clique fill-in",
+      "title": "Elimination fill-in",
+      "plainTitle": "Elimination fill-in",
+      "overviewHint": "Clique Fill & Arrow vs. Lattice",
+      "cliBadges": [
+        "-mat_view draw",
+        "-ksp_view"
+      ],
+      "equations": [
+        {
+          "label": "Clique Rule",
+          "accent": false,
+          "tex": "$$\\begin{aligned} \\text{Eliminate } v_k &\\;\\Longrightarrow\\; \\text{connect all pairs in } \\mathrm{Adj}(v_k) \\\\[4pt] \\mathrm{Fill} &= \\frac{\\mathrm{nnz}(L+U)}{\\mathrm{nnz}(A)} \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Hub first",
+          "text": "fills every remaining entry immediately."
+        },
+        {
+          "lead": "Hub last",
+          "text": "eliminates leaves with zero fill edges."
+        }
+      ],
+      "mathDrawer": null,
+      "symbols": [
+        {
+          "sym": "$\\mathrm{Adj}(v_k)$",
+          "short": "Active neighbors",
+          "desc": "Uneliminated vertices adjacent to $v_k$ at elimination step $k$, turned into a clique."
+        },
+        {
+          "sym": "$\\mathrm{Fill}$",
+          "short": "Fill-in ratio",
+          "desc": "Ratio $\\mathrm{nnz}(L+U)/\\mathrm{nnz}(A)$ measuring factor memory growth over original $A$."
+        }
+      ]
+    },
+    {
+      "id": "reordering",
+      "partId": "part-2",
+      "layout": "split",
+      "labId": "reordering-lab",
+      "focus": "Fill-reducing symmetric reorderings PAP^T (RCM, AMD, Nested Dissection)",
+      "title": "Fill-reducing reorderings",
+      "plainTitle": "Fill-reducing reorderings",
+      "overviewHint": "PAPᵀ: RCM, AMD & Nested Dissection",
+      "cliBadges": [
+        "-pc_factor_mat_ordering_type nd",
+        "-pc_factor_mat_solver_type mumps"
+      ],
+      "equations": [
+        {
+          "label": "Symmetric Permutation",
+          "accent": false,
+          "tex": "$$\\begin{aligned} (P A P^\\top)(P x) &= P b, \\qquad P^\\top P = I \\\\[4pt] \\mathrm{nnz}(L)_{\\text{ND, 2D}} &= \\mathcal{O}(n\\log n) \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "RCM / AMD",
+          "text": "cut bandwidth or local clique fill."
+        },
+        {
+          "lead": "Nested dissection",
+          "text": "recursive graph separators expose parallel fronts."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "2D vs. 3D Separator Complexity",
+        "note": "Distributed mpiaij direct solves delegate to MUMPS or SuperLU_DIST.",
+        "tex": "$$\\begin{aligned} \\text{2D graph: } &\\mathcal{O}(n\\log n)\\text{ nnz},\\quad \\mathcal{O}(n^{3/2})\\text{ flops} \\\\[4pt] \\text{3D graph: } &\\mathcal{O}(n^{4/3})\\text{ nnz},\\quad \\mathcal{O}(n^2)\\text{ flops} \\end{aligned}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$\\beta(A)$",
+          "short": "Half-bandwidth",
+          "desc": "Maximum index distance $\\max |i - j|$ over nonzeros, directly minimized by RCM."
+        },
+        {
+          "sym": "$P A P^\\top$",
+          "short": "Symmetric reordering",
+          "desc": "Simultaneous row and column permutation preserving symmetry and positive definiteness."
+        }
+      ]
+    },
+    {
+      "id": "stationary-smoothers",
+      "partId": "part-3",
+      "layout": "split",
+      "labId": "stationary-smoothers-lab",
+      "focus": "Stationary splittings (Jacobi, Gauss-Seidel, SOR) on tridiagonal SPD matrices",
+      "title": "Stationary splittings",
+      "plainTitle": "Stationary splittings",
+      "overviewHint": "Jacobi, GS, SOR & Eigenmodes",
+      "cliBadges": [
+        "-pc_type jacobi",
+        "-pc_type sor"
+      ],
+      "equations": [
+        {
+          "label": "Matrix Splitting",
+          "accent": false,
+          "tex": "$$\\begin{aligned} A &= M - N, \\qquad \\rho(M^{-1}N) \\lt 1 \\\\[4pt] x^{(k+1)} &= M^{-1}N x^{(k)} + M^{-1}b \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Spectral rule",
+          "text": "converges for any $x^{(0)}$ iff $\\rho(G) \\lt 1$."
+        },
+        {
+          "lead": "Mode damping",
+          "text": "damped Jacobi removes high eigenmodes rapidly."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "Jacobi, Gauss-Seidel & Optimal SOR",
+        "note": "For $T_n = \\mathrm{tridiag}(-1,2,-1)$, weight $\\omega = 2/3$ bounds top-half eigenmodes at $1/3$.",
+        "tex": "$$\\begin{aligned} M_{\\mathrm{J}} &= D, \\quad M_{\\mathrm{GS}} = D + L, \\quad M_{\\mathrm{SOR}} = \\tfrac{1}{\\omega}D + L \\\\[4pt] \\omega_{\\mathrm{opt}} &= \\frac{2}{1 + \\sqrt{1 - \\rho_J^2}} \\end{aligned}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$\\rho(G)$",
+          "short": "Spectral radius",
+          "desc": "Largest eigenvalue magnitude $\\max_i |\\lambda_i(M^{-1}N)|$; must satisfy $\\rho(G) \\lt 1$."
+        },
+        {
+          "sym": "$\\omega$",
+          "short": "Relaxation weight",
+          "desc": "Damping or over-relaxation parameter ($\\omega \\in (0,2)$ required for SOR convergence)."
+        }
+      ]
+    },
+    {
+      "id": "conjugate-gradient",
+      "partId": "part-3",
+      "layout": "split",
+      "labId": "cg-vs-sd-lab",
+      "focus": "Conjugate Gradient (CG) for SPD systems",
+      "title": "Conjugate Gradient",
+      "plainTitle": "Conjugate Gradient",
+      "overviewHint": "A-Conjugacy & Chebyshev Bound",
+      "cliBadges": [
+        "-ksp_type cg",
+        "-ksp_rtol 1e-10"
+      ],
+      "equations": [
+        {
+          "label": "Energy Bound",
+          "accent": false,
+          "tex": "$$\\begin{aligned} x_k &= \\arg\\min_{x \\in x_0 + \\mathcal{K}_k} \\|x - x^*\\|_A \\\\[4pt] \\frac{\\|e_k\\|_A}{\\|e_0\\|_A} &\\le 2\\left(\\frac{\\sqrt{\\kappa_2(A)} - 1}{\\sqrt{\\kappa_2(A)} + 1}\\right)^k \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "A-conjugacy",
+          "text": "$p_i^\\top A p_j = 0$ needs four vectors in RAM."
+        },
+        {
+          "lead": "Root rate",
+          "text": "$\\mathcal{O}(\\sqrt{\\kappa})$ steps; clustered eigenvalues finish faster."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "CG Three-Term Recurrence",
+        "note": "Exact arithmetic terminates in at most $n$ steps or the count of distinct eigenvalues.",
+        "tex": "$$\\begin{aligned} \\alpha_k &= \\frac{r_k^\\top r_k}{p_k^\\top A p_k}, \\quad x_{k+1} = x_k + \\alpha_k p_k, \\quad r_{k+1} = r_k - \\alpha_k A p_k \\\\[4pt] \\beta_k &= \\frac{r_{k+1}^\\top r_{k+1}}{r_k^\\top r_k}, \\quad p_{k+1} = r_{k+1} + \\beta_k p_k \\end{aligned}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$\\mathcal{K}_k(A,r_0)$",
+          "short": "Krylov subspace",
+          "desc": "Span $\\{r_0, Ar_0, \\dots, A^{k-1}r_0\\}$ explored using only matrix-vector products."
+        },
+        {
+          "sym": "$\\|e\\|_A$",
+          "short": "A-energy norm",
+          "desc": "Induced SPD norm $\\sqrt{e^\\top A e}$ minimized monotonically by CG at every step."
+        },
+        {
+          "sym": "$p_k$",
+          "short": "Search direction",
+          "desc": "$A$-conjugate descent vector satisfying $p_i^\\top A p_j = 0$ for all $i \\neq j$."
+        }
+      ]
+    },
+    {
+      "id": "gmres-arnoldi",
+      "partId": "part-3",
+      "layout": "split",
+      "labId": "gmres-arnoldi-lab",
+      "focus": "GMRES: Arnoldi orthogonalization and restart m tradeoff",
+      "title": "GMRES & restarts",
+      "plainTitle": "GMRES & restarts",
+      "overviewHint": "Arnoldi Basis & Restart m",
+      "cliBadges": [
+        "-ksp_type gmres",
+        "-ksp_gmres_restart 30"
+      ],
+      "equations": [
+        {
+          "label": "Arnoldi Minimization",
+          "accent": false,
+          "tex": "$$\\begin{aligned} A Q_k &= Q_{k+1} \\bar{H}_k, \\qquad Q_k^\\top Q_k = I_k \\\\[4pt] x_k &= \\arg\\min_{x \\in x_0 + \\mathcal{K}_k} \\|b - Ax\\|_2 \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Monotonic",
+          "text": "full GMRES never increases $\\|r_k\\|_2$."
+        },
+        {
+          "lead": "Restart m",
+          "text": "caps RAM at $\\mathcal{O}(mn)$, risks skew plateaus."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "Hessenberg Least Squares & Cost",
+        "note": "Raising skew weight $\\gamma$ in $A = A_{\\mathrm{sym}} + \\gamma S$ spreads imaginary eigenvalues.",
+        "tex": "$$\\begin{aligned} y_k &= \\arg\\min_{y \\in \\mathbb{R}^k}\\big\\|\\,\\|r_0\\|_2 e_1 - \\bar{H}_k y\\,\\big\\|_2 \\\\[4pt] \\text{RAM: } &\\mathcal{O}(mn), \\qquad \\text{Orthog.: } \\mathcal{O}(m^2 n) \\end{aligned}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$Q_k, \\bar{H}_k$",
+          "short": "Arnoldi basis & Hessenberg",
+          "desc": "Orthonormal Krylov basis $Q_k$ and $(k+1)\\times k$ upper Hessenberg projection $\\bar{H}_k$."
+        },
+        {
+          "sym": "$m$",
+          "short": "GMRES restart length",
+          "desc": "Maximum Krylov basis size before restarting (<code>-ksp_gmres_restart</code>, default 30)."
+        },
+        {
+          "sym": "$\\gamma$",
+          "short": "Skew-symmetry weight",
+          "desc": "Nonsymmetry parameter scaling skew-symmetric term $\\gamma S$ ($S^\\top = -S$) in $A = A_{\\mathrm{sym}} + \\gamma S$."
+        }
+      ]
+    },
+    {
+      "id": "minres-indefinite",
+      "partId": "part-3",
+      "layout": "split",
+      "labId": "minres-indefinite-lab",
+      "focus": "MINRES: symmetric indefinite Lanczos minimization",
+      "title": "MINRES (sym. indefinite)",
+      "plainTitle": "MINRES (sym. indefinite)",
+      "overviewHint": "Symmetric Lanczos & Indefinite Spectrum",
+      "cliBadges": [
+        "-ksp_type minres",
+        "-ksp_rtol 1e-10"
+      ],
+      "equations": [
+        {
+          "label": "Symmetric Lanczos",
+          "accent": false,
+          "tex": "$$\\begin{aligned} A Q_k &= Q_{k+1} \\bar{T}_k, \\qquad A = A^\\top \\\\[4pt] x_k &= \\arg\\min_{x \\in x_0 + \\mathcal{K}_k} \\|b - Ax\\|_2 \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Indefinite safe",
+          "text": "avoids breakdown when $p_k^\\top A p_k \\le 0$."
+        },
+        {
+          "lead": "Three-term",
+          "text": "tridiagonal $\\bar{T}_k$ needs $\\mathcal{O}(1)$ vector storage."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "Indefinite Block Structure",
+        "note": "Eigenvalues span negative and positive intervals; preconditioned MINRES requires SPD $M$.",
+        "tex": "$$\\mathcal{A} = \\begin{bmatrix} K & B^\\top \\\\ B & 0 \\end{bmatrix}, \\qquad \\lambda_{\\min}(\\mathcal{A}) \\lt 0 \\lt \\lambda_{\\max}(\\mathcal{A})$$"
+      },
+      "symbols": [
+        {
+          "sym": "$\\bar{T}_k$",
+          "short": "Lanczos tridiagonal",
+          "desc": "$(k+1)\\times k$ symmetric tridiagonal matrix projecting symmetric $A$ onto $\\mathcal{K}_k(A, r_0)$."
+        },
+        {
+          "sym": "$\\mathcal{A}$",
+          "short": "Indefinite block matrix",
+          "desc": "Symmetric indefinite block matrix $\\begin{bmatrix} K & B^\\top \\\\ B & 0 \\end{bmatrix}$ with positive and negative eigenvalues."
+        }
+      ]
+    },
+    {
+      "id": "bicgstab-short",
+      "partId": "part-3",
+      "layout": "split",
+      "labId": "bicgstab-short-lab",
+      "focus": "BiCGSTAB: short-recurrence nonsymmetric Krylov",
+      "title": "BiCGSTAB",
+      "plainTitle": "BiCGSTAB",
+      "overviewHint": "O(1) Memory & Dual Matvec",
+      "cliBadges": [
+        "-ksp_type bcgs",
+        "-ksp_rtol 1e-10"
+      ],
+      "equations": [
+        {
+          "label": "Stabilized Update",
+          "accent": false,
+          "tex": "$$\\begin{aligned} r_k &= \\psi_k(A)\\,\\phi_k(A)\\,r_0 \\\\[4pt] \\omega_k &= \\frac{(As_k)^\\top s_k}{(As_k)^\\top (As_k)}, \\quad \\text{2 SpMVs / iter} \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Fixed memory",
+          "text": "short recurrence avoids growing Arnoldi bases."
+        },
+        {
+          "lead": "Non-monotonic",
+          "text": "residuals oscillate and stall when $\\omega_k \\approx 0$."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "BiCGSTAB Update Recursion",
+        "note": "Fixed shadow residual $\\tilde{r}_0$ pairs BiCG with a degree-1 residual minimizer.",
+        "tex": "$$\\begin{aligned} \\alpha_k &= \\frac{\\tilde{r}_0^\\top r_k}{\\tilde{r}_0^\\top A p_k}, \\qquad s_k = r_k - \\alpha_k A p_k \\\\[4pt] x_{k+1} &= x_k + \\alpha_k p_k + \\omega_k s_k, \\qquad r_{k+1} = s_k - \\omega_k A s_k \\end{aligned}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$\\omega_k$",
+          "short": "Stabilizing step",
+          "desc": "Minimum-residual degree-1 step minimizing $\\|s_k - \\omega A s_k\\|_2$ at each BiCGSTAB iteration."
+        },
+        {
+          "sym": "$\\tilde{r}_0$",
+          "short": "Shadow residual",
+          "desc": "Fixed auxiliary vector defining biorthogonal inner products $\\tilde{r}_0^\\top r_k$."
+        }
+      ]
+    },
+    {
+      "id": "preconditioning-spectrum",
+      "partId": "part-4",
+      "layout": "split",
+      "labId": "precond-spectrum-lab",
+      "focus": "Left vs. right preconditioning and eigenvalue clustering",
+      "title": "Preconditioning",
+      "plainTitle": "Preconditioning",
+      "overviewHint": "Left vs. Right & Spectrum Clustering",
+      "cliBadges": [
+        "-ksp_pc_side left|right",
+        "-ksp_type fgmres"
+      ],
+      "equations": [
+        {
+          "label": "Split & Spectrum",
+          "accent": false,
+          "tex": "$$\\begin{aligned} \\text{Left: } &M^{-1}Ax = M^{-1}b \\\\[4pt] \\text{Right: } &AM^{-1}y = b, \\quad \\Lambda(M^{-1}A) \\approx \\{1\\} \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Right side",
+          "text": "tracks exact $\\|r_k\\|_2$; required for fgmres."
+        },
+        {
+          "lead": "Clustered",
+          "text": "tight eigenvalues near $1$ slash Krylov steps."
+        }
+      ],
+      "mathDrawer": null,
+      "symbols": [
+        {
+          "sym": "$M^{-1}$",
+          "short": "Preconditioner operator",
+          "desc": "Cheap approximate inverse of $A$ applied at every Krylov iteration."
+        },
+        {
+          "sym": "$\\Lambda(M^{-1}A)$",
+          "short": "Preconditioned spectrum",
+          "desc": "Eigenvalue set of the preconditioned operator; tight clustering around $(1, 0)$ accelerates convergence."
+        }
+      ]
+    },
+    {
+      "id": "ilu-icc",
+      "partId": "part-4",
+      "layout": "split",
+      "labId": "ilu-fill-lab",
+      "focus": "Incomplete factorizations ILU(k) and ICC(k)",
+      "title": "Incomplete LU: ILU(k)",
+      "plainTitle": "Incomplete LU: ILU(k)",
+      "overviewHint": "Level-of-Fill & GMRES Speedup",
+      "cliBadges": [
+        "-pc_type ilu",
+        "-pc_factor_levels k"
+      ],
+      "equations": [
+        {
+          "label": "Level-k Fill",
+          "accent": false,
+          "tex": "$$\\begin{aligned} A &= \\tilde{L}\\tilde{U} + R, \\qquad \\text{keep } \\ell(i,j) \\le k \\\\[4pt] \\ell(i,j) &= \\min\\bigl(\\ell(i,j),\\;\\ell(i,k)+\\ell(k,j)+1\\bigr) \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "ILU(0)",
+          "text": "keeps sparsity of $A$ with zero fill."
+        },
+        {
+          "lead": "Level k",
+          "text": "higher $k$ cuts steps, raises setup cost."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "ICC(k) & Parallel Block Wrapping",
+        "note": "Wrap serial ILU or SPD ICC inside bjacobi or asm for MPI matrices.",
+        "tex": "$$\\texttt{-pc\\_type bjacobi -sub\\_pc\\_type ilu -sub\\_pc\\_factor\\_levels 1}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$\\ell(i,j)$",
+          "short": "Level of fill",
+          "desc": "Symbolic fill-in depth ($0$ for original nonzeros of $A$, $\\infty$ for zeros); kept when $\\ell \\le k$."
+        },
+        {
+          "sym": "$\\tilde{L}, \\tilde{U}$",
+          "short": "Incomplete factors",
+          "desc": "Sparse approximate triangular factors satisfying $A = \\tilde{L}\\tilde{U} + R$."
+        }
+      ]
+    },
+    {
+      "id": "multigrid-vcycle",
+      "partId": "part-4",
+      "layout": "split",
+      "labId": "multigrid-vcycle-lab",
+      "focus": "Multigrid V-cycle (GAMG) two-level coarse correction",
+      "title": "Multigrid V-cycle",
+      "plainTitle": "Multigrid V-cycle",
+      "overviewHint": "Two-Level V-Cycle & O(1) Scaling",
+      "cliBadges": [
+        "-pc_type gamg",
+        "-mg_levels_pc_type sor"
+      ],
+      "equations": [
+        {
+          "label": "Two-Level V-Cycle",
+          "accent": false,
+          "tex": "$$\\begin{aligned} r_c &= R(b - A x), \\qquad A_c e_c = r_c \\\\[4pt] x &\\leftarrow x + P e_c, \\qquad A_c = R A P \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Two scales",
+          "text": "smooth high modes; restrict low modes."
+        },
+        {
+          "lead": "Optimal scaling",
+          "text": "cycle count stays constant across $n$."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "Two-Level Error Operator & O(n) Work",
+        "note": "Congruence coarse matrix $A_c = P^\\top A P$ stays SPD; coarsening factor $c \\lt 1$ bounds work to $\\mathcal{O}(n)$.",
+        "tex": "$$\\begin{aligned} E_{\\mathrm{TG}} &= S^{\\nu_2}\\bigl(I - P A_c^{-1} R A\\bigr) S^{\\nu_1} \\\\[4pt] W_{\\mathrm{V}} &= W_0\\sum_{\\ell=0}^{L} c^\\ell \\le \\frac{W_0}{1 - c} = \\mathcal{O}(n) \\end{aligned}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$R, P$",
+          "short": "Restrict & prolongate",
+          "desc": "Transfer matrices mapping residuals fine-to-coarse ($R$) and corrections coarse-to-fine ($P$)."
+        },
+        {
+          "sym": "$A_c$",
+          "short": "Coarse operator",
+          "desc": "Projected coarse matrix $A_c = R A P$, remaining SPD when $A$ is SPD and $R = P^\\top$ has full rank."
+        },
+        {
+          "sym": "$E_{\\mathrm{TG}}$",
+          "short": "Two-level error map",
+          "desc": "Error propagation operator combining pre/post-smoothing $S^{\\nu}$ and coarse subspace projection."
+        }
+      ]
+    },
+    {
+      "id": "additive-schwarz",
+      "partId": "part-4",
+      "layout": "split",
+      "labId": "additive-schwarz-lab",
+      "focus": "Additive Schwarz (ASM) overlapping block preconditioning",
+      "title": "Additive Schwarz (ASM)",
+      "plainTitle": "Additive Schwarz (ASM)",
+      "overviewHint": "Overlapping Subdomains & Halo δ",
+      "cliBadges": [
+        "-pc_type asm",
+        "-pc_asm_overlap 1"
+      ],
+      "equations": [
+        {
+          "label": "Schwarz Operator",
+          "accent": false,
+          "tex": "$$\\begin{aligned} M_{\\mathrm{ASM}}^{-1} &= \\sum_{s=1}^{P} R_s^\\top A_s^{-1} R_s \\\\[4pt] \\kappa(M_{\\mathrm{ASM},2}^{-1} A) &\\le C\\!\\left(1 + \\frac{H}{\\delta}\\right) \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Parallel blocks",
+          "text": "local solves $A_s^{-1}$ run concurrently across subdomains."
+        },
+        {
+          "lead": "Overlap halo",
+          "text": "larger $\\delta$ speeds convergence; $\\delta = 0$ equals bjacobi."
+        }
+      ],
+      "mathDrawer": null,
+      "symbols": [
+        {
+          "sym": "$R_s$",
+          "short": "Block restriction map",
+          "desc": "Boolean restriction matrix selecting indices in overlapping subdomain block $s$ ($s = 1, \\dots, P$)."
+        },
+        {
+          "sym": "$\\delta$",
+          "short": "Block overlap width",
+          "desc": "Halo overlap thickness in Additive Schwarz (<code>-pc_asm_overlap</code>); $\\delta = 0$ equals Block Jacobi."
+        }
+      ]
+    },
+    {
+      "id": "petsc-composer",
+      "partId": "synthesis",
+      "layout": "lab-wide",
+      "labId": "petsc-composer-lab",
+      "focus": "PETSc Mat + KSP + PC composition and diagnostics",
+      "title": "PETSc solver composer",
+      "plainTitle": "PETSc solver composer",
+      "lead": "Select matrix class, KSP, and PC to inspect compatibility and live convergence.",
+      "overviewHint": "Interactive PETSc Workbench",
+      "symbols": [
+        {
+          "sym": "$\\texttt{KSP}$",
+          "short": "Krylov solver object",
+          "desc": "PETSc linear solver context controlling iteration method, side, restart, and stopping tolerances."
+        },
+        {
+          "sym": "$\\texttt{PC}$",
+          "short": "Preconditioner object",
+          "desc": "PETSc preconditioner context composable at runtime without recompiling application code."
+        }
+      ]
+    },
+    {
+      "id": "references",
+      "partId": "synthesis",
+      "layout": "closing",
+      "labId": null,
+      "focus": "References and linear algebra notes",
+      "title": "References",
+      "plainTitle": "References",
+      "lead": "Numerical linear algebra monographs, PETSc documentation, and Stanford notes.",
+      "overviewHint": "Books & Linear Algebra Notes",
+      "symbols": []
+    }
+  ],
+  "atlasGroups": [],
+  "allSymbols": [
+    {
+      "sym": "$n, \\mathrm{nnz}$",
+      "short": "Dimension & nonzeros",
+      "desc": "Linear system size $n$ and stored nonzero count $\\mathrm{nnz}(A)$.",
+      "part": "Overview"
+    },
+    {
+      "sym": "$P, L, U$",
+      "short": "LU factorization",
+      "desc": "Row permutation $P$, unit lower triangular $L$, and upper triangular $U$ satisfying $PA = LU$.",
+      "part": "Part I · Direct & Conditioning"
+    },
+    {
+      "sym": "$\\rho_n$",
+      "short": "Growth factor",
+      "desc": "Ratio of peak intermediate elimination entry to $\\max |a_{ij}|$ controlling LU backward error.",
+      "part": "Part I · Direct & Conditioning"
+    },
+    {
+      "sym": "$\\varepsilon_{\\mathrm{mach}}$",
+      "short": "Unit roundoff",
+      "desc": "Floating-point machine precision ($\\approx 1.11 \\times 10^{-16}$ in IEEE-754 double).",
+      "part": "Part I · Direct & Conditioning"
+    },
+    {
+      "sym": "$\\phi(x)$",
+      "short": "SPD quadratic energy",
+      "desc": "Convex energy functional $\\frac{1}{2}x^\\top A x - b^\\top x$ minimized at $Ax = b$ for SPD $A$.",
+      "part": "Part I · Direct & Conditioning"
+    },
+    {
+      "sym": "$L L^\\top, L D L^\\top$",
+      "short": "Symmetric factors",
+      "desc": "Cholesky ($LL^\\top$) and square-root-free symmetric factorization ($LDL^\\top$).",
+      "part": "Part I · Direct & Conditioning"
+    },
+    {
+      "sym": "$Q, R, H, G$",
+      "short": "Orthogonal QR",
+      "desc": "Orthonormal $Q$, upper triangular $R$, Householder reflector $H$, and Givens rotation $G$.",
+      "part": "Part I · Direct & Conditioning"
+    },
+    {
+      "sym": "$U, \\Sigma, V$",
+      "short": "SVD decomposition",
+      "desc": "Singular value decomposition $A = U\\Sigma V^\\top$ with singular values $\\sigma_1 \\ge \\dots \\ge \\sigma_n \\ge 0$.",
+      "part": "Part I · Direct & Conditioning"
+    },
+    {
+      "sym": "$\\kappa_2(A)$",
+      "short": "2-norm condition number",
+      "desc": "Ratio $\\sigma_1 / \\sigma_n$ bounding forward error amplification from perturbations.",
+      "part": "Part I · Direct & Conditioning"
+    },
+    {
+      "sym": "$\\lambda$",
+      "short": "Tikhonov weight",
+      "desc": "Regularization parameter damping small singular values via $\\sigma_i^2/(\\sigma_i^2+\\lambda^2)$.",
+      "part": "Part I · Direct & Conditioning"
+    },
+    {
+      "sym": "$I_{\\mathrm{SpMV}}$",
+      "short": "SpMV intensity",
+      "desc": "Flops per byte transferred in sparse matrix-vector multiply (below $0.17$ flop/byte in CSR).",
+      "part": "Part II · Sparse & Fill-In"
+    },
+    {
+      "sym": "$\\mathrm{Adj}(v_k)$",
+      "short": "Elimination neighborhood",
+      "desc": "Active neighbors of eliminated vertex $v_k$ joined into a clique, producing fill-in edges.",
+      "part": "Part II · Sparse & Fill-In"
+    },
+    {
+      "sym": "$\\mathrm{Fill}, \\beta(A)$",
+      "short": "Fill ratio & bandwidth",
+      "desc": "Factor growth $\\mathrm{nnz}(L+U)/\\mathrm{nnz}(A)$ and half-bandwidth $\\max_{a_{ij}\\neq 0}|i-j|$.",
+      "part": "Part II · Sparse & Fill-In"
+    },
+    {
+      "sym": "$P A P^\\top$",
+      "short": "Symmetric permutation",
+      "desc": "Fill-reducing graph ordering (RCM, AMD/QMD, or nested dissection) preserving symmetry.",
+      "part": "Part II · Sparse & Fill-In"
+    },
+    {
+      "sym": "$\\rho(G), \\omega$",
+      "short": "Spectral radius & SOR",
+      "desc": "Iteration spectral radius $\\rho(M^{-1}N) \\lt 1$ and relaxation weight $\\omega \\in (0,2)$.",
+      "part": "Part III · Iterative & Krylov"
+    },
+    {
+      "sym": "$\\mathcal{K}_k(A,r_0)$",
+      "short": "Krylov subspace",
+      "desc": "Polynomial subspace $\\mathrm{span}\\{r_0, Ar_0, \\dots, A^{k-1}r_0\\}$ built via SpMVs.",
+      "part": "Part III · Iterative & Krylov"
+    },
+    {
+      "sym": "$\\|e\\|_A, p_k$",
+      "short": "Energy norm & directions",
+      "desc": "SPD energy norm $\\sqrt{e^\\top A e}$ and $A$-conjugate directions ($p_i^\\top A p_j = 0$).",
+      "part": "Part III · Iterative & Krylov"
+    },
+    {
+      "sym": "$Q_k, \\bar{H}_k, m$",
+      "short": "Arnoldi & restart",
+      "desc": "Orthonormal basis $Q_k$, Hessenberg matrix $\\bar{H}_k$, and GMRES($m$) restart window.",
+      "part": "Part III · Iterative & Krylov"
+    },
+    {
+      "sym": "$\\gamma$",
+      "short": "Skew-symmetry weight",
+      "desc": "Nonsymmetry parameter scaling skew-symmetric matrix $S$ ($S^\\top = -S$) in $A = A_{\\mathrm{sym}} + \\gamma S$.",
+      "part": "Part III · Iterative & Krylov"
+    },
+    {
+      "sym": "$\\bar{T}_k, \\mathcal{A}$",
+      "short": "Lanczos & indefinite block",
+      "desc": "Symmetric tridiagonal Lanczos factor $\\bar{T}_k$ and symmetric indefinite block matrix $\\mathcal{A}$.",
+      "part": "Part III · Iterative & Krylov"
+    },
+    {
+      "sym": "$\\omega_k, \\tilde{r}_0$",
+      "short": "BiCGSTAB step & shadow",
+      "desc": "Degree-1 stabilizing step $\\omega_k$ and fixed shadow residual $\\tilde{r}_0$ in BiCGSTAB.",
+      "part": "Part III · Iterative & Krylov"
+    },
+    {
+      "sym": "$M^{-1}, \\Lambda(M^{-1}A)$",
+      "short": "Preconditioner & spectrum",
+      "desc": "Approximate inverse $M^{-1}$ clustering eigenvalues $\\Lambda(M^{-1}A)$ around $(1, 0)$.",
+      "part": "Part IV · Preconditioning"
+    },
+    {
+      "sym": "$\\ell(i,j), \\tilde{L}, \\tilde{U}$",
+      "short": "ILU fill level",
+      "desc": "Symbolic fill depth $\\ell(i,j) \\le k$ defining incomplete factors $\\tilde{L}\\tilde{U} \\approx A$.",
+      "part": "Part IV · Preconditioning"
+    },
+    {
+      "sym": "$R, P, A_c, E_{\\mathrm{TG}}$",
+      "short": "Multigrid operators",
+      "desc": "Restriction $R$, prolongation $P$, projected coarse matrix $A_c = R A P$, and two-level error map $E_{\\mathrm{TG}}$.",
+      "part": "Part IV · Preconditioning"
+    },
+    {
+      "sym": "$R_s, \\delta$",
+      "short": "Schwarz overlap",
+      "desc": "Subdomain block restriction $R_s$ and halo width $\\delta$ in Additive Schwarz (<code>-pc_asm_overlap</code>).",
+      "part": "Part IV · Preconditioning"
+    },
+    {
+      "sym": "$\\texttt{KSP}, \\texttt{PC}$",
+      "short": "PETSc solver objects",
+      "desc": "PETSc Krylov solver (<code>KSP</code>) and preconditioner (<code>PC</code>) contexts configured via runtime flags.",
+      "part": "Synthesis & PETSc"
+    }
+  ],
+  "references": [
+    {
+      "kind": "Core Textbook",
+      "title": "Numerical Linear Algebra",
+      "citation": "L. N. Trefethen & D. Bau III, SIAM (1997).",
+      "url": null,
+      "linkLabel": null
+    },
+    {
+      "kind": "Reference Monograph",
+      "title": "Matrix Computations (4th ed.)",
+      "citation": "G. H. Golub & C. F. Van Loan, Johns Hopkins University Press (2013).",
+      "url": null,
+      "linkLabel": null
+    },
+    {
+      "kind": "Iterative Solvers",
+      "title": "Iterative Methods for Sparse Linear Systems (2nd ed.)",
+      "citation": "Y. Saad, SIAM (2003).",
+      "url": null,
+      "linkLabel": null
+    },
+    {
+      "kind": "Sparse Direct",
+      "title": "Direct Methods for Sparse Linear Systems",
+      "citation": "T. A. Davis, SIAM (2006).",
+      "url": null,
+      "linkLabel": null
+    },
+    {
+      "kind": "Solver Library",
+      "title": "PETSc/TAO Users Manual",
+      "citation": "S. Balay et al., Argonne National Laboratory (KSP, PC, Mat reference).",
+      "url": "https://petsc.org/release/manual/",
+      "linkLabel": "PETSc Manual"
+    },
+    {
+      "kind": "Course Notes",
+      "title": "Linear Algebra Notes (ME 300A)",
+      "citation": "Hanfeng Zhai, Stanford University.",
+      "url": "https://hanfengzhai.com/file/teaching/notes/ME300A_LinAlg.pdf",
+      "linkLabel": "PDF"
+    },
+    {
+      "kind": "Course Notes",
+      "title": "Numerical Methods Notes (ME 300C)",
+      "citation": "Hanfeng Zhai, Stanford University.",
+      "url": "https://hanfengzhai.com/file/teaching/notes/ME300C_NumMeth.pdf",
+      "linkLabel": "PDF"
+    }
+  ],
+  "labSpecs": [
+    {
+      "labId": "hero-sparse-krylov",
+      "slideId": "hero",
+      "title": "Ambient Sparse Lattice & Krylov Trajectory",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "pointer-x0",
+          "type": "pointer",
+          "label": "Pointer position sets initial guess x0"
+        }
+      ],
+      "views": [
+        "Full-bleed 2D quadratic energy ellipses paired with subtle sparse lattice graph",
+        "Animated Steepest Descent and Conjugate Gradient trajectories converging to x*"
+      ],
+      "readouts": [],
+      "mathInvariants": [
+        "CG path on 2D SPD ellipse reaches exact x* in at most 2 exact steps",
+        "Residual vectors satisfy r0 . r1 = 0"
+      ]
+    },
+    {
+      "labId": "complexity-scaling",
+      "slideId": "landscape",
+      "title": "Asymptotic FLOPs & Memory Scaling",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "graph-dim",
+          "type": "pills",
+          "label": "Graph",
+          "options": ["2D Graph", "3D Graph"],
+          "default": "3D Graph"
+        },
+        {
+          "id": "metric",
+          "type": "pills",
+          "label": "Metric",
+          "options": ["FLOPs", "Memory"],
+          "default": "FLOPs"
+        },
+        {
+          "id": "log-n",
+          "type": "range",
+          "label": "log10(n)",
+          "min": 2,
+          "max": 7,
+          "step": 0.25,
+          "default": 5
+        }
+      ],
+      "views": [
+        "Log-log scaling curves across n in [10^2, 10^7] for Dense LU, Sparse ND, CG, and Multigrid O(n)"
+      ],
+      "readouts": [
+        "Dense LU",
+        "Sparse ND",
+        "Multigrid O(n)"
+      ],
+      "mathInvariants": [
+        "2D Graph exponents: Dense LU = 3, Sparse ND = 1.5, CG = 1.5, Multigrid = 1.0",
+        "3D Graph exponents: Dense LU = 3, Sparse ND = 2.0, CG = 4/3, Multigrid = 1.0"
+      ]
+    },
+    {
+      "labId": "lu-pivoting-lab",
+      "slideId": "lu-pivoting",
+      "title": "PA = LU Pivoting & Growth Lab",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "preset",
+          "type": "pills",
+          "label": "Matrix",
+          "options": ["Tiny Pivot", "Wilkinson", "Diag Dom."],
+          "default": "Tiny Pivot"
+        },
+        {
+          "id": "pivoting",
+          "type": "pills",
+          "label": "Pivot",
+          "options": ["None", "Partial", "Complete"],
+          "default": "Partial"
+        },
+        {
+          "id": "log-eps",
+          "type": "range",
+          "label": "log10(eps)",
+          "min": -14,
+          "max": -1,
+          "step": 1,
+          "default": -10
+        }
+      ],
+      "views": [
+        "Color-coded 4x4 L and U factors paired with log-scale backward and forward error bars"
+      ],
+      "readouts": [
+        "Growth rho_n",
+        "Max |L_ij|",
+        "Forward error"
+      ],
+      "mathInvariants": [
+        "Partial pivoting enforces max |L_ij| <= 1 and ||PA - LU||_inf / ||A||_inf < 1e-13 on tiny-pivot system",
+        "Wilkinson matrix exhibits exact growth factor 2^(n-1) under partial pivoting"
+      ]
+    },
+    {
+      "labId": "cholesky-spd-lab",
+      "slideId": "cholesky-spd",
+      "title": "SPD Energy Bowl & LLᵀ / LDLᵀ Inspector",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "diag-shift",
+          "type": "range",
+          "label": "Shift mu",
+          "min": -1.5,
+          "max": 2.5,
+          "step": 0.1,
+          "default": 1.0
+        },
+        {
+          "id": "anisotropy",
+          "type": "range",
+          "label": "Ratio",
+          "min": 1,
+          "max": 12,
+          "step": 0.5,
+          "default": 4
+        },
+        {
+          "id": "factor-mode",
+          "type": "pills",
+          "label": "Factor",
+          "options": ["LLᵀ", "LDLᵀ"],
+          "default": "LLᵀ"
+        }
+      ],
+      "views": [
+        "2D quadratic energy contour map morphing from convex bowl to saddle as lambda_min crosses zero"
+      ],
+      "readouts": [
+        "lambda_min / lambda_max",
+        "SPD status",
+        "||A - LLᵀ||_F"
+      ],
+      "mathInvariants": [
+        "For SPD matrix, ||A - L L^T||_F < 1e-13 and all leading principal minors > 0",
+        "LDL^T succeeds on symmetric indefinite nonsingular matrices with zero square-root failure"
+      ]
+    },
+    {
+      "labId": "qr-orthog-lab",
+      "slideId": "qr-orthog",
+      "title": "QR Orthogonality Stability Benchmark",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "log-kappa",
+          "type": "range",
+          "label": "log10(kappa_2)",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 8
+        },
+        {
+          "id": "matrix-n",
+          "type": "pills",
+          "label": "Size n",
+          "options": ["6", "10", "14"],
+          "default": "10"
+        },
+        {
+          "id": "view-mode",
+          "type": "pills",
+          "label": "View",
+          "options": ["Orthogonality", "Geometry"],
+          "default": "Orthogonality"
+        }
+      ],
+      "views": [
+        "Log-log plot of ||Q^T Q - I||_F vs. kappa_2(A) comparing Householder, Givens, MGS, and CGS"
+      ],
+      "readouts": [
+        "Householder ||Q^T Q - I||",
+        "MGS ||Q^T Q - I||",
+        "CGS ||Q^T Q - I||"
+      ],
+      "mathInvariants": [
+        "Householder and Givens maintain ||Q^T Q - I||_F < 1e-13 across kappa in [10, 10^12]",
+        "CGS orthogonality loss grows faster than MGS on ill-conditioned graded singular-value matrices"
+      ]
+    },
+    {
+      "labId": "conditioning-svd-lab",
+      "slideId": "conditioning-svd",
+      "title": "SVD Ellipse & Tikhonov Regularization Lab",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "mode",
+          "type": "pills",
+          "label": "Mode",
+          "options": ["2D SVD Map", "Tikhonov"],
+          "default": "2D SVD Map"
+        },
+        {
+          "id": "sigma-ratio",
+          "type": "range",
+          "label": "log10(kappa_2)",
+          "min": 0,
+          "max": 4,
+          "step": 0.25,
+          "default": 1.5
+        },
+        {
+          "id": "param",
+          "type": "range",
+          "label": "Angle / log10(lambda)",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 50
+        }
+      ],
+      "views": [
+        "2D unit circle mapped to ellipse A(S^1) with singular vectors, or singular filter vs. Tikhonov error"
+      ],
+      "readouts": [
+        "kappa_2(A)",
+        "Error amplification",
+        "Tikhonov ||x_lambda - x*||"
+      ],
+      "mathInvariants": [
+        "Observed ||dx||/||x|| always satisfies <= kappa_2(A) * ||db||/||b||",
+        "Tikhonov solution matches (A^T A + lambda^2 I)^(-1) A^T b to < 1e-12"
+      ]
+    },
+    {
+      "labId": "sparse-formats-lab",
+      "slideId": "sparse-formats",
+      "title": "COO / CSR / CSC / BSR Buffer Inspector",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "format",
+          "type": "pills",
+          "label": "Format",
+          "options": ["COO", "CSR", "CSC", "BSR"],
+          "default": "CSR"
+        },
+        {
+          "id": "preset",
+          "type": "pills",
+          "label": "Matrix",
+          "options": ["Banded", "Block 2×2", "Arrow"],
+          "default": "Banded"
+        },
+        {
+          "id": "active-row",
+          "type": "range",
+          "label": "Row i",
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "default": 2
+        }
+      ],
+      "views": [
+        "6x6 sparsity matrix synchronized with color-coded compressed buffer arrays for active SpMV row"
+      ],
+      "readouts": [
+        "nnz (density %)",
+        "Format bytes",
+        "Intensity (flop/B)"
+      ],
+      "mathInvariants": [
+        "CSR SpMV output matches dense A * x to < 1e-14 across Banded, Block 2x2, and Arrow matrices",
+        "CSR row_ptr[n] === nnz and row_ptr is monotonically non-decreasing"
+      ]
+    },
+    {
+      "labId": "fill-in-graph-lab",
+      "slideId": "fill-in-graph",
+      "title": "Elimination Graph & Fill-In Tracker",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "graph-preset",
+          "type": "pills",
+          "label": "Graph",
+          "options": ["Arrow Hub First", "Arrow Hub Last", "4×4 Lattice"],
+          "default": "Arrow Hub First"
+        },
+        {
+          "id": "step-k",
+          "type": "range",
+          "label": "Step k",
+          "min": 0,
+          "max": 15,
+          "step": 1,
+          "default": 1
+        }
+      ],
+      "views": [
+        "Active elimination graph G_k paired with matrix sparsity distinguishing original nonzeros from fill-in"
+      ],
+      "readouts": [
+        "nnz(A)",
+        "nnz(L + U)",
+        "Fill ratio"
+      ],
+      "mathInvariants": [
+        "Arrow Hub First produces complete (n-1)x(n-1) fill; Arrow Hub Last produces exactly 0 fill edges",
+        "Symbolic fill count matches numeric Cholesky nonzero pattern on 4x4 Lattice"
+      ]
+    },
+    {
+      "labId": "reordering-lab",
+      "slideId": "reordering",
+      "title": "Symmetric Reordering Comparator",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "ordering",
+          "type": "pills",
+          "label": "Ordering",
+          "options": ["Natural", "RCM", "AMD", "ND"],
+          "default": "ND"
+        },
+        {
+          "id": "lattice-n",
+          "type": "range",
+          "label": "Lattice N",
+          "min": 5,
+          "max": 12,
+          "step": 1,
+          "default": 8
+        },
+        {
+          "id": "view",
+          "type": "pills",
+          "label": "View",
+          "options": ["Factor L", "Ordering"],
+          "default": "Factor L"
+        }
+      ],
+      "views": [
+        "Reordered PAP^T and symbolic factor L sparsity pattern or separator vertex numbering"
+      ],
+      "readouts": [
+        "Bandwidth beta",
+        "nnz(L)",
+        "Fill vs. Natural"
+      ],
+      "mathInvariants": [
+        "Every permutation P is a valid bijection of {0, ..., n-1}",
+        "On N >= 8 lattice graph, AMD and ND yield strictly fewer nnz(L) than Natural"
+      ]
+    },
+    {
+      "labId": "stationary-smoothers-lab",
+      "slideId": "stationary-smoothers",
+      "title": "Stationary Splitting & Eigenmode Decay",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "method",
+          "type": "pills",
+          "label": "Splitting",
+          "options": ["Jacobi", "Damped J", "GS", "SOR"],
+          "default": "Damped J"
+        },
+        {
+          "id": "omega",
+          "type": "range",
+          "label": "omega",
+          "min": 0.2,
+          "max": 1.95,
+          "step": 0.05,
+          "default": 0.67
+        },
+        {
+          "id": "sweeps",
+          "type": "range",
+          "label": "Sweeps k",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "default": 5
+        }
+      ],
+      "views": [
+        "Error vector e^(k) and discrete sine eigenmode spectrum on tridiagonal SPD T_n = tridiag(-1, 2, -1)"
+      ],
+      "readouts": [
+        "Spectral radius rho(G)",
+        "||e^(k)|| / ||e^(0)||",
+        "High-mode ratio"
+      ],
+      "mathInvariants": [
+        "Tridiagonal SPD T_n = tridiag(-1, 2, -1) optimal SOR weight equals 2 / (1 + sin(pi / (n + 1)))",
+        "Damped Jacobi (omega = 2/3) reduces top-half eigenmodes of T_n by at least 3x per sweep"
+      ]
+    },
+    {
+      "labId": "cg-vs-sd-lab",
+      "slideId": "conjugate-gradient",
+      "title": "CG vs. Steepest Descent & Clusters",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "mode",
+          "type": "pills",
+          "label": "View",
+          "options": ["2D Contours", "Clusters"],
+          "default": "2D Contours"
+        },
+        {
+          "id": "kappa",
+          "type": "range",
+          "label": "kappa_2(A)",
+          "min": 5,
+          "max": 200,
+          "step": 5,
+          "default": 40
+        },
+        {
+          "id": "spectrum",
+          "type": "pills",
+          "label": "Spectrum",
+          "options": ["Uniform", "3 Clusters", "Outlier"],
+          "default": "3 Clusters"
+        }
+      ],
+      "views": [
+        "2D quadratic contours contrasting zig-zag SD with 2-step CG, or semi-log ||e_k||_A convergence with Chebyshev bound"
+      ],
+      "readouts": [
+        "CG iters",
+        "SD iters",
+        "Chebyshev factor"
+      ],
+      "mathInvariants": [
+        "CG error ||e_k||_A is monotonically non-increasing and stays below 2*((sqrt(k)-1)/(sqrt(k)+1))^k",
+        "A-conjugacy |p_i^T A p_j| / (||p_i||_A ||p_j||_A) < 1e-11 for small n"
+      ]
+    },
+    {
+      "labId": "gmres-arnoldi-lab",
+      "slideId": "gmres-arnoldi",
+      "title": "GMRES Arnoldi & Restart m Lab",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "skew-gamma",
+          "type": "range",
+          "label": "Skew γ",
+          "min": 0,
+          "max": 6,
+          "step": 0.5,
+          "default": 2.5
+        },
+        {
+          "id": "restart-m",
+          "type": "range",
+          "label": "Restart m",
+          "min": 4,
+          "max": 40,
+          "step": 2,
+          "default": 10
+        },
+        {
+          "id": "orthog",
+          "type": "pills",
+          "label": "Arnoldi",
+          "options": ["MGS", "Householder"],
+          "default": "MGS"
+        }
+      ],
+      "views": [
+        "Semi-log ||r_k||_2 / ||r_0||_2 comparing Full GMRES vs. GMRES(m) alongside complex eigenvalue spectrum"
+      ],
+      "readouts": [
+        "Full GMRES matvecs",
+        "GMRES(m) matvecs",
+        "Basis vectors (m)"
+      ],
+      "mathInvariants": [
+        "Full GMRES residual norm ||r_k||_2 is monotonically non-increasing at every step",
+        "Arnoldi relation satisfies ||A Q_k - Q_{k+1} H_bar_k||_F < 1e-12 and ||Q_k^T Q_k - I||_F < 1e-12",
+        "GMRES(m) matches Full GMRES identically through iteration m"
+      ]
+    },
+    {
+      "labId": "minres-indefinite-lab",
+      "slideId": "minres-indefinite",
+      "title": "MINRES vs. CG on Indefinite Block Matrix",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "neg-gap",
+          "type": "range",
+          "label": "Neg. Gap",
+          "min": 0.2,
+          "max": 3.0,
+          "step": 0.2,
+          "default": 1.0
+        },
+        {
+          "id": "block-scale",
+          "type": "range",
+          "label": "Coupling ||B||",
+          "min": 0.5,
+          "max": 3.0,
+          "step": 0.25,
+          "default": 1.5
+        },
+        {
+          "id": "precond",
+          "type": "pills",
+          "label": "SPD PC",
+          "options": ["None", "Block Diag"],
+          "default": "None"
+        }
+      ],
+      "views": [
+        "Semi-log ||r_k||_2 / ||r_0||_2 comparing monotonic MINRES against CG breakdown plus signed eigenvalue axis"
+      ],
+      "readouts": [
+        "MINRES iters",
+        "CG status",
+        "lambda_min / lambda_max"
+      ],
+      "mathInvariants": [
+        "Block matrix A = [K, B^T; B, 0] is strictly symmetric with lambda_min < 0 < lambda_max",
+        "MINRES residual ||r_k||_2 is monotonically non-increasing and converges to < 1e-10",
+        "CG encounters non-positive curvature p_k^T A p_k <= 0 or erratic divergence on indefinite A"
+      ]
+    },
+    {
+      "labId": "bicgstab-short-lab",
+      "slideId": "bicgstab-short",
+      "title": "BiCGSTAB vs. GMRES Lab",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "skew-gamma",
+          "type": "range",
+          "label": "Skew γ",
+          "min": 0,
+          "max": 6,
+          "step": 0.5,
+          "default": 2.0
+        },
+        {
+          "id": "restart-m",
+          "type": "range",
+          "label": "GMRES(m)",
+          "min": 4,
+          "max": 25,
+          "step": 1,
+          "default": 8
+        },
+        {
+          "id": "x-axis",
+          "type": "pills",
+          "label": "X-Axis",
+          "options": ["Matvecs", "Iterations"],
+          "default": "Matvecs"
+        }
+      ],
+      "views": [
+        "Semi-log ||r_k||_2 / ||r_0||_2 comparing BiCGSTAB with Full GMRES and GMRES(m) plus memory footprint bar"
+      ],
+      "readouts": [
+        "BiCGSTAB matvecs",
+        "Full GMRES matvecs",
+        "Stored vectors"
+      ],
+      "mathInvariants": [
+        "BiCGSTAB converges to ||b - A x_k||_2 / ||b||_2 < 1e-9 on moderate-skew nonsymmetric A",
+        "BiCGSTAB uses exactly 2 SpMVs per full iteration and constant O(n) vector memory"
+      ]
+    },
+    {
+      "labId": "precond-spectrum-lab",
+      "slideId": "preconditioning-spectrum",
+      "title": "Spectrum Clustering & PC Side Lab",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "precond",
+          "type": "pills",
+          "label": "PC",
+          "options": ["None", "Jacobi", "SSOR", "ILU(0)"],
+          "default": "ILU(0)"
+        },
+        {
+          "id": "side",
+          "type": "pills",
+          "label": "Side",
+          "options": ["Left", "Right"],
+          "default": "Right"
+        },
+        {
+          "id": "skew-gamma",
+          "type": "range",
+          "label": "Skew γ",
+          "min": 0,
+          "max": 5,
+          "step": 0.5,
+          "default": 2.0
+        }
+      ],
+      "views": [
+        "Complex-plane eigenvalues Lambda(A) vs. Lambda(M^(-1)A) paired with true vs. preconditioned residual curves"
+      ],
+      "readouts": [
+        "kappa_2(A)",
+        "kappa_2(M^(-1)A)",
+        "GMRES iters"
+      ],
+      "mathInvariants": [
+        "Right-preconditioned GMRES residual matches exact ||b - A x_k||_2 to < 1e-12",
+        "Eigenvalue spectrum of M^(-1)A equals eigenvalue spectrum of A M^(-1)"
+      ]
+    },
+    {
+      "labId": "ilu-fill-lab",
+      "slideId": "ilu-icc",
+      "title": "ILU(k) Sparsity & Convergence Lab",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "fill-k",
+          "type": "pills",
+          "label": "Level",
+          "options": ["ILU(0)", "ILU(1)", "ILU(2)", "Exact LU"],
+          "default": "ILU(1)"
+        },
+        {
+          "id": "skew-gamma",
+          "type": "range",
+          "label": "Skew γ",
+          "min": 0,
+          "max": 5,
+          "step": 0.5,
+          "default": 2.0
+        }
+      ],
+      "views": [
+        "Incomplete factor sparsity map colored by fill level ell paired with GMRES residual curves"
+      ],
+      "readouts": [
+        "Fill nnz(LU)/nnz(A)",
+        "GMRES iters",
+        "||A - LU|| / ||A||"
+      ],
+      "mathInvariants": [
+        "ILU(0) retains exactly nnz(A) nonzero positions",
+        "Exact LU solves Ax = b in 1 preconditioned GMRES step to < 1e-12"
+      ]
+    },
+    {
+      "labId": "multigrid-vcycle-lab",
+      "slideId": "multigrid-vcycle",
+      "title": "Two-Level V-Cycle & O(1) Scaling Lab",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "dim-n",
+          "type": "pills",
+          "label": "Size n",
+          "options": ["15", "31", "63"],
+          "default": "31"
+        },
+        {
+          "id": "smooth-nu",
+          "type": "range",
+          "label": "Sweeps ν",
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "default": 2
+        },
+        {
+          "id": "stage",
+          "type": "pills",
+          "label": "Stage",
+          "options": ["Pre-Smooth", "Coarse", "Full V"],
+          "default": "Full V"
+        }
+      ],
+      "views": [
+        "Error vector across V-cycle stages paired with dimension-independent convergence curves for n = 15, 31, 63"
+      ],
+      "readouts": [
+        "V-cycles to 1e-8",
+        "Contraction factor",
+        "Coarse size n_c"
+      ],
+      "mathInvariants": [
+        "Projected coarse matrix A_c = R A P is strictly SPD when A is SPD and R = P^T has full rank",
+        "V-cycle iteration count to 1e-8 stays O(1) across dimensions n = 15, 31, 63"
+      ]
+    },
+    {
+      "labId": "additive-schwarz-lab",
+      "slideId": "additive-schwarz",
+      "title": "Additive Schwarz Overlap & PCG Lab",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "subdomains-p",
+          "type": "pills",
+          "label": "Blocks P",
+          "options": ["P = 2", "P = 4"],
+          "default": "P = 4"
+        },
+        {
+          "id": "asm-overlap",
+          "type": "range",
+          "label": "Overlap δ",
+          "min": 0,
+          "max": 3,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "id": "local-solver",
+          "type": "pills",
+          "label": "Local",
+          "options": ["Block LU", "Block ILU(0)"],
+          "default": "Block LU"
+        }
+      ],
+      "views": [
+        "Matrix partition showing overlapping subdomain halos delta paired with PCG+ASM convergence curves"
+      ],
+      "readouts": [
+        "PCG+ASM iters",
+        "Block Jacobi iters",
+        "Effective kappa"
+      ],
+      "mathInvariants": [
+        "For SPD A and exact local block solves A_s = R_s A R_s^T, M_ASM^(-1) is strictly SPD",
+        "At overlap delta = 0, M_ASM^(-1) equals Block Jacobi to machine precision",
+        "Increasing overlap delta from 0 to 2 strictly reduces PCG+ASM iterations on banded SPD matrices"
+      ]
+    },
+    {
+      "labId": "petsc-composer-lab",
+      "slideId": "petsc-composer",
+      "title": "Interactive PETSc KSP + PC Composer",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "matrix-class",
+          "type": "pills",
+          "label": "Matrix",
+          "options": ["SPD", "Nonsym.", "Indefinite"],
+          "default": "SPD"
+        },
+        {
+          "id": "ksp-type",
+          "type": "pills",
+          "label": "-ksp_type",
+          "options": ["cg", "minres", "gmres", "bcgs", "preonly"],
+          "default": "cg"
+        },
+        {
+          "id": "pc-type",
+          "type": "pills",
+          "label": "-pc_type",
+          "options": ["none", "jacobi", "ilu", "gamg", "asm", "lu"],
+          "default": "gamg"
+        }
+      ],
+      "views": [
+        "Live copyable PETSc CLI bar with compatibility check and residual curve vs. recommended solver"
+      ],
+      "readouts": [
+        "PETSc status",
+        "Iterations",
+        "Final ||r_k|| / ||b||"
+      ],
+      "mathInvariants": [
+        "Flags -ksp_type cg on Nonsym. or Indefinite matrix classes",
+        "Flags -ksp_type minres on Nonsym. class or with nonsymmetric preconditioner",
+        "Valid combinations run real linear algebra kernels and reach target residual tolerance"
+      ]
+    }
+  ]
+}

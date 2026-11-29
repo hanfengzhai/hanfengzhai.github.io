@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>FDM, FVM, and FEM Discretization Emblem</title>
+  <rect x="2" y="2" width="60" height="60" rx="4" fill="#141413" stroke="#8C1515" stroke-width="3.2"/>
+  <g stroke="rgba(242,239,233,0.16)" stroke-width="1">
+    <line x1="32" y1="10" x2="32" y2="33"/>
+    <line x1="10" y1="33" x2="54" y2="33"/>
+  </g>
+  <!-- FDM: 5-point discrete node stencil (top-left) -->
+  <g stroke="#F2EFE9" stroke-width="1.8" stroke-linecap="round">
+    <line x1="14" y1="21" x2="28" y2="21"/>
+    <line x1="21" y1="14" x2="21" y2="28"/>
+  </g>
+  <g fill="#F2EFE9">
+    <circle cx="14" cy="21" r="2.2"/>
+    <circle cx="28" cy="21" r="2.2"/>
+    <circle cx="21" cy="14" r="2.2"/>
+    <circle cx="21" cy="28" r="2.2"/>
+  </g>
+  <circle cx="21" cy="21" r="3.1" fill="#8C1515" stroke="#F2EFE9" stroke-width="1.2"/>
+  <!-- FVM: conservative control volume cell and face flux ticks (top-right) -->
+  <rect x="37" y="15" width="12" height="12" fill="rgba(45,212,191,0.18)" stroke="#2DD4BF" stroke-width="2.2"/>
+  <circle cx="43" cy="21" r="2.2" fill="#2DD4BF"/>
+  <g stroke="#F2EFE9" stroke-width="1.7" stroke-linecap="round">
+    <line x1="33.5" y1="21" x2="37" y2="21"/>
+    <line x1="49" y1="21" x2="52.5" y2="21"/>
+    <line x1="43" y1="11.5" x2="43" y2="15"/>
+    <line x1="43" y1="27" x2="43" y2="30.5"/>
+  </g>
+  <!-- FEM: coupled triangular mesh elements (bottom) -->
+  <polygon points="14,50 32,37 32,50" fill="rgba(140,21,21,0.42)" stroke="#F2EFE9" stroke-width="1.9" stroke-linejoin="round"/>
+  <polygon points="32,37 50,50 32,50" fill="rgba(45,212,191,0.14)" stroke="#F2EFE9" stroke-width="1.9" stroke-linejoin="round"/>
+  <circle cx="32" cy="37" r="2.9" fill="#8C1515" stroke="#F2EFE9" stroke-width="1.2"/>
+  <circle cx="14" cy="50" r="2.2" fill="#F2EFE9"/>
+  <circle cx="32" cy="50" r="2.2" fill="#2DD4BF"/>
+  <circle cx="50" cy="50" r="2.2" fill="#F2EFE9"/>
+</svg>

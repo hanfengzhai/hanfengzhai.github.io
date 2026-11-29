@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Stanford ME 335A Design System: Tokens and Base Reset
+   Interactive Educational Tools Design System: Tokens and Base Reset
    Swiss-Editorial Engineering Monograph Aesthetic
    Dual Theme: Matte Charcoal Drafting Table (dark) & Archival Vellum (light)
    Strict minimum font size floor: 15px (0.9375rem) across all text.
@@ -62,7 +62,7 @@
   --btn-primary-ink: #F5F2EB;
   --backdrop: rgba(14, 14, 13, 0.90);
 
-  /* Hero Readability Scrim (matte warm charcoal over live FEM mesh canvas) */
+  /* Hero Readability Scrim (matte warm charcoal over live interactive canvas) */
   --hero-scrim:
     radial-gradient(ellipse 76% 76% at 22% 50%, rgba(20, 20, 19, 0.94) 0%, rgba(20, 20, 19, 0.72) 52%, rgba(20, 20, 19, 0.18) 100%),
     linear-gradient(180deg, rgba(20, 20, 19, 0.45) 0%, rgba(20, 20, 19, 0.10) 40%, rgba(20, 20, 19, 0.56) 100%);
@@ -168,29 +168,30 @@
 }
 
 /* ==========================================================================
-   Part Accent Semantic Mapping
+   Part Accent Semantic Mapping (6 Part Cascades)
    ========================================================================== */
 
 .part-intro,
+.part-part-1,
 .part-synthesis {
   --part-accent: var(--cardinal);
   --part-soft: var(--cardinal-soft);
   --part-border: var(--cardinal-border);
 }
 
-.part-part-1 {
+.part-part-2 {
   --part-accent: var(--teal);
   --part-soft: var(--teal-soft);
   --part-border: var(--teal-border);
 }
 
-.part-part-2 {
+.part-part-3 {
   --part-accent: var(--amber);
   --part-soft: var(--amber-soft);
   --part-border: var(--amber-border);
 }
 
-.part-part-3 {
+.part-part-4 {
   --part-accent: var(--blue);
   --part-soft: var(--blue-soft);
   --part-border: var(--blue-border);

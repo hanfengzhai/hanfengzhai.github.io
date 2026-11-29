@@ -1,0 +1,341 @@
+{
+  "schemaVersion": "1.1.0",
+  "schemaDocs": {
+    "description": "Domain-agnostic blueprint schema for interactive static educational slide decks.",
+    "pedagogyDiscipline": {
+      "oneDeckOneDomain": "Keep every deck inside one conceptual domain and list out-of-scope terms in top-level forbiddenConcepts[].",
+      "oneFocusPerSlide": "Assign every slide a single explicit focus string; teach strictly one concept, algorithm, or method per content slide."
+    },
+    "allowedLayouts": [
+      "hero",
+      "bento",
+      "index",
+      "split",
+      "compare",
+      "flow",
+      "lab-wide",
+      "atlas",
+      "closing"
+    ],
+    "allowedAccents": [
+      "cardinal",
+      "teal",
+      "amber",
+      "blue"
+    ],
+    "proseBudgets": {
+      "splitMaxVisibleWords": 40,
+      "cueMaxBullets": 3,
+      "cueMaxWordsPerBullet": 10,
+      "minFontSizePx": 15
+    },
+    "katexSafety": {
+      "escapeRawAngleBrackets": "Use \\lt, \\gt, \\le, \\ge, \\langle, \\rangle inside all KaTeX strings.",
+      "stackWideEquations": "Stack wide display equations on two lines via aligned to avoid horizontal overflow.",
+      "jsAuthoring": "Wrap all compiled HTML/KaTeX template literals with String.raw."
+    }
+  },
+  "forbiddenConcepts": [],
+  "meta": {
+    "slug": "<deck-slug>",
+    "brandCode": "<SHORT_TAG>",
+    "title": "<Deck Title>",
+    "subtitle": "<One-line deck summary, <= 20 words>",
+    "author": "<Author Name>",
+    "affiliation": "<Department, Institution>",
+    "term": "<Series or Edition Label>",
+    "themeDefault": "dark",
+    "siteHomeUrl": "<https://example.org/>",
+    "heroCtaLabel": "Start Deck",
+    "heroCanvasHint": "<Short interaction hint for the hero canvas>",
+    "heroLinks": [
+      {
+        "label": "<Primary Resource>",
+        "url": "<https://example.org/resource.pdf>"
+      }
+    ],
+    "atlasFilterAllLabel": "All Items",
+    "atlasPrimaryLink": {
+      "label": "<Companion Reference>",
+      "url": "<https://example.org/docs/>"
+    },
+    "signoff": {
+      "kicker": "<Deck Label>",
+      "heading": "Summary & Navigation",
+      "body": "Press S for the symbol glossary, G for the slide grid, or T for paper mode."
+    }
+  },
+  "parts": {
+    "intro": {
+      "label": "Overview",
+      "shortLabel": "Intro",
+      "accent": "cardinal"
+    },
+    "part-1": {
+      "label": "Part I · <Module Group A>",
+      "shortLabel": "Part I",
+      "accent": "cardinal"
+    },
+    "part-2": {
+      "label": "Part II · <Module Group B>",
+      "shortLabel": "Part II",
+      "accent": "teal"
+    },
+    "synthesis": {
+      "label": "Synthesis",
+      "shortLabel": "Synthesis",
+      "accent": "blue"
+    }
+  },
+  "slides": [
+    {
+      "id": "hero",
+      "partId": "intro",
+      "layout": "hero",
+      "labId": "hero-lab",
+      "focus": "<exact single concept>",
+      "title": "<Deck Title>",
+      "plainTitle": "<Deck Title>",
+      "subtitle": "<One-line subtitle introducing core mathematical ideas.>",
+      "overviewHint": "Title & Live Canvas",
+      "symbols": []
+    },
+    {
+      "id": "overview-bento",
+      "partId": "intro",
+      "layout": "bento",
+      "labId": "overview-scaling-lab",
+      "focus": "<exact single concept>",
+      "title": "<Landscape & Scaling>",
+      "plainTitle": "<Landscape & Scaling>",
+      "lead": "<One-line overview framing key tradeoffs.>",
+      "overviewHint": "Landscape & Scaling",
+      "cards": [
+        {
+          "kicker": "01 · <Pillar A>",
+          "title": "<Short Pillar Title>",
+          "body": "<Concise statement, <= 8 prose words.>"
+        },
+        {
+          "kicker": "02 · <Pillar B>",
+          "title": "<Short Pillar Title>",
+          "body": "<Concise statement, <= 8 prose words.>"
+        },
+        {
+          "kicker": "03 · <Pillar C>",
+          "title": "<Short Pillar Title>",
+          "body": "<Concise statement, <= 8 prose words.>"
+        },
+        {
+          "kicker": "04 · <Pillar D>",
+          "title": "<Short Pillar Title>",
+          "body": "<Concise statement, <= 8 prose words.>"
+        }
+      ],
+      "symbols": [
+        {
+          "sym": "$x$",
+          "short": "<Short label>",
+          "desc": "<One-line mathematical definition.>"
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "partId": "intro",
+      "layout": "index",
+      "labId": null,
+      "focus": "<exact single concept>",
+      "title": "Deck outline",
+      "plainTitle": "Outline",
+      "lead": "<One-line structural roadmap of all modules.>",
+      "overviewHint": "Navigation Index",
+      "outlineItems": [
+        {
+          "partId": "part-1",
+          "partTag": "Part I",
+          "title": "<Section Title>",
+          "summary": "<Concise topic tags, <= 8 words.>",
+          "targetId": "topic-a"
+        }
+      ],
+      "symbols": []
+    },
+    {
+      "id": "topic-a",
+      "partId": "part-1",
+      "layout": "split",
+      "labId": "topic-a-lab",
+      "focus": "<exact single concept>",
+      "title": "<Concept Title>",
+      "plainTitle": "<Concept Title>",
+      "overviewHint": "<Short Grid Hint>",
+      "badges": [
+        "<Optional module tag>"
+      ],
+      "cliBadges": [
+        "<--optional-tool-flag value>"
+      ],
+      "equations": [
+        {
+          "label": "<Primary Equation Label>",
+          "accent": false,
+          "tex": "$$f(x) = y, \\qquad x \\gt 0$$"
+        },
+        {
+          "label": "<Key Bound or Theorem>",
+          "accent": true,
+          "tex": "$$\\|e_k\\| \\le C\\,\\rho^k\\|e_0\\|, \\qquad \\rho \\lt 1$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "<Cue 1>",
+          "text": "<Ultra-short statement, <= 10 words total with lead.>"
+        },
+        {
+          "lead": "<Cue 2>",
+          "text": "<Ultra-short statement, <= 10 words total with lead.>"
+        }
+      ],
+      "mathDrawer": {
+        "summary": "<Optional Collapsed Derivation or Pseudocode Title>",
+        "note": "<Optional one-line note inside collapsed drawer>",
+        "tex": "$$x_{k+1} = \\Phi(x_k)$$"
+      },
+      "symbols": [
+        {
+          "sym": "$\\rho$",
+          "short": "<Short label>",
+          "desc": "<Concise mathematical meaning with \\lt and \\gt escaping.>"
+        }
+      ]
+    },
+    {
+      "id": "workbench",
+      "partId": "synthesis",
+      "layout": "lab-wide",
+      "labId": "workbench-lab",
+      "focus": "<exact single concept>",
+      "title": "<Interactive Synthesis Workbench>",
+      "plainTitle": "<Synthesis Workbench>",
+      "lead": "<One-line instruction for the full-width lab.>",
+      "overviewHint": "Interactive Workbench",
+      "cliBadges": [
+        "<--diagnostic-flag>"
+      ],
+      "banner": {
+        "label": "<Command or Pipeline Pattern>",
+        "tex": "$$\\texttt{tool --option-a val1 --option-b val2}$$"
+      },
+      "symbols": []
+    },
+    {
+      "id": "reference-atlas",
+      "partId": "synthesis",
+      "layout": "atlas",
+      "labId": null,
+      "focus": "<exact single concept>",
+      "title": "<Method & Resource Atlas>",
+      "plainTitle": "<Method Atlas>",
+      "lead": "<One-line description of filterable reference map.>",
+      "overviewHint": "Filterable Atlas",
+      "symbols": []
+    },
+    {
+      "id": "references",
+      "partId": "synthesis",
+      "layout": "closing",
+      "labId": null,
+      "focus": "<exact single concept>",
+      "title": "References and notes",
+      "plainTitle": "References",
+      "lead": "<One-line description of primary texts and notes.>",
+      "overviewHint": "References",
+      "symbols": []
+    }
+  ],
+  "atlasGroups": [
+    {
+      "id": "group-a",
+      "partId": "part-1",
+      "filterLabel": "<Filter Button Label>",
+      "kicker": "Group A",
+      "title": "<Category Title>",
+      "items": [
+        {
+          "code": "TAG",
+          "title": "<Item label or command>",
+          "targetId": "topic-a",
+          "resourceUrl": null
+        }
+      ]
+    }
+  ],
+  "allSymbols": [
+    {
+      "sym": "$\\rho$",
+      "short": "<Short label>",
+      "desc": "<Complete glossary definition.>",
+      "part": "Part I · <Module Group A>"
+    }
+  ],
+  "references": [
+    {
+      "kind": "Primary Textbook",
+      "title": "<Book Title>",
+      "citation": "<Author(s), Publisher (Year).>",
+      "url": null,
+      "linkLabel": null
+    },
+    {
+      "kind": "Documentation",
+      "title": "<Official Manual Title>",
+      "citation": "<Organization or Authors.>",
+      "url": "<https://example.org/manual/>",
+      "linkLabel": "Docs"
+    }
+  ],
+  "labSpecs": [
+    {
+      "labId": "topic-a-lab",
+      "slideId": "topic-a",
+      "title": "<Lab Title>",
+      "kernelModule": "js/kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "param-slider",
+          "type": "range",
+          "label": "<Parameter>",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.5
+        },
+        {
+          "id": "mode-select",
+          "type": "pills",
+          "label": "<Mode>",
+          "options": [
+            "Mode A",
+            "Mode B"
+          ],
+          "default": "Mode A"
+        }
+      ],
+      "views": [
+        "<Primary plot or matrix canvas view>",
+        "<Optional secondary diagnostic plot>"
+      ],
+      "readouts": [
+        "<Numeric readout 1>",
+        "<Numeric readout 2>"
+      ],
+      "mathInvariants": [
+        "<Exact mathematical identity verified in Node unit tests>"
+      ]
+    }
+  ]
+}

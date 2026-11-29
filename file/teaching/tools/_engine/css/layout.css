@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Stanford ME 335A Design System: App Shell, Slide Stage, and Layout Archetypes
+   Interactive Educational Tools Design System: App Shell & Layout Archetypes
    Swiss-Editorial Engineering Grid Architecture (Zero-Build CSS3)
+   Optimized for minimal-text, visual-first interactive numerical labs.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -94,20 +95,20 @@
 .slide-inner {
   position: relative;
   z-index: 1;
-  max-width: 1340px;
+  max-width: 1380px;
   width: 100%;
   margin: 0 auto;
-  padding: 24px 48px 20px;
+  padding: 28px 54px 24px;
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 22px;
 }
 
 .slide-header {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   padding-bottom: 0;
   border-bottom: none;
   flex-shrink: 0;
@@ -146,7 +147,7 @@ p.slide-lead {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
 
 .slide-footer-bar {
@@ -225,12 +226,13 @@ p.slide-lead {
 }
 
 /* --------------------------------------------------------------------------
-   Archetype 2: Split Theory + Live Lab (.split-grid)
+   Archetype 2: Visual-First Split Theory + Live Lab (.split-grid)
+   Generous ~65% live Canvas stage paired with an airy ~35% focal column.
    -------------------------------------------------------------------------- */
 
 .split-grid {
   display: grid;
-  grid-template-columns: minmax(300px, 0.78fr) minmax(480px, 1.22fr);
+  grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.32fr);
   gap: 34px;
   flex: 1 1 auto;
   min-height: 0;
@@ -241,8 +243,8 @@ p.slide-lead {
 .col-content {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  gap: 16px;
+  justify-content: center;
+  gap: 18px;
   min-width: 0;
 }
 
@@ -262,13 +264,13 @@ p.slide-lead {
 }
 
 /* --------------------------------------------------------------------------
-   Archetype 3: Asymmetric Bento Ledger + Lab (.bento-grid)
+   Archetype 3: Asymmetric Bento Ledger + Live Lab (.bento-grid)
    -------------------------------------------------------------------------- */
 
 .bento-grid {
   display: grid;
-  grid-template-columns: minmax(360px, 1.02fr) minmax(380px, 0.98fr);
-  gap: 36px;
+  grid-template-columns: minmax(0, 0.80fr) minmax(0, 1.20fr);
+  gap: 34px;
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
@@ -278,7 +280,7 @@ p.slide-lead {
 .bento-content {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 28px;
+  gap: 20px 24px;
   background: transparent;
   border: none;
   align-content: start;
@@ -329,7 +331,7 @@ p.slide-lead {
 .compare-cols {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 36px;
+  gap: 32px;
   align-items: start;
   background: transparent;
   border: none;
@@ -421,12 +423,12 @@ p.slide-lead {
 }
 
 /* --------------------------------------------------------------------------
-   Archetype 7: 8-Card Shared-Hairline Course Outline (.outline-grid)
+   Archetype 7: Shared-Hairline Module Outline Grid (.outline-grid)
    -------------------------------------------------------------------------- */
 
 .outline-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 28px 36px;
   background: transparent;
   border: none;
@@ -436,7 +438,8 @@ p.slide-lead {
 }
 
 /* --------------------------------------------------------------------------
-   Archetype 8: 14-Item Filterable Session & Resource Directory (.atlas-columns)
+   Archetype 8: Filterable Topic & Resource Directory (.atlas-columns)
+   Responsive for 3 or 4 part columns cleanly.
    -------------------------------------------------------------------------- */
 
 .atlas-toolbar {
@@ -450,8 +453,8 @@ p.slide-lead {
 
 .atlas-columns {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 28px;
   background: transparent;
   border: none;
   flex: 0 1 auto;
@@ -529,12 +532,12 @@ p.slide-lead {
   .slide:not(.layout-hero) > .slide-inner {
     min-height: 100%;
     height: auto;
-    padding: 14px 36px 14px;
-    gap: 12px;
+    padding: 20px 44px 18px;
+    gap: 16px;
   }
 
   .slide-header {
-    gap: 4px;
+    gap: 5px;
     padding-bottom: 0;
   }
 
@@ -543,37 +546,42 @@ p.slide-lead {
   }
 
   .col-content {
-    gap: 12px;
+    gap: 14px;
   }
 
-  .col-content .eq-card {
-    padding: 4px 0 8px;
-    gap: 4px;
+  .col-content .eq-card:not(.is-accent) {
+    padding: 8px 0 10px;
+    gap: 6px;
+  }
+
+  .col-content .eq-card.is-accent {
+    padding: 12px 16px;
+    gap: 6px;
   }
 
   .col-content .point-list {
-    gap: 9px;
+    gap: 10px;
   }
 
   .col-content .point-list li {
-    line-height: 1.46;
+    line-height: 1.5;
   }
 
   .col-lab > .lab-mount {
     height: 100%;
     min-height: 340px;
-    max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 108px);
+    max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 104px);
   }
 
   .bento-lab > .lab-mount {
     height: 100%;
     min-height: 320px;
-    max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 130px);
+    max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 124px);
   }
 
   .bento-content {
     align-self: stretch;
-    gap: 18px 26px;
+    gap: 18px 24px;
   }
 
   .outline-grid {
@@ -582,7 +590,7 @@ p.slide-lead {
   }
 
   .flow-layout {
-    gap: 10px;
+    gap: 12px;
   }
 
   .flow-lab-wrap,
@@ -592,15 +600,15 @@ p.slide-lead {
   }
 
   .flow-story {
-    gap: 8px;
+    gap: 10px;
   }
 
   .compare-layout {
-    gap: 8px;
+    gap: 12px;
   }
 
   .compare-equations {
-    gap: 6px;
+    gap: 8px;
   }
 
   .compare-equations .katex-display {
@@ -625,11 +633,13 @@ p.slide-lead {
 
 @media (max-width: 1120px) {
   .slide-inner {
-    padding: 18px 26px 14px;
+    padding: 22px 32px 18px;
+    gap: 18px;
   }
 
   .atlas-columns {
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 22px;
   }
 
   .outline-grid {
@@ -638,18 +648,18 @@ p.slide-lead {
   }
 
   .split-grid {
-    grid-template-columns: minmax(300px, 0.95fr) minmax(340px, 1.05fr);
-    gap: 18px;
+    grid-template-columns: minmax(0, 0.74fr) minmax(0, 1.26fr);
+    gap: 24px;
   }
 
   .bento-grid {
-    grid-template-columns: minmax(300px, 1fr) minmax(320px, 1fr);
-    gap: 18px;
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+    gap: 24px;
   }
 
   .closing-grid {
     grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
-    gap: 20px;
+    gap: 24px;
   }
 }
 
@@ -658,7 +668,7 @@ p.slide-lead {
   .bento-grid,
   .closing-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: 20px;
   }
 
   .col-content {
@@ -789,7 +799,7 @@ p.slide-lead {
 }
 
 /* ==========================================================================
-   Print Styles (Archival Monochrome & Cardinal Engineering Paper)
+   Print Styles (Archival Monochrome & Mineral Engineering Paper)
    ========================================================================== */
 
 @media print {

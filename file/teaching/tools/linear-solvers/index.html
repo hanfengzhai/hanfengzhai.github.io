@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linear Solvers | Educational Tools</title>
+  <meta name="description" content="Interactive 20-slide numerical linear algebra studio covering direct factorizations, sparse graph fill-in and reordering, Krylov subspace methods, and PETSc preconditioning.">
+  <meta name="theme-color" content="#F6F4EE">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+
+  <!-- Engineering & Technical Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- KaTeX 0.16.11 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+
+  <!-- Shared Educational Tools Design System -->
+  <link rel="stylesheet" href="../_engine/css/tokens.css?v=4">
+  <link rel="stylesheet" href="../_engine/css/layout.css?v=4">
+  <link rel="stylesheet" href="../_engine/css/components.css?v=4">
+</head>
+<body class="deck-body">
+  <div id="app" class="deck-app">
+    <!-- Top Chrome -->
+    <header class="deck-topbar" role="banner">
+      <div class="topbar-left">
+        <button id="btn-home" class="topbar-brand" type="button" title="Jump to title slide (Home)">
+          <span class="brand-crest" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="24" height="24" fill="none">
+              <rect x="2" y="2" width="60" height="60" rx="4" stroke="var(--cardinal)" stroke-width="3.6"/>
+              <path d="M 16 12 H 12 V 52 H 16" stroke="var(--ink-strong)" stroke-width="2.8" stroke-linecap="square"/>
+              <path d="M 48 12 H 52 V 52 H 48" stroke="var(--ink-strong)" stroke-width="2.8" stroke-linecap="square"/>
+              <rect x="34.2" y="16.2" width="4.6" height="4.6" rx="0.6" fill="var(--teal)"/>
+              <rect x="43.2" y="25.2" width="4.6" height="4.6" rx="0.6" fill="var(--teal)"/>
+              <rect x="16.2" y="34.2" width="4.6" height="4.6" rx="0.6" fill="var(--teal)"/>
+              <rect x="25.2" y="43.2" width="4.6" height="4.6" rx="0.6" fill="var(--teal)"/>
+              <rect x="25" y="16" width="5" height="5" rx="0.6" fill="var(--ink-strong)"/>
+              <rect x="16" y="25" width="5" height="5" rx="0.6" fill="var(--ink-strong)"/>
+              <rect x="34" y="25" width="5" height="5" rx="0.6" fill="var(--ink-strong)"/>
+              <rect x="25" y="34" width="5" height="5" rx="0.6" fill="var(--ink-strong)"/>
+              <rect x="43" y="34" width="5" height="5" rx="0.6" fill="var(--ink-strong)"/>
+              <rect x="34" y="43" width="5" height="5" rx="0.6" fill="var(--ink-strong)"/>
+              <rect x="15.4" y="15.4" width="6.2" height="6.2" rx="0.6" fill="var(--cardinal)"/>
+              <rect x="24.4" y="24.4" width="6.2" height="6.2" rx="0.6" fill="var(--cardinal)"/>
+              <rect x="33.4" y="33.4" width="6.2" height="6.2" rx="0.6" fill="var(--cardinal)"/>
+              <rect x="42.4" y="42.4" width="6.2" height="6.2" rx="0.6" fill="var(--cardinal)"/>
+            </svg>
+          </span>
+          <span id="topbar-brand-code" class="brand-code">LIN-SOLV</span>
+        </button>
+        <span class="topbar-sep" aria-hidden="true">/</span>
+        <span id="topbar-part" class="topbar-part-badge">Intro</span>
+        <span id="topbar-title" class="topbar-title">Linear Solvers</span>
+      </div>
+
+      <div class="topbar-actions" role="toolbar" aria-label="Presentation controls">
+        <button id="btn-symbols" class="chrome-btn" type="button" title="Symbol glossary (S)" aria-expanded="false" aria-controls="symbol-drawer">
+          <span class="chrome-icon" aria-hidden="true">Σ</span>
+          <span class="chrome-label">Symbols</span>
+          <span id="symbol-count" class="badge-count">0</span>
+        </button>
+        <button id="btn-autoplay" class="chrome-btn" type="button" title="Autoplay slides (A)" aria-pressed="false">
+          <svg class="autoplay-ring" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+            <circle class="ring-track" cx="10" cy="10" r="8" fill="none" stroke-width="2"/>
+            <circle id="autoplay-arc" class="ring-fill" cx="10" cy="10" r="8" fill="none" stroke-width="2" stroke-dasharray="50.265" stroke-dashoffset="50.265"/>
+            <polygon class="ring-play" points="8,6.5 14,10 8,13.5"/>
+          </svg>
+          <span class="chrome-label">Auto</span>
+        </button>
+        <button id="btn-overview" class="chrome-btn" type="button" title="Slide overview grid (G)" aria-expanded="false" aria-controls="overview-modal">
+          <span class="chrome-icon" aria-hidden="true">⊞</span>
+          <span class="chrome-label">Grid</span>
+        </button>
+        <button id="btn-theme" class="chrome-btn" type="button" title="Switch Light Paper / Dark Studio (T)">
+          <span id="theme-icon" class="chrome-icon" aria-hidden="true">☾</span>
+          <span id="theme-label" class="chrome-label">Studio</span>
+        </button>
+        <button id="btn-fullscreen" class="chrome-btn" type="button" title="Toggle fullscreen (F)">
+          <span class="chrome-icon" aria-hidden="true">⛶</span>
+          <span class="chrome-label">Full</span>
+        </button>
+        <button id="btn-help" class="chrome-btn chrome-btn-icon" type="button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+      </div>
+    </header>
+
+    <!-- Main Slide Viewport -->
+    <main id="stage" class="deck-stage" aria-live="polite"></main>
+
+    <!-- Bottom Chrome -->
+    <footer class="deck-bottombar" role="contentinfo">
+      <div class="nav-cluster">
+        <button id="btn-prev" class="nav-btn" type="button" aria-label="Previous slide (Left arrow)" title="Previous (←)">
+          <span aria-hidden="true">←</span>
+        </button>
+        <span id="slide-counter" class="slide-counter">01 / 20</span>
+        <button id="btn-next" class="nav-btn" type="button" aria-label="Next slide (Right arrow)" title="Next (→)">
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div class="progress-wrap">
+        <div id="progress-track" class="progress-track" role="slider" aria-label="Slide progress" aria-valuemin="1" aria-valuemax="20" aria-valuenow="1" tabindex="0">
+          <div id="progress-fill" class="progress-fill"></div>
+          <div id="progress-ticks" class="progress-ticks"></div>
+        </div>
+        <div id="progress-tooltip" class="progress-tooltip" aria-hidden="true"></div>
+      </div>
+
+      <div class="key-hints" aria-hidden="true">
+        <span class="hint-item"><kbd>←</kbd><kbd>→</kbd> Slide</span>
+        <span class="hint-item"><kbd>S</kbd> Symbols</span>
+        <span class="hint-item"><kbd>A</kbd> Auto</span>
+        <span class="hint-item"><kbd>T</kbd> Theme</span>
+      </div>
+
+      <a id="btn-site-home" class="bottombar-home-link" href="https://hanfengzhai.com/note" aria-label="Back to Notes and Educational Tools" title="Home">
+        <span class="home-link-arrow" aria-hidden="true">←</span>
+        <span class="home-label-full">Home</span>
+        <span class="home-label-short">Home</span>
+      </a>
+    </footer>
+  </div>
+
+  <!-- Symbol Glossary Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="symbol-drawer" class="drawer" role="dialog" aria-modal="true" aria-label="Symbol glossary" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker">Reference Glossary</div>
+        <h3 class="drawer-title">Notation &amp; Symbols</h3>
+      </div>
+      <button id="btn-close-drawer" class="icon-close-btn" type="button" aria-label="Close symbol drawer">✕</button>
+    </div>
+    <div class="drawer-controls">
+      <div class="drawer-tabs" role="tablist">
+        <button id="tab-sym-slide" class="drawer-tab is-active" type="button" role="tab" aria-selected="true">This Slide</button>
+        <button id="tab-sym-all" class="drawer-tab" type="button" role="tab" aria-selected="false">All Symbols</button>
+      </div>
+      <input id="symbol-search" class="drawer-search" type="search" placeholder="Filter symbol or meaning..." aria-label="Filter symbols">
+    </div>
+    <div id="symbol-list" class="symbol-list"></div>
+  </aside>
+
+  <!-- Overview Grid Modal -->
+  <div id="overview-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Slide overview grid" aria-hidden="true">
+    <div class="overview-shell">
+      <div class="modal-header">
+        <div>
+          <div id="overview-kicker" class="drawer-kicker">Deck Navigator</div>
+          <h3 id="overview-title" class="drawer-title">Linear Solvers Map (20 Slides)</h3>
+        </div>
+        <div id="overview-legend" class="overview-legend">
+          <span class="legend-dot part-intro">Intro</span>
+          <span class="legend-dot part-part-1">Part I: Direct</span>
+          <span class="legend-dot part-part-2">Part II: Sparse</span>
+          <span class="legend-dot part-part-3">Part III: Krylov</span>
+          <span class="legend-dot part-part-4">Part IV: Precond</span>
+          <span class="legend-dot part-synthesis">Synthesis</span>
+        </div>
+        <button id="btn-close-overview" class="icon-close-btn" type="button" aria-label="Close overview">✕</button>
+      </div>
+      <div id="overview-grid" class="overview-grid"></div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts & Lab Help Modal -->
+  <div id="help-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" aria-hidden="true">
+    <div class="help-card">
+      <div class="modal-header">
+        <div>
+          <div class="drawer-kicker">Controls &amp; Studio Guide</div>
+          <h3 class="drawer-title">Keyboard Shortcuts</h3>
+        </div>
+        <button id="btn-close-help" class="icon-close-btn" type="button" aria-label="Close shortcuts">✕</button>
+      </div>
+      <div class="help-grid">
+        <div class="help-row"><span class="help-keys"><kbd>→</kbd> <kbd>Space</kbd> <kbd>PageDown</kbd></span><span>Next slide</span></div>
+        <div class="help-row"><span class="help-keys"><kbd>←</kbd> <kbd>PageUp</kbd></span><span>Previous slide</span></div>
+        <div class="help-row"><span class="help-keys"><kbd>Home</kbd> / <kbd>End</kbd></span><span>First / last slide</span></div>
+        <div class="help-row"><span class="help-keys"><kbd>A</kbd></span><span>Toggle autoplay mode</span></div>
+        <div class="help-row"><span class="help-keys"><kbd>F</kbd></span><span>Toggle fullscreen</span></div>
+        <div class="help-row"><span class="help-keys"><kbd>G</kbd> or <kbd>O</kbd></span><span id="help-overview-label">Open 20-slide overview grid</span></div>
+        <div class="help-row"><span class="help-keys"><kbd>S</kbd></span><span>Open symbol glossary drawer</span></div>
+        <div class="help-row"><span class="help-keys"><kbd>T</kbd></span><span>Switch Light Paper / Dark Studio</span></div>
+        <div class="help-row"><span class="help-keys"><kbd>?</kbd> or <kbd>H</kbd></span><span>Show this guide</span></div>
+        <div class="help-row"><span class="help-keys"><kbd>Esc</kbd></span><span>Close drawers and modals</span></div>
+      </div>
+      <p id="help-foot" class="help-foot">Tip: Interact directly with the numerical labs (adjust parameters, switch PETSc flags, or inspect sparse matrices). Manual interaction pauses autoplay automatically.</p>
+    </div>
+  </div>
+
+  <!-- Scripts (Classic defer order so both file:// and HTTPS work with zero build step) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../_engine/js/deck-engine.js?v=4"></script>
+  <script defer src="../_engine/js/lab-kit.js?v=4"></script>
+  <script defer src="./js/data/deck-data.js?v=4"></script>
+  <script defer src="./js/labs/linalg-kernels.js?v=4"></script>
+  <script defer src="./js/labs/direct-sparse-labs.js?v=4"></script>
+  <script defer src="./js/labs/iterative-petsc-labs.js?v=4"></script>
+</body>
+</html>

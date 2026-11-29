@@ -1,0 +1,868 @@
+{
+  "schemaVersion": "1.2.0",
+  "forbiddenConcepts": [
+    "petsc",
+    "ksp",
+    "gmres",
+    "minres",
+    "bicgstab",
+    "conjugate gradient",
+    "cholesky",
+    "householder",
+    "givens",
+    "ilu",
+    "icc",
+    "gamg",
+    "multigrid",
+    "schwarz",
+    "rcm",
+    "nested dissection",
+    "fill-in",
+    "preconditioner",
+    "krylov",
+    "csr",
+    "csc",
+    "bsr",
+    "mumps",
+    "lu factorization",
+    "pivoting"
+  ],
+  "meta": {
+    "slug": "fdm-fvm-fem",
+    "brandCode": "PDE-DISC",
+    "title": "FDM vs. FVM vs. FEM",
+    "subtitle": "Three discrete representations of a continuum conservation law.",
+    "author": "Hanfeng Zhai",
+    "affiliation": "Department of Mechanical Engineering, Stanford University",
+    "term": "Computational Methods Studio",
+    "themeDefault": "light",
+    "siteHomeUrl": "https://hanfengzhai.com/",
+    "heroCtaLabel": "Explore Methods",
+    "heroCanvasHint": "Move pointer across the stage to refine resolution and compare discrete views.",
+    "heroLinks": [
+      {
+        "label": "FEA Notes (PDF)",
+        "url": "https://hanfengzhai.com/file/teaching/notes/FEA_notes.pdf"
+      },
+      {
+        "label": "FVM Notes (PDF)",
+        "url": "https://hanfengzhai.com/file/teaching/notes/FVM.pdf"
+      },
+      {
+        "label": "CFD Notes (PDF)",
+        "url": "https://hanfengzhai.com/file/teaching/notes/CFD_note.pdf"
+      }
+    ],
+    "signoff": {
+      "kicker": "PDE Discretization Studio",
+      "heading": "Ready to discretize.",
+      "body": "Press S for the symbol glossary, G for the overview grid, or T for paper mode."
+    }
+  },
+  "parts": {
+    "intro": {
+      "label": "Overview",
+      "shortLabel": "Overview",
+      "accent": "cardinal"
+    },
+    "part-1": {
+      "label": "Part I · Methods",
+      "shortLabel": "Part I · Methods",
+      "accent": "teal"
+    },
+    "part-2": {
+      "label": "Part II · Properties",
+      "shortLabel": "Part II · Properties",
+      "accent": "amber"
+    },
+    "synthesis": {
+      "label": "Comparison",
+      "shortLabel": "Comparison",
+      "accent": "blue"
+    }
+  },
+  "slides": [
+    {
+      "id": "hero",
+      "partId": "intro",
+      "layout": "hero",
+      "labId": "hero-three-views",
+      "focus": "Three discrete views of a continuum conservation law: FDM, FVM, and FEM",
+      "title": "FDM vs. FVM vs. FEM",
+      "plainTitle": "FDM vs. FVM vs. FEM",
+      "subtitle": "Three discrete representations of a continuum conservation law.",
+      "overviewHint": "Title & Three Discrete Views",
+      "symbols": []
+    },
+    {
+      "id": "model-bvp",
+      "partId": "intro",
+      "layout": "split",
+      "labId": "model-bvp-lab",
+      "focus": "Three continuous forms of the 1D conservation law (strong, integral, weak)",
+      "title": "Three forms of a conservation law",
+      "plainTitle": "Three continuous forms",
+      "overviewHint": "Strong, Integral & Weak Forms",
+      "equations": [
+        {
+          "label": "1D Conservation Law",
+          "accent": false,
+          "tex": "$$\\begin{aligned} \\frac{dq}{dx} &= f(x), \\qquad q(x) = a u - k\\frac{du}{dx} \\\\[4pt] u(0) &= 0, \\quad u(1) = 1, \\quad \\mathrm{Pe} = \\frac{a L}{k} \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Three forms",
+          "text": "strong PDE, integral balance, weak variational."
+        },
+        {
+          "lead": "Péclet number",
+          "text": "large $\\mathrm{Pe}$ forms a sharp boundary layer."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "Strong, Integral & Weak Statements",
+        "note": "All three forms coincide for smooth fields; each generates a distinct discretization.",
+        "tex": "$$\\begin{aligned} \\text{Strong: } &-k u'' + a u' = f \\\\[4pt] \\text{Integral: } &q(x_R) - q(x_L) = \\int_{x_L}^{x_R} f\\,dx \\\\[4pt] \\text{Weak: } &\\int_0^1 \\bigl(k u' v' + a u' v\\bigr)\\,dx = \\int_0^1 f v\\,dx \\end{aligned}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$q(x)$",
+          "short": "Total flux",
+          "desc": "Combined advective and diffusive flux $q = a u - k u'$, constant when $f = 0$."
+        },
+        {
+          "sym": "$\\mathrm{Pe}$",
+          "short": "Péclet number",
+          "desc": "Dimensionless ratio $a L / k$ comparing convection speed $a$ against diffusivity $k$."
+        }
+      ]
+    },
+    {
+      "id": "fdm-stencils",
+      "partId": "part-1",
+      "layout": "split",
+      "labId": "fdm-taylor-lab",
+      "focus": "Finite Difference Method: pointwise Taylor stencils on grid nodes",
+      "title": "Finite Difference Method (FDM)",
+      "plainTitle": "FDM: Taylor stencils",
+      "overviewHint": "Pointwise Nodes & Truncation Error",
+      "equations": [
+        {
+          "label": "Central Stencil",
+          "accent": false,
+          "tex": "$$\\begin{aligned} u''(x_i) &= \\frac{u_{i-1} - 2u_i + u_{i+1}}{h^2} + \\mathcal{O}(h^2) \\\\[4pt] u'(x_i) &= \\frac{u_{i+1} - u_{i-1}}{2h} + \\mathcal{O}(h^2) \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Pointwise",
+          "text": "replaces strong derivatives directly at grid nodes."
+        },
+        {
+          "lead": "Cell Péclet",
+          "text": "central oscillates for $\\mathrm{Pe}_h \\gt 2$; upwind stabilizes."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "Upwind Stencil & Cell Péclet Limit",
+        "note": "First-order upwind adds $\\frac{1}{2} a h\\, u''$ numerical diffusion to enforce monotonicity.",
+        "tex": "$$\\begin{aligned} u'(x_i) &= \\frac{u_i - u_{i-1}}{h} + \\mathcal{O}(h) \\qquad (a \\gt 0) \\\\[4pt] \\mathrm{Pe}_h &= \\frac{a h}{k} \\le 2 \\quad \\text{(non-oscillatory central)} \\end{aligned}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$h$",
+          "short": "Grid spacing",
+          "desc": "Uniform distance $L / N$ between adjacent grid nodes $x_i$ and $x_{i+1}$."
+        },
+        {
+          "sym": "$\\mathrm{Pe}_h$",
+          "short": "Cell Péclet number",
+          "desc": "Local ratio $a h / k$; central differences remain monotone when $\\mathrm{Pe}_h \\le 2$."
+        }
+      ]
+    },
+    {
+      "id": "fvm-conservation",
+      "partId": "part-1",
+      "layout": "split",
+      "labId": "fvm-flux-lab",
+      "focus": "Finite Volume Method: cell averages and conservative face fluxes",
+      "title": "Finite Volume Method (FVM)",
+      "plainTitle": "FVM: Conservative fluxes",
+      "overviewHint": "Control Volumes & Flux Cancellation",
+      "equations": [
+        {
+          "label": "Cell Balance",
+          "accent": false,
+          "tex": "$$\\begin{aligned} F_{i+1/2} - F_{i-1/2} &= \\int_{x_{i-1/2}}^{x_{i+1/2}} f(x)\\,dx \\\\[4pt] \\sum_{i=1}^{N}(F_{i+1/2} - F_{i-1/2}) &= F_{N+1/2} - F_{1/2} \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Cell averages",
+          "text": "unknowns $\\bar{u}_i$ store volume-averaged cell states."
+        },
+        {
+          "lead": "Telescoping",
+          "text": "shared face fluxes guarantee exact global conservation."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "Shared Numerical Face Flux",
+        "note": "One unique flux $F_{i+1/2}$ leaves cell $i$ and enters cell $i+1$ identically.",
+        "tex": "$$F_{i+1/2} = a\\,\\bar{u}_{i+1/2} - k_{i+1/2}\\frac{\\bar{u}_{i+1} - \\bar{u}_i}{h}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$\\bar{u}_i$",
+          "short": "Cell average",
+          "desc": "Integral mean $\\frac{1}{|V_i|}\\int_{V_i} u(x)\\,dx$ stored per control volume $V_i$."
+        },
+        {
+          "sym": "$F_{i+1/2}$",
+          "short": "Face flux",
+          "desc": "Conservative numerical flux shared identically by cells $i$ and $i+1$."
+        }
+      ]
+    },
+    {
+      "id": "fem-variational",
+      "partId": "part-1",
+      "layout": "split",
+      "labId": "fem-basis-lab",
+      "focus": "Finite Element Method: weak form and piecewise hat basis",
+      "title": "Finite Element Method (FEM)",
+      "plainTitle": "FEM: Weak form & basis",
+      "overviewHint": "Galerkin Projection & Hat Basis",
+      "equations": [
+        {
+          "label": "Galerkin Weak Form",
+          "accent": false,
+          "tex": "$$\\begin{aligned} u_h(x) &= \\sum_{j=1}^{M} U_j N_j(x) \\\\[4pt] a(u_h, v_h) &= \\ell(v_h) \\qquad (\\forall v_h \\in V_h) \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Local support",
+          "text": "each basis function $N_j$ spans adjacent elements."
+        },
+        {
+          "lead": "Energy optimal",
+          "text": "Galerkin projection minimizes energy-norm error."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "Galerkin Orthogonality & Element Matrix",
+        "note": "For symmetric positive bilinear form $a(\\cdot,\\cdot)$, $u_h$ is the exact energy-norm projection.",
+        "tex": "$$\\begin{aligned} a(u - u_h, v_h) &= 0 \\qquad (\\forall v_h \\in V_h) \\\\[4pt] K_{ij}^{(e)} &= \\int_{e} k\\, N_i'(x) N_j'(x)\\,dx \\end{aligned}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$N_j(x)$",
+          "short": "Basis function",
+          "desc": "Piecewise polynomial shape function satisfying $N_j(x_i) = \\delta_{ij}$ and $\\sum_j N_j(x) = 1$."
+        },
+        {
+          "sym": "$V_h$",
+          "short": "Finite element space",
+          "desc": "Finite-dimensional trial and test space spanned by piecewise $P_1$ or $P_2$ basis functions."
+        }
+      ]
+    },
+    {
+      "id": "geometry-meshes",
+      "partId": "part-2",
+      "layout": "split",
+      "labId": "geometry-mesh-lab",
+      "focus": "Geometry conformity: Cartesian grids vs. unstructured polygons and triangles",
+      "title": "Geometry and mesh conformity",
+      "plainTitle": "Geometry & meshes",
+      "overviewHint": "Curved Boundaries & Area Error",
+      "equations": [
+        {
+          "label": "Boundary Area Error",
+          "accent": false,
+          "tex": "$$E_{\\Omega} = \\frac{\\left|\\,|\\Omega_h| - |\\Omega|\\,\\right|}{|\\Omega|} = \\begin{cases} \\mathcal{O}(h) & \\text{staircase grid} \\\\ \\mathcal{O}(h^2) & \\text{fitted boundary} \\end{cases}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Cartesian FDM",
+          "text": "axis-aligned grids staircase curved boundaries at $\\mathcal{O}(h)$."
+        },
+        {
+          "lead": "Unstructured",
+          "text": "FVM polygons and FEM triangles conform cleanly."
+        }
+      ],
+      "mathDrawer": null,
+      "symbols": [
+        {
+          "sym": "$\\Omega, \\Omega_h$",
+          "short": "True & discrete domain",
+          "desc": "Continuous domain $\\Omega$ and its discrete geometric approximation $\\Omega_h$."
+        },
+        {
+          "sym": "$E_{\\Omega}$",
+          "short": "Boundary area error",
+          "desc": "Relative area mismatch $\\big||\\Omega_h| - |\\Omega|\\big| / |\\Omega|$ on curved geometries."
+        }
+      ]
+    },
+    {
+      "id": "material-jump",
+      "partId": "part-2",
+      "layout": "split",
+      "labId": "discontinuity-lab",
+      "focus": "Discontinuous diffusivity jump k1 != k2 and flux continuity",
+      "title": "Discontinuous diffusivity jump",
+      "plainTitle": "Material jump k₁ ≠ k₂",
+      "overviewHint": "Interface Flux & Harmonic Mean",
+      "equations": [
+        {
+          "label": "Interface Conditions",
+          "accent": false,
+          "tex": "$$\\begin{aligned} [\\![ u ]\\!] &= 0, \\qquad \\bigl[\\!\\bigl[ k\\,u' \\bigr]\\!\\bigr] = 0 \\\\[4pt] k_{i+1/2}^{\\mathrm{harm}} &= \\frac{2 k_1 k_2}{k_1 + k_2} \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Naive FDM",
+          "text": "differentiating $k(x)$ across a jump breaks flux."
+        },
+        {
+          "lead": "FVM & FEM",
+          "text": "preserve exact flux across the interface."
+        }
+      ],
+      "mathDrawer": {
+        "summary": "Exact Two-Material Interface Profile",
+        "note": "For $-(k u')' = 0$ with $u(0)=0, u(1)=1$ and jump at $x_* = 1/2$, slope jumps by $k_1/k_2$.",
+        "tex": "$$u(x_*) = \\frac{k_2}{k_1 + k_2}, \\qquad -k u' = -\\frac{2 k_1 k_2}{k_1 + k_2}$$"
+      },
+      "symbols": [
+        {
+          "sym": "$[\\![\\cdot]\\!]$",
+          "short": "Interface jump",
+          "desc": "Difference between right and left limits across a material interface $x_*$."
+        },
+        {
+          "sym": "$k^{\\mathrm{harm}}$",
+          "short": "Harmonic diffusivity",
+          "desc": "Series conductance average $2 k_1 k_2 / (k_1 + k_2)$ preserving exact FVM interface flux."
+        }
+      ]
+    },
+    {
+      "id": "convergence-rates",
+      "partId": "part-2",
+      "layout": "split",
+      "labId": "convergence-rate-lab",
+      "focus": "Measured L2 convergence rate vs. spacing h",
+      "title": "Convergence rates vs. spacing h",
+      "plainTitle": "Convergence rates",
+      "overviewHint": "Log-Log L² Error Slope p",
+      "equations": [
+        {
+          "label": "Asymptotic Order",
+          "accent": false,
+          "tex": "$$\\begin{aligned} \\|u - u_h\\|_{L^2} &= C\\,h^p \\\\[4pt] p &= \\frac{\\log(e_{h_1} / e_{h_2})}{\\log(h_1 / h_2)} \\end{aligned}$$"
+        }
+      ],
+      "cues": [
+        {
+          "lead": "Smooth",
+          "text": "FDM, FVM, P1 give $p = 2$; P2 gives $3$."
+        },
+        {
+          "lead": "Material jump",
+          "text": "non-aligned kinks drop rate to $p \\le 1$."
+        }
+      ],
+      "mathDrawer": null,
+      "symbols": [
+        {
+          "sym": "$\\|u - u_h\\|_{L^2}$",
+          "short": "L² discretization error",
+          "desc": "Root-mean-square error $\\left(\\int_0^1 |u(x) - u_h(x)|^2\\,dx\\right)^{1/2}$."
+        },
+        {
+          "sym": "$p$",
+          "short": "Order of accuracy",
+          "desc": "Log-log convergence slope relating error reduction to mesh spacing refinement $h$."
+        }
+      ]
+    },
+    {
+      "id": "side-by-side",
+      "partId": "synthesis",
+      "layout": "lab-wide",
+      "labId": "discretization-arena-lab",
+      "focus": "Direct side-by-side comparison of FDM, FVM, and FEM on one problem",
+      "title": "FDM, FVM, and FEM side by side",
+      "plainTitle": "Side-by-side arena",
+      "lead": "Compare accuracy, monotonicity, and flux conservation on one benchmark.",
+      "overviewHint": "Live Three-Method Arena",
+      "symbols": [
+        {
+          "sym": "$u_h$",
+          "short": "Discrete solution",
+          "desc": "Numerical approximation computed by FDM nodes, FVM cell averages, or FEM basis functions."
+        }
+      ]
+    },
+    {
+      "id": "references",
+      "partId": "synthesis",
+      "layout": "closing",
+      "labId": null,
+      "focus": "Summary and discretization references",
+      "title": "Summary & References",
+      "plainTitle": "Summary & References",
+      "lead": "Standard discretization texts and Stanford course notes.",
+      "overviewHint": "Textbooks & Course Notes",
+      "symbols": []
+    }
+  ],
+  "atlasGroups": [],
+  "allSymbols": [
+    {
+      "sym": "$q(x)$",
+      "short": "Total flux",
+      "desc": "Combined advective and diffusive flux $q = a u - k u'$, constant when $f = 0$.",
+      "part": "Overview"
+    },
+    {
+      "sym": "$\\mathrm{Pe}, \\mathrm{Pe}_h$",
+      "short": "Global & cell Péclet",
+      "desc": "Domain ratio $a L / k$ and cell ratio $a h / k$ governing boundary layers and stencil oscillations.",
+      "part": "Overview"
+    },
+    {
+      "sym": "$h$",
+      "short": "Grid spacing",
+      "desc": "Characteristic node, cell, or element spacing $L / N$.",
+      "part": "Part I · Methods"
+    },
+    {
+      "sym": "$\\bar{u}_i, F_{i+1/2}$",
+      "short": "Cell average & flux",
+      "desc": "Control-volume average $\\bar{u}_i$ and conservative interface flux $F_{i+1/2}$ in FVM.",
+      "part": "Part I · Methods"
+    },
+    {
+      "sym": "$N_j(x), V_h$",
+      "short": "Shape basis & space",
+      "desc": "Local piecewise polynomial basis functions $N_j$ spanning the finite element space $V_h$.",
+      "part": "Part I · Methods"
+    },
+    {
+      "sym": "$\\Omega_h, E_{\\Omega}$",
+      "short": "Discrete domain & error",
+      "desc": "Discrete mesh geometry $\\Omega_h$ and relative boundary area mismatch $E_{\\Omega}$.",
+      "part": "Part II · Properties"
+    },
+    {
+      "sym": "$[\\![\\cdot]\\!], k^{\\mathrm{harm}}$",
+      "short": "Jump & harmonic mean",
+      "desc": "Interface jump bracket and harmonic diffusivity $2 k_1 k_2 / (k_1 + k_2)$.",
+      "part": "Part II · Properties"
+    },
+    {
+      "sym": "$\\|u - u_h\\|_{L^2}, p$",
+      "short": "L² error & rate",
+      "desc": "Integral $L^2$ discretization error and asymptotic convergence order $p$ vs. spacing $h$.",
+      "part": "Part II · Properties"
+    }
+  ],
+  "references": [
+    {
+      "kind": "Finite Difference",
+      "title": "Finite Difference Methods for Ordinary and Partial Differential Equations",
+      "citation": "R. J. LeVeque, SIAM (2007).",
+      "url": null,
+      "linkLabel": null
+    },
+    {
+      "kind": "Finite Volume",
+      "title": "Finite Volume Methods for Hyperbolic Problems",
+      "citation": "R. J. LeVeque, Cambridge University Press (2002).",
+      "url": null,
+      "linkLabel": null
+    },
+    {
+      "kind": "Finite Element",
+      "title": "The Finite Element Method: Linear Static and Dynamic Finite Element Analysis",
+      "citation": "T. J. R. Hughes, Dover Publications (2000).",
+      "url": null,
+      "linkLabel": null
+    },
+    {
+      "kind": "CFD Reference",
+      "title": "Computational Methods for Fluid Dynamics (3rd ed.)",
+      "citation": "J. H. Ferziger & M. Perić, Springer (2002).",
+      "url": null,
+      "linkLabel": null
+    },
+    {
+      "kind": "Course Notes",
+      "title": "Finite Element Analysis Notes",
+      "citation": "Hanfeng Zhai, Stanford University.",
+      "url": "https://hanfengzhai.com/file/teaching/notes/FEA_notes.pdf",
+      "linkLabel": "PDF"
+    },
+    {
+      "kind": "Course Notes",
+      "title": "Finite Volume Method Notes",
+      "citation": "Hanfeng Zhai, Stanford University.",
+      "url": "https://hanfengzhai.com/file/teaching/notes/FVM.pdf",
+      "linkLabel": "PDF"
+    },
+    {
+      "kind": "Course Notes",
+      "title": "Computational Fluid Dynamics Notes",
+      "citation": "Hanfeng Zhai, Stanford University.",
+      "url": "https://hanfengzhai.com/file/teaching/notes/CFD_note.pdf",
+      "linkLabel": "PDF"
+    }
+  ],
+  "labSpecs": [
+    {
+      "labId": "hero-three-views",
+      "slideId": "hero",
+      "title": "Ambient Three Discrete Representations",
+      "kernelModule": "js/labs/discretization-kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "pointer-n",
+          "type": "pointer",
+          "label": "Pointer position adjusts discrete resolution N"
+        }
+      ],
+      "views": [
+        "Smooth continuum curve simultaneously overlaid with FDM point nodes, FVM control-volume bars, and FEM piecewise hat segments"
+      ],
+      "readouts": [],
+      "mathInvariants": [
+        "All three discrete representations converge visually and numerically to the exact smooth profile as N increases"
+      ]
+    },
+    {
+      "labId": "model-bvp-lab",
+      "slideId": "model-bvp",
+      "title": "1D Conservation Law & Péclet Layer Explorer",
+      "kernelModule": "js/labs/discretization-kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "form-view",
+          "type": "pills",
+          "label": "Form",
+          "options": ["Strong", "Integral", "Weak"],
+          "default": "Strong"
+        },
+        {
+          "id": "peclet",
+          "type": "range",
+          "label": "Péclet Pe",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 12
+        }
+      ],
+      "views": [
+        "Live continuous solution u(x) and constant flux q(x) plot illustrating pointwise slope, cell boundary flux balance, or test-function weight"
+      ],
+      "readouts": [
+        "Péclet Pe",
+        "Boundary slope u'(1)",
+        "Constant flux q"
+      ],
+      "mathInvariants": [
+        "Exact solution u(x) = (exp(Pe*x) - 1) / (exp(Pe) - 1) satisfies u(0) = 0, u(1) = 1, and constant flux q = -a / (exp(Pe) - 1)"
+      ]
+    },
+    {
+      "labId": "fdm-taylor-lab",
+      "slideId": "fdm-stencils",
+      "title": "FDM Stencil & Truncation Error Lab",
+      "kernelModule": "js/labs/discretization-kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "scheme",
+          "type": "pills",
+          "label": "Stencil",
+          "options": ["Central O(h²)", "Upwind O(h)"],
+          "default": "Central O(h²)"
+        },
+        {
+          "id": "nodes-n",
+          "type": "range",
+          "label": "Nodes N",
+          "min": 6,
+          "max": 40,
+          "step": 2,
+          "default": 10
+        },
+        {
+          "id": "peclet",
+          "type": "range",
+          "label": "Péclet Pe",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 28
+        }
+      ],
+      "views": [
+        "Discrete nodal points u_i vs. exact u(x) highlighting central stencil oscillations when Pe_h > 2 and upwind damping"
+      ],
+      "readouts": [
+        "Cell Pe_h",
+        "Max nodal error",
+        "Profile status"
+      ],
+      "mathInvariants": [
+        "Central FDM produces non-monotone wiggles when Pe_h = a*h/k > 2",
+        "Upwind FDM stays strictly monotone in [0, 1] for all Pe_h > 0"
+      ]
+    },
+    {
+      "labId": "fvm-flux-lab",
+      "slideId": "fvm-conservation",
+      "title": "FVM Cell-by-Cell Flux Cancellation Lab",
+      "kernelModule": "js/labs/discretization-kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "cell-i",
+          "type": "range",
+          "label": "Select cell i",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "id": "cells-n",
+          "type": "range",
+          "label": "Cells N",
+          "min": 4,
+          "max": 16,
+          "step": 2,
+          "default": 8
+        }
+      ],
+      "views": [
+        "Piecewise-constant cell averages u_bar_i with opposing face flux arrows F_{i-1/2} and F_{i+1/2} canceling across interior faces"
+      ],
+      "readouts": [
+        "Cell flux balance",
+        "Global residual",
+        "Cell average u_bar_i"
+      ],
+      "mathInvariants": [
+        "Global conservation residual |sum_i (F_{i+1/2} - F_{i-1/2}) - (F_{N+1/2} - F_{1/2})| < 1e-14 (displays 0.00e+0)",
+        "Every interior face flux leaving cell i equals the flux entering cell i+1 identically"
+      ]
+    },
+    {
+      "labId": "fem-basis-lab",
+      "slideId": "fem-variational",
+      "title": "FEM Hat Basis & Galerkin Projection Lab",
+      "kernelModule": "js/labs/discretization-kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "basis",
+          "type": "pills",
+          "label": "Basis",
+          "options": ["P1 Linear", "P2 Quadratic"],
+          "default": "P1 Linear"
+        },
+        {
+          "id": "elements-n",
+          "type": "range",
+          "label": "Elements N",
+          "min": 2,
+          "max": 12,
+          "step": 1,
+          "default": 5
+        }
+      ],
+      "views": [
+        "Top panel: assembled continuous Galerkin solution u_h(x) vs. exact u(x); bottom panel: local basis functions N_j(x)"
+      ],
+      "readouts": [
+        "DOFs",
+        "L² error ||u - u_h||",
+        "Energy error |u - u_h|_1"
+      ],
+      "mathInvariants": [
+        "Basis functions satisfy partition of unity sum_j N_j(x) = 1 and N_j(x_i) = delta_ij",
+        "P2 Quadratic yields strictly smaller L2 error than P1 Linear at equal element count N"
+      ]
+    },
+    {
+      "labId": "geometry-mesh-lab",
+      "slideId": "geometry-meshes",
+      "title": "2D Curved-Boundary Conformity Lab",
+      "kernelModule": "js/labs/discretization-kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "mesh-type",
+          "type": "pills",
+          "label": "Mesh",
+          "options": ["FDM Cartesian", "FVM Polygons", "FEM Triangles"],
+          "default": "FDM Cartesian"
+        },
+        {
+          "id": "resolution",
+          "type": "range",
+          "label": "Resolution",
+          "min": 6,
+          "max": 24,
+          "step": 2,
+          "default": 12
+        }
+      ],
+      "views": [
+        "2D square plate with circular cutout overlaid with active grid highlighting Cartesian staircase mismatch vs. fitted polygonal or triangular boundaries"
+      ],
+      "readouts": [
+        "Area error E_Omega",
+        "Cells / elements",
+        "Boundary order"
+      ],
+      "mathInvariants": [
+        "True plate-with-hole domain area equals 4 - pi * R^2",
+        "Cartesian staircase area error scales as O(h) while boundary-fitted polygons and triangles scale as O(h^2)"
+      ]
+    },
+    {
+      "labId": "discontinuity-lab",
+      "slideId": "material-jump",
+      "title": "Two-Material Jump k₁ ≠ k₂ Interface Lab",
+      "kernelModule": "js/labs/discretization-kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "jump-ratio",
+          "type": "range",
+          "label": "Jump k₂/k₁",
+          "min": 1,
+          "max": 50,
+          "step": 1,
+          "default": 20
+        },
+        {
+          "id": "nodes-n",
+          "type": "range",
+          "label": "Resolution N",
+          "min": 6,
+          "max": 30,
+          "step": 2,
+          "default": 10
+        }
+      ],
+      "views": [
+        "Exact kinked two-material profile u(x) overlaid with naive arithmetic FDM, FVM harmonic flux, and aligned FEM P1"
+      ],
+      "readouts": [
+        "Naive FDM error",
+        "FVM Harmonic error",
+        "FEM P1 error"
+      ],
+      "mathInvariants": [
+        "Exact interface value equals u(0.5) = k2 / (k1 + k2) with constant flux -2*k1*k2 / (k1 + k2)",
+        "FVM harmonic flux and interface-aligned FEM P1 match exact profile to < 1e-12 while naive arithmetic FDM errs as k2/k1 grows"
+      ]
+    },
+    {
+      "labId": "convergence-rate-lab",
+      "slideId": "convergence-rates",
+      "title": "Live Log-Log L² Convergence Slope Lab",
+      "kernelModule": "js/labs/discretization-kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "bench-case",
+          "type": "pills",
+          "label": "Case",
+          "options": ["Smooth", "Material Jump"],
+          "default": "Smooth"
+        },
+        {
+          "id": "ref-slopes",
+          "type": "pills",
+          "label": "Methods",
+          "options": ["All Four", "FEM P1 vs. P2"],
+          "default": "All Four"
+        }
+      ],
+      "views": [
+        "Log-log L2 error vs. spacing h across N = 8..128 for FDM Central, FVM, FEM P1, and FEM P2 with dashed h, h^2, h^3 guide lines"
+      ],
+      "readouts": [
+        "FDM / FVM slope p",
+        "FEM P1 slope p",
+        "FEM P2 slope p"
+      ],
+      "mathInvariants": [
+        "On Smooth BVP, measured L2 slopes satisfy FDM ~ 2.0, FVM ~ 2.0, FEM P1 ~ 2.0, and FEM P2 ~ 3.0",
+        "On non-aligned Material Jump, convergence order drops toward p <= 1"
+      ]
+    },
+    {
+      "labId": "discretization-arena-lab",
+      "slideId": "side-by-side",
+      "title": "Side-by-Side FDM, FVM, and FEM Arena",
+      "kernelModule": "js/labs/discretization-kernels.js",
+      "canvasType": "2d-canvas",
+      "themeAware": true,
+      "controls": [
+        {
+          "id": "arena-case",
+          "type": "pills",
+          "label": "Case",
+          "options": ["Smooth", "Sharp Layer", "Material Jump"],
+          "default": "Sharp Layer"
+        },
+        {
+          "id": "arena-n",
+          "type": "range",
+          "label": "Resolution N",
+          "min": 6,
+          "max": 32,
+          "step": 2,
+          "default": 10
+        }
+      ],
+      "views": [
+        "Overlaid FDM, FVM, and FEM discrete curves against exact u(x) alongside a 3-row live accuracy and conservation table on canvas"
+      ],
+      "readouts": [
+        "Best L² error",
+        "FVM flux residual",
+        "Spacing h"
+      ],
+      "mathInvariants": [
+        "All three discretizations converge to exact u(x) as N grows on Smooth",
+        "FVM global conservation residual stays < 1e-14 across Smooth, Sharp Layer, and Material Jump"
+      ]
+    }
+  ]
+}
