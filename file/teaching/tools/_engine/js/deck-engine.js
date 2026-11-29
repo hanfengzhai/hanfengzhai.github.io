@@ -661,8 +661,12 @@
       helpFootEl.innerHTML = meta.helpFoot;
     }
 
+    const notesBtn = document.getElementById('btn-site-notes');
+    if (notesBtn && meta.notesHref) {
+      notesBtn.setAttribute('href', meta.notesHref);
+    }
     const homeBtn = document.getElementById('btn-site-home');
-    if (homeBtn) {
+    if (homeBtn && !notesBtn) {
       if (meta.homeHref) {
         homeBtn.setAttribute('href', meta.homeHref);
       }
@@ -977,7 +981,8 @@
       tick.addEventListener('mouseenter', function () {
         if (!tooltip) return;
         tooltip.textContent = pad2(i + 1) + ' · ' + plain;
-        tooltip.style.left = tick.style.left;
+        const pctVal = total > 1 ? (i / (total - 1)) * 100 : 0;
+        tooltip.style.left = Math.max(8, Math.min(92, pctVal)) + '%';
         tooltip.classList.add('is-visible');
       });
       tick.addEventListener('mouseleave', function () {
