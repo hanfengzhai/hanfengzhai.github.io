@@ -376,9 +376,6 @@
 
   function buildOutlineSlide(slide, idx, total, deck) {
     const items = slide.outlineItems || slide.items || [];
-    const colsClass = items.length === 3 || items.length === 6
-      ? ' is-cols-3'
-      : (items.length === 2 ? ' is-cols-2' : '');
 
     const cards = items.map(function (item, k) {
       const partClass = item.partId ? ' part-' + escapeHtml(item.partId) : '';
@@ -400,7 +397,7 @@
       '<div class="slide-inner">' +
         buildStandardHeader(slide, idx, total, deck) +
         '<div class="slide-body">' +
-          '<div class="outline-grid' + colsClass + '">' + cards + '</div>' +
+          '<div class="outline-grid">' + cards + '</div>' +
         '</div>' +
       '</div>'
     );
@@ -479,18 +476,18 @@
     );
   }
 
-  function buildClosingSlide(slide, idx, total, deck) {
-    const meta = deck.meta || {};
-    const refItems = slide.references || deck.references || [];
-    const refs = refItems.map(function (ref, k) {
+  function renderRefCards(refItems, startNum) {
+    const base = typeof startNum === 'number' && startNum > 0 ? startNum : 1;
+    return (refItems || []).map(function (ref, k) {
       const linkHtml = ref.url
         ? '<a class="ref-link" href="' + escapeHtml(ref.url) + '" target="_blank" rel="noopener">' +
             escapeHtml(ref.linkLabel || 'Open resource') + ' ↗' +
           '</a>'
         : '';
+      const numLabel = ref.num != null ? pad2(ref.num) : pad2(base + k);
       return (
         '<article class="ref-card">' +
-          '<div class="ref-num">' + pad2(k + 1) + '</div>' +
+          '<div class="ref-num">' + numLabel + '</div>' +
           '<div class="ref-body">' +
             '<div class="ref-top-row">' +
               (ref.kind ? '<span class="ref-kind">' + escapeHtml(ref.kind) + '</span>' : '') +
@@ -502,6 +499,31 @@
         '</article>'
       );
     }).join('');
+  }
+
+  function buildRefsSlide(slide, idx, total, deck) {
+    const refItems = slide.references || deck.references || [];
+    const refs = renderRefCards(refItems, slide.refStartNum || 1);
+    const extraHtml = slide.contentHtml
+      ? '<div class="wide-header-note">' + slide.contentHtml + '</div>'
+      : '';
+
+    return (
+      '<div class="slide-inner">' +
+        buildStandardHeader(slide, idx, total, deck) +
+        '<div class="slide-body">' +
+          extraHtml +
+          '<div class="refs-grid">' + refs + '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildClosingSlide(slide, idx, total, deck) {
+    const meta = deck.meta || {};
+    const refItems = slide.references || deck.references || [];
+    const refs = renderRefCards(refItems, slide.refStartNum || 1);
+    const listClass = refItems.length > 0 && refItems.length <= 3 ? 'ref-list is-compact-list' : 'ref-list';
 
     const firstSlideId = (deck.slides && deck.slides[0] && deck.slides[0].id) || '0';
     const kicker = slide.closingKicker || meta.closingKicker || meta.shortTitle || meta.title || '';
@@ -515,7 +537,7 @@
         buildStandardHeader(slide, idx, total, deck) +
         '<div class="slide-body">' +
           '<div class="closing-grid">' +
-            '<div class="ref-list">' + refs + '</div>' +
+            '<div class="' + listClass + '">' + refs + '</div>' +
             '<div class="closing-signoff">' +
               (kicker ? '<div class="signoff-kicker">' + escapeHtml(kicker) + '</div>' : '') +
               '<h3 class="signoff-heading">' + escapeHtml(heading) + '</h3>' +
@@ -610,6 +632,8 @@
         sec.innerHTML = buildOutlineSlide(slide, idx, total, deck);
       } else if (layout === 'atlas') {
         sec.innerHTML = buildAtlasSlide(slide, idx, total, deck);
+      } else if (layout === 'refs') {
+        sec.innerHTML = buildRefsSlide(slide, idx, total, deck);
       } else if (layout === 'closing') {
         sec.innerHTML = buildClosingSlide(slide, idx, total, deck);
       } else {
@@ -863,10 +887,11 @@
     track.setAttribute('aria-valuemax', String(Math.max(1, total)));
 
     deck.slides.forEach(function (slide, i) {
+      const pctNum = total > 1 ? (i / (total - 1)) * 100 : 0;
       const tick = document.createElement('button');
       tick.type = 'button';
       tick.className = 'progress-tick part-' + (slide.partId || 'intro');
-      tick.style.left = (total > 1 ? (i / (total - 1)) * 100 : 0) + '%';
+      tick.style.left = pctNum + '%';
       const labelTitle = slide.plainTitle || stripHtml(slide.title);
       tick.setAttribute('aria-label', 'Slide ' + (i + 1) + ': ' + labelTitle);
       tick.addEventListener('click', function (ev) {
@@ -877,7 +902,7 @@
       tick.addEventListener('mouseenter', function () {
         if (!tooltip) return;
         tooltip.textContent = pad2(i + 1) + ' · ' + labelTitle;
-        tooltip.style.left = tick.style.left;
+        tooltip.style.left = Math.max(8, Math.min(92, pctNum)) + '%';
         tooltip.classList.add('is-visible');
       });
       tick.addEventListener('mouseleave', function () {

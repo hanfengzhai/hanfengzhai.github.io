@@ -1464,22 +1464,46 @@ code {
 .ref-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 28px;
+  gap: 18px 28px;
   border: none;
   min-width: 0;
+}
+
+.ref-list.is-compact-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
 }
 
 .ref-card {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 10px 0 2px;
+  gap: 10px;
+  padding: 12px 0 4px;
   border-radius: 0;
   background: transparent;
   border: none;
   border-top: 1px solid var(--border);
   box-shadow: none;
   min-width: 0;
+}
+
+.refs-grid .ref-card {
+  padding: 18px 0 8px;
+  gap: 14px;
+}
+
+.refs-grid .ref-body {
+  gap: 6px;
+}
+
+.refs-grid .ref-title {
+  font-size: var(--fs-lg);
+  line-height: 1.28;
+}
+
+.refs-grid .ref-authors {
+  font-size: var(--fs-base);
+  line-height: 1.48;
 }
 
 .ref-num {
@@ -1765,8 +1789,10 @@ code {
 }
 
 .lab-pill {
-  display: inline-block;
-  padding: 4px 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 2px 6px;
   border-radius: 0;
   border: none;
   border-bottom: 2px solid transparent;
@@ -1779,18 +1805,28 @@ code {
   box-shadow: none;
   transition:
     border-color 0.14s ease,
-    color 0.14s ease;
+    color 0.14s ease,
+    background 0.14s ease;
 }
 
-.lab-pill:hover {
+.lab-pill:hover,
+.lab-pill:focus-visible {
   background: transparent;
   border-bottom-color: var(--border-strong);
   color: var(--ink-strong);
 }
 
-.lab-pill.is-active {
+.lab-pill:active {
+  background: var(--bg-elevated);
+  color: var(--ink-strong);
+}
+
+.lab-pill.is-active,
+.lab-pill.is-active:hover,
+.lab-pill.is-active:focus-visible,
+.lab-pill.is-active:active {
   background: transparent;
-  border-bottom-color: var(--ink-strong);
+  border-bottom-color: var(--part-accent, var(--ink-strong));
   color: var(--ink-strong);
   font-weight: 600;
   box-shadow: none;
@@ -1805,8 +1841,8 @@ code {
   padding: 0 12px;
   border: 1px solid var(--border-strong);
   border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--ink);
+  background: var(--bg-elevated);
+  color: var(--ink-strong);
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
   font-weight: 500;
@@ -1816,16 +1852,27 @@ code {
   transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
-.lab-btn:hover {
-  background: var(--bg-elevated);
+.lab-btn:hover,
+.lab-btn:focus-visible {
+  background: var(--surface-2);
   border-color: var(--ink-strong);
   color: var(--ink-strong);
 }
 
-.lab-btn.is-active {
+.lab-btn:active {
+  background: var(--surface-3);
+  border-color: var(--ink-strong);
+  color: var(--ink-strong);
+}
+
+.lab-btn.is-active,
+.lab-btn.is-active:hover,
+.lab-btn.is-active:focus-visible,
+.lab-btn.is-active:active {
   background: var(--ink-strong);
   border-color: var(--ink-strong);
   color: var(--bg);
+  font-weight: 600;
 }
 
 .lab-select {
@@ -2100,8 +2147,8 @@ code {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 3px;
-  height: 10px;
+  width: 2px;
+  height: 9px;
   padding: 0;
   border-radius: 0;
   border: none;
@@ -2117,7 +2164,7 @@ code {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 14px;
+  width: 12px;
   height: 26px;
 }
 
@@ -2126,15 +2173,15 @@ code {
 }
 
 .progress-tick.is-current {
-  width: 4px;
-  height: 16px;
+  width: 3px;
+  height: 15px;
   background: var(--part-accent);
   z-index: 2;
 }
 
 .progress-tick:hover {
-  width: 4px;
-  height: 16px;
+  width: 3px;
+  height: 15px;
   background: var(--part-accent);
   z-index: 3;
 }
@@ -3018,9 +3065,15 @@ kbd {
   }
 
   .lab-pill {
-    display: inline-block;
+    display: inline-flex;
     min-height: 36px;
-    padding: 8px 0 6px;
+    padding: 8px 2px 6px;
+  }
+
+  .lab-btn {
+    min-height: 36px;
+    height: auto;
+    padding: 6px 12px;
   }
 
   .lab-readout-row,
