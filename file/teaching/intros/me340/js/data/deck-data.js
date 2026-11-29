@@ -31,7 +31,7 @@
         partId: 'intro',
         layout: 'hero',
         labId: 'hero-mesh',
-        title: 'Elasticity &amp; Inelasticity',
+        title: 'Elasticity & Inelasticity',
         plainTitle: 'Elasticity & Inelasticity',
         subtitle: 'A visual guide to Stanford ME 340: how solids stretch elastically, bend permanently, and fracture.',
         overviewHint: 'Title & Live Continuum',
