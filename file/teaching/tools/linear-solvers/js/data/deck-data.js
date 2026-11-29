@@ -105,28 +105,28 @@
         labId: 'complexity-scaling',
         title: 'The problem: solving Ax = b at scale',
         plainTitle: 'The problem: solving Ax = b',
-        lead: 'To solve $Ax = b$ as size $n$ grows, sparsity, symmetry, and conditioning dictate which tools work.',
+        lead: 'As $Ax = b$ grows large, pick the solver that matches matrix size, sparsity, and conditioning.',
         overviewHint: 'Solving Ax = b: Scaling Bottlenecks',
         contentHtml: R`
           <article class="bento-card">
             <span class="bento-card-kicker">01 · Small &amp; Dense</span>
-            <h3 class="bento-card-title">Direct: LU, Cholesky, QR</h3>
-            <p class="bento-card-body">Exact splitting for small dense systems ($\mathcal{O}(n^3)$ work).</p>
+            <h3 class="bento-card-title">Direct factorizations</h3>
+            <p class="bento-card-body">LU, Cholesky, and QR solve small systems exactly.</p>
           </article>
           <article class="bento-card">
             <span class="bento-card-kicker">02 · Large &amp; Sparse</span>
-            <h3 class="bento-card-title">Exploit nnz &amp; Reorder</h3>
-            <p class="bento-card-body">Smart row ordering keeps factors lean: $\mathcal{O}(n^{3/2})$ in 2D, $\mathcal{O}(n^2)$ in 3D.</p>
+            <h3 class="bento-card-title">Sparse reordering</h3>
+            <p class="bento-card-body">Store only nonzeros and reorder rows to limit fill-in.</p>
           </article>
           <article class="bento-card">
-            <span class="bento-card-kicker">03 · Too Big to Factor</span>
-            <h3 class="bento-card-title">Krylov: CG, MINRES, GMRES</h3>
-            <p class="bento-card-body">Improve a guess step by step with fast $\mathcal{O}(\mathrm{nnz})$ products.</p>
+            <span class="bento-card-kicker">03 · Huge Systems</span>
+            <h3 class="bento-card-title">Iterative Krylov solvers</h3>
+            <p class="bento-card-body">CG, MINRES, and GMRES refine $x$ with fast matrix products.</p>
           </article>
           <article class="bento-card">
-            <span class="bento-card-kicker">04 · Ill-Conditioned</span>
-            <h3 class="bento-card-title">Precondition: ILU, GAMG, ASM</h3>
-            <p class="bento-card-body">Reshape the spectrum near $1$ so solvers finish in <span class="nowrap">$\mathcal{O}(n)$.</span></p>
+            <span class="bento-card-kicker">04 · Slow Convergence</span>
+            <h3 class="bento-card-title">Preconditioning</h3>
+            <p class="bento-card-body">ILU, multigrid, and Schwarz cut work down to $\mathcal{O}(n)$.</p>
           </article>
         `,
         symbols: [
@@ -153,9 +153,6 @@
         plainTitle: 'SVD & conditioning',
         overviewHint: 'Singular Values, κ₂ & Tikhonov',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-ksp_compute_singularvalues</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">Condition Bound</span>
             <div class="eq-math">$$\begin{aligned} A &= U\Sigma V^\top, \qquad \kappa_2(A) = \frac{\sigma_1}{\sigma_n} \\[4pt] \frac{\|\delta x\|}{\|x\|} &\le \kappa_2(A)\frac{\|\delta b\|}{\|b\|} \end{aligned}$$</div>
@@ -196,10 +193,6 @@
         plainTitle: 'LU & partial pivoting',
         overviewHint: 'PA = LU & Growth Factor',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-ksp_type preonly</code>
-            <code class="flag-pill">-pc_type lu</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">Factorization</span>
             <div class="eq-math">$$PA = LU, \qquad \frac{2}{3}n^3\text{ flops}$$</div>
@@ -245,10 +238,6 @@
         plainTitle: 'Cholesky (SPD)',
         overviewHint: 'LLᵀ, LDLᵀ & Energy Bowl',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-pc_type cholesky</code>
-            <code class="flag-pill">-mat_type sbaij</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">SPD Factor</span>
             <div class="eq-math">$$\begin{aligned} A &= A^\top \succ 0 \;\Longrightarrow\; A = L L^\top \\[4pt] \text{Cost} &= \tfrac{1}{3}n^3\text{ flops} \end{aligned}$$</div>
@@ -289,10 +278,6 @@
         plainTitle: 'QR orthogonalization',
         overviewHint: 'Householder, Givens, CGS & MGS',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-pc_type qr</code>
-            <code class="flag-pill">-pc_factor_mat_solver_type spqr</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">Householder QR</span>
             <div class="eq-math">$$\begin{aligned} A &= QR, \qquad Q^\top Q = I \\[4pt] H &= I - 2\frac{vv^\top}{v^\top v} \end{aligned}$$</div>
@@ -333,10 +318,6 @@
         plainTitle: 'Sparse storage formats',
         overviewHint: 'COO, CSR, CSC, BSR & PETSc Mat',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-mat_type seqaij</code>
-            <code class="flag-pill">-mat_type baij</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">CSR &amp; SpMV</span>
             <div class="eq-math">$$\begin{aligned} \text{CSR} &: (\texttt{row\_ptr},\;\texttt{col\_idx},\;\texttt{val}) \\[4pt] I_{\mathrm{SpMV}} &\approx \frac{2\,\mathrm{nnz}}{12\,\mathrm{nnz} + 12n} \lt 0.17\;\frac{\text{flop}}{\text{byte}} \end{aligned}$$</div>
@@ -370,10 +351,6 @@
         plainTitle: 'Elimination fill-in',
         overviewHint: 'Clique Fill & Arrow vs. Lattice',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-mat_view draw</code>
-            <code class="flag-pill">-ksp_view</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">Clique Rule</span>
             <div class="eq-math">$$\begin{aligned} \text{Eliminate } v_k &\;\Longrightarrow\; \text{clique on } \mathrm{Adj}(v_k) \\[4pt] \mathrm{Fill} &= \frac{\mathrm{nnz}(L+U)}{\mathrm{nnz}(A)} \end{aligned}$$</div>
@@ -407,10 +384,6 @@
         plainTitle: 'Fill-reducing reorderings',
         overviewHint: 'PAPᵀ: RCM, AMD & Nested Dissection',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-pc_factor_mat_ordering_type nd</code>
-            <code class="flag-pill">-pc_factor_mat_solver_type mumps</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">Symmetric Permutation</span>
             <div class="eq-math">$$\begin{aligned} (P A P^\top)(P x) &= P b, \qquad P^\top P = I \\[4pt] \mathrm{nnz}(L)_{\text{ND, 2D}} &= \mathcal{O}(n\log n) \end{aligned}$$</div>
@@ -451,10 +424,6 @@
         plainTitle: 'Stationary splittings',
         overviewHint: 'Jacobi, GS, SOR & Eigenmodes',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-pc_type jacobi</code>
-            <code class="flag-pill">-pc_type sor</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">Matrix Splitting</span>
             <div class="eq-math">$$\begin{aligned} A &= M - N, \qquad \rho(M^{-1}N) \lt 1 \\[4pt] x^{(k+1)} &= M^{-1}N x^{(k)} + M^{-1}b \end{aligned}$$</div>
@@ -495,10 +464,6 @@
         plainTitle: 'Conjugate Gradient',
         overviewHint: 'A-Conjugacy & Chebyshev Bound',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-ksp_type cg</code>
-            <code class="flag-pill">-ksp_rtol 1e-10</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">Energy Bound</span>
             <div class="eq-math">$$\begin{aligned} x_k &= \arg\min_{x \in x_0 + \mathcal{K}_k} \|x - x^*\|_A \\[4pt] \frac{\|e_k\|_A}{\|e_0\|_A} &\le 2\left(\frac{\sqrt{\kappa_2(A)} - 1}{\sqrt{\kappa_2(A)} + 1}\right)^k \end{aligned}$$</div>
@@ -544,10 +509,6 @@
         plainTitle: 'GMRES & restarts',
         overviewHint: 'Arnoldi Basis & Restart m',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-ksp_type gmres</code>
-            <code class="flag-pill">-ksp_gmres_restart 30</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">Arnoldi Minimization</span>
             <div class="eq-math">$$\begin{aligned} A Q_k &= Q_{k+1} \bar{H}_k, \qquad Q_k^\top Q_k = I_k \\[4pt] x_k &= \arg\min_{x \in x_0 + \mathcal{K}_k} \|b - Ax\|_2 \end{aligned}$$</div>
@@ -593,10 +554,6 @@
         plainTitle: 'MINRES (sym. indefinite)',
         overviewHint: 'Symmetric Lanczos & Indefinite Spectrum',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-ksp_type minres</code>
-            <code class="flag-pill">-ksp_rtol 1e-10</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">Symmetric Lanczos</span>
             <div class="eq-math">$$\begin{aligned} A Q_k &= Q_{k+1} \bar{T}_k, \qquad A = A^\top \\[4pt] x_k &= \arg\min_{x \in x_0 + \mathcal{K}_k} \|b - Ax\|_2 \end{aligned}$$</div>
@@ -637,10 +594,6 @@
         plainTitle: 'BiCGSTAB',
         overviewHint: 'O(1) Memory & Dual Matvec',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-ksp_type bcgs</code>
-            <code class="flag-pill">-ksp_rtol 1e-10</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">Stabilized Update</span>
             <div class="eq-math">$$\begin{aligned} r_k &= \psi_k(A)\,\phi_k(A)\,r_0 \\[4pt] \omega_k &= \frac{(As_k)^\top s_k}{(As_k)^\top (As_k)}, \quad \text{2 SpMVs / iter} \end{aligned}$$</div>
@@ -681,10 +634,6 @@
         plainTitle: 'Preconditioning',
         overviewHint: 'Left vs. Right & Spectrum Clustering',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-ksp_pc_side left|right</code>
-            <code class="flag-pill">-ksp_type fgmres</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">Split &amp; Spectrum</span>
             <div class="eq-math">$$\begin{aligned} \text{Left: } &M^{-1}Ax = M^{-1}b \\[4pt] \text{Right: } &AM^{-1}y = b, \quad \Lambda(M^{-1}A) \approx \{1\} \end{aligned}$$</div>
@@ -718,10 +667,6 @@
         plainTitle: 'Incomplete LU: ILU(k)',
         overviewHint: 'Level-of-Fill & GMRES Speedup',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-pc_type ilu</code>
-            <code class="flag-pill">-pc_factor_levels k</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">Level-k Fill</span>
             <div class="eq-math">$$\begin{aligned} A &= \tilde{L}\tilde{U} + R, \qquad \text{keep } \ell(i,j) \le k \\[4pt] \ell(i,j) &= \min\bigl(\ell(i,j),\;\ell(i,k)+\ell(k,j)+1\bigr) \end{aligned}$$</div>
@@ -762,10 +707,6 @@
         plainTitle: 'Multigrid V-cycle',
         overviewHint: 'Two-Level V-Cycle & O(1) Scaling',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-pc_type gamg</code>
-            <code class="flag-pill">-mg_levels_pc_type sor</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">Two-Level V-Cycle</span>
             <div class="eq-math">$$\begin{aligned} r_c &= R(b - A x), \qquad A_c e_c = r_c \\[4pt] x &\leftarrow x + P e_c, \qquad A_c = R A P \end{aligned}$$</div>
@@ -811,10 +752,6 @@
         plainTitle: 'Additive Schwarz (ASM)',
         overviewHint: 'Overlapping Subdomains & Halo δ',
         contentHtml: R`
-          <div class="flag-strip">
-            <code class="flag-pill is-accent">-pc_type asm</code>
-            <code class="flag-pill">-pc_asm_overlap 1</code>
-          </div>
           <div class="eq-card">
             <span class="eq-label">Schwarz Operator</span>
             <div class="eq-math">$$\begin{aligned} M_{\mathrm{ASM}}^{-1} &= \sum_{s=1}^{P} R_s^\top A_s^{-1} R_s \\[4pt] \kappa(M_{\mathrm{ASM},2}^{-1} A) &\le C\!\left(1 + \frac{H}{\delta}\right) \end{aligned}$$</div>

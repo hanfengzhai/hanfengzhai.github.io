@@ -44,8 +44,9 @@
         partId: 'intro',
         layout: 'bento',
         labId: 'continuum-mini',
-        title: 'Course at a glance',
-        plainTitle: 'Course at a glance',
+        title: 'The problem & course at a glance',
+        plainTitle: 'The problem & course at a glance',
+        lead: 'How do we predict when a solid stretches back, bends permanently, or breaks under load?',
         overviewHint: 'Course Scope & Study Guide',
         contentHtml: R`
           <article class="bento-card">
@@ -101,9 +102,7 @@
               <span class="mini-stat-label">Cracks grow until failure.</span>
             </div>
           </div>
-          <div class="callout-card is-apps-strip">
-            <span class="callout-label">Story</span><span>Elastic stretch $\to$ Yield ($f \gt 0$) $\to$ Fracture ($K_I \ge K_{Ic}$)</span>
-          </div>
+          <p class="slide-takeaway"><strong>Loading path:</strong> Elastic stretch $\to$ Yield ($f \gt 0$) $\to$ Fracture ($K_I \ge K_{Ic}$)</p>
         `,
         symbols: [
           { sym: R`$\boldsymbol{\sigma}, \boldsymbol{\varepsilon}$`, short: 'Stress & strain', desc: 'Symmetric Cauchy stress tensor and infinitesimal strain tensor in linear elasticity.' },

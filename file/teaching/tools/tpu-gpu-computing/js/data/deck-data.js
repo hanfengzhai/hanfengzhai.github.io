@@ -122,13 +122,13 @@
         labId: 'cpu-power-wall-lab',
         title: 'The problem: faster clocks hit a heat wall',
         plainTitle: 'The problem: the clock heat wall',
-        lead: 'Single-core clocks hit a power limit while AI and physics workloads exploded, forcing specialized parallel chips.',
         overviewHint: 'The Clock & Power Wall',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Chip Power</div>
             <div>$$P \propto C V^2 f$$</div>
           </div>
+          <p class="slide-takeaway">Single-core clocks hit a power limit while AI and physics workloads exploded, forcing specialized parallel chips.</p>
           <ul class="point-list">
             <li><strong>Heat wall:</strong> pushing clock speed $f$ and voltage $V$ spikes heat fast.</li>
           </ul>
@@ -148,7 +148,6 @@
         labId: 'die-budget-lab',
         title: 'The hardware answer: specialize chip area',
         plainTitle: 'Specializing chip area',
-        lead: 'CPUs spend silicon on fast control for sequential tasks; GPUs and TPUs pack math units for parallel workloads.',
         overviewHint: 'CPU vs. GPU vs. TPU Silicon',
         contentHtml: R`
           <ul class="point-list">
@@ -232,13 +231,13 @@
         labId: 'cpu-pipeline-lab',
         title: 'Inside a CPU instruction pipeline',
         plainTitle: 'Inside a CPU instruction pipeline',
-        lead: 'CPUs overlap fetch, decode, and execute like a factory assembly line.',
         overviewHint: '5-Stage CPU Pipeline',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Pipeline Rate</div>
             <div>$$\text{IPC} \le 1$$</div>
           </div>
+          <p class="slide-takeaway">CPUs overlap fetch, decode, and execute like a factory assembly line.</p>
           <ul class="point-list">
             <li><strong>Hazards:</strong> wrong branch guesses flush stages and pause the line.</li>
           </ul>
@@ -257,13 +256,13 @@
         labId: 'cpu-cache-lab',
         title: 'Fast CPU caches',
         plainTitle: 'Fast CPU caches',
-        lead: 'Tiny nearby caches keep frequent data close so cores avoid slow RAM.',
         overviewHint: 'L1 / L2 / L3 Cache Hierarchy',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Average Access Time</div>
             <div>$$T_{\text{avg}} = t_{\text{hit}} + m \cdot t_{\text{miss}}$$</div>
           </div>
+          <p class="slide-takeaway">Tiny nearby caches keep frequent data close so cores avoid slow RAM.</p>
           <ul class="point-list">
             <li><strong>Locality:</strong> reusing nearby addresses keeps cache miss rate $m$ tiny.</li>
           </ul>
@@ -283,13 +282,13 @@
         labId: 'amdahl-law-lab',
         title: 'Amdahl’s limit on speedups',
         plainTitle: 'Amdahl’s limit on speedups',
-        lead: 'Any unparallelizable step caps total speedup, even with thousands of cores.',
         overviewHint: 'Serial Fraction Bottleneck',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Amdahl's Law</div>
             <div>$$S(P) = \frac{1}{(1 - f) + f / P}$$</div>
           </div>
+          <p class="slide-takeaway">Any unparallelizable step caps total speedup, even with thousands of cores.</p>
           <ul class="point-list">
             <li><strong>Serial bottleneck:</strong> even $10\%$ sequential work caps speedup at $10\times$.</li>
           </ul>
@@ -309,13 +308,13 @@
         labId: 'hw-peak-bw-lab',
         title: 'From CPUs to parallel chips',
         plainTitle: 'From CPUs to parallel chips',
-        lead: 'Math speed grew far faster than memory speed across modern chips.',
         overviewHint: 'Math Speed vs. Memory Speed',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Math-to-Memory Balance</div>
             <div>$$I^* = \frac{P_{\text{peak}}}{B_{\text{mem}}}$$</div>
           </div>
+          <p class="slide-takeaway">Math speed grew far faster than memory speed across modern chips.</p>
           <ul class="point-list">
             <li><strong>Data reuse:</strong> modern chips need many math ops per byte fetched.</li>
           </ul>
@@ -339,13 +338,13 @@
         labId: 'simt-divergence-lab',
         title: 'GPU thread teams & branches',
         plainTitle: 'GPU thread teams & branches',
-        lead: 'Thirty-two GPU threads (a warp) move in lockstep; if-else splits slow them.',
         overviewHint: '32-Thread Warps & Branches',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Active Thread Share</div>
             <div>$$\eta_{\text{warp}} = \frac{1}{N_p}\sum_{p=1}^{N_p} \frac{|M_p|}{32}$$</div>
           </div>
+          <p class="slide-takeaway">Thirty-two GPU threads (a warp) move in lockstep; if-else splits slow them.</p>
           <ul class="point-list">
             <li><strong>Branch wait:</strong> split teams take turns running each branch path.</li>
           </ul>
@@ -365,13 +364,13 @@
         labId: 'warp-scheduler-lab',
         title: 'Hiding memory waits',
         plainTitle: 'Hiding memory waits',
-        lead: 'GPUs keep many thread teams ready and swap instantly when one waits.',
         overviewHint: 'Instant Warp Switching',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Little's Law</div>
             <div>$$W_{\text{req}} = L_{\text{mem}} \cdot R_{\text{issue}}$$</div>
           </div>
+          <p class="slide-takeaway">GPUs keep many thread teams ready and swap instantly when one waits.</p>
           <ul class="point-list">
             <li><strong>Instant swap:</strong> switching teams hides hundreds of slow memory cycles.</li>
           </ul>
@@ -391,13 +390,13 @@
         labId: 'occupancy-ceilings-lab',
         title: 'GPU core workspace limits',
         plainTitle: 'GPU core workspace limits',
-        lead: 'Fast scratch space and registers limit how many thread groups fit per core.',
         overviewHint: 'Register & Scratchpad Caps',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Groups per Core (SM)</div>
             <div>$$B_{\text{SM}} = \min\!\left(\left\lfloor\frac{R}{r T_b}\right\rfloor,\, \left\lfloor\frac{S}{s_b}\right\rfloor,\, B_{\max}\right)$$</div>
           </div>
+          <p class="slide-takeaway">Fast scratch space and registers limit how many thread groups fit per core.</p>
           <ul class="point-list">
             <li><strong>Tightest limit:</strong> using too much workspace drops an entire group.</li>
           </ul>
@@ -417,13 +416,13 @@
         labId: 'occupancy-grid-lab',
         title: 'Packing 64 thread-team slots',
         plainTitle: 'Packing 64 thread-team slots',
-        lead: 'Balanced group sizes fill core slots without running out of fast registers.',
         overviewHint: '64-Slot GPU Core Grid',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Core Occupancy</div>
             <div>$$\text{Occ} = \frac{B_{\text{SM}} \lceil T_b / 32 \rceil}{W_{\max}}$$</div>
           </div>
+          <p class="slide-takeaway">Balanced group sizes fill core slots without running out of fast registers.</p>
           <ul class="point-list">
             <li><strong>Sweet spot:</strong> steady reuse with half-full slots often beats 100% full.</li>
           </ul>
@@ -443,13 +442,13 @@
         labId: 'systolic-wave-lab',
         title: 'TPU assembly-line math',
         plainTitle: 'TPU assembly-line math',
-        lead: 'In a TPU systolic array, weights stay put while numbers pass neighbor-to-neighbor.',
         overviewHint: 'Weight-Stationary Grid Wave',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Matrix Multiply</div>
             <div>$$C_{ij} = \sum_{k=1}^{K} A_{ik} B_{kj}$$</div>
           </div>
+          <p class="slide-takeaway">In a TPU systolic array, weights stay put while numbers pass neighbor-to-neighbor.</p>
           <ul class="point-list">
             <li><strong>Direct handoff:</strong> cells pass sums directly without touching shared memory.</li>
           </ul>
@@ -468,13 +467,13 @@
         labId: 'systolic-reuse-lab',
         title: 'Data reuse & pipeline fill time',
         plainTitle: 'Data reuse & pipeline fill time',
-        lead: 'Bigger grids reuse each number more, after a brief startup wave.',
         overviewHint: 'Grid Reuse & Startup Cycles',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Reuse &amp; Fill Cycles</div>
             <div>$$I_{\text{MXU}} = \frac{N}{b}, \qquad T = 2N + M - 1$$</div>
           </div>
+          <p class="slide-takeaway">Bigger grids reuse each number more, after a brief startup wave.</p>
           <ul class="point-list">
             <li><strong>Large batches:</strong> feeding many rows ($M \gg N$) hides startup delay.</li>
           </ul>
@@ -494,7 +493,6 @@
         labId: 'tile-padding-lab',
         title: 'Small GPU tiles vs. large TPU grids',
         plainTitle: 'Small GPU tiles vs. large TPU grids',
-        lead: 'Smaller GPU matrix tiles waste less empty padding on odd shapes.',
         overviewHint: 'Tile Size & Padding Waste',
         contentHtml: R`
           <div class="compare-cols">
@@ -524,7 +522,6 @@
         labId: 'irregularity-lab',
         title: 'Regular vs. irregular workloads',
         plainTitle: 'Regular vs. irregular workloads',
-        lead: 'GPUs adapt on the fly; TPUs plan dense schedules ahead of time.',
         overviewHint: 'Dynamic GPU vs. Static TPU',
         contentHtml: R`
           <ul class="point-list">
@@ -550,7 +547,6 @@
         labId: 'mem-ladder-lab',
         title: 'The memory speed ladder',
         plainTitle: 'The memory speed ladder',
-        lead: 'Tiny memory next to compute is 100× faster than main chip memory.',
         overviewHint: 'Registers to Main Memory',
         contentHtml: R`
           <ul class="point-list">
@@ -572,13 +568,13 @@
         labId: 'hbm-coalesce-lab',
         title: 'Reading memory in clean blocks',
         plainTitle: 'Reading memory in clean blocks',
-        lead: 'Neighboring threads reading adjacent data share one clean 128-byte fetch.',
         overviewHint: 'Coalesced Memory Fetches',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Fetch Efficiency</div>
             <div>$$\eta_{\text{coal}} = \frac{1}{N_{\text{trans}}}$$</div>
           </div>
+          <p class="slide-takeaway">Neighboring threads reading adjacent data share one clean 128-byte fetch.</p>
           <ul class="point-list">
             <li><strong>Stay contiguous:</strong> scattered reads trigger extra fetches and waste bandwidth.</li>
           </ul>
@@ -597,13 +593,13 @@
         labId: 'smem-banks-lab',
         title: 'Avoiding fast-memory traffic jams',
         plainTitle: 'Avoiding fast-memory traffic jams',
-        lead: 'Fast on-chip memory splits into 32 lanes (banks) that serve threads simultaneously.',
         overviewHint: '32-Lane Bank Conflicts',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Memory Lane Index</div>
             <div>$$b_t = (\text{offset} + t \cdot s) \bmod 32$$</div>
           </div>
+          <p class="slide-takeaway">Fast on-chip memory splits into 32 lanes (banks) that serve threads simultaneously.</p>
           <ul class="point-list">
             <li><strong>Simple fix:</strong> padding rows by $+1$ breaks colliding even strides.</li>
           </ul>
@@ -622,13 +618,13 @@
         labId: 'roofline-hw-lab',
         title: 'The roofline speed limit',
         plainTitle: 'The roofline speed limit',
-        lead: 'Every program hits either the memory speed slope or the math ceiling.',
         overviewHint: 'Memory vs. Math Ceiling',
         contentHtml: R`
           <div class="eq-card is-accent">
             <div class="eq-card-label">Roofline Ceiling</div>
             <div>$$P(I) = \min\!\left(P_{\text{peak}},\, I \cdot B_{\text{HBM}}\right)$$</div>
           </div>
+          <p class="slide-takeaway">Every program hits either the memory speed slope or the math ceiling.</p>
           <ul class="point-list">
             <li><strong>Two zones:</strong> $I \lt I^*$ waits on memory; $I \ge I^*$ maxes out math.</li>
           </ul>
@@ -648,13 +644,13 @@
         labId: 'roofline-kernels-lab',
         title: 'Where real tasks sit on the roofline',
         plainTitle: 'Where real tasks sit on the roofline',
-        lead: 'Larger batches do more math per loaded weight, pushing past the ridge.',
         overviewHint: 'Batch Size & GEMM Reuse',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Matrix-Multiply Reuse</div>
             <div>$$I_{\text{GEMM}} = \frac{2MNK}{b(MK + KN + MN)}$$</div>
           </div>
+          <p class="slide-takeaway">Larger batches do more math per loaded weight, pushing past the ridge.</p>
           <ul class="point-list">
             <li><strong>Batching helps:</strong> larger batch $M$ reuses every fetched weight.</li>
           </ul>
@@ -673,13 +669,13 @@
         labId: 'sram-tiling-lab',
         title: 'Reuse via small on-chip tiles',
         plainTitle: 'Reuse via small on-chip tiles',
-        lead: 'Loading a small square block into fast memory lets compute reuse it repeatedly.',
         overviewHint: 'On-Chip Block Tiling',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Tiled Reuse</div>
             <div>$$I_{\text{tile}} \approx \frac{T}{b}$$</div>
           </div>
+          <p class="slide-takeaway">Loading a small square block into fast memory lets compute reuse it repeatedly.</p>
           <ul class="point-list">
             <li><strong>Big win:</strong> caching $T \times T$ blocks cuts main-memory trips $T\times$.</li>
           </ul>
@@ -699,13 +695,13 @@
         labId: 'flash-hbm-lab',
         title: 'Fast attention on-chip (FlashAttention)',
         plainTitle: 'Fast attention on-chip (FlashAttention)',
-        lead: 'Computing attention in small tiles avoids saving giant intermediate score tables.',
         overviewHint: 'IO-Aware FlashAttention',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">FlashAttention Memory Traffic</div>
             <div>$$\text{HBM}_{\text{flash}} = \Theta\!\left(\frac{N^2 d^2}{M_{\text{SRAM}}}\right)$$</div>
           </div>
+          <p class="slide-takeaway">Computing attention in small tiles avoids saving giant intermediate score tables.</p>
           <ul class="point-list">
             <li><strong>Running totals:</strong> updating max $m$ and sum $\ell$ keeps scores on chip.</li>
           </ul>
@@ -728,13 +724,13 @@
         labId: 'fp-bits-lab',
         title: 'How computers store decimals',
         plainTitle: 'How computers store decimals',
-        lead: 'Every floating-point number splits bits into sign, scale (exponent), and detail (mantissa).',
         overviewHint: 'Sign, Scale & Detail Bits',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Floating-Point Value</div>
             <div>$$x = (-1)^s \cdot 2^{e - \text{bias}} \cdot \left(1 + m \cdot 2^{-M}\right)$$</div>
           </div>
+          <p class="slide-takeaway">Every floating-point number splits bits into sign, scale (exponent), and detail (mantissa).</p>
           <ul class="point-list">
             <li><strong>Compact math:</strong> fewer bits mean faster math and smaller memory footprints.</li>
           </ul>
@@ -753,13 +749,13 @@
         labId: 'fp-range-lab',
         title: 'Trading decimal bits for speed',
         plainTitle: 'Trading decimal bits for speed',
-        lead: 'AI formats like BF16 keep wide scale range so tiny updates survive.',
         overviewHint: 'FP64 to FP8 Range & Error',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Rounding Step</div>
             <div>$$\epsilon_{\text{mach}} = 2^{-M}$$</div>
           </div>
+          <p class="slide-takeaway">AI formats like BF16 keep wide scale range so tiny updates survive.</p>
           <ul class="point-list">
             <li><strong>Range first:</strong> BF16 preserves FP32 range; FP8 splits E4M3 and E5M2.</li>
           </ul>
@@ -779,13 +775,13 @@
         labId: 'scicomp-intensity-lab',
         title: 'Why physics grids wait on memory',
         plainTitle: 'Why physics grids wait on memory',
-        lead: 'Sparse meshes and 3D grid updates do little math per byte loaded.',
         overviewHint: 'Sparse Physics & Stencils',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Sparse Multiply Intensity</div>
             <div>$$I_{\text{SpMV}} \approx \frac{2\,\text{FLOPs}}{12\,\text{B}} \approx 0.17\,\text{FLOP/B}$$</div>
           </div>
+          <p class="slide-takeaway">Sparse meshes and 3D grid updates do little math per byte loaded.</p>
           <ul class="point-list">
             <li><strong>Bandwidth bound:</strong> sparse lookups stall far below peak chip math speeds.</li>
           </ul>
@@ -805,7 +801,6 @@
         labId: 'scicomp-fp64-lab',
         title: '64-bit accuracy for science',
         plainTitle: '64-bit accuracy for science',
-        lead: 'Physics simulations often need 64-bit precision; AI surrogates thrive on 16-bit.',
         overviewHint: 'FP64 Physics vs. 16-Bit AI',
         contentHtml: R`
           <ul class="point-list">
@@ -827,13 +822,13 @@
         labId: 'mixed-prec-lab',
         title: 'Fast multiply, accurate sum',
         plainTitle: 'Fast multiply, accurate sum',
-        lead: 'Accelerators multiply compact 16-bit or 8-bit inputs, then add into accurate 32-bit sums.',
         overviewHint: 'Mixed-Precision Accumulation',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Mixed-Precision Step</div>
             <div>$$c_{\text{FP32}} \leftarrow c_{\text{FP32}} + a_{\text{BF16}} b_{\text{BF16}}$$</div>
           </div>
+          <p class="slide-takeaway">Accelerators multiply compact 16-bit or 8-bit inputs, then add into accurate 32-bit sums.</p>
           <ul class="point-list">
             <li><strong>Safe totals:</strong> 32-bit running sums keep tiny updates from vanishing.</li>
           </ul>
@@ -856,7 +851,6 @@
         labId: 'topology-graph-lab',
         title: 'Connecting chips into supercomputers',
         plainTitle: 'Connecting chips into supercomputers',
-        lead: 'Click any chip to see how GPU switches and TPU meshes route messages.',
         overviewHint: 'GPU Switch vs. TPU 3D Mesh',
         contentHtml: R`
           <div class="compare-cols">
@@ -886,13 +880,13 @@
         labId: 'topology-scale-lab',
         title: 'How chip networks scale',
         plainTitle: 'How chip networks scale',
-        lead: 'Direct 3D meshes grow cheaply; central switch trees keep hop counts flat.',
         overviewHint: 'Hops & Bisection Growth',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">3D Mesh Scaling</div>
             <div>$$D_{3\text{D}} = \frac{3}{2}P^{1/3}, \qquad B_{\text{bis}} \propto P^{2/3}$$</div>
           </div>
+          <p class="slide-takeaway">Direct 3D meshes grow cheaply; central switch trees keep hop counts flat.</p>
           <ul class="point-list">
             <li><strong>Design choice:</strong> meshes save switch hardware; trees keep constant travel hops.</li>
           </ul>
@@ -911,7 +905,6 @@
         labId: 'collective-flow-lab',
         title: 'Sharing updates across chips',
         plainTitle: 'Sharing updates across chips',
-        lead: 'A handful of group messaging patterns synchronize weights and route data.',
         overviewHint: 'AllReduce & AllToAll Flows',
         contentHtml: R`
           <ul class="point-list">
@@ -933,13 +926,13 @@
         labId: 'collective-alpha-beta-lab',
         title: 'Ring vs. tree communication',
         plainTitle: 'Ring vs. tree communication',
-        lead: 'Trees deliver tiny messages fast; rings fill wires on giant payloads.',
         overviewHint: 'Latency vs. Bandwidth Cost',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Ring Travel Time</div>
             <div>$$\begin{aligned} T_{\text{ring}} &= 2(P - 1)\alpha \\ &\quad + 2\frac{P - 1}{P}\frac{M}{B} \end{aligned}$$</div>
           </div>
+          <p class="slide-takeaway">Trees deliver tiny messages fast; rings fill wires on giant payloads.</p>
           <ul class="point-list">
             <li><strong>Crossover:</strong> trees shrink startup delay to $2\alpha\log_2 P$ for small updates.</li>
           </ul>
@@ -958,13 +951,13 @@
         labId: 'zero-mem-lab',
         title: 'Splitting model memory across chips',
         plainTitle: 'Splitting model memory across chips',
-        lead: 'Sharding weights and optimizer states lets huge models fit across many chips.',
         overviewHint: 'ZeRO / FSDP Sharding',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Sharded Memory</div>
             <div>$$M_{\text{chip}} \approx \frac{16\Psi}{N_d}\,\text{bytes}$$</div>
           </div>
+          <p class="slide-takeaway">Sharding weights and optimizer states lets huge models fit across many chips.</p>
           <ul class="point-list">
             <li><strong>Divide and fit:</strong> splitting states across $N_d$ chips prevents out-of-memory crashes.</li>
           </ul>
@@ -984,13 +977,13 @@
         labId: 'pipeline-gantt-lab',
         title: 'Assembly-line training (1F1B)',
         plainTitle: 'Assembly-line training (1F1B)',
-        lead: 'Passing many small microbatches through layer stages trims idle startup gaps.',
         overviewHint: '1F1B Pipeline Bubbles',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Idle Bubble Share</div>
             <div>$$f_{\text{bubble}} = \frac{p - 1}{m + p - 1}$$</div>
           </div>
+          <p class="slide-takeaway">Passing many small microbatches through layer stages trims idle startup gaps.</p>
           <ul class="point-list">
             <li><strong>1F1B schedule:</strong> alternates forward and backward work to save activation memory.</li>
           </ul>
@@ -1009,13 +1002,13 @@
         labId: 'tp-comm-lab',
         title: 'Splitting one layer across chips',
         plainTitle: 'Splitting one layer across chips',
-        lead: 'Slicing a single matrix multiply across chips demands ultra-fast local links.',
         overviewHint: 'Tensor Parallelism Links',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Sync Overhead</div>
             <div>$$\frac{T_{\text{comm}}}{T_{\text{comp}}} \propto \frac{d_{\text{tp}}}{B_{\text{link}}}$$</div>
           </div>
+          <p class="slide-takeaway">Slicing a single matrix multiply across chips demands ultra-fast local links.</p>
           <ul class="point-list">
             <li><strong>Stay local:</strong> keep layer splits inside fast NVLink or ICI groups.</li>
           </ul>
@@ -1051,13 +1044,13 @@
         labId: 'kernel-fusion-lab',
         title: 'Merging steps to skip memory trips',
         plainTitle: 'Merging steps to skip memory trips',
-        lead: 'Fusing back-to-back steps keeps results on chip and skips extra memory trips.',
         overviewHint: 'Eager vs. Fused Speedup',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Fused Memory Savings</div>
             <div>$$\text{HBM}_{\text{fused}} = \frac{1}{L}\,\text{HBM}_{\text{eager}}$$</div>
           </div>
+          <p class="slide-takeaway">Fusing back-to-back steps keeps results on chip and skips extra memory trips.</p>
           <ul class="point-list">
             <li><strong>One trip:</strong> merging $L$ steps reads and writes main memory once.</li>
           </ul>
@@ -1080,13 +1073,13 @@
         labId: 'quantum-speedup-lab',
         title: 'The problem quantum solves',
         plainTitle: 'The problem quantum solves',
-        lead: 'Classical chips choke on exponential chemistry and search spaces; quantum co-processors target those bottlenecks.',
         overviewHint: 'Quantum vs. Classical Scaling',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Grover Search Scaling</div>
             <div>$$\mathcal{O}(\sqrt{N}) \;\text{ vs. }\; \mathcal{O}(N)$$</div>
           </div>
+          <p class="slide-takeaway">Classical chips choke on exponential chemistry and search spaces; quantum co-processors target those bottlenecks.</p>
           <ul class="point-list">
             <li><strong>Hybrid future:</strong> quantum co-processors tackle chemistry and factoring; GPUs handle AI.</li>
           </ul>
@@ -1105,13 +1098,13 @@
         labId: 'quantum-qubit-lab',
         title: 'Bits vs. qubits & superposition',
         plainTitle: 'Bits vs. qubits & superposition',
-        lead: 'A classical bit is 0 or 1; a qubit holds a wave blend until measured.',
         overviewHint: 'Bloch Sphere & Qubit Blend',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Qubit State</div>
             <div>$$\begin{aligned} |\psi\rangle &= \alpha|0\rangle + \beta|1\rangle \\ |\alpha|^2 &+ |\beta|^2 = 1 \end{aligned}$$</div>
           </div>
+          <p class="slide-takeaway">A classical bit is 0 or 1; a qubit holds a wave blend until measured.</p>
           <ul class="point-list">
             <li><strong>Measurement:</strong> observing collapses the qubit to $0$ or $1$ probabilistically.</li>
           </ul>
@@ -1130,13 +1123,13 @@
         labId: 'quantum-gate-lab',
         title: 'Quantum gates & wave interference',
         plainTitle: 'Quantum gates & wave interference',
-        lead: 'Quantum gates rotate qubit waves so right answers amplify and wrong ones cancel.',
         overviewHint: 'Hadamard & Wave Cancellation',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Hadamard Gate</div>
             <div>$$H|0\rangle = \frac{|0\rangle + |1\rangle}{\sqrt{2}}$$</div>
           </div>
+          <p class="slide-takeaway">Quantum gates rotate qubit waves so right answers amplify and wrong ones cancel.</p>
           <ul class="point-list">
             <li><strong>Interference:</strong> signed amplitudes cancel wrong paths while boosting target outcomes.</li>
           </ul>
@@ -1155,13 +1148,13 @@
         labId: 'quantum-entangle-lab',
         title: R`Entanglement &amp; $2^n$ states`,
         plainTitle: 'Entanglement & 2^n states',
-        lead: R`Entangled qubits link their fates, spanning $2^n$ joint states with $n$ qubits.`,
         overviewHint: 'Bell Pairs & Exponential Space',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Bell State</div>
             <div>$$|\Phi^+\rangle = \frac{|00\rangle + |11\rangle}{\sqrt{2}}$$</div>
           </div>
+          <p class="slide-takeaway">Entangled qubits link their fates, spanning $2^n$ joint states with $n$ qubits.</p>
           <ul class="point-list">
             <li><strong>Shared state:</strong> measuring one qubit instantly fixes its entangled partner.</li>
           </ul>
@@ -1236,7 +1229,6 @@
         labId: 'workload-advisor-lab',
         title: 'Choosing CPU, GPU, TPU, or Quantum',
         plainTitle: 'Choosing CPU, GPU, TPU, or Quantum',
-        lead: 'Match each problem to the chip whose strengths fit its bottleneck.',
         overviewHint: '4-Chip Workload Advisor',
         contentHtml: R`
           <ul class="point-list">

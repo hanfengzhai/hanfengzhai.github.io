@@ -50,8 +50,9 @@
         partId: 'intro',
         layout: 'bento',
         labId: 'domain-dimensions',
-        title: 'Course at a glance',
-        plainTitle: 'Course at a glance',
+        title: 'The problem & course at a glance',
+        plainTitle: 'The problem & course at a glance',
+        lead: 'How do we solve heat and solid mechanics PDEs accurately on curved 2D and 3D engineering shapes?',
         overviewHint: 'Course Scope & Study Guide',
         contentHtml: R`
           <article class="bento-card">
