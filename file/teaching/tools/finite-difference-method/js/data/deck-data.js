@@ -330,7 +330,7 @@
         overviewHint: 'Machine Epsilon V-Curve',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$E_{\text{total}}(h) \approx C\,h^p + \frac{2\,\varepsilon_{\text{mach}}\,|u|}{h}, \qquad h_{\text{opt}} \sim \varepsilon_{\text{mach}}^{1/(p+1)}$$</div>
+            <div class="eq-math">$$\begin{gathered} E_{\text{total}}(h) \approx C\,h^p + \frac{2\,\varepsilon_{\text{mach}}\,|u|}{h} \\[5pt] h_{\text{opt}} \sim \varepsilon_{\text{mach}}^{1/(p+1)} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Competing limits:</strong> truncation shrinks as $h$ gets smaller, while subtracting nearly equal floats amplifies roundoff by $1/h$.</li>
@@ -525,7 +525,7 @@
         overviewHint: 'Diffusion Limit r ≤ 0.5',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$u_i^{n+1} = u_i^n + r\bigl(u_{i-1}^n - 2u_i^n + u_{i+1}^n\bigr), \qquad r = \frac{\alpha\,\Delta t}{\Delta x^2} \le \frac{1}{2}$$</div>
+            <div class="eq-math">$$\begin{gathered} u_i^{n+1} = u_i^n + r\bigl(u_{i-1}^n - 2u_i^n + u_{i+1}^n\bigr) \\[5pt] r = \frac{\alpha\,\Delta t}{\Delta x^2} \le \frac{1}{2} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Direct update:</strong> Forward-Time Central-Space marches straight from step $n$ to $n+1$ with zero linear solves.</li>
@@ -569,7 +569,7 @@
         overviewHint: 'Fourier Amplification |G(θ)| ≤ 1',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$u_j^n = G^n e^{i j \theta}, \qquad G_{\text{FTCS}}(\theta) = 1 - 4r\sin^2\!\left(\frac{\theta}{2}\right), \qquad |G(\theta)| \le 1$$</div>
+            <div class="eq-math">$$\begin{gathered} u_j^n = G^n e^{i j \theta} \\[5pt] G_{\text{FTCS}}(\theta) = 1 - 4r\sin^2\!\left(\frac{\theta}{2}\right), \quad |G(\theta)| \le 1 \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Mode-by-mode test:</strong> plug a Fourier wave $e^{i j \theta}$ ($\theta = k\Delta x$) into the stencil to measure its single-step gain $G(\theta)$.</li>
@@ -608,7 +608,7 @@
         overviewHint: 'Unconditionally Stable Stepping',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\bigl(I - \theta_t\,r\,D^2\bigr)\mathbf{u}^{n+1} = \bigl(I + (1 - \theta_t)\,r\,D^2\bigr)\mathbf{u}^n, \qquad |G| \le 1 \; (\forall r \gt 0)$$</div>
+            <div class="eq-math">$$\begin{gathered} \bigl(I - \theta_t\,r\,D^2\bigr)\mathbf{u}^{n+1} = \bigl(I + (1 - \theta_t)\,r\,D^2\bigr)\mathbf{u}^n \\[5pt] |G| \le 1 \; (\forall r \gt 0) \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>No step ceiling:</strong> Backward Euler ($\theta_t = 1$) and Crank-Nicolson ($\theta_t = 1/2$) remain stable for arbitrarily large $r$.</li>
@@ -647,7 +647,7 @@
         overviewHint: 'CFL Condition & Wave Transport',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$u_t + c\,u_x = 0, \qquad \nu = \frac{c\,\Delta t}{\Delta x}, \qquad |\nu| \le 1 \; (\text{CFL})$$</div>
+            <div class="eq-math">$$\begin{gathered} u_t + c\,u_x = 0, \quad \nu = \frac{c\,\Delta t}{\Delta x} \\[5pt] |\nu| \le 1 \; (\text{CFL}) \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Follow the flow:</strong> waves travel at speed $c$, so explicit advection requires $|\nu| \le 1$ and upstream dependence.</li>
@@ -686,7 +686,7 @@
         overviewHint: 'Modified Wavenumber & Phase Speed',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$k^*\Delta x = \sin(k\Delta x) \quad (D_0), \qquad \frac{c_{\text{num}}}{c} = \frac{-\arg G(\theta)}{\nu\,\theta}$$</div>
+            <div class="eq-math">$$\begin{gathered} k^*\Delta x = \sin(k\Delta x) \quad (D_0) \\[5pt] \frac{c_{\text{num}}}{c} = \frac{-\arg G(\theta)}{\nu\,\theta} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Two wave errors:</strong> $|G(\theta)| \lt 1$ drains wave amplitude (dissipation), while $c_{\text{num}} \ne c$ shifts wave timing (dispersion).</li>

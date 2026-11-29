@@ -82,7 +82,7 @@
         overviewHint: 'Deflection, Hotspots & Safety Margin',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\sigma_{\mathrm{vM}}(\mathbf{x}) \le \frac{\sigma_Y}{\mathrm{FS}}, \qquad |w_{\max}| \le w_{\mathrm{allow}}$$</div>
+            <div class="eq-math">$$\begin{gathered} \sigma_{\mathrm{vM}}(\mathbf{x}) \le \frac{\sigma_Y}{\mathrm{FS}} \\[5pt] |w_{\max}| \le w_{\mathrm{allow}} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>The engineering task:</strong> predict how far a loaded solid bends and locate the highest internal stress before yielding.</li>
@@ -212,7 +212,7 @@
         overviewHint: 'Unit Square Stretch & Angle Change',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\varepsilon_{xx} = \frac{\partial u_x}{\partial x}, \qquad \varepsilon_{yy} = \frac{\partial u_y}{\partial y}, \qquad \gamma_{xy} = \frac{\partial u_x}{\partial y} + \frac{\partial u_y}{\partial x}$$</div>
+            <div class="eq-math">$$\begin{gathered} \varepsilon_{xx} = \frac{\partial u_x}{\partial x} \\[5pt] \varepsilon_{yy} = \frac{\partial u_y}{\partial y}, \quad \gamma_{xy} = \frac{\partial u_x}{\partial y} + \frac{\partial u_y}{\partial x} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Normal strain:</strong> $\varepsilon_{xx}$ and $\varepsilon_{yy}$ record fractional length changes along the horizontal and vertical edges.</li>
@@ -339,7 +339,7 @@
         overviewHint: 'Cutting Planes & Normal/Shear Split',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\mathbf{t}(\mathbf{n}) = \boldsymbol{\sigma}\mathbf{n}, \qquad \sigma_n = \mathbf{n}\cdot\mathbf{t}, \qquad \tau_n = \|\mathbf{t} - \sigma_n \mathbf{n}\|$$</div>
+            <div class="eq-math">$$\begin{gathered} \mathbf{t}(\mathbf{n}) = \boldsymbol{\sigma}\mathbf{n} \\[5pt] \sigma_n = \mathbf{n}\cdot\mathbf{t}, \quad \tau_n = \|\mathbf{t} - \sigma_n \mathbf{n}\| \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Imaginary cut:</strong> slicing a loaded body along unit normal $\mathbf{n}$ exposes the internal force per area $\mathbf{t}(\mathbf{n})$.</li>
@@ -593,7 +593,7 @@
         overviewHint: 'Thin Plate vs. Thick Constrained Wall',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\text{Plane stress: } \sigma_{zz} = 0 \qquad \text{Plane strain: } \varepsilon_{zz} = 0$$</div>
+            <div class="eq-math">$$\begin{gathered} \text{Plane stress: } \sigma_{zz} = 0 \\[5pt] \text{Plane strain: } \varepsilon_{zz} = 0 \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Thin plates:</strong> free top and bottom faces keep $\sigma_{zz} = 0$, allowing the sheet to thin freely via $\varepsilon_{zz} = -\frac{\nu}{E}(\sigma_{xx}+\sigma_{yy})$.</li>
@@ -715,7 +715,7 @@
         overviewHint: 'Exact Kirsch Solution & Kt = 3 Peak',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\sigma_{\theta\theta}(a, \theta) = \sigma_0\,(1 - 2\cos 2\theta), \qquad K_t = \frac{\sigma_{\max}}{\sigma_0} = 3$$</div>
+            <div class="eq-math">$$\begin{gathered} \sigma_{\theta\theta}(a, \theta) = \sigma_0\,(1 - 2\cos 2\theta) \\[5pt] K_t = \frac{\sigma_{\max}}{\sigma_0} = 3 \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Triple the far-field load:</strong> cutting even a tiny circular hole into a pulled plate concentrates hoop stress to $3\sigma_0$ at $\theta = \pm 90^\circ$.</li>

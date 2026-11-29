@@ -172,7 +172,7 @@
         overviewHint: 'Fixed-Grid Networks vs. Function Maps',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$f_\theta : \mathbb{R}^{N} \to \mathbb{R}^{N} \qquad \text{vs.} \qquad \mathcal{G}_\theta : \mathcal{A}(D) \to \mathcal{U}(D)$$</div>
+            <div class="eq-math">$$\begin{gathered} f_\theta : \mathbb{R}^{N} \to \mathbb{R}^{N}, \quad \text{vs.} \\[5pt] \mathcal{G}_\theta : \mathcal{A}(D) \to \mathcal{U}(D) \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Fixed-grid networks:</strong> standard MLPs and CNNs tie weights to pixel indices, so refining $N$ shrinks their physical stencil.</li>
@@ -475,7 +475,7 @@
         overviewHint: 'Low-Frequency Cutoff k_max & Parameter Count',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$R_k = 0 \quad \text{for } |k| \gt k_{\max}, \qquad |\theta_{\mathrm{spec}}| = 2\,k_{\max}\,d_v^2$$</div>
+            <div class="eq-math">$$\begin{gathered} R_k = 0 \quad \text{for } |k| \gt k_{\max} \\[5pt] |\theta_{\mathrm{spec}}| = 2\,k_{\max}\,d_v^2 \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Fixed parameter budget:</strong> keeping only modes $|k| \le k_{\max}$ makes parameter count completely independent of grid size $N$.</li>
@@ -558,7 +558,7 @@
         overviewHint: 'Geo-FNO Latent Deformation & Graph Message Passing',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\phi : D_{\mathrm{phys}} \to [0, 1]^d \quad (\text{Geo-FNO}), \qquad \sum_{y \in B_r(x)} \kappa_\phi(x, y)\,v(y)\,w_y \quad (\text{GNO})$$</div>
+            <div class="eq-math">$$\begin{gathered} \phi : D_{\mathrm{phys}} \to [0, 1]^d \quad (\text{Geo-FNO}) \\[5pt] \sum_{y \in B_r(x)} \kappa_\phi(x, y)\,v(y)\,w_y \quad (\text{GNO}) \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Geo-FNO deformation:</strong> learns a smooth coordinate map $\phi$ from curved airfoil meshes onto a uniform latent box for FFT.</li>

@@ -863,7 +863,7 @@
       }
 
       /* Bottom panel: Output function predictions */
-      const rectU = { x: padL, y: topH + 34, w: rectK.w, h: Math.max(86, h - topH - 68) };
+      const rectU = { x: padL, y: topH + 34, w: rectK.w, h: Math.max(86, h - topH - 82) };
       const axU = K.drawAxesFrame(ctx, rectU, pal, {
         xMin: 0, xMax: 1, yMin: -1.65, yMax: 1.65,
         title: 'Predicted Output u(x)',
@@ -1664,7 +1664,7 @@
       ctx.restore();
 
       /* Bottom: Dot-Product Output u(y) = sum b_k t_k(y) */
-      const rectO = { x: padL, y: topH + 26, w: Math.max(80, w - padL - padR), h: Math.max(82, h - topH - 60) };
+      const rectO = { x: padL, y: topH + 26, w: Math.max(80, w - padL - padR), h: Math.max(82, h - topH - 74) };
       const bU = arrayBounds([res.uTrue, res.uPred], 0.22);
       const axO = K.drawAxesFrame(ctx, rectO, pal, {
         xMin: 0, xMax: 1, yMin: bU.min, yMax: bU.max,
@@ -2527,7 +2527,7 @@
       /* Bottom Panel: Live Activation Channels or Input/Output Comparison */
       const padL = 62;
       const padR = 18;
-      const plotRect = { x: padL, y: diagH + 34, w: Math.max(80, w - padL - padR), h: Math.max(100, h - diagH - 72) };
+      const plotRect = { x: padL, y: diagH + 34, w: Math.max(80, w - padL - padR), h: Math.max(100, h - diagH - 86) };
 
       if (stageIdx === 0) {
         const b = arrayBounds([res.a], 0.20);
@@ -3205,7 +3205,7 @@
         { label: res.locLabel, color: pal.teal }
       ], rectTop.x + 10, rectTop.y + 16, pal, rectTop.x + rectTop.w - 8);
 
-      const rectBot = { x: padL, y: midY + 26, w: rectTop.w, h: Math.max(76, h - midY - 60) };
+      const rectBot = { x: padL, y: midY + 26, w: rectTop.w, h: Math.max(76, h - midY - 74) };
       const maxE = Math.max(0.1, res.maxFour, res.maxLoc) * 1.15;
       const axB = K.drawAxesFrame(ctx, rectBot, pal, {
         xMin: 0, xMax: 1, yMin: 0, yMax: maxE,

@@ -261,7 +261,7 @@
         overviewHint: 'Piecewise-Constant Cell Projection',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\bar{u}_i^n = \frac{1}{\Delta x}\int_{x_{i-1/2}}^{x_{i+1/2}} u(x,t^n)\,dx, \qquad \bar{u}_i^{n+1} = \bar{u}_i^n - \frac{\Delta t}{\Delta x}\bigl(F_{i+1/2} - F_{i-1/2}\bigr)$$</div>
+            <div class="eq-math">$$\begin{gathered} \bar{u}_i^n = \frac{1}{\Delta x}\int_{x_{i-1/2}}^{x_{i+1/2}} u(x,t^n)\,dx \\[5pt] \bar{u}_i^{n+1} = \bar{u}_i^n - \frac{\Delta t}{\Delta x}\bigl(F_{i+1/2} - F_{i-1/2}\bigr) \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Stored unknowns:</strong> each cell stores a single flat average $\bar{u}_i$ carrying the exact integral area under $u(x)$.</li>
@@ -344,7 +344,7 @@
         overviewHint: 'Two-Point Flux & Tridiagonal Solve',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$F_{i+1/2} = -k\,\frac{\bar{u}_{i+1} - \bar{u}_i}{\Delta x}, \qquad F_{i+1/2} - F_{i-1/2} = S_i \Delta x$$</div>
+            <div class="eq-math">$$\begin{gathered} F_{i+1/2} = -k\,\frac{\bar{u}_{i+1} - \bar{u}_i}{\Delta x} \\[5pt] F_{i+1/2} - F_{i-1/2} = S_i \Delta x \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Two-point flux:</strong> Fourier's or Fick's law approximates the slope at face $i+1/2$ directly from the two adjacent cell centers.</li>
@@ -383,7 +383,7 @@
         overviewHint: 'Exact Flux Across a Material Jump',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$k_{i+1/2}^{\mathrm{harm}} = \frac{2 k_1 k_2}{k_1 + k_2}, \qquad F_{i+1/2} = -k_{i+1/2}^{\mathrm{harm}}\frac{\bar{u}_{i+1} - \bar{u}_i}{\Delta x}$$</div>
+            <div class="eq-math">$$\begin{gathered} k_{i+1/2}^{\mathrm{harm}} = \frac{2 k_1 k_2}{k_1 + k_2} \\[5pt] F_{i+1/2} = -k_{i+1/2}^{\mathrm{harm}}\frac{\bar{u}_{i+1} - \bar{u}_i}{\Delta x} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Series resistance:</strong> flow crossing a material jump $k_1 \neq k_2$ passes through two half-cells in series, requiring the harmonic mean.</li>
@@ -515,7 +515,7 @@
         overviewHint: 'Wave Steepening & Shock Formation',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\frac{\partial u}{\partial t} + \frac{\partial}{\partial x}\!\left(\frac{1}{2}u^2\right) = 0, \qquad \frac{dx}{dt} = f'(u) = u$$</div>
+            <div class="eq-math">$$\begin{gathered} \frac{\partial u}{\partial t} + \frac{\partial}{\partial x}\!\left(\frac{1}{2}u^2\right) = 0 \\[5pt] \frac{dx}{dt} = f'(u) = u \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Self-steepening:</strong> taller crests move faster than lower troughs because the wave speed equals the amplitude $u$.</li>
@@ -637,7 +637,7 @@
         overviewHint: 'High-Resolution Reconstruction Without Wiggles',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$u_{i+1/2}^{L} = \bar{u}_i + \frac{1}{2}\,\psi(r_i)\,(\bar{u}_i - \bar{u}_{i-1}), \qquad r_i = \frac{\bar{u}_{i+1} - \bar{u}_i}{\bar{u}_i - \bar{u}_{i-1}}$$</div>
+            <div class="eq-math">$$\begin{gathered} u_{i+1/2}^{L} = \bar{u}_i + \frac{1}{2}\,\psi(r_i)\,(\bar{u}_i - \bar{u}_{i-1}) \\[5pt] r_i = \frac{\bar{u}_{i+1} - \bar{u}_i}{\bar{u}_i - \bar{u}_{i-1}} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Linear reconstruction:</strong> MUSCL fits a tilted line inside each cell to reach second-order accuracy on smooth waves.</li>
@@ -681,7 +681,7 @@
         overviewHint: 'Arbitrary Cells & Skewness Correction',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\mathbf{S}_f = \mathbf{E}_f + \mathbf{T}_f, \qquad \mathbf{E}_f = \frac{|\mathbf{S}_f|^2}{\mathbf{d}_{PN}\cdot\mathbf{S}_f}\,\mathbf{d}_{PN}$$</div>
+            <div class="eq-math">$$\begin{gathered} \mathbf{S}_f = \mathbf{E}_f + \mathbf{T}_f \\[5pt] \mathbf{E}_f = \frac{|\mathbf{S}_f|^2}{\mathbf{d}_{PN}\cdot\mathbf{S}_f}\,\mathbf{d}_{PN} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Any cell shape:</strong> integral face summation works identically on triangles, quads, and general Voronoi polygons.</li>
@@ -730,7 +730,7 @@
         overviewHint: 'Sweby Region & Limiter Selection',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\mathrm{TV}(u^{n+1}) \le \mathrm{TV}(u^n), \qquad \mathrm{TV}(u) = \sum_{i}\bigl|\bar{u}_{i+1} - \bar{u}_i\bigr|$$</div>
+            <div class="eq-math">$$\begin{gathered} \mathrm{TV}(u^{n+1}) \le \mathrm{TV}(u^n) \\[5pt] \mathrm{TV}(u) = \sum_{i}\bigl|\bar{u}_{i+1} - \bar{u}_i\bigr| \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>No new wiggles:</strong> a Total Variation Diminishing scheme guarantees that oscillations never grow as the wave advances.</li>

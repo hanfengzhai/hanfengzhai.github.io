@@ -82,7 +82,7 @@
         overviewHint: 'Plate with Hole: Staircase vs. FEM',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$-\nabla \cdot (k\,\nabla u) = f \text{ in } \Omega, \qquad E_{\Omega} = \frac{\bigl|\,|\Omega_h| - |\Omega|\,\bigr|}{|\Omega|}$$</div>
+            <div class="eq-math">$$\begin{gathered} -\nabla \cdot (k\,\nabla u) = f \text{ in } \Omega \\[5pt] E_{\Omega} = \frac{\bigl|\,|\Omega_h| - |\Omega|\,\bigr|}{|\Omega|} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>The engineering problem:</strong> real structures have circular holes, fillets, and curved rims where stress peaks sharply.</li>
@@ -341,7 +341,7 @@
         overviewHint: 'Parent Interval & Jacobian J',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$x(\xi) = \frac{1 - \xi}{2}\,x_a + \frac{1 + \xi}{2}\,x_b, \qquad J = \frac{dx}{d\xi} = \frac{h_e}{2}$$</div>
+            <div class="eq-math">$$\begin{gathered} x(\xi) = \frac{1 - \xi}{2}\,x_a + \frac{1 + \xi}{2}\,x_b \\[5pt] J = \frac{dx}{d\xi} = \frac{h_e}{2} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>One master template:</strong> map every physical segment $[x_a, x_b]$ onto one fixed parent interval $\xi \in [-1, 1]$.</li>
@@ -385,7 +385,7 @@
         overviewHint: 'Exact Polynomial Integration',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\int_{-1}^{1} g(\xi)\,d\xi \approx \sum_{q=1}^{n_q} w_q\,g(\xi_q) \qquad (\text{exact for } \deg \le 2n_q - 1)$$</div>
+            <div class="eq-math">$$\begin{gathered} \int_{-1}^{1} g(\xi)\,d\xi \approx \sum_{q=1}^{n_q} w_q\,g(\xi_q) \\[5pt] (\text{exact for } \deg \le 2n_q - 1) \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Optimal nodes:</strong> optimizing both sample points $\xi_q$ and weights $w_q$ integrates polynomials up to degree $2n_q - 1$ exactly.</li>
@@ -468,7 +468,7 @@
         overviewHint: 'Scattering Element Blocks into K',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\mathbf{K} = \overset{N_e}{\underset{e=1}{\mathbf{A}}}\,\mathbf{K}^e, \qquad K_{I, J} \mathrel{+}= K^e_{a, b}$$</div>
+            <div class="eq-math">$$\begin{gathered} \mathbf{K} = \overset{N_e}{\underset{e=1}{\mathbf{A}}}\,\mathbf{K}^e \\[5pt] K_{I, J} \mathrel{+}= K^e_{a, b} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Scatter and add:</strong> the connectivity table $I = \mathrm{LM}(e, a)$ maps each local node $a$ to its global index $I$ and adds entries into $\mathbf{K}$.</li>
@@ -600,7 +600,7 @@
         overviewHint: 'Isoparametric Q8 & det(J) > 0',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\mathbf{x}(\xi, \eta) = \sum_{a=1}^{n_{\text{en}}} N_a(\xi, \eta)\,\mathbf{x}_a, \qquad \det\mathbf{J}(\xi, \eta) \gt 0$$</div>
+            <div class="eq-math">$$\begin{gathered} \mathbf{x}(\xi, \eta) = \sum_{a=1}^{n_{\text{en}}} N_a(\xi, \eta)\,\mathbf{x}_a \\[5pt] \det\mathbf{J}(\xi, \eta) \gt 0 \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Isoparametric map:</strong> reuse the exact same quadratic shape functions to curve the element edges and interpolate the field.</li>
@@ -727,7 +727,7 @@
         overviewHint: 'Log-Log Convergence & Singularities',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\|u - u_h\|_{H^1} \le C\,h^{\min(p,\, s)}\,\|u\|_{H^{s+1}}, \qquad \|u - u_h\|_{L^2} \le C\,h^{p+1}$$</div>
+            <div class="eq-math">$$\begin{gathered} \|u - u_h\|_{H^1} \le C\,h^{\min(p,\, s)}\,\|u\|_{H^{s+1}} \\[5pt] \|u - u_h\|_{L^2} \le C\,h^{p+1} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>h-refinement:</strong> shrinking mesh spacing $h$ reduces error algebraically at slope $p$ in energy and $p + 1$ in $L^2$.</li>

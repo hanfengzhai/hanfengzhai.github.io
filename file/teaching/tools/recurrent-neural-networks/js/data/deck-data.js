@@ -82,7 +82,7 @@
         overviewHint: 'Why Order & Memory Matter',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\hat{y}_t = f_{\theta}\bigl(x_t, h_{t-1}\bigr), \qquad h_t = g_{\theta}\bigl(x_t, h_{t-1}\bigr)$$</div>
+            <div class="eq-math">$$\begin{gathered} \hat{y}_t = f_{\theta}\bigl(x_t, h_{t-1}\bigr) \\[5pt] h_t = g_{\theta}\bigl(x_t, h_{t-1}\bigr) \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>The obstacle:</strong> a single value $x_t$ can point upward or downward, so a memoryless MLP guesses the midpoint and misses the trend.</li>
@@ -217,7 +217,7 @@
         overviewHint: 'Folded Loop vs T-Step Graph',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\mathcal{L} = \sum_{t=1}^{T} \ell\bigl(\hat{y}_t, y_t\bigr), \qquad \frac{\partial \mathcal{L}}{\partial W_h} = \sum_{t=1}^{T} \frac{\partial \mathcal{L}}{\partial W_h^{(t)}}$$</div>
+            <div class="eq-math">$$\begin{gathered} \mathcal{L} = \sum_{t=1}^{T} \ell\bigl(\hat{y}_t, y_t\bigr) \\[5pt] \frac{\partial \mathcal{L}}{\partial W_h} = \sum_{t=1}^{T} \frac{\partial \mathcal{L}}{\partial W_h^{(t)}} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Weight tying:</strong> unrolling turns one feedback loop into a $T$-layer graph that reuses the exact same $(W_h, W_x, W_y)$ at every step.</li>
@@ -344,7 +344,7 @@
         overviewHint: 'Additive Cell Highway & Gradient Flow',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$c_t = f_t \odot c_{t-1} + i_t \odot \tilde{c}_t, \qquad \frac{\partial c_t}{\partial c_{t-1}} \approx f_t$$</div>
+            <div class="eq-math">$$\begin{gathered} c_t = f_t \odot c_{t-1} + i_t \odot \tilde{c}_t \\[5pt] \frac{\partial c_t}{\partial c_{t-1}} \approx f_t \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Memory highway:</strong> the cell state $c_t$ updates by elementwise addition, avoiding repeated matrix multiplications and $\tanh$ squashing.</li>
@@ -476,7 +476,7 @@
         overviewHint: 'Past + Future Context & Stacked Layers',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$h_t^{(\ell)} = \bigl[\,\overrightarrow{h}_t^{(\ell)} \;\|\; \overleftarrow{h}_t^{(\ell)}\,\bigr], \qquad \ell = 1, \dots, L$$</div>
+            <div class="eq-math">$$\begin{gathered} h_t^{(\ell)} = \bigl[\,\overrightarrow{h}_t^{(\ell)} \;\|\; \overleftarrow{h}_t^{(\ell)}\,\bigr] \\[5pt] \ell = 1, \dots, L \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Two directions:</strong> concatenating a forward pass $\overrightarrow{h}_t$ with a backward pass $\overleftarrow{h}_t$ gives every token full past and future context.</li>
@@ -559,7 +559,7 @@
         overviewHint: 'Dynamic Alignment Weights α_{t,s}',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$c_t = \sum_{s=1}^{S} \alpha_{t,s}\, h_s^{\mathrm{enc}}, \qquad \alpha_{t,s} = \frac{\exp(e_{t,s})}{\sum_{j=1}^{S} \exp(e_{t,j})}$$</div>
+            <div class="eq-math">$$\begin{gathered} c_t = \sum_{s=1}^{S} \alpha_{t,s}\, h_s^{\mathrm{enc}} \\[5pt] \alpha_{t,s} = \frac{\exp(e_{t,s})}{\sum_{j=1}^{S} \exp(e_{t,j})} \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Breaking the bottleneck:</strong> at every step $t$, the decoder computes a custom weighted sum $c_t$ over all encoder states $h_1^{\mathrm{enc}}, \dots, h_S^{\mathrm{enc}}$.</li>
@@ -725,7 +725,7 @@
         overviewHint: 'Parallel Scan & Selective Gating',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$h_t = \bar{A}_t h_{t-1} + \bar{B}_t x_t, \qquad y_t = C_t h_t, \qquad \bar{A}_t = \exp(\Delta_t A)$$</div>
+            <div class="eq-math">$$\begin{gathered} h_t = \bar{A}_t h_{t-1} + \bar{B}_t x_t, \quad y_t = C_t h_t \\[5pt] \bar{A}_t = \exp(\Delta_t A) \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Parallel training:</strong> removing the inner nonlinearity makes linear recurrences associative, enabling $O(\log T)$ parallel prefix scans and convolutions.</li>
@@ -769,7 +769,7 @@
         overviewHint: '8 Architectures Side by Side',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\text{Inference: } \mathcal{O}(1)/\text{step}, \qquad \text{Train depth: } \mathcal{O}(T) \text{ vs. } \mathcal{O}(\log T)$$</div>
+            <div class="eq-math">$$\begin{gathered} \text{Inference: } \mathcal{O}(1)/\text{step} \\[5pt] \text{Train depth: } \mathcal{O}(T) \text{ vs. } \mathcal{O}(\log T) \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Match the physics:</strong> use GRU or LSTM for compact 1D series, ConvLSTM or ConvGRU for 2D grids, and ESN for tiny fast dynamical fits.</li>

@@ -366,7 +366,9 @@
       ctx.fillStyle = p.text || '#ECE8DF';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(o.xLabel, rect.x + rect.w * 0.5, rect.y + rect.h + 29);
+      const cssH = (ctx.canvas && ctx.canvas.clientHeight) ? ctx.canvas.clientHeight : 0;
+      const xLblY = cssH > 40 ? Math.min(rect.y + rect.h + 27, cssH - 18) : (rect.y + rect.h + 27);
+      ctx.fillText(o.xLabel, rect.x + rect.w * 0.5, xLblY);
     }
 
     if (o.yLabel) {
@@ -375,7 +377,8 @@
       ctx.fillStyle = p.text || '#ECE8DF';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.translate(rect.x - (o.yLabelOffset || 58), rect.y + rect.h * 0.5);
+      const yLblX = Math.max(18, rect.x - (o.yLabelOffset || 52));
+      ctx.translate(yLblX, rect.y + rect.h * 0.5);
       ctx.rotate(-Math.PI / 2);
       ctx.fillText(o.yLabel, 0, 0);
       ctx.restore();

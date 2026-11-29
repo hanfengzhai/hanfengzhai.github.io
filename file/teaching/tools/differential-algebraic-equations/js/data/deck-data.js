@@ -387,7 +387,7 @@
         overviewHint: 'Derivative Noise Amplification',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$z_1 = \delta(t)\;(\nu=1), \qquad z_2 = \dot{\delta}(t)\;(\nu=2), \qquad z_3 = \ddot{\delta}(t)\;(\nu=3)$$</div>
+            <div class="eq-math">$$\begin{gathered} z_1 = \delta(t)\;(\nu=1), \quad z_2 = \dot{\delta}(t)\;(\nu=2) \\[5pt] z_3 = \ddot{\delta}(t)\;(\nu=3) \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Hidden differentiation:</strong> an index-$\nu$ DAE differentiates input perturbations $\nu - 1$ times internally.</li>
@@ -631,7 +631,7 @@
         overviewHint: 'Implicit Multistep Manifold Solve',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\sum_{j=0}^{k} \alpha_j\, x_{n+1-j} = h\,\beta_0\, f(x_{n+1}, z_{n+1}), \qquad 0 = g(x_{n+1}, z_{n+1})$$</div>
+            <div class="eq-math">$$\begin{gathered} \sum_{j=0}^{k} \alpha_j\, x_{n+1-j} = h\,\beta_0\, f(x_{n+1}, z_{n+1}) \\[5pt] 0 = g(x_{n+1}, z_{n+1}) \end{gathered}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Direct manifold solve:</strong> each BDF step solves differential and algebraic equations together by Newton.</li>
