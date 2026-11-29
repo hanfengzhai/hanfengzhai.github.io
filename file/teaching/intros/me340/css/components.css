@@ -1772,7 +1772,7 @@ h1.hero-title {
   justify-content: space-between;
   gap: 24px;
   background: var(--bg);
-  border-top: none;
+  border-top: 1px solid var(--border-subtle);
   position: relative;
   z-index: 30;
 }
@@ -1850,7 +1850,12 @@ h1.hero-title {
   transition: width 0.24s var(--ease-out);
 }
 
-.progress-ticks,
+.progress-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .key-hints {
   display: none;
 }
@@ -1859,8 +1864,8 @@ h1.hero-title {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 3px;
-  height: 10px;
+  width: 2px;
+  height: 9px;
   padding: 0;
   border-radius: 0;
   border: none;
@@ -1886,15 +1891,15 @@ h1.hero-title {
 }
 
 .progress-tick.is-current {
-  width: 4px;
-  height: 16px;
+  width: 3px;
+  height: 15px;
   background: var(--part-accent);
   z-index: 2;
 }
 
 .progress-tick:hover {
-  width: 4px;
-  height: 16px;
+  width: 3px;
+  height: 15px;
   background: var(--part-accent);
   z-index: 3;
 }
@@ -1931,6 +1936,14 @@ h1.hero-title {
   display: none;
 }
 
+.bottombar-site-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.nav-home-btn,
 .bottombar-home-link {
   display: inline-flex;
   align-items: center;
@@ -1952,6 +1965,7 @@ h1.hero-title {
   transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
 }
 
+.nav-home-btn:hover,
 .bottombar-home-link:hover {
   text-decoration: none;
   color: var(--ink-strong);

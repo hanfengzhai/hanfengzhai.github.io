@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Crystal Plasticity Models</title>
   <meta name="description" content="Interactive visual guide and numerical lab studio for crystal plasticity models: multiplicative kinematics, Schmid slip, phenomenological and dislocation hardening, non-Schmid and twinning extensions, and polycrystal solvers.">
-  <meta name="theme-color" content="#141413">
+  <meta name="theme-color" content="#F6F4EE">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 
   <!-- Engineering & Technical Typography -->
@@ -67,9 +67,9 @@
           <span class="chrome-icon" aria-hidden="true">⊞</span>
           <span class="chrome-label">Grid</span>
         </button>
-        <button id="btn-theme" class="chrome-btn" type="button" title="Switch Dark Studio / Light Paper (T)">
-          <span id="theme-icon" class="chrome-icon" aria-hidden="true">☀</span>
-          <span id="theme-label" class="chrome-label">Paper</span>
+        <button id="btn-theme" class="chrome-btn" type="button" title="Switch Light Paper / Dark Studio (T)">
+          <span id="theme-icon" class="chrome-icon" aria-hidden="true">☾</span>
+          <span id="theme-label" class="chrome-label">Studio</span>
         </button>
         <button id="btn-fullscreen" class="chrome-btn" type="button" title="Toggle fullscreen (F)">
           <span class="chrome-icon" aria-hidden="true">⛶</span>
@@ -109,10 +109,10 @@
         <span class="hint-item"><kbd>T</kbd> Theme</span>
       </div>
 
-      <a id="btn-site-home" class="bottombar-home-link" href="https://hanfengzhai.com/" aria-label="Back to Hanfeng Zhai homepage" title="Back to homepage">
-        <span class="home-link-arrow" aria-hidden="true">←</span>
-        <span>Home</span>
-      </a>
+      <div class="bottombar-site-links">
+        <a id="btn-site-notes" class="nav-home-btn" href="https://hanfengzhai.com/note" aria-label="Back to Notes page" title="All Notes and Educational Tools">Notes</a>
+        <a id="btn-site-home" class="nav-home-btn" href="https://hanfengzhai.com/" aria-label="Back to Hanfeng Zhai homepage" title="Return to hanfengzhai.com">Home</a>
+      </div>
     </footer>
   </div>
 
@@ -175,7 +175,7 @@
         <div class="help-row"><span class="help-keys"><kbd>F</kbd></span><span>Toggle fullscreen</span></div>
         <div class="help-row"><span class="help-keys"><kbd>G</kbd> or <kbd>O</kbd></span><span>Open 21-slide overview grid</span></div>
         <div class="help-row"><span class="help-keys"><kbd>S</kbd></span><span>Open symbol glossary drawer</span></div>
-        <div class="help-row"><span class="help-keys"><kbd>T</kbd></span><span>Switch Dark Studio / Light Paper</span></div>
+        <div class="help-row"><span class="help-keys"><kbd>T</kbd></span><span>Switch Light Paper / Dark Studio</span></div>
         <div class="help-row"><span class="help-keys"><kbd>?</kbd> or <kbd>H</kbd></span><span>Show this guide</span></div>
         <div class="help-row"><span class="help-keys"><kbd>Esc</kbd></span><span>Close drawers and modals</span></div>
       </div>

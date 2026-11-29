@@ -1,6 +1,6 @@
 # Time-Integration Methods & Stability
 
-Interactive 20-slide educational presentation and 17-lab numerical studio covering ODE and PDE time-integration theory, linear and nonlinear stability, stiffness, geometric structure preservation, Method of Lines spectra, Von Neumann dispersion analysis, and Parareal parallel-in-time integration.
+Interactive 36-slide educational presentation and 17-lab numerical studio covering ODE and PDE time-integration theory, linear and nonlinear stability, stiffness, geometric structure preservation, Method of Lines spectra, Von Neumann dispersion analysis, and Parareal parallel-in-time integration.
 
 - **Author:** Hanfeng Zhai (Department of Mechanical Engineering, Stanford University)
 - **Companion Course Notes:** [Numerical Methods for Engineering (Stanford ME 300C PDF)](https://hanfengzhai.com/file/teaching/notes/ME300C_NumMeth.pdf) | [Notes Page](https://hanfengzhai.com/note)
@@ -8,34 +8,50 @@ Interactive 20-slide educational presentation and 17-lab numerical studio coveri
 
 ## Features
 
-- **Minimal-text Swiss-editorial design:** Crisp equations, compact property chips, collapsed derivation drawers (`<details class="math-drawer">`), and dominant interactive canvas labs.
-- **17 live numerical labs:** Direct complex z-plane dragging (`z = λΔt`), live θ-method morphing, Butcher tableau overlays, Gustafsson PI adaptive step control, LMM unit-circle root tracking, BDF1–7 `A(α)` wedge explorer, stiff benchmarks (Curtiss-Hirschfelder, Van der Pol, Robertson), IRK order reduction, Hamiltonian energy drift, Newmark-β / HHT-α spectral damping, Strang / IMEX splitting, MOL eigenvalue clouds, Von Neumann wave dispersion, Parareal slice convergence, and a live Work-Precision Pareto workbench.
-- **Dual themes & navigation:** Dark Studio and archival Light Paper mode (`T`), searchable 32-symbol notation drawer (`S`), 20-slide overview grid (`G` / `O`), timed autoplay (`A`), fullscreen (`F`), keyboard help (`?`), and print support that automatically expands collapsed derivations.
+- **Serene single-concept slide flow:** Each topic unfolds across 2–3 spacious slides, pairing one focal hero equation (`.eq-hero`), a compact key-symbol strip (`.eq-key-strip`), a single-sentence takeaway (`.slide-takeaway`), an optional collapsed derivation drawer (`<details class="math-drawer">`), and a dedicated interactive view (`labConfig`).
+- **17 live numerical labs across 36 slides:** Direct complex z-plane dragging (`z = λΔt`), live θ-method morphing, Butcher tableau stage and order views, Gustafsson PI adaptive step control, LMM unit-circle root tracking, BDF1–7 A(α) wedge explorer, stiff benchmarks (Curtiss-Hirschfelder, Van der Pol, Robertson), Gauss / Radau / SDIRK comparisons, Hamiltonian phase and shadow energy drift, Newmark-β / HHT-α spectral damping, Strang / IMEX splitting, MOL eigenvalue overlays, Von Neumann wave dispersion, Parareal pipeline and speedup, and a live Work-Precision Pareto workbench.
+- **Dual themes & navigation:** Light Paper and Dark Studio modes (`T`), searchable 32-symbol notation drawer (`S`), 36-slide overview grid (`G` / `O`), timed autoplay (`A`), fullscreen (`F`), keyboard help (`?`), and print support that automatically expands collapsed derivations.
 
-## Slide & Lab Map (20 Slides, 17 Labs)
+## Slide & Lab Map (36 Slides, 17 Labs)
 
-| # | Slide ID | Part | Layout | Lab ID | Core Topic & Formula |
+| # | Slide ID | Part | Layout | Lab ID (`view`) | Core Topic & Formula |
 |---:|---|---|---|---|---|
 | 01 | `hero` | Intro | `hero` | `hero-stability-phase` | Live z-plane stability regions (&#124;R(z)&#124; ≤ 1) & phase portraits |
-| 02 | `roadmap` | Intro | `index` | None | 8 clickable visual modules across 4 thematic parts |
-| 03 | `ivp-convergence` | Intro | `bento` | `ivp-discretization-lab` | Discrete flow y<sub>n+1</sub> = Φ<sub>Δt</sub>(y<sub>n</sub>), LTE/GTE O(Δt<sup>p</sup>), equivalence theorem |
-| 04 | `dahlquist-stability` | Part I | `split` | `dahlquist-stability-lab` | Dahlquist test ODE y′ = λy, z = λΔt, &#124;R(z)&#124; ≤ 1, A-stability |
-| 05 | `theta-method` | Part I | `split` | `euler-theta-lab` | θ-method R(z) = (1 + (1 − θ)z) / (1 − θz), FE, CN, BE (θ ∈ [0, 1]) |
-| 06 | `explicit-rk` | Part I | `split` | `rk-family-lab` | Explicit RK1–4, Butcher stage barriers, Shu-Osher SSP-RK3 |
-| 07 | `adaptive-rk` | Part I | `split` | `adaptive-rk-lab` | Embedded BS23 / RKF45 / DOPRI5(4), FSAL reuse, Gustafsson PI control |
-| 08 | `lmm-root` | Part II | `split` | `lmm-rootlocus-lab` | Linear multistep root condition, boundary locus ρ(e<sup>iθ</sup>)/σ(e<sup>iθ</sup>), 1st barrier |
-| 09 | `bdf-methods` | Part II | `split` | `bdf-stiff-lab` | BDF1–6 A(α) wedges (90° to 17.8°), Dahlquist 2nd barrier (p ≤ 2), BDF7 instability |
-| 10 | `stiffness-al` | Part II | `compare` | `stiffness-lab` | A-stability (&#124;R(∞)&#124; = 1) vs. L-stability (R(∞) = 0) on stiff benchmarks |
-| 11 | `irk-sdirk` | Part II | `split` | `irk-sdirk-lab` | Gauss-Legendre (2s), Radau IIA (2s − 1), Alexander SDIRK2 (γ = 1 − √2/2) |
-| 12 | `symplectic` | Part III | `split` | `symplectic-lab` | Symplectic 2-form dq ∧ dp, Störmer-Verlet (ωΔt &lt; 2), shadow Hamiltonian |
-| 13 | `newmark-hht` | Part III | `split` | `newmark-hht-lab` | Newmark-β (2β ≥ γ ≥ ½), HHT-α (α ∈ [−⅓, 0]), spectral radius ρ<sub>∞</sub> |
-| 14 | `splitting-imex` | Part III | `split` | `splitting-imex-lab` | Lie-Trotter, Strang O(Δt²) BCH cancellation, IMEX-SBDF2 |
-| 15 | `mol-spectrum` | Part IV | `split` | `mol-spectrum-lab` | Method of Lines Δt·λ(A<sub>h</sub>) ∈ S, diffusion O(Δx<sup>−2</sup>), advection spectra |
-| 16 | `von-neumann` | Part IV | `split` | `von-neumann-cfl-lab` | Von Neumann &#124;G(ξ)&#124; ≤ 1, CFL &#124;ν&#124; ≤ 1, FTCS r ≤ ½, dissipation & dispersion |
-| 17 | `parareal` | Part IV | `split` | `parareal-lab` | Parareal G / F predictor-corrector, finite termination (n ≤ k), speedup S &lt; N<sub>t</sub>/K |
-| 18 | `benchmark-selector` | Synthesis | `lab-wide` | `method-selector-lab` | Work-precision Pareto front ‖e(T)‖ ~ C·W<sup>−p</sup> across 4 regimes |
-| 19 | `method-atlas` | Synthesis | `atlas` | None | Filterable 16-family integrator atlas linked directly to each lab |
-| 20 | `references` | Synthesis | `closing` | None | 8 foundational numerical analysis monographs, papers, and ME 300C notes |
+| 02 | `roadmap` | Intro | `index` | None | 6 clickable progressive stages across 4 parts + synthesis |
+| 03 | `ivp-map` | Intro | `split` | `ivp-discretization-lab` (`trajectory`) | Initial value problem y′ = f(t, y) & discrete map y<sub>n+1</sub> = Φ<sub>Δt</sub>(y<sub>n</sub>) |
+| 04 | `lte-global-error` | Part I | `split` | `ivp-discretization-lab` (`error`) | Local defect τ<sub>n</sub> = O(Δt<sup>p+1</sup>) → global error ‖e<sub>N</sub>‖ = O(Δt<sup>p</sup>) |
+| 05 | `dahlquist-test` | Part I | `split` | `dahlquist-stability-lab` (`iterates`) | Dahlquist test ODE y′ = λy → y<sub>n+1</sub> = R(z)y<sub>n</sub>, z = λΔt |
+| 06 | `stability-regions` | Part I | `split` | `dahlquist-stability-lab` (`plane`) | Stability region S = {z ∈ ℂ : &#124;R(z)&#124; ≤ 1} & A-stability |
+| 07 | `forward-backward-euler` | Part I | `split` | `euler-theta-lab` (`fe-be`) | Forward Euler R<sub>FE</sub>(z) = 1 + z vs. Backward Euler R<sub>BE</sub>(z) = (1 − z)<sup>−1</sup> |
+| 08 | `theta-crank-nicolson` | Part I | `split` | `euler-theta-lab` (`theta`) | θ-method R<sub>θ</sub>(z) = (1 + (1 − θ)z) / (1 − θz) & Crank-Nicolson (θ = ½) |
+| 09 | `rk-stages` | Part I | `split` | `rk-family-lab` (`stages`) | Explicit Runge-Kutta s-stage slopes k<sub>i</sub> & quadrature update |
+| 10 | `rk-order-convergence` | Part I | `split` | `rk-family-lab` (`convergence`) | Stability polynomial R<sub>p</sub>(z) = Σ z<sup>j</sup>/j!, Butcher barriers & SSP-RK3 |
+| 11 | `embedded-rk-error` | Part I | `split` | `adaptive-rk-lab` (`error-est`) | Embedded error estimate ê<sub>n+1</sub> = Δt Σ(b<sub>i</sub> − b̂<sub>i</sub>)k<sub>i</sub> & FSAL pairs |
+| 12 | `adaptive-step-control` | Part I | `split` | `adaptive-rk-lab` (`stepsize`) | Step-size update Δt<sub>new</sub> = 0.9 Δt (tol / ‖ê‖)<sup>1/(p+1)</sup> & PI control |
+| 13 | `linear-multistep` | Part II | `split` | `lmm-rootlocus-lab` (`locus`) | Linear multistep recurrence & boundary locus ρ(e<sup>iθ</sup>)/σ(e<sup>iθ</sup>) |
+| 14 | `root-condition` | Part II | `split` | `lmm-rootlocus-lab` (`roots`) | Zero-stability root condition (&#124;ζ<sub>i</sub>&#124; ≤ 1), 1st barrier & Leapfrog |
+| 15 | `bdf-methods` | Part II | `split` | `bdf-stiff-lab` (`regions`) | Backward differentiation formulas BDF1–6 & exterior stability regions |
+| 16 | `dahlquist-second-barrier` | Part II | `split` | `bdf-stiff-lab` (`wedge`) | Dahlquist 2nd barrier (A-stable LMM → p ≤ 2) & BDF A(α) wedges |
+| 17 | `stiffness-ratio` | Part II | `split` | `stiffness-lab` (`explicit-blowup`) | Stiffness ratio κ<sub>s</sub> = max &#124;Re λ<sub>i</sub>&#124; / min &#124;Re λ<sub>i</sub>&#124; ≫ 1 & benchmarks |
+| 18 | `a-vs-l-stability` | Part II | `split` | `stiffness-lab` (`a-vs-l`) | A-stability (&#124;R(∞)&#124; = 1) vs. L-stability (R(∞) = 0) transient damping |
+| 19 | `implicit-rk-collocation` | Part II | `split` | `irk-sdirk-lab` (`spectrum`) | Coupled implicit RK stages & rational Padé stability R(z) |
+| 20 | `gauss-vs-radau` | Part II | `split` | `irk-sdirk-lab` (`gauss-radau`) | Gauss-Legendre (p = 2s, symplectic) vs. Radau IIA (p = 2s − 1, L-stable) |
+| 21 | `sdirk-stage-cost` | Part II | `split` | `irk-sdirk-lab` (`sdirk-cost`) | SDIRK (I − γΔt J)Δk<sub>i</sub> = −r<sub>i</sub> single-matrix LU reuse |
+| 22 | `hamiltonian-symplectic` | Part III | `split` | `symplectic-lab` (`phase`) | Hamiltonian flow, canonical 2-form dq ∧ dp & det DΦ<sub>Δt</sub> = 1 |
+| 23 | `verlet-energy-conservation` | Part III | `split` | `symplectic-lab` (`energy`) | Störmer-Verlet kick-drift-kick & bounded shadow Hamiltonian error |
+| 24 | `newmark-beta` | Part III | `split` | `newmark-hht-lab` (`newmark`) | Newmark-β elastodynamics M ü + C u̇ + K u = F(t), 2β ≥ γ ≥ ½ |
+| 25 | `hht-alpha-damping` | Part III | `split` | `newmark-hht-lab` (`hht`) | HHT-α selective high-frequency damping ρ<sub>∞</sub> = (1 + α)/(1 − α) |
+| 26 | `operator-splitting` | Part III | `split` | `splitting-imex-lab` (`splitting`) | Lie-Trotter vs. Strang symmetric splitting O(Δt²) BCH cancellation |
+| 27 | `imex-schemes` | Part III | `split` | `splitting-imex-lab` (`imex`) | IMEX partition y′ = f<sub>E</sub>(y) + f<sub>I</sub>(y) (explicit transport, implicit diffusion) |
+| 28 | `mol-spatial-spectrum` | Part IV | `split` | `mol-spectrum-lab` (`spectrum`) | Method of Lines semi-discrete ODE u̇ = A<sub>h</sub> u & spatial eigenvalues |
+| 29 | `mol-stability-overlay` | Part IV | `split` | `mol-spectrum-lab` (`overlay`) | Spectral inclusion Δt·λ<sub>k</sub>(A<sub>h</sub>) ∈ S (Δt ∝ Δx vs. Δt ∝ Δx²) |
+| 30 | `von-neumann-amplification` | Part IV | `split` | `von-neumann-cfl-lab` (`polar`) | Von Neumann Fourier amplification u<sub>j</sub><sup>n</sup> = G(ξ)<sup>n</sup>e<sup>ijξ</sup>, &#124;G(ξ)&#124; ≤ 1 |
+| 31 | `cfl-dispersion-wave` | Part IV | `split` | `von-neumann-cfl-lab` (`wave`) | Courant bound ν = cΔt/Δx ≤ 1, dissipation & phase speed c<sub>num</sub>/c |
+| 32 | `parareal-algorithm` | Part IV | `split` | `parareal-lab` (`pipeline`) | Parareal coarse G / fine F parallel-in-time predictor-corrector |
+| 33 | `parareal-speedup` | Part IV | `split` | `parareal-lab` (`speedup`) | Parareal finite termination (K ≤ P) & speedup bound S(P, K) ≤ P / (K + P/r<sub>cf</sub>) |
+| 34 | `benchmark-selector` | Synthesis | `lab-wide` | `method-selector-lab` | Work-precision Pareto front ‖e(T)‖ ~ C·W<sup>−p</sup> across 4 regimes |
+| 35 | `method-atlas` | Synthesis | `atlas` | None | Filterable 16-family integrator atlas linked directly to each slide |
+| 36 | `references` | Synthesis | `closing` | None | 8 foundational numerical analysis monographs, papers, and ME 300C notes |
 
 ## Directory Structure
 
@@ -43,16 +59,16 @@ Interactive 20-slide educational presentation and 17-lab numerical studio coveri
 time-integration-slides/
 ├── index.html                    # Main standalone presentation shell
 ├── favicon.svg                   # Complex stability region icon
-├── blueprint.json                # Full slide, equation, and lab specification
+├── blueprint.json                # Core specification reference
 ├── css/
-│   ├── tokens.css                # Dark Studio & Light Paper design tokens (15px floor)
-│   ├── layout.css                # 9 layout archetypes (hero, index, bento, flow, split, compare, lab-wide, atlas, closing)
-│   └── components.css            # Swiss-editorial cards, tag strips, math drawers, chrome, and lab UI
+│   ├── tokens.css                # Light Paper & Dark Studio design tokens (15px floor)
+│   ├── layout.css                # Layout archetypes (hero, index, bento, flow, split, compare, lab-wide, atlas, closing)
+│   └── components.css            # Swiss-editorial hero equations, key strips, takeaways, math drawers, and lab UI
 └── js/
     ├── engine/
-    │   └── deck-engine.js        # Slide router, KaTeX renderer, symbol drawer, overview grid, keyboard/touch controls
+    │   └── deck-engine.js        # Slide router, labConfig dispatch, KaTeX renderer, symbol drawer, overview grid
     ├── data/
-    │   └── deck-data.js          # Complete 20-slide data, 16-family atlas, 32-symbol glossary, and 8 references
+    │   └── deck-data.js          # Complete 36-slide data, 16-family atlas, 32-symbol glossary, and 8 references
     └── labs/
         ├── lab-kit.js            # Shared HiDPI canvas, plot helpers, controls, and readout widgets
         ├── timeint-kernels.js    # Numerical ODE/PDE integrators, root finders, stability polynomials, and benchmarks
@@ -70,8 +86,8 @@ Open `index.html` directly in any modern browser (Chrome, Firefox, Safari, Edge)
 - `←` / `PageUp`: Previous slide
 - `Home` / `End`: First / last slide
 - `S`: Open searchable symbol glossary drawer
-- `G` or `O`: Open 20-slide overview grid
-- `T`: Toggle Dark Studio and Light Paper themes
+- `G` or `O`: Open 36-slide overview grid
+- `T`: Toggle Light Paper and Dark Studio themes
 - `A`: Toggle timed autoplay (pauses automatically on lab interaction)
 - `F`: Toggle fullscreen
 - `?` or `H`: Show keyboard shortcut guide

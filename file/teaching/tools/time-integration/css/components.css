@@ -635,6 +635,82 @@ h1.hero-title {
   line-height: 1.48;
 }
 
+/* Prominent Hero Equation Spotlight (slow-paced, minimal-text slides) */
+.eq-hero {
+  padding: 24px 26px 20px;
+  border-radius: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.eq-hero .eq-card-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--part-accent);
+}
+
+.eq-hero .eq-math {
+  color: var(--ink-strong);
+  padding: 6px 0 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+
+.eq-hero .katex-display,
+.eq-hero .katex-display > .katex {
+  text-align: center;
+  margin: 0.25em 0;
+}
+
+.eq-hero .katex {
+  font-size: 1.42rem;
+  color: var(--ink-strong);
+}
+
+.eq-hero.is-compact .katex {
+  font-size: 1.24rem;
+}
+
+.eq-key-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.eq-key-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.eq-key-sym {
+  color: var(--ink-strong);
+  font-weight: 500;
+}
+
+.slide-takeaway {
+  margin: 0;
+  padding: 2px 0 0;
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 44ch;
+}
+
 .point-list {
   list-style: none;
   padding: 0;
@@ -1975,9 +2051,9 @@ details.math-drawer > summary:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 20px;
   background: var(--bg);
-  border-top: none;
+  border-top: 1px solid var(--border-subtle);
   position: relative;
   z-index: 30;
 }
@@ -2055,7 +2131,12 @@ details.math-drawer > summary:hover {
   transition: width 0.24s var(--ease-out);
 }
 
-.progress-ticks,
+.progress-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .key-hints {
   display: none;
 }
@@ -2064,8 +2145,8 @@ details.math-drawer > summary:hover {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 3px;
-  height: 10px;
+  width: 2px;
+  height: 9px;
   padding: 0;
   border-radius: 0;
   border: none;
@@ -2081,7 +2162,7 @@ details.math-drawer > summary:hover {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 14px;
+  width: 12px;
   height: 26px;
 }
 
@@ -2090,15 +2171,15 @@ details.math-drawer > summary:hover {
 }
 
 .progress-tick.is-current {
-  width: 4px;
-  height: 16px;
+  width: 3px;
+  height: 15px;
   background: var(--part-accent);
   z-index: 2;
 }
 
 .progress-tick:hover {
-  width: 4px;
-  height: 16px;
+  width: 3px;
+  height: 15px;
   background: var(--part-accent);
   z-index: 3;
 }
@@ -2131,6 +2212,14 @@ details.math-drawer > summary:hover {
   transform: translateX(-50%) translateY(0);
 }
 
+.bottombar-site-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.nav-home-btn,
 .bottombar-home-link {
   display: inline-flex;
   align-items: center;
@@ -2152,6 +2241,7 @@ details.math-drawer > summary:hover {
   transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
 }
 
+.nav-home-btn:hover,
 .bottombar-home-link:hover {
   text-decoration: none;
   color: var(--ink-strong);

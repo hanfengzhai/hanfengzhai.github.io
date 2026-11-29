@@ -178,7 +178,11 @@
   }
 
   function createLabApi(slideIndex) {
+    const deck = getDeck();
+    const slide = (deck && deck.slides && deck.slides[slideIndex]) || {};
     return {
+      config: slide.labConfig || {},
+      slide: slide,
       getPalette: function () {
         return EduDeck.getThemePalette();
       },
@@ -288,6 +292,11 @@
     const helpTipEl = document.getElementById('help-foot-tip');
     if (helpTipEl && meta.helpTip) {
       helpTipEl.textContent = meta.helpTip;
+    }
+
+    const notesLink = document.getElementById('btn-site-notes');
+    if (notesLink && meta.notesUrl) {
+      notesLink.setAttribute('href', meta.notesUrl);
     }
 
     const homeLink = document.getElementById('btn-site-home');
@@ -542,8 +551,9 @@
     const kicker = slide.closingKicker || meta.closingKicker || meta.brandCode || '';
     const heading = slide.closingHeading || meta.closingHeading || 'Thank you.';
     const sub = slide.closingSub || meta.closingSub || 'Explore the interactive numerical labs, open the notation glossary with <kbd>S</kbd>, or switch to archival paper mode with <kbd>T</kbd> for printing.';
-    const startLabel = meta.closingStartLabel || '↺ Back to Start';
+    const startLabel = meta.closingStartLabel || '\u21BA Back to Start';
     const overviewLabel = meta.closingOverviewLabel || ('Browse All ' + total + ' Slides');
+    const notesUrl = meta.notesUrl || 'https://hanfengzhai.com/note';
 
     return (
       '<div class="slide-inner">' +
@@ -558,6 +568,7 @@
               '<div class="signoff-actions">' +
                 '<button type="button" class="btn-primary" data-action="go-start">' + escapeHtml(startLabel) + '</button>' +
                 '<button type="button" class="btn-ghost" data-action="open-overview">' + escapeHtml(overviewLabel) + '</button>' +
+                '<a class="btn-ghost" href="' + escapeHtml(notesUrl) + '">\u2190 Back to Notes</a>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -885,12 +896,14 @@
 
     wrap.innerHTML = '';
     const total = deck.slides.length;
+    track.setAttribute('aria-valuemax', String(Math.max(1, total)));
     deck.slides.forEach(function (slide, i) {
+      const pctNum = total > 1 ? (i / (total - 1)) * 100 : 0;
       const plain = slide.plainTitle || stripTags(slide.title);
       const tick = document.createElement('button');
       tick.type = 'button';
-      tick.className = 'progress-tick part-' + slide.partId;
-      tick.style.left = (total > 1 ? (i / (total - 1)) * 100 : 0) + '%';
+      tick.className = 'progress-tick part-' + (slide.partId || 'intro');
+      tick.style.left = pctNum + '%';
       tick.setAttribute('aria-label', 'Slide ' + (i + 1) + ': ' + plain);
       tick.addEventListener('click', function (ev) {
         ev.stopPropagation();
@@ -900,7 +913,7 @@
       tick.addEventListener('mouseenter', function () {
         if (!tooltip) return;
         tooltip.textContent = pad2(i + 1) + ' \u00B7 ' + plain;
-        tooltip.style.left = tick.style.left;
+        tooltip.style.left = Math.max(8, Math.min(92, pctNum)) + '%';
         tooltip.classList.add('is-visible');
       });
       tick.addEventListener('mouseleave', function () {
@@ -909,12 +922,46 @@
       wrap.appendChild(tick);
     });
 
-    track.addEventListener('click', function (ev) {
+    function scrubToClientX(clientX, showTip) {
       const rect = track.getBoundingClientRect();
-      const frac = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      if (!rect.width) return;
+      const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
       const targetIdx = total > 1 ? Math.round(frac * (total - 1)) : 0;
       if (state.autoplay) setAutoplay(false);
       EduDeck.goToSlide(targetIdx);
+      if (showTip && tooltip && deck.slides[targetIdx]) {
+        const pctNum = total > 1 ? (targetIdx / (total - 1)) * 100 : 0;
+        const label = deck.slides[targetIdx].plainTitle || stripTags(deck.slides[targetIdx].title);
+        tooltip.textContent = pad2(targetIdx + 1) + ' \u00B7 ' + label;
+        tooltip.style.left = Math.max(8, Math.min(92, pctNum)) + '%';
+        tooltip.classList.add('is-visible');
+      }
+    }
+
+    let scrubbing = false;
+    track.addEventListener('pointerdown', function (ev) {
+      if (ev.target && ev.target.classList && ev.target.classList.contains('progress-tick')) return;
+      scrubbing = true;
+      if (track.setPointerCapture) {
+        try { track.setPointerCapture(ev.pointerId); } catch (e) {}
+      }
+      scrubToClientX(ev.clientX, true);
+    });
+    track.addEventListener('pointermove', function (ev) {
+      if (!scrubbing) return;
+      scrubToClientX(ev.clientX, true);
+    });
+    track.addEventListener('pointerup', function () {
+      if (!scrubbing) return;
+      scrubbing = false;
+      if (tooltip) tooltip.classList.remove('is-visible');
+    });
+    track.addEventListener('pointercancel', function () {
+      scrubbing = false;
+      if (tooltip) tooltip.classList.remove('is-visible');
+    });
+    track.addEventListener('click', function (ev) {
+      scrubToClientX(ev.clientX, false);
     });
   }
 
