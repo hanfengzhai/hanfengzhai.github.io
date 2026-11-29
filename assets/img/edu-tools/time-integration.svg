@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 336" width="608" height="336" role="img" aria-label="Time-Integration Methods and Stability schematic">
+  <defs>
+    <pattern id="grid-ti" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1A1917" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="608" height="336" fill="#FAF7F0"/>
+  <rect width="608" height="336" fill="url(#grid-ti)"/>
+
+  <!-- Left half-plane A-stable region (CN / BE) -->
+  <rect x="32" y="42" width="276" height="246" fill="#146E66" fill-opacity="0.05"/>
+
+  <!-- Complex z-plane axes (origin at x=308, y=168) -->
+  <line x1="36" y1="168" x2="368" y2="168" stroke="#1A1917" stroke-opacity="0.34" stroke-width="1.3"/>
+  <line x1="308" y1="42" x2="308" y2="288" stroke="#1A1917" stroke-opacity="0.42" stroke-width="1.5"/>
+  <text x="318" y="56" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" fill="#524B40">Im(z)</text>
+  <text x="342" y="158" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" fill="#524B40">Re(z)</text>
+  <text x="48" y="60" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" font-weight="600" fill="#146E66">A-STABLE (BE/CN)</text>
+
+  <!-- Nested Dahlquist Stability Regions (centered left of imaginary axis x=308) -->
+  <!-- RK4 peanut/bulbous stability region -->
+  <path d="M 308 168
+           C 308 134 318 96 290 74
+           C 262 52 214 68 188 106
+           C 162 142 152 156 152 168
+           C 152 180 162 194 188 230
+           C 214 268 262 284 290 262
+           C 318 240 308 202 308 168 Z"
+        fill="#146E66" fill-opacity="0.11" stroke="#146E66" stroke-width="2"/>
+  <!-- RK3 stability region -->
+  <path d="M 308 168
+           C 308 136 294 100 264 90
+           C 232 80 184 114 184 168
+           C 184 222 232 256 264 246
+           C 294 236 308 200 308 168 Z"
+        fill="#23538A" fill-opacity="0.11" stroke="#23538A" stroke-width="1.8"/>
+  <!-- RK2 stability region -->
+  <ellipse cx="256" cy="168" rx="52" ry="54" fill="#9A5A12" fill-opacity="0.12" stroke="#9A5A12" stroke-width="1.8"/>
+  <!-- Forward Euler (FE) disk |1 + z| <= 1 -->
+  <circle cx="272" cy="168" r="36" fill="#8C1515" fill-opacity="0.15" stroke="#8C1515" stroke-width="2.2"/>
+
+  <!-- Labels for stability regions -->
+  <text x="272" y="173" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" font-weight="600" fill="#8C1515">FE</text>
+  <text x="220" y="138" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#9A5A12">RK2</text>
+  <text x="190" y="100" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#23538A">RK3</text>
+  <text x="242" y="64" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#146E66">RK4</text>
+
+  <!-- Active z-probe dot -->
+  <circle cx="198" cy="154" r="6" fill="#FAF7F0" stroke="#8C1515" stroke-width="2.5"/>
+  <circle cx="198" cy="154" r="11" fill="none" stroke="#8C1515" stroke-opacity="0.35" stroke-width="1.4"/>
+
+  <!-- Right Panel: Trajectory & Phase-Space Inset -->
+  <rect x="386" y="72" width="192" height="100" fill="#FFFFFF" fill-opacity="0.78" stroke="#1A1917" stroke-opacity="0.22" stroke-width="1.3"/>
+  <text x="398" y="92" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#146E66">|R(z)| ≤ 1  STABLE</text>
+  <!-- Exact damped oscillation vs discrete markers -->
+  <path d="M 398 144 C 414 102 426 102 440 138 C 454 166 468 158 482 134 C 496 116 510 124 524 140 C 538 150 552 142 566 138"
+        fill="none" stroke="#146E66" stroke-width="2.2"/>
+  <g fill="#8C1515">
+    <circle cx="398" cy="144" r="3.4"/>
+    <circle cx="422" cy="112" r="3.4"/>
+    <circle cx="448" cy="150" r="3.4"/>
+    <circle cx="476" cy="140" r="3.4"/>
+    <circle cx="504" cy="126" r="3.4"/>
+    <circle cx="534" cy="144" r="3.4"/>
+    <circle cx="562" cy="139" r="3.4"/>
+  </g>
+
+  <!-- Lower Right Panel: Symplectic Phase Portrait -->
+  <rect x="386" y="186" width="192" height="92" fill="#FFFFFF" fill-opacity="0.78" stroke="#1A1917" stroke-opacity="0.22" stroke-width="1.3"/>
+  <text x="398" y="206" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#23538A">SYMPLECTIC ORBIT</text>
+  <ellipse cx="482" cy="242" rx="56" ry="22" fill="none" stroke="#23538A" stroke-width="2"/>
+  <ellipse cx="482" cy="242" rx="40" ry="15" fill="none" stroke="#9A5A12" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <circle cx="538" cy="242" r="4.5" fill="#23538A"/>
+  <circle cx="426" cy="242" r="4.5" fill="#23538A"/>
+
+  <text x="196" y="308" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" fill="#524B40">STABILITY REGIONS S</text>
+  <text x="482" y="308" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" fill="#524B40">STIFFNESS · CFL</text>
+
+  <!-- Corner frame ticks -->
+  <g stroke="#1A1917" stroke-opacity="0.28" stroke-width="1.2" fill="none">
+    <path d="M 16 28 L 16 16 L 28 16"/>
+    <path d="M 592 28 L 592 16 L 580 16"/>
+    <path d="M 16 308 L 16 320 L 28 320"/>
+    <path d="M 592 308 L 592 320 L 580 320"/>
+  </g>
+</svg>

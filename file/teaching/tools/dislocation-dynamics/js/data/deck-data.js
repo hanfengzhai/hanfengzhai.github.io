@@ -944,7 +944,7 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Link-Length PDF</div>
-            <div>$$P(\ell) \sim \begin{cases} \lambda e^{-\lambda\ell} & \text{(inactive)} \\ w_1\lambda_1 e^{-\lambda_1\ell} + w_2\lambda_2 e^{-\lambda_2\ell} & \text{(active)} \end{cases}$$</div>
+            <div>$$\begin{aligned} P_{\mathrm{in}}(\ell) &= \lambda e^{-\lambda\ell} \\ P_{\mathrm{act}}(\ell) &= w_1\lambda_1 e^{-\lambda_1\ell} + w_2\lambda_2 e^{-\lambda_2\ell} \end{aligned}$$</div>
           </div>
           <ul class="point-list">
             <li><strong>Quiet planes:</strong> random forest pinning creates one simple exponential length curve.</li>

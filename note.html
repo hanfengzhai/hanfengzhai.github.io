@@ -188,7 +188,7 @@
 
       .note-page .edu-tools-panel {
         position: relative;
-        margin: 0;
+        margin: 0 0 8px;
         background: #faf7f0;
         border: 1px solid #dcd4c4;
         border-radius: 0;
@@ -198,17 +198,17 @@
       .note-page .edu-tools-panel::after {
         content: "";
         position: absolute;
-        left: 0;
-        right: 7px;
-        bottom: 0;
-        height: 24px;
-        background: linear-gradient(to bottom, rgba(250, 247, 240, 0), rgba(250, 247, 240, 0.94));
+        top: 41px;
+        right: 0;
+        bottom: 10px;
+        width: 44px;
+        background: linear-gradient(to right, rgba(250, 247, 240, 0), rgba(250, 247, 240, 0.94));
         pointer-events: none;
         opacity: 1;
         transition: opacity 0.18s ease;
       }
 
-      .note-page .edu-tools-panel.is-at-bottom::after {
+      .note-page .edu-tools-panel.is-at-end::after {
         opacity: 0;
       }
 
@@ -217,7 +217,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 9px 20px;
+        padding: 9px 22px;
         background: #f3ede0;
         border-bottom: 1px solid #dcd4c4;
       }
@@ -231,152 +231,179 @@
         color: #5c5549;
       }
 
-      .note-page .edu-tools-toggle-all {
-        appearance: none;
-        background: transparent;
-        border: 0;
-        padding: 2px 0;
-        cursor: pointer;
-        font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 12px;
-        font-weight: 500;
-        letter-spacing: 0.02em;
-        color: #8C1515;
-        transition: color 0.15s ease;
+      .note-page .edu-tools-nav {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
       }
 
-      .note-page .edu-tools-toggle-all:hover {
-        color: #5c0c0c;
-        text-decoration: underline;
-        text-underline-offset: 2px;
+      .note-page .edu-tools-nav-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 24px;
+        padding: 0;
+        background: #faf7f0;
+        border: 1px solid #cfc6b4;
+        border-radius: 0;
+        cursor: pointer;
+        font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+        line-height: 1;
+        color: #26221d;
+        transition: border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+      }
+
+      .note-page .edu-tools-nav-btn:hover:not(:disabled) {
+        border-color: #8C1515;
+        color: #8C1515;
+      }
+
+      .note-page .edu-tools-nav-btn:disabled {
+        opacity: 0.35;
+        cursor: default;
       }
 
       .note-page .edu-tools-scroll {
-        max-height: 260px;
-        overflow-y: auto;
-        overscroll-behavior: contain;
+        display: flex;
+        gap: 28px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 22px 24px 18px;
+        scroll-snap-type: x proximity;
+        scroll-padding-inline: 24px;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: thin;
-        scrollbar-color: #c5ba9f #f3ede0;
+        scrollbar-color: #cfc6b4 transparent;
       }
 
       .note-page .edu-tools-scroll::-webkit-scrollbar {
-        width: 7px;
+        height: 6px;
       }
 
       .note-page .edu-tools-scroll::-webkit-scrollbar-track {
-        background: #f3ede0;
+        background: transparent;
+        border-radius: 0;
       }
 
       .note-page .edu-tools-scroll::-webkit-scrollbar-thumb {
-        background: #c5ba9f;
+        background: #cfc6b4;
         border-radius: 0;
       }
 
       .note-page .edu-tools-scroll::-webkit-scrollbar-thumb:hover {
-        background: #a89b80;
+        background: #b5aa95;
       }
 
-      .note-page .article-entry ul.edu-tools-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-      }
-
-      .note-page .article-entry ul.edu-tools-list li.edu-tool-item {
-        list-style: none;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: start;
-        gap: 6px 20px;
-        margin: 0;
-        padding: 12px 20px;
-        border-bottom: 1px solid #e6dfd1;
-        transition: background-color 0.14s ease;
-      }
-
-      .note-page .article-entry ul.edu-tools-list li.edu-tool-item:last-child {
-        border-bottom: 0;
-        padding-bottom: 15px;
-      }
-
-      .note-page .article-entry ul.edu-tools-list li.edu-tool-item:hover {
-        background-color: #f4efe3;
-      }
-
-      .note-page .article-entry details.edu-tool-details {
-        min-width: 0;
-        margin: 0;
-        padding: 0;
-      }
-
-      .note-page .article-entry details.edu-tool-details > summary.edu-tool-summary {
+      .note-page .edu-tool-card {
+        flex: 0 0 312px;
+        width: 312px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        scroll-snap-align: start;
         display: flex;
-        align-items: baseline;
-        gap: 10px;
-        list-style: none;
-        cursor: pointer;
-        user-select: none;
-        color: #1a1815;
-        transition: color 0.15s ease;
+        flex-direction: column;
       }
 
-      .note-page .article-entry details.edu-tool-details > summary.edu-tool-summary::-webkit-details-marker {
-        display: none;
+      .note-page .edu-tool-thumb {
+        display: block;
+        width: 100%;
+        height: 172px;
+        overflow: hidden;
+        background: #faf7f0;
+        border: 1px solid #d8d0c0;
+        border-radius: 0;
+        box-sizing: border-box;
+        transition: border-color 0.16s ease;
       }
 
-      .note-page .article-entry details.edu-tool-details > summary.edu-tool-summary::marker {
-        display: none;
-        content: "";
+      .note-page .edu-tool-card:hover .edu-tool-thumb,
+      .note-page .edu-tool-thumb:focus-visible {
+        border-color: #8C1515;
+        outline: none;
       }
 
-      .note-page .article-entry details.edu-tool-details > summary.edu-tool-summary::before {
-        content: "\25B8";
-        display: inline-block;
-        flex-shrink: 0;
-        width: 10px;
+      .note-page .edu-tool-thumb img {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        margin: 0;
+        object-fit: cover;
+        display: block;
+      }
+
+      .note-page .edu-tool-body {
+        padding: 11px 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1 1 auto;
+      }
+
+      .note-page .article-entry .edu-tool-kicker {
+        margin: 0;
         font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 12px;
-        line-height: 1;
-        color: #8C1515;
-        transition: transform 0.15s ease;
+        font-weight: 500;
+        letter-spacing: 0.03em;
+        color: #6b6357;
+        line-height: 1.3;
       }
 
-      .note-page .article-entry details.edu-tool-details[open] > summary.edu-tool-summary::before {
-        transform: rotate(90deg);
-      }
-
-      .note-page .article-entry details.edu-tool-details > summary.edu-tool-summary:hover .edu-tool-title,
-      .note-page .article-entry details.edu-tool-details > summary.edu-tool-summary:focus-visible .edu-tool-title {
-        color: #8C1515;
-      }
-
-      .note-page .edu-tool-title {
-        font-size: 16.5px;
+      .note-page .article-entry .edu-tool-title {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        font-family: 'TeX Gyre Pagella', 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+        font-size: 16px;
         font-weight: 700;
-        line-height: 1.38;
+        line-height: 1.32;
         color: #1a1815;
+      }
+
+      .note-page .article-entry .edu-tool-title a {
+        color: #1a1815;
+        text-decoration: none;
         transition: color 0.15s ease;
       }
 
-      .note-page .article-entry details.edu-tool-details > p.edu-tool-desc {
-        margin: 8px 0 2px 20px;
-        padding: 0 0 0 12px;
-        border-left: 1px solid #d5cbb8;
+      .note-page .article-entry .edu-tool-title a:hover {
+        color: #0645ad;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
+      }
+
+      .note-page .article-entry .edu-tool-desc {
+        margin: 2px 0 0;
         font-family: 'TeX Gyre Pagella', 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
-        font-size: 14.5px;
-        line-height: 1.58;
-        color: #524b40;
-        max-width: 78ch;
+        font-size: 13.5px;
+        line-height: 1.48;
+        color: #26221d;
       }
 
       .note-page .edu-tool-links {
-        padding-top: 2px;
+        margin-top: auto;
+        padding-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+      }
+
+      .note-page .article-entry .edu-tool-links .bracket-link {
+        font-size: 12.5px;
+        line-height: 1.35;
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .note-page .article-entry details.edu-tool-details > summary.edu-tool-summary::before,
-        .note-page .edu-tools-panel::after {
+        .note-page .edu-tools-panel::after,
+        .note-page .edu-tool-thumb,
+        .note-page .edu-tools-nav-btn {
           transition: none;
         }
       }
@@ -387,18 +414,18 @@
         }
 
         .note-page .edu-tools-scroll {
-          max-height: 310px;
+          gap: 18px;
+          padding: 16px 14px 14px;
+          scroll-padding-inline: 14px;
         }
 
-        .note-page .article-entry ul.edu-tools-list li.edu-tool-item {
-          grid-template-columns: 1fr;
-          padding: 11px 14px;
-          gap: 6px;
+        .note-page .edu-tool-card {
+          flex: 0 0 272px;
+          width: 272px;
         }
 
-        .note-page .edu-tool-links {
-          padding-top: 0;
-          padding-left: 20px;
+        .note-page .edu-tool-thumb {
+          height: 150px;
         }
       }
 
@@ -606,80 +633,115 @@
                         <div id="articleInner" class="article-inner">
                             <div class="article-entry" itemprop="articleBody">
                                 <h1 class="notes-section-heading">Educational Tools</h1>
-                                <div class="edu-tools-panel" id="edu-tools-panel">
+                                <div class="edu-tools-panel" id="edu-tools-panel" role="region" aria-label="Interactive educational tools">
                                     <div class="edu-tools-panel-head">
-                                        <span class="edu-tools-panel-meta" id="edu-tools-count">7 interactive modules</span>
-                                        <button type="button" class="edu-tools-toggle-all" id="edu-tools-toggle-all" aria-expanded="false">Expand all</button>
+                                        <span class="edu-tools-panel-meta" id="edu-tools-count">7 interactive studios</span>
+                                        <div class="edu-tools-nav" aria-label="Scroll educational tools">
+                                            <button type="button" class="edu-tools-nav-btn" id="edu-tools-prev" aria-label="Scroll educational tools left" title="Scroll left">&larr;</button>
+                                            <button type="button" class="edu-tools-nav-btn" id="edu-tools-next" aria-label="Scroll educational tools right" title="Scroll right">&rarr;</button>
+                                        </div>
                                     </div>
-                                    <div class="edu-tools-scroll" id="edu-tools-scroll" tabindex="0" aria-label="Scrollable list of educational tools">
-                                        <ul class="edu-tools-list">
-                                            <li class="edu-tool-item">
-                                                <details class="edu-tool-details">
-                                                    <summary class="edu-tool-summary"><span class="edu-tool-title">FDM vs. FVM vs. FEM</span></summary>
-                                                    <p class="edu-tool-desc">Interactive slides comparing strong, integral, and weak formulations, Taylor stencils, conservative face fluxes, basis functions, curved meshes, material jumps, and convergence rates.</p>
-                                                </details>
-                                                <span class="note-item-links edu-tool-links">
+                                    <div class="edu-tools-scroll" id="edu-tools-scroll" tabindex="0" aria-label="Horizontally scrollable gallery of educational tools">
+                                        <article class="edu-tool-card">
+                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/fdm-fvm-fem/" aria-label="Open FDM vs. FVM vs. FEM interactive slides">
+                                                <img src="/assets/img/edu-tools/fdm-fvm-fem.svg" alt="FDM stencil, FVM flux control volume, and FEM triangular mesh schematic" width="608" height="336" loading="lazy">
+                                            </a>
+                                            <div class="edu-tool-body">
+                                                <p class="edu-tool-kicker">PDE Discretization</p>
+                                                <h2 class="edu-tool-title"><a target="_blank" rel="noopener" href="/file/teaching/tools/fdm-fvm-fem/">FDM vs. FVM vs. FEM</a></h2>
+                                                <p class="edu-tool-desc">Strong, integral, and weak formulations, Taylor stencils, conservative face fluxes, basis functions, curved meshes, material jumps, and convergence rates.</p>
+                                                <div class="edu-tool-links">
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/fdm-fvm-fem/">Interactive Slides</a>]</span>
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/notes/FEA_notes.pdf">FEA PDF</a>]</span>
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/notes/FVM.pdf">FVM PDF</a>]</span>
-                                                </span>
-                                            </li>
-                                            <li class="edu-tool-item">
-                                                <details class="edu-tool-details">
-                                                    <summary class="edu-tool-summary"><span class="edu-tool-title">Linear Solvers in Numerical Linear Algebra</span></summary>
-                                                    <p class="edu-tool-desc">Interactive slides covering direct factorizations (LU, Cholesky, QR, SVD), sparse storage and fill-in reordering, Krylov methods, and PETSc preconditioners.</p>
-                                                </details>
-                                                <span class="note-item-links edu-tool-links">
+                                                </div>
+                                            </div>
+                                        </article>
+
+                                        <article class="edu-tool-card">
+                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/linear-solvers/" aria-label="Open Linear Solvers in Numerical Linear Algebra interactive slides">
+                                                <img src="/assets/img/edu-tools/linear-solvers.svg" alt="Sparse LU fill-in matrix and preconditioned Krylov conjugate gradient schematic" width="608" height="336" loading="lazy">
+                                            </a>
+                                            <div class="edu-tool-body">
+                                                <p class="edu-tool-kicker">Numerical Linear Algebra</p>
+                                                <h2 class="edu-tool-title"><a target="_blank" rel="noopener" href="/file/teaching/tools/linear-solvers/">Linear Solvers in Numerical Linear Algebra</a></h2>
+                                                <p class="edu-tool-desc">Direct factorizations (LU, Cholesky, QR, SVD), sparse storage and fill-in reordering, Krylov methods, and PETSc preconditioners.</p>
+                                                <div class="edu-tool-links">
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/linear-solvers/">Interactive Slides</a>]</span>
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/notes/ME300A_LinAlg.pdf">Linear Algebra PDF</a>]</span>
-                                                </span>
-                                            </li>
-                                            <li class="edu-tool-item">
-                                                <details class="edu-tool-details">
-                                                    <summary class="edu-tool-summary"><span class="edu-tool-title">Crystal Plasticity Models</span></summary>
-                                                    <p class="edu-tool-desc">Interactive slides covering multiplicative kinematics, Schmid and non-Schmid slip, phenomenological and dislocation-density hardening, twinning, strain-gradient GNDs, homogenization, and CPFEM/FFT solvers.</p>
-                                                </details>
-                                                <span class="note-item-links edu-tool-links">
+                                                </div>
+                                            </div>
+                                        </article>
+
+                                        <article class="edu-tool-card">
+                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/crystal-plasticity/" aria-label="Open Crystal Plasticity Models interactive slides">
+                                                <img src="/assets/img/edu-tools/crystal-plasticity.svg" alt="FCC (111) slip system and multiplicative deformation decomposition schematic" width="608" height="336" loading="lazy">
+                                            </a>
+                                            <div class="edu-tool-body">
+                                                <p class="edu-tool-kicker">Crystal Mechanics</p>
+                                                <h2 class="edu-tool-title"><a target="_blank" rel="noopener" href="/file/teaching/tools/crystal-plasticity/">Crystal Plasticity Models</a></h2>
+                                                <p class="edu-tool-desc">Multiplicative kinematics, Schmid and non-Schmid slip, phenomenological and dislocation-density hardening, twinning, strain-gradient GNDs, and CPFEM/FFT solvers.</p>
+                                                <div class="edu-tool-links">
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/crystal-plasticity/">Interactive Slides</a>]</span>
-                                                </span>
-                                            </li>
-                                            <li class="edu-tool-item">
-                                                <details class="edu-tool-details">
-                                                    <summary class="edu-tool-summary"><span class="edu-tool-title">Dynamic Mode Decomposition</span></summary>
-                                                    <p class="edu-tool-desc">Interactive slides and numerical labs covering Exact DMD, spectral stability, Koopman theory, EDMD, Hankel delay embedding, DMDc, noise debiasing (fbDMD/TLS), spDMD/mrDMD, and physics-informed DMD.</p>
-                                                </details>
-                                                <span class="note-item-links edu-tool-links">
+                                                </div>
+                                            </div>
+                                        </article>
+
+                                        <article class="edu-tool-card">
+                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/dmd/" aria-label="Open Dynamic Mode Decomposition interactive slides">
+                                                <img src="/assets/img/edu-tools/dmd.svg" alt="Discrete unit-circle Koopman spectrum and vortex wake mode schematic" width="608" height="336" loading="lazy">
+                                            </a>
+                                            <div class="edu-tool-body">
+                                                <p class="edu-tool-kicker">Data-Driven Dynamics</p>
+                                                <h2 class="edu-tool-title"><a target="_blank" rel="noopener" href="/file/teaching/tools/dmd/">Dynamic Mode Decomposition</a></h2>
+                                                <p class="edu-tool-desc">Exact DMD, spectral stability, Koopman theory, EDMD, Hankel delay embedding, DMDc, noise debiasing (fbDMD/TLS), spDMD/mrDMD, and physics-informed DMD.</p>
+                                                <div class="edu-tool-links">
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/dmd/">Interactive Slides</a>]</span>
-                                                </span>
-                                            </li>
-                                            <li class="edu-tool-item">
-                                                <details class="edu-tool-details">
-                                                    <summary class="edu-tool-summary"><span class="edu-tool-title">CPU, GPU, TPU &amp; Quantum Computing</span></summary>
-                                                    <p class="edu-tool-desc">Plain-language interactive slides from CPU pipelines, caches, and Amdahl's Law through GPU thread teams, TPU systolic grids, memory rooflines, number precision, supercomputers, and quantum qubits, gates, entanglement, and noise.</p>
-                                                </details>
-                                                <span class="note-item-links edu-tool-links">
+                                                </div>
+                                            </div>
+                                        </article>
+
+                                        <article class="edu-tool-card">
+                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/tpu-gpu-computing/" aria-label="Open CPU, GPU, TPU and Quantum Computing interactive slides">
+                                                <img src="/assets/img/edu-tools/tpu-gpu-computing.svg" alt="GPU warp lanes, 4x4 TPU systolic wavefront, and quantum Bloch sphere schematic" width="608" height="336" loading="lazy">
+                                            </a>
+                                            <div class="edu-tool-body">
+                                                <p class="edu-tool-kicker">Hardware &amp; Quantum</p>
+                                                <h2 class="edu-tool-title"><a target="_blank" rel="noopener" href="/file/teaching/tools/tpu-gpu-computing/">CPU, GPU, TPU &amp; Quantum Computing</a></h2>
+                                                <p class="edu-tool-desc">Plain-language slides from CPU pipelines, caches, and Amdahl's Law through GPU thread teams, TPU systolic grids, rooflines, precision, and quantum qubits and gates.</p>
+                                                <div class="edu-tool-links">
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/tpu-gpu-computing/">Interactive Slides</a>]</span>
-                                                </span>
-                                            </li>
-                                            <li class="edu-tool-item">
-                                                <details class="edu-tool-details">
-                                                    <summary class="edu-tool-summary"><span class="edu-tool-title">Dislocation Dynamics</span></summary>
-                                                    <p class="edu-tool-desc">Interactive slides covering Burgers geometry, Cai non-singular stress fields, Shockley partials, Peach-Koehler forces, Frank-Read sources, FMM/FFT stress, Nye tensor fields, and Taylor hardening.</p>
-                                                </details>
-                                                <span class="note-item-links edu-tool-links">
+                                                </div>
+                                            </div>
+                                        </article>
+
+                                        <article class="edu-tool-card">
+                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/dislocation-dynamics/" aria-label="Open Dislocation Dynamics interactive slides">
+                                                <img src="/assets/img/edu-tools/dislocation-dynamics.svg" alt="Edge dislocation Burgers circuit, stress lobes, and 3D DDD network schematic" width="608" height="336" loading="lazy">
+                                            </a>
+                                            <div class="edu-tool-body">
+                                                <p class="edu-tool-kicker">Defect Physics</p>
+                                                <h2 class="edu-tool-title"><a target="_blank" rel="noopener" href="/file/teaching/tools/dislocation-dynamics/">Dislocation Dynamics</a></h2>
+                                                <p class="edu-tool-desc">Burgers geometry, Cai non-singular stress fields, Shockley partials, Peach-Koehler forces, Frank-Read sources, FMM/FFT stress, Nye tensor fields, and Taylor hardening.</p>
+                                                <div class="edu-tool-links">
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/dislocation-dynamics/">Interactive Slides</a>]</span>
-                                                </span>
-                                            </li>
-                                            <li class="edu-tool-item">
-                                                <details class="edu-tool-details">
-                                                    <summary class="edu-tool-summary"><span class="edu-tool-title">Time-Integration Methods &amp; Stability</span></summary>
-                                                    <p class="edu-tool-desc">Interactive slides covering Dahlquist stability regions, explicit and implicit Runge-Kutta, BDF stiffness barriers, symplectic and Newmark/HHT-&alpha; integrators, IMEX splitting, Von Neumann CFL analysis, and Parareal.</p>
-                                                </details>
-                                                <span class="note-item-links edu-tool-links">
+                                                </div>
+                                            </div>
+                                        </article>
+
+                                        <article class="edu-tool-card">
+                                            <a class="edu-tool-thumb" target="_blank" rel="noopener" href="/file/teaching/tools/time-integration/" aria-label="Open Time-Integration Methods and Stability interactive slides">
+                                                <img src="/assets/img/edu-tools/time-integration.svg" alt="Dahlquist complex stability regions and symplectic phase portrait schematic" width="608" height="336" loading="lazy">
+                                            </a>
+                                            <div class="edu-tool-body">
+                                                <p class="edu-tool-kicker">ODE &amp; PDE Stepping</p>
+                                                <h2 class="edu-tool-title"><a target="_blank" rel="noopener" href="/file/teaching/tools/time-integration/">Time-Integration Methods &amp; Stability</a></h2>
+                                                <p class="edu-tool-desc">Dahlquist stability regions, explicit and implicit Runge-Kutta, BDF stiffness barriers, symplectic and Newmark/HHT-&alpha; integrators, IMEX splitting, CFL analysis, and Parareal.</p>
+                                                <div class="edu-tool-links">
                                                     <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/teaching/tools/time-integration/">Interactive Slides</a>]</span>
-                                                </span>
-                                            </li>
-                                        </ul>
+                                                </div>
+                                            </div>
+                                        </article>
                                     </div>
                                 </div>
                                 <h1 class="notes-section-heading">Teaching Notes</h1>
@@ -881,47 +943,38 @@
         (function () {
           var panel = document.getElementById('edu-tools-panel');
           var scroller = document.getElementById('edu-tools-scroll');
-          var toggleBtn = document.getElementById('edu-tools-toggle-all');
+          var prevBtn = document.getElementById('edu-tools-prev');
+          var nextBtn = document.getElementById('edu-tools-next');
           var countEl = document.getElementById('edu-tools-count');
           if (!panel || !scroller) return;
 
-          var detailsList = Array.prototype.slice.call(scroller.querySelectorAll('details.edu-tool-details'));
-          if (countEl && detailsList.length > 0) {
-            countEl.textContent = detailsList.length + (detailsList.length === 1 ? ' interactive module' : ' interactive modules');
+          var cards = scroller.querySelectorAll('.edu-tool-card');
+          if (countEl && cards.length > 0) {
+            countEl.textContent = cards.length + (cards.length === 1 ? ' interactive studio' : ' interactive studios');
           }
 
-          function syncFade() {
-            var atBottom = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 4;
-            panel.classList.toggle('is-at-bottom', atBottom);
+          function syncScrollState() {
+            var maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+            var atStart = scroller.scrollLeft <= 4;
+            var atEnd = maxScroll - scroller.scrollLeft <= 4;
+            panel.classList.toggle('is-at-end', atEnd);
+            if (prevBtn) prevBtn.disabled = atStart;
+            if (nextBtn) nextBtn.disabled = atEnd;
           }
 
-          function syncToggleLabel() {
-            if (!toggleBtn || !detailsList.length) return;
-            var allOpen = detailsList.every(function (d) { return d.open; });
-            toggleBtn.textContent = allOpen ? 'Collapse all' : 'Expand all';
-            toggleBtn.setAttribute('aria-expanded', allOpen ? 'true' : 'false');
+          function stepScroll(dir) {
+            var card = scroller.querySelector('.edu-tool-card');
+            var step = card ? (card.getBoundingClientRect().width + 28) : 340;
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            scroller.scrollBy({ left: dir * step, behavior: reduced ? 'auto' : 'smooth' });
           }
 
-          if (toggleBtn) {
-            toggleBtn.addEventListener('click', function () {
-              var allOpen = detailsList.every(function (d) { return d.open; });
-              detailsList.forEach(function (d) { d.open = !allOpen; });
-              syncToggleLabel();
-              syncFade();
-            });
-          }
+          if (prevBtn) prevBtn.addEventListener('click', function () { stepScroll(-1); });
+          if (nextBtn) nextBtn.addEventListener('click', function () { stepScroll(1); });
 
-          detailsList.forEach(function (d) {
-            d.addEventListener('toggle', function () {
-              syncToggleLabel();
-              syncFade();
-            });
-          });
-
-          scroller.addEventListener('scroll', syncFade, { passive: true });
-          window.addEventListener('resize', syncFade);
-          syncToggleLabel();
-          syncFade();
+          scroller.addEventListener('scroll', syncScrollState, { passive: true });
+          window.addEventListener('resize', syncScrollState);
+          syncScrollState();
         })();
         </script>
         <a id="rocket" href="#top"></a>

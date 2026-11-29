@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 336" width="608" height="336" role="img" aria-label="FDM vs FVM vs FEM schematic">
+  <defs>
+    <pattern id="grid-pde" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1A1917" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow-cardinal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8C1515" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#8C1515" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-teal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#146E66" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#146E66" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-blue" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#23538A" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#23538A" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#146E66"/>
+    </marker>
+  </defs>
+
+  <rect width="608" height="336" fill="#FAF7F0"/>
+  <rect width="608" height="336" fill="url(#grid-pde)"/>
+
+  <!-- Subtle panel dividers -->
+  <line x1="204" y1="34" x2="204" y2="302" stroke="#1A1917" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="3 4"/>
+  <line x1="404" y1="34" x2="404" y2="302" stroke="#1A1917" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="3 4"/>
+
+  <!-- Panel 1: FDM 5-Point Stencil -->
+  <circle cx="106" cy="176" r="74" fill="url(#glow-cardinal)"/>
+  <g stroke="#1A1917" stroke-opacity="0.22" stroke-width="1.2">
+    <line x1="42" y1="112" x2="170" y2="112"/>
+    <line x1="42" y1="144" x2="170" y2="144"/>
+    <line x1="42" y1="176" x2="170" y2="176"/>
+    <line x1="42" y1="208" x2="170" y2="208"/>
+    <line x1="42" y1="240" x2="170" y2="240"/>
+    <line x1="42" y1="112" x2="42" y2="240"/>
+    <line x1="74" y1="112" x2="74" y2="240"/>
+    <line x1="106" y1="112" x2="106" y2="240"/>
+    <line x1="138" y1="112" x2="138" y2="240"/>
+    <line x1="170" y1="112" x2="170" y2="240"/>
+  </g>
+  <!-- Highlighted 5-point stencil -->
+  <g stroke="#8C1515" stroke-width="2.6">
+    <line x1="74" y1="176" x2="138" y2="176"/>
+    <line x1="106" y1="144" x2="106" y2="208"/>
+  </g>
+  <rect x="68" y="138" width="76" height="76" fill="none" stroke="#8C1515" stroke-opacity="0.25" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="74" cy="176" r="5" fill="#FAF7F0" stroke="#8C1515" stroke-width="2.2"/>
+  <circle cx="138" cy="176" r="5" fill="#FAF7F0" stroke="#8C1515" stroke-width="2.2"/>
+  <circle cx="106" cy="144" r="5" fill="#FAF7F0" stroke="#8C1515" stroke-width="2.2"/>
+  <circle cx="106" cy="208" r="5" fill="#FAF7F0" stroke="#8C1515" stroke-width="2.2"/>
+  <circle cx="106" cy="176" r="6.5" fill="#8C1515"/>
+  <text x="106" y="64" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="16" font-weight="600" fill="#8C1515" letter-spacing="1.4">FDM</text>
+  <text x="106" y="286" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" fill="#524B40">STRONG · STENCIL</text>
+
+  <!-- Panel 2: FVM Control Volume & Fluxes -->
+  <circle cx="304" cy="176" r="76" fill="url(#glow-teal)"/>
+  <!-- Neighboring Voronoi/polyhedral edges -->
+  <g fill="none" stroke="#1A1917" stroke-opacity="0.2" stroke-width="1.2">
+    <polyline points="236,118 268,136 334,126 368,108"/>
+    <polyline points="230,224 260,214 344,226 376,240"/>
+    <line x1="268" y1="136" x2="260" y2="214"/>
+    <line x1="334" y1="126" x2="352" y2="178"/>
+    <line x1="352" y1="178" x2="344" y2="226"/>
+    <line x1="268" y1="136" x2="254" y2="104"/>
+    <line x1="352" y1="178" x2="380" y2="176"/>
+  </g>
+  <!-- Highlighted control volume -->
+  <polygon points="268,136 334,126 352,178 344,226 260,214 252,172" fill="#146E66" fill-opacity="0.14" stroke="#146E66" stroke-width="2.4"/>
+  <!-- Outward normal flux arrows -->
+  <line x1="301" y1="131" x2="298" y2="102" stroke="#146E66" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <line x1="343" y1="152" x2="371" y2="142" stroke="#146E66" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <line x1="348" y1="202" x2="376" y2="208" stroke="#146E66" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <line x1="302" y1="220" x2="298" y2="249" stroke="#146E66" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <line x1="256" y1="193" x2="228" y2="199" stroke="#146E66" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <line x1="260" y1="154" x2="233" y2="142" stroke="#146E66" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <!-- Cell centroid -->
+  <circle cx="302" cy="176" r="5.5" fill="#146E66"/>
+  <text x="304" y="64" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="16" font-weight="600" fill="#146E66" letter-spacing="1.4">FVM</text>
+  <text x="304" y="286" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" fill="#524B40">INTEGRAL · FLUX</text>
+
+  <!-- Panel 3: FEM Unstructured Mesh + Nodal Hat Support -->
+  <circle cx="502" cy="176" r="76" fill="url(#glow-blue)"/>
+  <!-- Star of elements around central node -->
+  <g fill="#23538A" fill-opacity="0.11" stroke="#23538A" stroke-width="1.8" stroke-linejoin="miter">
+    <polygon points="502,174 468,122 528,116"/>
+    <polygon points="502,174 528,116 564,162"/>
+    <polygon points="502,174 564,162 544,226"/>
+    <polygon points="502,174 544,226 480,234"/>
+    <polygon points="502,174 480,234 442,188"/>
+    <polygon points="502,174 442,188 468,122"/>
+  </g>
+  <!-- Outer ambient triangulation -->
+  <g fill="none" stroke="#1A1917" stroke-opacity="0.2" stroke-width="1.1">
+    <polyline points="434,136 468,122 442,188 434,136"/>
+    <polyline points="528,116 574,116 564,162"/>
+    <polyline points="564,162 578,216 544,226"/>
+    <polyline points="480,234 440,240 442,188"/>
+  </g>
+  <!-- Contours of nodal hat basis phi_i -->
+  <polygon points="502,174 485,148 515,145" fill="#23538A" fill-opacity="0.18"/>
+  <polygon points="502,174 515,145 533,168" fill="#23538A" fill-opacity="0.14"/>
+  <polygon points="502,174 533,168 523,200" fill="#23538A" fill-opacity="0.18"/>
+  <polygon points="502,174 523,200 491,204" fill="#23538A" fill-opacity="0.14"/>
+  <polygon points="502,174 491,204 472,181" fill="#23538A" fill-opacity="0.18"/>
+  <polygon points="502,174 472,181 485,148" fill="#23538A" fill-opacity="0.14"/>
+  <!-- Vertices -->
+  <g fill="#FAF7F0" stroke="#23538A" stroke-width="2">
+    <circle cx="468" cy="122" r="4.2"/>
+    <circle cx="528" cy="116" r="4.2"/>
+    <circle cx="564" cy="162" r="4.2"/>
+    <circle cx="544" cy="226" r="4.2"/>
+    <circle cx="480" cy="234" r="4.2"/>
+    <circle cx="442" cy="188" r="4.2"/>
+  </g>
+  <circle cx="502" cy="174" r="6.5" fill="#23538A"/>
+  <text x="502" y="64" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="16" font-weight="600" fill="#23538A" letter-spacing="1.4">FEM</text>
+  <text x="502" y="286" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" fill="#524B40">WEAK · BASIS</text>
+
+  <!-- Corner frame ticks -->
+  <g stroke="#1A1917" stroke-opacity="0.28" stroke-width="1.2" fill="none">
+    <path d="M 16 28 L 16 16 L 28 16"/>
+    <path d="M 592 28 L 592 16 L 580 16"/>
+    <path d="M 16 308 L 16 320 L 28 320"/>
+    <path d="M 592 308 L 592 320 L 580 320"/>
+  </g>
+</svg>

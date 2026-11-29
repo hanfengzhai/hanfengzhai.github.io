@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 336" width="608" height="336" role="img" aria-label="Dislocation Dynamics schematic">
+  <defs>
+    <pattern id="grid-dd" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1A1917" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="lobe-pos" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8C1515" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#8C1515" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lobe-neg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#23538A" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#23538A" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arr-dd-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8C1515"/>
+    </marker>
+  </defs>
+
+  <rect width="608" height="336" fill="#FAF7F0"/>
+  <rect width="608" height="336" fill="url(#grid-dd)"/>
+
+  <!-- Left: Edge Core & Burgers Closure Circuit + Dipole Stress Lobes -->
+  <text x="150" y="52" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="14" font-weight="600" fill="#8C1515" letter-spacing="1.2">CORE · BURGERS b</text>
+  <!-- Subtle sigma_xy stress lobes -->
+  <circle cx="122" cy="148" r="52" fill="url(#lobe-pos)"/>
+  <circle cx="178" cy="148" r="52" fill="url(#lobe-neg)"/>
+  <circle cx="122" cy="202" r="52" fill="url(#lobe-neg)"/>
+  <circle cx="178" cy="202" r="52" fill="url(#lobe-pos)"/>
+
+  <!-- Burgers circuit square with closure gap -->
+  <path d="M 134 114 L 204 114 L 204 226 L 96 226 L 96 114 L 112 114" fill="none" stroke="#1A1917" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+  <!-- Burgers vector closure arrow b -->
+  <line x1="114" y1="114" x2="132" y2="114" stroke="#8C1515" stroke-width="3" marker-end="url(#arr-dd-b)"/>
+  <text x="123" y="102" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="14" font-weight="600" fill="#8C1515">b</text>
+  <!-- Edge dislocation symbol ⊥ -->
+  <line x1="150" y1="146" x2="150" y2="188" stroke="#8C1515" stroke-width="4.2" stroke-linecap="square"/>
+  <line x1="126" y1="188" x2="174" y2="188" stroke="#8C1515" stroke-width="4.2" stroke-linecap="square"/>
+  <!-- Glide plane dashed line -->
+  <line x1="60" y1="194" x2="240" y2="194" stroke="#1A1917" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text x="150" y="298" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" fill="#524B40">CAI CORE · σₓᵧ</text>
+
+  <!-- Divider -->
+  <line x1="274" y1="36" x2="274" y2="300" stroke="#1A1917" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="3 4"/>
+
+  <!-- Right: Isometric DDD Dislocation Network & Bowing Frank-Read Loops -->
+  <text x="440" y="52" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="14" font-weight="600" fill="#146E66" letter-spacing="1.2">3D DDD NETWORK</text>
+
+  <!-- Isometric crystal box wireframe -->
+  <g transform="translate(308, 72)" fill="none">
+    <polygon points="132,12 248,54 248,154 132,196 16,154 16,54" stroke="#1A1917" stroke-opacity="0.32" stroke-width="1.4"/>
+    <line x1="132" y1="12" x2="132" y2="112" stroke="#1A1917" stroke-opacity="0.14" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <line x1="132" y1="112" x2="16" y2="154" stroke="#1A1917" stroke-opacity="0.14" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <line x1="132" y1="112" x2="248" y2="154" stroke="#1A1917" stroke-opacity="0.14" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <!-- Octahedral slip plane -->
+    <polygon points="16,54 248,54 132,196" fill="#146E66" fill-opacity="0.08" stroke="#146E66" stroke-opacity="0.4" stroke-width="1.2"/>
+
+    <!-- Bowing Frank-Read dislocation loop (cardinal) -->
+    <path d="M 62 96 C 48 64 118 46 154 78 C 190 110 154 156 108 144 C 76 136 74 114 62 96 Z" fill="#8C1515" fill-opacity="0.09" stroke="#8C1515" stroke-width="2.4"/>
+    <!-- Intersecting forest dislocation & Lomer junction (teal & amber) -->
+    <path d="M 192 66 C 174 96 158 110 144 120" stroke="#146E66" stroke-width="2.4"/>
+    <path d="M 144 120 C 122 132 104 154 88 170" stroke="#146E66" stroke-width="2.4"/>
+    <!-- Junction segment (amber) -->
+    <line x1="126" y1="108" x2="154" y2="122" stroke="#9A5A12" stroke-width="3.6"/>
+    <!-- Secondary expanding loop (blue) -->
+    <path d="M 154 122 C 194 114 226 128 214 152 C 202 174 158 176 144 152" stroke="#23538A" stroke-width="2.1"/>
+
+    <!-- Discretized DDD nodal points -->
+    <g fill="#FAF7F0" stroke="#8C1515" stroke-width="1.8">
+      <circle cx="62" cy="96" r="4"/>
+      <circle cx="106" cy="60" r="3.6"/>
+      <circle cx="154" cy="78" r="3.6"/>
+      <circle cx="108" cy="144" r="3.6"/>
+    </g>
+    <!-- Triple junction nodes (amber filled) -->
+    <circle cx="126" cy="108" r="4.8" fill="#9A5A12"/>
+    <circle cx="154" cy="122" r="4.8" fill="#9A5A12"/>
+    <!-- Front cube edges -->
+    <line x1="132" y1="96" x2="16" y2="54" stroke="#1A1917" stroke-opacity="0.24" stroke-width="1.2"/>
+    <line x1="132" y1="96" x2="248" y2="54" stroke="#1A1917" stroke-opacity="0.24" stroke-width="1.2"/>
+    <line x1="132" y1="96" x2="132" y2="196" stroke="#1A1917" stroke-opacity="0.24" stroke-width="1.2"/>
+  </g>
+  <text x="440" y="298" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" fill="#524B40">FMM · NYE α · TAYLOR</text>
+
+  <!-- Corner frame ticks -->
+  <g stroke="#1A1917" stroke-opacity="0.28" stroke-width="1.2" fill="none">
+    <path d="M 16 28 L 16 16 L 28 16"/>
+    <path d="M 592 28 L 592 16 L 580 16"/>
+    <path d="M 16 308 L 16 320 L 28 320"/>
+    <path d="M 592 308 L 592 320 L 580 320"/>
+  </g>
+</svg>
