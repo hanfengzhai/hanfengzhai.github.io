@@ -7,7 +7,90 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'slide_ask_ai_prefs_v1';
+  const STORAGE_KEY = 'slide_ask_ai_prefs_v2';
+  const LEGACY_STORAGE_KEY = 'slide_ask_ai_prefs_v1';
+  const DEFAULT_MODEL_ID = 'google';
+
+  const MODEL_CATALOG = [
+    {
+      id: 'google',
+      label: 'Google AI',
+      selectLabel: 'Google AI',
+      handoff: true,
+      apiKeyId: null,
+      buildUrl: function (ctx) {
+        return 'https://www.google.com/search?udm=50&q=' + encodeURIComponent(ctx.googleQ);
+      }
+    },
+    {
+      id: 'gemini',
+      label: 'Gemini',
+      selectLabel: 'Gemini',
+      handoff: true,
+      copyPrompt: true,
+      apiKeyId: 'gemini',
+      buildUrl: function () {
+        return 'https://gemini.google.com/app';
+      }
+    },
+    {
+      id: 'chatgpt',
+      label: 'ChatGPT',
+      selectLabel: 'ChatGPT',
+      handoff: true,
+      apiKeyId: 'openai',
+      buildUrl: function (ctx) {
+        return 'https://chatgpt.com/?q=' + encodeURIComponent(ctx.shortPrompt);
+      }
+    },
+    {
+      id: 'claude',
+      label: 'Claude',
+      selectLabel: 'Claude',
+      handoff: true,
+      apiKeyId: null,
+      buildUrl: function (ctx) {
+        return 'https://claude.ai/new?q=' + encodeURIComponent(ctx.shortPrompt);
+      }
+    },
+    {
+      id: 'perplexity',
+      label: 'Perplexity',
+      selectLabel: 'Perplexity',
+      handoff: true,
+      apiKeyId: null,
+      buildUrl: function (ctx) {
+        return 'https://www.perplexity.ai/search?q=' + encodeURIComponent(ctx.shortPrompt);
+      }
+    },
+    {
+      id: 'browser',
+      label: 'Browser AI',
+      selectLabel: 'Browser AI',
+      handoff: false,
+      apiKeyId: null
+    },
+    {
+      id: 'openrouter',
+      label: 'OpenRouter',
+      selectLabel: 'OpenRouter',
+      handoff: false,
+      apiKeyId: 'openrouter'
+    }
+  ];
+
+  const API_PROVIDER_MODEL_MAP = {
+    gemini: 'gemini',
+    openai: 'chatgpt',
+    openrouter: 'openrouter'
+  };
+
+  function getModelDef(id) {
+    for (let i = 0; i < MODEL_CATALOG.length; i++) {
+      if (MODEL_CATALOG[i].id === id) return MODEL_CATALOG[i];
+    }
+    return MODEL_CATALOG[0];
+  }
   const STOP_WORDS = new Set([
     'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
     'what', 'why', 'how', 'when', 'where', 'which', 'who', 'whom', 'whose',
@@ -39,13 +122,54 @@
   const state = {
     isOpen: false,
     settingsOpen: false,
-    busy: false,
     index: null,
     indexDeckRef: null,
     chromeAiAvailable: false,
-    prefs: { provider: 'auto', apiKey: '' },
+    prefs: {
+      model: DEFAULT_MODEL_ID,
+      apiProvider: 'gemini',
+      apiKeys: { gemini: '', openai: '', openrouter: '' }
+    },
     lastSlideIdx: -1
   };
+
+  function fetchWithTimeout(url, options, timeoutMs) {
+    const ms = timeoutMs || 5000;
+    if (typeof AbortController !== 'function') {
+      return withTimeout(fetch(url, options || {}), ms);
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(function () { ctrl.abort(); }, ms);
+    const opts = Object.assign({}, options || {}, { signal: ctrl.signal });
+    return fetch(url, opts).finally(function () {
+      clearTimeout(timer);
+    });
+  }
+
+  function withTimeout(promise, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      let settled = false;
+      const timer = setTimeout(function () {
+        if (!settled) {
+          settled = true;
+          reject(new Error('timeout'));
+        }
+      }, timeoutMs);
+      Promise.resolve(promise).then(function (val) {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(val);
+        }
+      }, function (err) {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          reject(err);
+        }
+      });
+    });
+  }
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -505,7 +629,7 @@
     // Fast path: direct Wikipedia title/redirect lookup for canonical terms and acronyms
     if (core.length >= 3 && core.split(/\s+/).length <= 4) {
       try {
-        const directRes = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(core.replace(/ /g, '_')));
+        const directRes = await fetchWithTimeout('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(core.replace(/ /g, '_')), null, 4500);
         if (directRes.ok) {
           const directData = await directRes.json();
           if (directData && directData.type !== 'disambiguation' && directData.extract &&
@@ -531,7 +655,7 @@
       try {
         const searchUrl = 'https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' +
           encodeURIComponent(candidates[i]) + '&srlimit=4&format=json&origin=*';
-        const res = await fetch(searchUrl);
+        const res = await fetchWithTimeout(searchUrl, null, 4500);
         if (!res.ok) continue;
         const data = await res.json();
         const hits = (data && data.query && data.query.search) || [];
@@ -559,7 +683,7 @@
 
         if (!best || bestScore < 4) continue;
         const sumUrl = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(best.title.replace(/ /g, '_'));
-        const sumRes = await fetch(sumUrl);
+        const sumRes = await fetchWithTimeout(sumUrl, null, 4500);
         if (!sumRes.ok) continue;
         const sumData = await sumRes.json();
         if (!sumData || sumData.type === 'disambiguation' || !sumData.extract) continue;
@@ -583,7 +707,7 @@
     try {
       const url = 'https://api.crossref.org/works?query=' + encodeURIComponent(searchTerm) +
         '&rows=2&select=DOI,title,author,published-print,published-online,URL';
-      const res = await fetch(url);
+      const res = await fetchWithTimeout(url, null, 4500);
       if (!res.ok) return [];
       const data = await res.json();
       const items = (data && data.message && data.message.items) || [];
@@ -681,30 +805,29 @@
   }
 
   async function queryChromeAi(systemPrompt, userQuery) {
-    if (window.LanguageModel && typeof window.LanguageModel.create === 'function') {
-      const session = await window.LanguageModel.create({ systemPrompt: systemPrompt });
-      try {
-        return await session.prompt(userQuery);
-      } finally {
-        if (session && typeof session.destroy === 'function') session.destroy();
+    let session = null;
+    try {
+      if (window.LanguageModel && typeof window.LanguageModel.create === 'function') {
+        session = await withTimeout(window.LanguageModel.create({ systemPrompt: systemPrompt }), 5000);
+        return await withTimeout(session.prompt(userQuery), 8000);
+      }
+      if (window.ai && window.ai.languageModel && typeof window.ai.languageModel.create === 'function') {
+        session = await withTimeout(window.ai.languageModel.create({ systemPrompt: systemPrompt }), 5000);
+        return await withTimeout(session.prompt(userQuery), 8000);
+      }
+      return null;
+    } finally {
+      if (session && typeof session.destroy === 'function') {
+        try { session.destroy(); } catch (e) {}
       }
     }
-    if (window.ai && window.ai.languageModel && typeof window.ai.languageModel.create === 'function') {
-      const session = await window.ai.languageModel.create({ systemPrompt: systemPrompt });
-      try {
-        return await session.prompt(userQuery);
-      } finally {
-        if (session && typeof session.destroy === 'function') session.destroy();
-      }
-    }
-    return null;
   }
 
   async function queryByokLlm(provider, apiKey, systemPrompt, userQuery) {
     if (!apiKey) return null;
     if (provider === 'gemini') {
       const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
-      const res = await fetch(url, {
+      const res = await fetchWithTimeout(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -712,7 +835,7 @@
           contents: [{ role: 'user', parts: [{ text: userQuery }] }],
           generationConfig: { temperature: 0.3, maxOutputTokens: 420 }
         })
-      });
+      }, 15000);
       if (!res.ok) throw new Error('Gemini API returned ' + res.status);
       const data = await res.json();
       const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content &&
@@ -724,7 +847,7 @@
       ? 'https://openrouter.ai/api/v1/chat/completions'
       : 'https://api.openai.com/v1/chat/completions';
     const model = provider === 'openrouter' ? 'google/gemini-2.0-flash-exp:free' : 'gpt-4o-mini';
-    const res = await fetch(endpoint, {
+    const res = await fetchWithTimeout(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -739,7 +862,7 @@
         temperature: 0.3,
         max_tokens: 420
       })
-    });
+    }, 15000);
     if (!res.ok) throw new Error(provider + ' API returned ' + res.status);
     const data = await res.json();
     return (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || null;
@@ -900,29 +1023,57 @@
     return core || (cur ? cur.title : index.title);
   }
 
-  function buildHandoffHtml(index, currentIdx, query, intent, retrieval) {
+  function buildHandoffContext(index, currentIdx, query, intent, retrieval) {
     const prompt = buildContextPrompt(index, currentIdx, query, retrieval, false);
     const shortPrompt = buildContextPrompt(index, currentIdx, query, retrieval, true);
     const topic = resolveSearchTopic(index, currentIdx, query, intent, retrieval);
-    const googleQ = topic + ' ' + index.title;
+    return {
+      prompt: prompt,
+      shortPrompt: shortPrompt,
+      googleQ: topic + ' ' + index.title
+    };
+  }
 
-    const googleUrl = 'https://www.google.com/search?udm=50&q=' + encodeURIComponent(googleQ);
-    const chatgptUrl = 'https://chatgpt.com/?q=' + encodeURIComponent(shortPrompt);
-    const claudeUrl = 'https://claude.ai/new?q=' + encodeURIComponent(shortPrompt);
-    const perplexityUrl = 'https://www.perplexity.ai/search?q=' + encodeURIComponent(shortPrompt);
+  function renderHandoffButton(mDef, ctx, isPrimary) {
+    const cls = isPrimary ? 'ai-handoff-btn is-primary' : 'ai-handoff-btn';
+    const text = isPrimary ? ('Ask ' + mDef.label + ' ↗') : (mDef.label + ' ↗');
+    if (mDef.copyPrompt) {
+      return '<button type="button" class="' + cls + '" data-gemini-copy="' + escapeHtml(ctx.prompt) + '">' + escapeHtml(text) + '</button>';
+    }
+    return '<a class="' + cls + '" href="' + escapeHtml(mDef.buildUrl(ctx)) + '" target="_blank" rel="noopener">' + escapeHtml(text) + '</a>';
+  }
+
+  function buildHandoffHtml(ctx, activeModelId) {
+    const selected = getModelDef(activeModelId || state.prefs.model);
+    const primary = selected.handoff ? selected : getModelDef(DEFAULT_MODEL_ID);
+    const others = MODEL_CATALOG.filter(function (m) {
+      return m.handoff && m.id !== primary.id;
+    });
 
     return (
       '<div class="ai-handoff-block">' +
-        '<div class="ai-section-label">Continue in AI or Google AI (with full slide context)</div>' +
-        '<div class="ai-handoff-row">' +
-          '<a class="ai-handoff-btn is-primary" href="' + escapeHtml(googleUrl) + '" target="_blank" rel="noopener">Google AI ↗</a>' +
-          '<a class="ai-handoff-btn" href="' + escapeHtml(chatgptUrl) + '" target="_blank" rel="noopener">ChatGPT ↗</a>' +
-          '<a class="ai-handoff-btn" href="' + escapeHtml(claudeUrl) + '" target="_blank" rel="noopener">Claude ↗</a>' +
-          '<a class="ai-handoff-btn" href="' + escapeHtml(perplexityUrl) + '" target="_blank" rel="noopener">Perplexity ↗</a>' +
-          '<button type="button" class="ai-handoff-btn" data-gemini-copy="' + escapeHtml(prompt) + '">Gemini ↗</button>' +
+        '<div class="ai-handoff-bar">' +
+          renderHandoffButton(primary, ctx, true) +
+          '<details class="ai-other-models">' +
+            '<summary class="ai-other-summary">Other models</summary>' +
+            '<div class="ai-handoff-row">' +
+              others.map(function (m) { return renderHandoffButton(m, ctx, false); }).join('') +
+            '</div>' +
+          '</details>' +
         '</div>' +
       '</div>'
     );
+  }
+
+  function refreshOpenHandoffs() {
+    const stream = document.getElementById('ai-stream');
+    if (!stream) return;
+    const cards = stream.querySelectorAll('.ai-exchange');
+    cards.forEach(function (ex) {
+      if (!ex._handoffCtx) return;
+      const slot = ex.querySelector('[data-role="handoff"]');
+      if (slot) slot.innerHTML = buildHandoffHtml(ex._handoffCtx, state.prefs.model);
+    });
   }
 
   function buildFurtherReadingHtml(index, currentIdx, query, intent, retrieval, wiki, papers) {
@@ -950,14 +1101,45 @@
     );
   }
 
+  function hasAnyApiKey() {
+    const keys = state.prefs.apiKeys || {};
+    return Boolean(keys.gemini || keys.openai || keys.openrouter);
+  }
+
+  function getApiKeyForModel(modelDef) {
+    if (!modelDef || !modelDef.apiKeyId) return '';
+    return (state.prefs.apiKeys && state.prefs.apiKeys[modelDef.apiKeyId]) || '';
+  }
+
   function loadPrefs() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          state.prefs.provider = parsed.provider || 'auto';
-          state.prefs.apiKey = parsed.apiKey || '';
+          state.prefs.model = getModelDef(parsed.model || DEFAULT_MODEL_ID).id;
+          state.prefs.apiProvider = parsed.apiProvider || 'gemini';
+          if (parsed.apiKeys && typeof parsed.apiKeys === 'object') {
+            state.prefs.apiKeys = {
+              gemini: String(parsed.apiKeys.gemini || ''),
+              openai: String(parsed.apiKeys.openai || ''),
+              openrouter: String(parsed.apiKeys.openrouter || '')
+            };
+          }
+          return;
+        }
+      }
+      // Clean migration from v1 prefs: preserve any saved BYOK key, otherwise default to Google AI
+      const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacyRaw) {
+        const legacy = JSON.parse(legacyRaw);
+        if (legacy && legacy.provider && legacy.provider !== 'auto' && legacy.apiKey) {
+          const prov = legacy.provider;
+          if (state.prefs.apiKeys.hasOwnProperty(prov)) {
+            state.prefs.apiKeys[prov] = String(legacy.apiKey);
+            state.prefs.apiProvider = prov;
+            state.prefs.model = API_PROVIDER_MODEL_MAP[prov] || DEFAULT_MODEL_ID;
+          }
         }
       }
     } catch (e) {}
@@ -970,13 +1152,37 @@
   }
 
   function getActiveModeLabel() {
-    if (state.prefs.provider !== 'auto' && state.prefs.apiKey) {
-      if (state.prefs.provider === 'gemini') return 'Gemini Live';
-      if (state.prefs.provider === 'openai') return 'OpenAI Live';
-      if (state.prefs.provider === 'openrouter') return 'OpenRouter Live';
+    const mDef = getModelDef(state.prefs.model);
+    if (mDef.apiKeyId && getApiKeyForModel(mDef)) {
+      return mDef.label + ' Live';
     }
-    if (state.chromeAiAvailable) return 'Browser AI';
-    return 'Free Built-in';
+    return mDef.label;
+  }
+
+  function syncModelSelectOptions() {
+    const sel = document.getElementById('ai-model-select');
+    if (!sel) return;
+    const current = getModelDef(state.prefs.model).id;
+    const opts = MODEL_CATALOG.filter(function (m) {
+      if (m.id === 'browser') return state.chromeAiAvailable || current === 'browser';
+      return true;
+    }).map(function (m) {
+      const hasKey = Boolean(getApiKeyForModel(m));
+      const suffix = hasKey ? ' · Live' : '';
+      return '<option value="' + m.id + '">' + escapeHtml(m.selectLabel + suffix) + '</option>';
+    });
+    sel.innerHTML = opts.join('');
+    sel.value = current;
+
+    const apiBtn = document.getElementById('btn-ai-settings');
+    if (apiBtn) apiBtn.classList.toggle('is-configured', hasAnyApiKey());
+
+    const hintEl = document.getElementById('ai-composer-hint');
+    if (hintEl) {
+      const mDef = getModelDef(current);
+      const live = Boolean(getApiKeyForModel(mDef));
+      hintEl.textContent = (live ? 'Live API: ' : 'Model: ') + mDef.label + ' · Enter to ask';
+    }
   }
 
   function buildSuggestions(index, currentIdx) {
@@ -1023,7 +1229,7 @@
           '<h3 class="drawer-title">Ask AI</h3>' +
         '</div>' +
         '<div class="ai-drawer-header-actions">' +
-          '<button id="btn-ai-settings" class="ai-mini-btn" type="button" aria-expanded="false" title="Optional API key settings">API</button>' +
+          '<button id="btn-ai-settings" class="ai-mini-btn" type="button" aria-expanded="false" title="Optional API key for direct live answers">API</button>' +
           '<button id="btn-close-ask-ai" class="icon-close-btn" type="button" aria-label="Close Ask AI drawer">✕</button>' +
         '</div>' +
       '</div>' +
@@ -1033,15 +1239,16 @@
           '<span id="ai-context-num">01</span>' +
           '<span id="ai-context-title" class="ai-context-title">Current slide</span>' +
         '</div>' +
-        '<span id="ai-mode-tag" class="ai-mode-tag">Free Built-in</span>' +
+        '<div class="ai-model-switch">' +
+          '<select id="ai-model-select" class="ai-model-select" aria-label="AI model"></select>' +
+        '</div>' +
       '</div>' +
       '<div id="ai-settings-panel" class="ai-settings-panel" aria-hidden="true">' +
-        '<p class="ai-settings-note">Works free out of the box using all slides, Wikipedia, Crossref, and 1-click Google AI / ChatGPT / Claude / Gemini handoff. Optionally save your own API key in this browser for direct live LLM answers here.</p>' +
+        '<p class="ai-settings-note">Defaults to Google AI with instant deck answers and live references. Optionally save your own API key in this browser for direct live LLM replies here.</p>' +
         '<div class="ai-settings-row">' +
-          '<select id="ai-provider-select" class="ai-select" aria-label="AI provider">' +
-            '<option value="auto">Auto (Free Built-in + Browser AI)</option>' +
+          '<select id="ai-provider-select" class="ai-select" aria-label="API provider">' +
             '<option value="gemini">Google Gemini (Free API Key)</option>' +
-            '<option value="openai">OpenAI (API Key)</option>' +
+            '<option value="openai">OpenAI / ChatGPT (API Key)</option>' +
             '<option value="openrouter">OpenRouter (Free / Paid Key)</option>' +
           '</select>' +
         '</div>' +
@@ -1059,12 +1266,13 @@
           '<button id="ai-submit" class="ai-submit-btn" type="submit">Ask</button>' +
         '</form>' +
         '<div class="ai-composer-foot">' +
-          '<span>Loops across all slides · Enter to ask</span>' +
+          '<span id="ai-composer-hint">Model: Google AI · Enter to ask</span>' +
           '<button id="btn-ai-clear-chat" class="ai-clear-btn" type="button" style="display:none;">Clear</button>' +
         '</div>' +
       '</div>';
 
     document.body.appendChild(aside);
+    syncModelSelectOptions();
   }
 
   function renderWelcome() {
@@ -1078,8 +1286,8 @@
 
     stream.innerHTML =
       '<div class="ai-welcome">' +
-        '<p class="ai-welcome-text">Ask about any symbol, equation, or concept. I search all ' +
-          (index ? index.total : '') + ' slides plus live references, or hand your question with slide context to Google AI, ChatGPT, Claude, or Gemini.</p>' +
+        '<p class="ai-welcome-text">Ask about any symbol, equation, or concept across all ' +
+          (index ? index.total : '') + ' slides. Instant answers and references load here with Google AI as default; switch models above anytime.</p>' +
         '<div class="ai-suggestions">' +
           '<div class="ai-suggestions-kicker">Suggested for this slide</div>' +
           '<div class="ai-chip-list">' +
@@ -1096,8 +1304,7 @@
     const curIdx = getCurrentSlideIndex();
     const numEl = document.getElementById('ai-context-num');
     const titleEl = document.getElementById('ai-context-title');
-    const modeEl = document.getElementById('ai-mode-tag');
-    if (modeEl) modeEl.textContent = getActiveModeLabel();
+    syncModelSelectOptions();
     if (!index) return;
     const cur = index.slides[curIdx] || index.slides[0];
     if (numEl && cur) numEl.textContent = 'SLIDE ' + cur.number + '/' + pad2(index.total);
@@ -1110,6 +1317,17 @@
         renderWelcome();
       }
     }
+  }
+
+  function setSettingsOpen(open) {
+    const settingsBtn = document.getElementById('btn-ai-settings');
+    const settingsPanel = document.getElementById('ai-settings-panel');
+    if (!settingsBtn || !settingsPanel) return;
+    state.settingsOpen = Boolean(open);
+    settingsPanel.classList.toggle('is-open', state.settingsOpen);
+    settingsPanel.setAttribute('aria-hidden', state.settingsOpen ? 'false' : 'true');
+    settingsBtn.classList.toggle('is-active', state.settingsOpen);
+    settingsBtn.setAttribute('aria-expanded', state.settingsOpen ? 'true' : 'false');
   }
 
   function setDrawerOpen(open) {
@@ -1143,18 +1361,15 @@
     }
   }
 
-  async function handleAsk(rawQuery) {
+  function handleAsk(rawQuery) {
     const query = String(rawQuery || '').trim();
-    if (!query || state.busy) return;
+    if (!query) return;
     const index = buildDeckIndex();
     if (!index) return;
 
-    state.busy = true;
-    const submitBtn = document.getElementById('ai-submit');
-    if (submitBtn) submitBtn.disabled = true;
-
     const stream = document.getElementById('ai-stream');
-    if (stream && stream.querySelector('.ai-welcome')) {
+    if (!stream) return;
+    if (stream.querySelector('.ai-welcome')) {
       stream.innerHTML = '';
     }
     const clearBtn = document.getElementById('btn-ai-clear-chat');
@@ -1165,9 +1380,32 @@
     const intent = detectIntent(query);
     const retrieval = retrieveFromDeck(index, query, curIdx);
     const local = buildLocalAnswerHtml(index, curIdx, query, intent, retrieval);
+    const handoffCtx = buildHandoffContext(index, curIdx, query, intent, retrieval);
+
+    const activeModel = getModelDef(state.prefs.model);
+    const apiKey = getApiKeyForModel(activeModel);
+    const useByok = Boolean(activeModel.apiKeyId && apiKey);
+    const useChrome = activeModel.id === 'browser' && state.chromeAiAvailable;
+
+    let liveBannerHtml = '';
+    if (useByok) {
+      liveBannerHtml = '<div class="ai-live-banner" data-role="banner">Refining answer with ' + escapeHtml(activeModel.label) + ' Live...</div>';
+    } else if (useChrome) {
+      liveBannerHtml = '<div class="ai-live-banner" data-role="banner">Refining answer with Browser AI...</div>';
+    } else if (activeModel.id === 'browser' && !state.chromeAiAvailable) {
+      liveBannerHtml = '<div class="ai-live-banner is-muted" data-role="banner">Browser AI unavailable here; showing slide answer.</div>';
+    } else if (activeModel.id === 'openrouter' && !apiKey) {
+      liveBannerHtml = '<div class="ai-live-banner is-muted" data-role="banner">Add an OpenRouter key via API above for live answers.</div>';
+    }
+
+    const modeBadge = useByok
+      ? (activeModel.label + ' Live')
+      : (useChrome ? 'Browser AI' : ('Slides · ' + activeModel.label));
 
     const exchange = document.createElement('div');
     exchange.className = 'ai-exchange';
+    exchange._handoffCtx = handoffCtx;
+    exchange._llmApplied = false;
 
     const jumpsHtml = local.jumpSlides.length
       ? '<div class="ai-slide-jumps">' +
@@ -1177,24 +1415,20 @@
         '</div>'
       : '';
 
-    const useByok = state.prefs.provider !== 'auto' && Boolean(state.prefs.apiKey);
-    const useChrome = !useByok && state.chromeAiAvailable;
-    const initialMode = useByok ? getActiveModeLabel() : (useChrome ? 'Browser AI' : 'Slides & Live References');
-
+    // Instant render: deck answer, slide jumps, and default model button appear with 0ms wait
     exchange.innerHTML =
       '<div class="ai-user-q">' + escapeHtml(query) + '</div>' +
       '<div class="ai-answer-card">' +
         '<div class="ai-answer-meta">' +
-          '<span data-role="mode">' + escapeHtml(initialMode) + '</span>' +
+          '<span data-role="mode">' + escapeHtml(modeBadge) + '</span>' +
           '<span>Slide ' + (curSlide ? curSlide.number : '01') + '</span>' +
         '</div>' +
-        '<div class="ai-answer-body" data-role="body">' +
-          (useByok || useChrome ? '<p class="ai-loading-note">Generating concise answer from deck context...</p>' : local.html) +
-        '</div>' +
+        liveBannerHtml +
+        '<div class="ai-answer-body" data-role="body">' + local.html + '</div>' +
         '<div data-role="wiki"></div>' +
         jumpsHtml +
-        '<div data-role="reading"><div class="ai-loading-note">Loading live references &amp; further reading...</div></div>' +
-        buildHandoffHtml(index, curIdx, query, intent, retrieval) +
+        '<div data-role="handoff">' + buildHandoffHtml(handoffCtx, activeModel.id) + '</div>' +
+        '<div data-role="reading"><div class="ai-loading-note">Loading live references...</div></div>' +
       '</div>';
 
     stream.appendChild(exchange);
@@ -1203,56 +1437,61 @@
 
     const bodyEl = exchange.querySelector('[data-role="body"]');
     const modeEl = exchange.querySelector('[data-role="mode"]');
+    const bannerEl = exchange.querySelector('[data-role="banner"]');
     const wikiEl = exchange.querySelector('[data-role="wiki"]');
     const readingEl = exchange.querySelector('[data-role="reading"]');
 
     const needWiki = intent !== 'explain-current' && intent !== 'connect';
     const searchTopic = resolveSearchTopic(index, curIdx, query, intent, retrieval);
 
-    const wikiPromise = fetchWikipediaSummary(searchTopic, index.title, curSlide ? curSlide.title : '');
-    const paperPromise = fetchCrossrefPapers(searchTopic, index.title);
+    // Decoupled async live references (strict 4.5s timeout, never blocked by any LLM)
+    const wikiPromise = fetchWikipediaSummary(searchTopic, index.title, curSlide ? curSlide.title : '').catch(function () { return null; });
+    const paperPromise = fetchCrossrefPapers(searchTopic, index.title).catch(function () { return []; });
 
-    let llmPromise = Promise.resolve(null);
+    wikiPromise.then(function (wiki) {
+      if (wiki && wiki.extract && needWiki && !exchange._llmApplied && wikiEl) {
+        wikiEl.innerHTML =
+          '<div class="ai-wiki-block">' +
+            '<div class="ai-wiki-head">' +
+              '<span class="ai-wiki-kicker">Reference Summary</span>' +
+              '<a class="ai-inline-link" href="' + escapeHtml(wiki.url) + '" target="_blank" rel="noopener">Wikipedia: ' + escapeHtml(wiki.title) + ' ↗</a>' +
+            '</div>' +
+            '<p>' + escapeHtml(wiki.extract) + '</p>' +
+          '</div>';
+      }
+    });
+
+    Promise.all([wikiPromise, paperPromise]).then(function (refRes) {
+      if (readingEl) {
+        readingEl.innerHTML = buildFurtherReadingHtml(index, curIdx, query, intent, retrieval, refRes[0], refRes[1]);
+      }
+    });
+
+    // Optional live LLM enhancement (strict timeout; never blocks instant slide answer or references)
     if (useByok || useChrome) {
       const sysPrompt = buildSystemPrompt(index, curIdx, retrieval);
-      llmPromise = (useByok
-        ? queryByokLlm(state.prefs.provider, state.prefs.apiKey, sysPrompt, query)
-        : queryChromeAi(sysPrompt, query)
-      ).catch(function () { return null; });
+      const llmCall = useByok
+        ? queryByokLlm(activeModel.apiKeyId, apiKey, sysPrompt, query)
+        : queryChromeAi(sysPrompt, query);
+
+      llmCall.then(function (llmText) {
+        if (bannerEl) bannerEl.remove();
+        if (llmText && bodyEl) {
+          exchange._llmApplied = true;
+          bodyEl.innerHTML = renderMarkdownLite(llmText);
+          renderMath(bodyEl);
+          if (wikiEl) wikiEl.innerHTML = '';
+        } else if (modeEl) {
+          modeEl.textContent = 'Slides · ' + activeModel.label;
+        }
+      }).catch(function () {
+        if (bannerEl) {
+          bannerEl.className = 'ai-live-banner is-muted';
+          bannerEl.textContent = activeModel.label + ' did not respond in time; showing slide answer.';
+        }
+        if (modeEl) modeEl.textContent = 'Slides · ' + activeModel.label;
+      });
     }
-
-    const results = await Promise.all([llmPromise, wikiPromise, paperPromise]);
-    const llmText = results[0];
-    const wiki = results[1];
-    const papers = results[2];
-
-    if (useByok || useChrome) {
-      if (llmText) {
-        bodyEl.innerHTML = renderMarkdownLite(llmText);
-        renderMath(bodyEl);
-      } else {
-        if (modeEl) modeEl.textContent = 'Slides & Live References (fallback)';
-        bodyEl.innerHTML = local.html;
-        renderMath(bodyEl);
-      }
-    }
-
-    if (wiki && wiki.extract && !llmText && needWiki) {
-      wikiEl.innerHTML =
-        '<div class="ai-wiki-block">' +
-          '<div class="ai-wiki-head">' +
-            '<span class="ai-wiki-kicker">Reference Summary</span>' +
-            '<a class="ai-inline-link" href="' + escapeHtml(wiki.url) + '" target="_blank" rel="noopener">Wikipedia: ' + escapeHtml(wiki.title) + ' ↗</a>' +
-          '</div>' +
-          '<p>' + escapeHtml(wiki.extract) + '</p>' +
-        '</div>';
-    }
-
-    readingEl.innerHTML = buildFurtherReadingHtml(index, curIdx, query, intent, retrieval, wiki, papers);
-    stream.scrollTop = stream.scrollHeight;
-
-    state.busy = false;
-    if (submitBtn) submitBtn.disabled = false;
   }
 
   function wireEvents() {
@@ -1276,46 +1515,87 @@
     const closeBtn = document.getElementById('btn-close-ask-ai');
     if (closeBtn) closeBtn.addEventListener('click', function () { setDrawerOpen(false); });
 
+    const modelSel = document.getElementById('ai-model-select');
     const settingsBtn = document.getElementById('btn-ai-settings');
-    const settingsPanel = document.getElementById('ai-settings-panel');
     const provSel = document.getElementById('ai-provider-select');
     const keyInp = document.getElementById('ai-key-input');
     const statusEl = document.getElementById('ai-settings-status');
 
-    if (provSel) provSel.value = state.prefs.provider;
-    if (keyInp) keyInp.value = state.prefs.apiKey;
+    function syncApiInputs() {
+      if (!provSel || !keyInp) return;
+      const prov = provSel.value || state.prefs.apiProvider || 'gemini';
+      keyInp.value = (state.prefs.apiKeys && state.prefs.apiKeys[prov]) || '';
+    }
 
-    if (settingsBtn && settingsPanel) {
+    if (provSel) {
+      provSel.value = state.prefs.apiProvider || 'gemini';
+      syncApiInputs();
+      provSel.addEventListener('change', function () {
+        state.prefs.apiProvider = provSel.value;
+        syncApiInputs();
+        if (statusEl) statusEl.textContent = '';
+      });
+    }
+
+    if (modelSel) {
+      modelSel.addEventListener('change', function () {
+        const nextId = getModelDef(modelSel.value).id;
+        state.prefs.model = nextId;
+        savePrefs();
+        syncModelSelectOptions();
+        refreshOpenHandoffs();
+
+        const mDef = getModelDef(nextId);
+        if (nextId === 'openrouter' && !getApiKeyForModel(mDef)) {
+          if (provSel) provSel.value = 'openrouter';
+          state.prefs.apiProvider = 'openrouter';
+          syncApiInputs();
+          setSettingsOpen(true);
+          if (statusEl) statusEl.textContent = 'Paste an OpenRouter API key below for direct live replies.';
+        }
+      });
+    }
+
+    if (settingsBtn) {
       settingsBtn.addEventListener('click', function () {
-        state.settingsOpen = !state.settingsOpen;
-        settingsPanel.classList.toggle('is-open', state.settingsOpen);
-        settingsPanel.setAttribute('aria-hidden', state.settingsOpen ? 'false' : 'true');
-        settingsBtn.classList.toggle('is-active', state.settingsOpen);
-        settingsBtn.setAttribute('aria-expanded', state.settingsOpen ? 'true' : 'false');
+        setSettingsOpen(!state.settingsOpen);
       });
     }
 
     const saveKeyBtn = document.getElementById('btn-ai-save-key');
     if (saveKeyBtn) {
       saveKeyBtn.addEventListener('click', function () {
-        state.prefs.provider = provSel ? provSel.value : 'auto';
-        state.prefs.apiKey = keyInp ? keyInp.value.trim() : '';
+        const prov = provSel ? provSel.value : 'gemini';
+        const val = keyInp ? keyInp.value.trim() : '';
+        state.prefs.apiProvider = prov;
+        state.prefs.apiKeys[prov] = val;
+        if (val && API_PROVIDER_MODEL_MAP[prov]) {
+          state.prefs.model = API_PROVIDER_MODEL_MAP[prov];
+        }
         savePrefs();
-        updateContextBar();
-        if (statusEl) statusEl.textContent = 'Saved in this browser (' + getActiveModeLabel() + ').';
+        syncModelSelectOptions();
+        refreshOpenHandoffs();
+        if (statusEl) {
+          statusEl.textContent = val
+            ? ('Saved in this browser (' + getActiveModeLabel() + ').')
+            : 'No key entered. Using ' + getActiveModeLabel() + '.';
+        }
       });
     }
 
     const clearKeyBtn = document.getElementById('btn-ai-clear-key');
     if (clearKeyBtn) {
       clearKeyBtn.addEventListener('click', function () {
-        state.prefs.provider = 'auto';
-        state.prefs.apiKey = '';
-        if (provSel) provSel.value = 'auto';
+        const prov = provSel ? provSel.value : 'gemini';
+        state.prefs.apiKeys[prov] = '';
         if (keyInp) keyInp.value = '';
+        if (API_PROVIDER_MODEL_MAP[prov] === state.prefs.model) {
+          state.prefs.model = DEFAULT_MODEL_ID;
+        }
         savePrefs();
-        updateContextBar();
-        if (statusEl) statusEl.textContent = 'Cleared. Using free built-in mode.';
+        syncModelSelectOptions();
+        refreshOpenHandoffs();
+        if (statusEl) statusEl.textContent = 'Cleared. Using ' + getActiveModeLabel() + '.';
       });
     }
 
@@ -1424,12 +1704,20 @@
     open: function () { setDrawerOpen(true); },
     close: function () { setDrawerOpen(false); },
     ask: handleAsk,
+    setModel: function (modelId) {
+      state.prefs.model = getModelDef(modelId).id;
+      savePrefs();
+      syncModelSelectOptions();
+      refreshOpenHandoffs();
+    },
+    getModel: function () { return state.prefs.model; },
     _test: {
       extractCoreTerm: extractCoreTerm,
       detectIntent: detectIntent,
       buildDeckIndex: buildDeckIndex,
       retrieveFromDeck: retrieveFromDeck,
-      latexToPlain: latexToPlain
+      latexToPlain: latexToPlain,
+      MODEL_CATALOG: MODEL_CATALOG
     }
   };
 })();
