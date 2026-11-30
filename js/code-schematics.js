@@ -1988,6 +1988,15 @@
             setTimeout(function () { self.setCaptionActive(false); }, 1100);
           }
         }
+        if (document.activeElement === wrap && typeof wrap.blur === 'function') {
+          wrap.blur();
+        }
+      });
+
+      wrap.addEventListener('click', function (e) {
+        if (e.detail > 0 && document.activeElement === wrap && typeof wrap.blur === 'function') {
+          wrap.blur();
+        }
       });
 
       wrap.addEventListener('keydown', function (e) {
