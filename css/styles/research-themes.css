@@ -27,21 +27,21 @@
   border-bottom: 0;
 }
 
-/* Theme Header (Schematic + Stage Labels + Centered Bold Title + Italic Subtitle) */
+/* Theme Header (Schematic + Snug Stage Labels + Centered Bold Title + Italic Subtitle) */
 .research-page .article-entry .research-theme-header {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   margin: 0 0 20px;
-  padding: 0 0 18px;
+  padding: 0 0 16px;
   border-bottom: 1px solid #dcd4c4;
 }
 
 .research-page .article-entry .rt-figure {
   width: 100%;
   max-width: 450px;
-  margin: 0 auto 14px;
+  margin: 0 auto 18px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -50,7 +50,7 @@
 .research-page .article-entry .rt-canvas-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 450 / 200;
+  aspect-ratio: 450 / 158;
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -76,12 +76,12 @@
   touch-action: pan-y;
 }
 
-/* Exact Shared-Centroid Stage Caption Rail */
+/* Shared-Centroid Stage Caption Rail (Snug 2px below objects, 18px above titles) */
 .research-page .article-entry .rt-captions {
   position: relative;
   width: 100%;
-  height: 20px;
-  margin: 4px 0 0;
+  height: 18px;
+  margin: 2px 0 0;
   padding: 0;
 }
 
@@ -99,7 +99,7 @@
   font-weight: 400;
   line-height: 18px;
   letter-spacing: 0.015em;
-  color: #463f37;
+  color: #524b42;
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.18s ease, text-decoration-color 0.18s ease;
@@ -144,7 +144,7 @@
   font-weight: 400;
   line-height: 21px;
   letter-spacing: 0.005em;
-  color: #5c5246;
+  color: #5d564d;
   text-align: center;
 }
 
@@ -168,7 +168,7 @@
     row-gap: 4px;
     align-items: center;
     text-align: left;
-    padding-bottom: 18px;
+    padding-bottom: 16px;
   }
 
   .research-page .article-entry .research-theme-header .rt-figure {
@@ -212,7 +212,7 @@
     column-gap: var(--rt-col-gap);
     row-gap: 0;
     align-items: stretch;
-    padding-top: 32px;
+    padding-top: 30px;
   }
 
   .research-page .research-section-block {
@@ -240,8 +240,8 @@
     justify-items: center;
     align-items: start;
     text-align: center;
-    margin: 0 0 20px;
-    padding: 0 0 18px;
+    margin: 0 0 18px;
+    padding: 0 0 16px;
     border-bottom: 1px solid #dcd4c4;
   }
 
@@ -249,7 +249,7 @@
     grid-row: 1;
     width: 100%;
     max-width: 450px;
-    margin: 0 auto 14px;
+    margin: 0 auto 18px;
   }
 
   .research-page .article-entry .research-theme-header h2.research-theme-title {
@@ -296,11 +296,14 @@
 
 /* --------------------------------------------------------------------------
    Tier 1: Mobile Phone (<= 767px)
-   Compact aspect ratio keeps visual + title + Paper #1 comfortably reachable
    -------------------------------------------------------------------------- */
 @media (max-width: 767px) {
   .research-page .article-entry .rt-canvas-wrap {
-    aspect-ratio: 450 / 188;
+    aspect-ratio: 450 / 158;
+  }
+
+  .research-page .article-entry .rt-figure {
+    margin-bottom: 16px;
   }
 
   .research-page .article-entry .rt-caption {
@@ -310,7 +313,7 @@
 
   .research-page .article-entry .research-theme-header {
     margin-bottom: 18px;
-    padding-bottom: 16px;
+    padding-bottom: 14px;
   }
 }
 
