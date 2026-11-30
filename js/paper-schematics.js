@@ -967,18 +967,16 @@
         }
         ctx.restore();
 
-        // #11 RUN Champion: visibly protruding tight +/-10.0 vu crimson whisker + sphere (r = 4.7)
+        // #11 RUN Champion: clean haloed crimson hero sphere (r = 4.9, zero clipped vertical stubs)
         ctx.save();
         ctx.globalAlpha = runAlpha;
-        var runX = 133, runY = 41, runSig = 10.0;
-        ctx.strokeStyle = '#8C1515';
-        ctx.lineWidth = 2.0;
+        var runX = 133, runY = 41;
         ctx.beginPath();
-        ctx.moveTo(runX, runY - runSig); ctx.lineTo(runX, runY + runSig);
-        ctx.moveTo(runX - 3.4, runY - runSig); ctx.lineTo(runX + 3.4, runY - runSig);
-        ctx.moveTo(runX - 3.4, runY + runSig); ctx.lineTo(runX + 3.4, runY + runSig);
+        ctx.arc(runX, runY, 7.4, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(140, 21, 21, 0.34)';
+        ctx.lineWidth = 1.25;
         ctx.stroke();
-        drawSphereSprite(ctx, 'cardinal', runX, runY, 4.7, 1.0);
+        drawSphereSprite(ctx, 'cardinal', runX, runY, 4.9, 1.0);
         ctx.restore();
 
         // --- RIGHT ZONE: Shallow-Tilt Contour Slab with Tactile 3.5 vu Bevel Skirt ---
@@ -1106,25 +1104,25 @@
           drawSphereSprite(ctx, rnPts[rj].mat, rnPts[rj].x, rnPts[rj].y, rnPts[rj].r, 1.0);
         }
 
-        // Unobstructed coupling arc terminating 14 vu clear of RUN Node 1!
-        var arcEndX = peakC.x - 28;
-        var arcEndY = peakC.y - 16;
+        // Coupling arc vaulting cleanly over left slab border into outer crimson contour (6.1 vu clear of Node 1)
+        var arcEndX = peakC.x - 19;
+        var arcEndY = peakC.y - 18.5;
         ctx.save();
         ctx.setLineDash([4.0, 3.0]);
         ctx.beginPath();
         ctx.moveTo(runX + 5.2, runY - 2);
-        ctx.quadraticCurveTo(157, 24, arcEndX, arcEndY);
+        ctx.quadraticCurveTo(162, 20, arcEndX, arcEndY);
         ctx.strokeStyle = 'rgba(140, 21, 21, 0.88)';
         ctx.lineWidth = 1.85;
         ctx.stroke();
         ctx.restore();
-        drawArrowHead(ctx, 157, 24, arcEndX + 1.8, arcEndY + 1.2, 5.8, 0.44, '#8C1515');
+        drawArrowHead(ctx, 162, 20, arcEndX + 1.8, arcEndY + 1.4, 5.8, 0.44, '#8C1515');
 
         if (view.hoverAmp > 0.05 && boFocus < 0.5) {
           var pu = (t * 0.45) % 1;
           var omt = 1 - pu;
-          var px = omt * omt * (runX + 5.2) + 2 * omt * pu * 157 + pu * pu * arcEndX;
-          var py = omt * omt * (runY - 2)   + 2 * omt * pu * 24  + pu * pu * arcEndY;
+          var px = omt * omt * (runX + 5.2) + 2 * omt * pu * 162 + pu * pu * arcEndX;
+          var py = omt * omt * (runY - 2)   + 2 * omt * pu * 20  + pu * pu * arcEndY;
           ctx.beginPath();
           ctx.arc(px, py, 2.6, 0, Math.PI * 2);
           ctx.fillStyle = '#8C1515';
@@ -1135,19 +1133,19 @@
         }
         ctx.restore();
 
-        // Lifted State B arched BO sightline (29 vu clear above x-axis, zero ring clip!)
+        // State B upward-right BO sightline targeting mid-left surrogate ring (zero downward-decay illusion)
         if (boFocus > 0.06) {
-          var boTarget = slabPt(BO_PROBES[0][0], BO_PROBES[0][1], view.px, view.py);
+          var boTargetMid = slabPt(BO_PROBES[3][0], BO_PROBES[3][1], view.px, view.py);
           ctx.save();
           ctx.globalAlpha = boFocus * 0.86;
           ctx.setLineDash([4.2, 3.2]);
           ctx.beginPath();
-          ctx.moveTo(boX + 5.5, boY + 4);
-          ctx.quadraticCurveTo(100, 148, boTarget.x - 9.0, boTarget.y + 1.0);
+          ctx.moveTo(boX + 7.2, boY - 2.6);
+          ctx.quadraticCurveTo(100, 88, boTargetMid.x - 8.5, boTargetMid.y + 0.5);
           ctx.strokeStyle = '#2c3e50';
           ctx.lineWidth = 1.65;
           ctx.stroke();
-          drawArrowHead(ctx, 100, 148, boTarget.x - 6.8, boTarget.y + 0.5, 5.6, 0.44, '#2c3e50');
+          drawArrowHead(ctx, 100, 88, boTargetMid.x - 5.8, boTargetMid.y + 0.3, 5.6, 0.44, '#2c3e50');
           ctx.restore();
         }
 
@@ -1324,38 +1322,39 @@
           { sx: br.x, sy: br.y + bev }, { sx: fr.x, sy: fr.y + bev }
         ], '#485d72', '#2c3e50', 1.4);
 
-        // Linear Couette Shear Profile u(z) = gamma_dot * z anchored to true wall (24, 162)!
+        // Linear Couette Shear Profile u(z) = gamma_dot * z cleanly in left inlet air ahead of Pillar #1
         if (shear > 0.06) {
           ctx.save();
           ctx.globalAlpha = shear;
-          var xWall = 24 + shX;
+          var xWall = 14 + shX;
           var yWall = 162 - vibLift + shY;
           ctx.save();
-          ctx.setLineDash([3.2, 3.0]);
+          ctx.setLineDash([3.0, 2.8]);
           ctx.beginPath();
+          ctx.moveTo(xWall, yWall); ctx.lineTo(fl.x, fl.y);
           ctx.moveTo(xWall, yWall); ctx.lineTo(xWall, 67 + shY);
-          ctx.moveTo(xWall, yWall); ctx.lineTo(196 + shX, 67 + shY);
-          ctx.strokeStyle = 'rgba(59, 79, 100, 0.52)';
+          ctx.moveTo(xWall, yWall); ctx.lineTo(54 + shX, 67 + shY);
+          ctx.strokeStyle = 'rgba(59, 79, 100, 0.54)';
           ctx.lineWidth = 1.35;
           ctx.stroke();
           ctx.restore();
 
-          // No-slip origin dot at true wall corner
+          // No-slip origin dot at wall elevation z = 0
           ctx.beginPath();
           ctx.arc(xWall, yWall, 2.1, 0, Math.PI * 2);
           ctx.fillStyle = '#2c3e50';
           ctx.fill();
 
-          // Two slate arrows strictly linear in height z and centered inside open pillar bays!
+          // Two linear slate velocity vectors strictly inside left inlet air (zero pillar cross-hatching!)
           [
-            { y: 120, len: 76,  w: 1.75, col: 'rgba(59, 79, 100, 0.68)' },
-            { y: 86,  len: 138, w: 2.0,  col: 'rgba(59, 79, 100, 0.84)' }
+            { y: 128, len: 12.0, w: 1.65, col: 'rgba(59, 79, 100, 0.72)' },
+            { y: 96,  len: 25.0, w: 1.75, col: 'rgba(59, 79, 100, 0.86)' }
           ].forEach(function (ar) {
             var yA = ar.y + shY;
             var x1 = xWall + ar.len;
             ctx.beginPath(); ctx.moveTo(xWall, yA); ctx.lineTo(x1, yA);
             ctx.strokeStyle = ar.col; ctx.lineWidth = ar.w; ctx.lineCap = 'round'; ctx.stroke();
-            drawArrowHead(ctx, xWall, yA, x1 + 3.2, yA, 5.6, 0.44, ar.col);
+            drawArrowHead(ctx, xWall, yA, x1 + 2.8, yA, 5.2, 0.44, ar.col);
           });
           ctx.restore();
         }
@@ -1388,7 +1387,7 @@
           ctx.save();
           ctx.globalAlpha = shear;
           var drift = view.hoverAmp * 2.8 * Math.sin(t * 0.95);
-          var xS0 = 24 + shX, yS = 67 + shY;
+          var xS0 = 14 + shX, yS = 67 + shY;
           ctx.beginPath();
           ctx.moveTo(xS0, yS);
           ctx.lineTo(186 + shX, yS);
@@ -1526,36 +1525,36 @@
         ctx.moveTo(268, 18); ctx.lineTo(272, 18); ctx.lineTo(272, 56); ctx.lineTo(268, 56);
         ctx.stroke();
 
-        // --- LEFT CONTROL: Matching Isometric Base Slab + 7 Grounded Unconfined Globes ---
-        drawContactShadow(ctx, 60, 167, 46, 7.5, 0.09);
-        drawIsoSlab(ctx, 16, 160, 92, 166, '#7c92a8', '#dce5ee', '#475d73', 'rgba(36, 52, 68, 0.72)');
+        // --- LEFT CONTROL: Matching Isometric Base Slab + 7 Centered Grounded Unconfined Globes ---
+        drawContactShadow(ctx, 64, 167, 46, 7.5, 0.09);
+        drawIsoSlab(ctx, 16, 160, 96, 166, '#7c92a8', '#dce5ee', '#475d73', 'rgba(36, 52, 68, 0.72)');
 
-        // Deck AO grounding ellipse strictly on top face (y = 148..160)
+        // Deck AO grounding ellipse strictly centered on top face (centroid x = 65, y = 154)
         ctx.beginPath();
-        ctx.ellipse(60, 154, 34, 4.4, 0, 0, Math.PI * 2);
+        ctx.ellipse(65, 154.5, 29, 3.8, 0, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(36, 52, 68, 0.22)';
         ctx.fill();
 
-        // Outward lateral-spread chevrons
+        // Symmetric outward lateral-spread chevrons (8 vu clear of x = 14 hairline, 16 vu clear of scaffold)
         ctx.strokeStyle = 'rgba(72, 92, 112, 0.60)';
         ctx.lineWidth = 1.45;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(27, 130); ctx.lineTo(17, 130);
-        ctx.moveTo(93, 130); ctx.lineTo(103, 130);
+        ctx.moveTo(36, 132); ctx.lineTo(24, 132);
+        ctx.moveTo(94, 132); ctx.lineTo(106, 132);
         ctx.stroke();
-        drawArrowHead(ctx, 27, 130, 15, 130, 4.6, 0.45, 'rgba(72, 92, 112, 0.68)');
-        drawArrowHead(ctx, 93, 130, 105, 130, 4.6, 0.45, 'rgba(72, 92, 112, 0.68)');
+        drawArrowHead(ctx, 36, 132, 22, 132, 4.6, 0.45, 'rgba(72, 92, 112, 0.68)');
+        drawArrowHead(ctx, 94, 132, 108, 132, 4.6, 0.45, 'rgba(72, 92, 112, 0.68)');
 
-        // 7 fuller pewter/pearl/steel globes seated strictly on isometric deck (y_bot <= 159.5 < 160!)
+        // 7 centered pewter/pearl/steel globes seated strictly inside isometric deck rim (>= 4 vu rim visible!)
         var unconf = [
-          { x: 44, y: 145.5, r: 8.2, mat: 'steel'  },
-          { x: 77, y: 145.5, r: 8.2, mat: 'steel'  },
-          { x: 61, y: 136.5, r: 8.8, mat: 'pearl'  },
-          { x: 33, y: 150.5, r: 7.8, mat: 'steel'  },
-          { x: 87, y: 150.5, r: 7.8, mat: 'steel'  },
-          { x: 50, y: 150.0, r: 8.8, mat: 'pewter' },
-          { x: 70, y: 150.0, r: 8.8, mat: 'pewter' }
+          { x: 52, y: 145.0, r: 7.4, mat: 'steel'  },
+          { x: 78, y: 145.0, r: 7.4, mat: 'steel'  },
+          { x: 65, y: 137.0, r: 7.9, mat: 'pearl'  },
+          { x: 42, y: 150.0, r: 7.0, mat: 'steel'  },
+          { x: 88, y: 150.0, r: 7.0, mat: 'steel'  },
+          { x: 56, y: 149.8, r: 7.8, mat: 'pewter' },
+          { x: 74, y: 149.8, r: 7.8, mat: 'pewter' }
         ];
         for (var ui = 0; ui < unconf.length; ui++) {
           drawSphereSprite(ctx, unconf[ui].mat, unconf[ui].x, unconf[ui].y, unconf[ui].r, 1.0);
@@ -1717,24 +1716,6 @@
         ctx.lineWidth = 1.15;
         ctx.stroke();
         ctx.restore();
-
-        // Crisp upward Stanford Crimson flux arrows emerging cleanly alongside the erupting chimney necks!
-        if (openF > 0.08) {
-          ctx.save();
-          ctx.globalAlpha = openF;
-          [bayL - 6, bayR + 20].forEach(function (ax) {
-            var yStart = 66 + shY;
-            var yEnd = 46 + shY - surge * 0.8;
-            ctx.beginPath(); ctx.moveTo(ax, yStart); ctx.lineTo(ax, yEnd);
-            ctx.strokeStyle = 'rgba(245, 240, 228, 0.80)';
-            ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(ax, yStart); ctx.lineTo(ax, yEnd);
-            ctx.strokeStyle = '#8C1515';
-            ctx.lineWidth = 1.95; ctx.stroke();
-            drawArrowHead(ctx, ax, yStart, ax, yEnd - 3.0, 5.6, 0.45, '#8C1515');
-          });
-          ctx.restore();
-        }
 
         drawStateTick(ctx, stateMix);
       }
