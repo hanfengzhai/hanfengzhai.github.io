@@ -623,7 +623,6 @@
       drawContactShadow(ctx, cx, 141, 50, 11, 0.105);
 
       var w = (Math.PI * 2) / 12.0;
-      var breath = 0.90 + (0.12 + 0.10 * focusBoost + 0.22 * sweepAmt) * Math.sin(w * t - 0.8);
       var N = 6; // Crisp 6x6 technical FEM subdivision
 
       var faces = [
@@ -689,9 +688,33 @@
         brf: project3D( 1, -1,  1, cx, cy, k, D, psi, phi)
       };
 
-      // Smooth clipped radial tip stress glow (replaces blocky discrete red tiles)
-      var tipTop = project3D(-0.14, 1.005, 0.14, cx, cy, k, D, psi, phi);
-      var tipFront = project3D(-1.005, -0.02, 1.005, cx, cy, k, D, psi, phi);
+      // Slender 3D Mode-I slit crack slicing across the top face and down into the front-right body
+      var openAmt = 0.92 + (0.08 + 0.14 * focusBoost + 0.18 * sweepAmt) * (0.5 + 0.5 * Math.sin(w * t - 0.8));
+      var tipAdvance = (0.06 * focusBoost + 0.09 * sweepAmt) * (0.5 + 0.5 * Math.sin(w * t - 0.8));
+      var maxHalfW = 0.027 * openAmt;
+
+      // Top-face centerline (y = +1): interior tip -> front-right top edge (off vertical ridge)
+      var topCenter3 = [
+        [-0.22, 1.004, -0.06],
+        [-0.36, 1.004,  0.17],
+        [-0.51, 1.004,  0.41],
+        [-0.65, 1.004,  0.66],
+        [-0.76, 1.004,  0.84],
+        [-0.84, 1.004,  1.00]
+      ];
+      // Front-right body centerline (z = +1): top edge -> interior body tip
+      var frontCenter3 = [
+        [-0.84, 1.00,              1.004],
+        [-0.79, 0.80 - tipAdvance * 0.35, 1.004],
+        [-0.74, 0.59 - tipAdvance * 0.65, 1.004],
+        [-0.68, 0.38 - tipAdvance * 0.85, 1.004],
+        [-0.63, 0.18 - tipAdvance,        1.004]
+      ];
+
+      var tipTop = project3D(topCenter3[0][0], topCenter3[0][1], topCenter3[0][2], cx, cy, k, D, psi, phi);
+      var tipFront = project3D(frontCenter3[4][0], frontCenter3[4][1], frontCenter3[4][2], cx, cy, k, D, psi, phi);
+
+      // Subtle clipped crack-tip stress concentration glow (strictly inside cube silhouette)
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(corners.tlb.sx, corners.tlb.sy);
@@ -703,24 +726,24 @@
       ctx.closePath();
       ctx.clip();
 
-      var gTip = ctx.createRadialGradient(tipFront.sx, tipFront.sy, 1, tipFront.sx, tipFront.sy, 16);
-      gTip.addColorStop(0, 'rgba(158, 42, 59,' + (0.20 * breath).toFixed(3) + ')');
-      gTip.addColorStop(1, 'rgba(158, 42, 59, 0)');
+      var gTip = ctx.createRadialGradient(tipFront.sx, tipFront.sy, 0.5, tipFront.sx, tipFront.sy, 9);
+      gTip.addColorStop(0, 'rgba(140, 21, 21,' + (0.14 * openAmt).toFixed(3) + ')');
+      gTip.addColorStop(1, 'rgba(140, 21, 21, 0)');
       ctx.fillStyle = gTip;
       ctx.beginPath();
-      ctx.arc(tipFront.sx, tipFront.sy, 16, 0, Math.PI * 2);
+      ctx.arc(tipFront.sx, tipFront.sy, 9, 0, Math.PI * 2);
       ctx.fill();
 
-      var gTop = ctx.createRadialGradient(tipTop.sx, tipTop.sy, 1, tipTop.sx, tipTop.sy, 13);
-      gTop.addColorStop(0, 'rgba(158, 42, 59,' + (0.14 * breath).toFixed(3) + ')');
-      gTop.addColorStop(1, 'rgba(158, 42, 59, 0)');
+      var gTop = ctx.createRadialGradient(tipTop.sx, tipTop.sy, 0.5, tipTop.sx, tipTop.sy, 7);
+      gTop.addColorStop(0, 'rgba(140, 21, 21,' + (0.09 * openAmt).toFixed(3) + ')');
+      gTop.addColorStop(1, 'rgba(140, 21, 21, 0)');
       ctx.fillStyle = gTop;
       ctx.beginPath();
-      ctx.arc(tipTop.sx, tipTop.sy, 13, 0, Math.PI * 2);
+      ctx.arc(tipTop.sx, tipTop.sy, 7, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Crisp silhouette outline
+      // Crisp silhouette outline + intact front vertical ridge
       ctx.strokeStyle = '#314458';
       ctx.lineWidth = 0.9;
       ctx.beginPath();
@@ -733,54 +756,80 @@
       ctx.closePath();
       ctx.stroke();
 
-      // True Top-Entry Mode-I V-Wedge Crack (widest at top-front corner, tapering monotonically to tips)
-      var mouthW = 0.088 * breath;
-      var root = project3D(-0.58, 0.52, 0.58, cx, cy, k, D, psi, phi);
-      var topL = [], topR = [], frL = [], frR = [];
-      for (var cs = 0; cs <= 6; cs++) {
-        var frac = cs / 6; // 0 at sharp tip, 1 at top-front mouth
-        var wProf = mouthW * Math.pow(frac, 0.72);
-        var tx = lerp(-0.14, -1.0, frac);
-        var tz = lerp(0.14, 1.0, frac);
-        topL.push(project3D(tx - wProf * 0.70, 1.005, tz - wProf * 0.70, cx, cy, k, D, psi, phi));
-        topR.push(project3D(tx + wProf * 0.70, 1.005, tz + wProf * 0.70, cx, cy, k, D, psi, phi));
-
-        var fy = lerp(-0.02, 1.0, frac);
-        frL.push(project3D(-1.005, fy, 1.0 - wProf * 1.05, cx, cy, k, D, psi, phi));
-        frR.push(project3D(-1.0 + wProf * 1.05, fy, 1.005, cx, cy, k, D, psi, phi));
+      // Build razor-thin slit lips + internal depth wall in 3D
+      var topL = [], topR = [], topMid = [];
+      for (var ti = 0; ti < topCenter3.length; ti++) {
+        var tf = ti / (topCenter3.length - 1); // 0 at interior tip -> 1 at front edge
+        var hwT = maxHalfW * Math.pow(tf, 0.78);
+        var ptT = topCenter3[ti];
+        var isSeam = ti === topCenter3.length - 1;
+        var nxT = isSeam ? 0.96 : 0.86;
+        var nzT = isSeam ? 0.0 : 0.51;
+        var zL = isSeam ? 1.004 : ptT[2] - nzT * hwT;
+        var zR = isSeam ? 1.004 : ptT[2] + nzT * hwT;
+        var xL = ptT[0] - nxT * hwT;
+        var xR = ptT[0] + nxT * hwT;
+        topL.push(project3D(xL, 1.004, zL, cx, cy, k, D, psi, phi));
+        topR.push(project3D(xR, 1.004, zR, cx, cy, k, D, psi, phi));
+        topMid.push(project3D(lerp(xL, xR, 0.42), 1.004, lerp(zL, zR, 0.42), cx, cy, k, D, psi, phi));
       }
 
-      // Deep shadowed Mode-I wedge core
+      var frL = [], frR = [], frMid = [];
+      for (var fi2 = 0; fi2 < frontCenter3.length; fi2++) {
+        var ff = 1 - fi2 / (frontCenter3.length - 1); // 1 at top edge -> 0 at lower tip
+        var hwF = maxHalfW * Math.pow(ff, 0.78);
+        var ptF = frontCenter3[fi2];
+        var xFL = ptF[0] - hwF * 0.96;
+        var xFR = ptF[0] + hwF * 0.96;
+        frL.push(project3D(xFL, ptF[1], 1.004, cx, cy, k, D, psi, phi));
+        frR.push(project3D(xFR, ptF[1], 1.004, cx, cy, k, D, psi, phi));
+        frMid.push(project3D(lerp(xFL, xFR, 0.42), ptF[1], 1.004, cx, cy, k, D, psi, phi));
+      }
+
+      // Deep dark shadowed slit cavity cut into the solid body
       ctx.beginPath();
       ctx.moveTo(tipTop.sx, tipTop.sy);
-      for (var i1 = 1; i1 <= 6; i1++) ctx.lineTo(topL[i1].sx, topL[i1].sy);
-      for (var i2 = 6; i2 >= 0; i2--) ctx.lineTo(frL[i2].sx, frL[i2].sy);
-      for (var i3 = 1; i3 <= 6; i3++) ctx.lineTo(frR[i3].sx, frR[i3].sy);
-      for (var i4 = 6; i4 >= 0; i4--) ctx.lineTo(topR[i4].sx, topR[i4].sy);
+      for (var i1 = 1; i1 < topL.length; i1++) ctx.lineTo(topL[i1].sx, topL[i1].sy);
+      for (var i2 = 1; i2 < frL.length; i2++) ctx.lineTo(frL[i2].sx, frL[i2].sy);
+      for (var i3 = frR.length - 2; i3 >= 0; i3--) ctx.lineTo(frR[i3].sx, frR[i3].sy);
+      for (var i4 = topR.length - 2; i4 >= 1; i4--) ctx.lineTo(topR[i4].sx, topR[i4].sy);
       ctx.closePath();
-      ctx.fillStyle = '#27090e';
+      ctx.fillStyle = '#1b0d12';
       ctx.fill();
 
-      // Lit right fracture flank inside V-wedge
+      // Subtle illuminated crimson-burgundy inner fracture wall along the right recess
       ctx.beginPath();
       ctx.moveTo(tipTop.sx, tipTop.sy);
-      for (var i5 = 1; i5 <= 6; i5++) ctx.lineTo(topR[i5].sx, topR[i5].sy);
-      for (var i6 = 6; i6 >= 0; i6--) ctx.lineTo(frR[i6].sx, frR[i6].sy);
-      ctx.lineTo(root.sx, root.sy);
+      for (var i5 = 1; i5 < topMid.length; i5++) ctx.lineTo(topMid[i5].sx, topMid[i5].sy);
+      for (var i6 = 1; i6 < frMid.length; i6++) ctx.lineTo(frMid[i6].sx, frMid[i6].sy);
+      for (var i7 = frR.length - 2; i7 >= 0; i7--) ctx.lineTo(frR[i7].sx, frR[i7].sy);
+      for (var i8 = topR.length - 2; i8 >= 1; i8--) ctx.lineTo(topR[i8].sx, topR[i8].sy);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(150, 35, 53, 0.76)';
+      ctx.fillStyle = 'rgba(148, 28, 44, 0.86)';
       ctx.fill();
 
-      // Razor-sharp crimson lip
+      // Knife-sharp slit outline + subtle bright bevel on top-face cut edge
       ctx.beginPath();
       ctx.moveTo(tipTop.sx, tipTop.sy);
-      for (var j1 = 1; j1 <= 6; j1++) ctx.lineTo(topL[j1].sx, topL[j1].sy);
-      for (var j2 = 6; j2 >= 0; j2--) ctx.lineTo(frL[j2].sx, frL[j2].sy);
-      for (var j3 = 1; j3 <= 6; j3++) ctx.lineTo(frR[j3].sx, frR[j3].sy);
-      for (var j4 = 6; j4 >= 0; j4--) ctx.lineTo(topR[j4].sx, topR[j4].sy);
-      ctx.strokeStyle = '#962335';
-      ctx.lineWidth = 1.1;
+      for (var j1 = 1; j1 < topL.length; j1++) ctx.lineTo(topL[j1].sx, topL[j1].sy);
+      for (var j2 = 1; j2 < frL.length; j2++) ctx.lineTo(frL[j2].sx, frL[j2].sy);
+      ctx.strokeStyle = '#3c121a';
+      ctx.lineWidth = 0.75;
       ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(tipTop.sx, tipTop.sy);
+      for (var j3 = 1; j3 < topR.length; j3++) ctx.lineTo(topR[j3].sx, topR[j3].sy);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 0.65;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(frR[0].sx, frR[0].sy);
+      for (var j4 = 1; j4 < frR.length; j4++) ctx.lineTo(frR[j4].sx, frR[j4].sy);
+      ctx.strokeStyle = 'rgba(164, 38, 56, 0.72)';
+      ctx.lineWidth = 0.7;
       ctx.stroke();
     }
 
