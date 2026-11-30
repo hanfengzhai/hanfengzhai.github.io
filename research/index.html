@@ -105,40 +105,6 @@
     text-align: left;
   }
 
-  .research-page .research-section-blocks {
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-    margin: 0;
-    padding-top: 32px;
-    border-top: 1px solid #dcd4c4;
-  }
-
-  .research-page .research-section-block {
-    position: relative;
-    padding: 0 0 28px;
-    border: 0;
-    border-bottom: 1px solid #dcd4c4;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  .research-page .research-section-block:last-child {
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-
-  .research-page .article-entry .research-section-block h2 {
-    margin: 0 0 18px;
-    padding: 0 0 12px;
-    border-bottom: 1px solid #dcd4c4;
-    font-size: 19px;
-    font-weight: 700;
-    line-height: 1.3;
-    color: #1a1815;
-  }
-
   .research-page .article-entry .research-section-block ul {
     list-style: none;
     margin: 0;
@@ -221,85 +187,6 @@
     text-align: right;
   }
 
-  @media (min-width: 900px) and (max-width: 1359px) {
-    .research-page .research-section-blocks {
-      gap: 0;
-      padding-top: 0;
-    }
-
-    .research-page .research-section-block {
-      display: grid;
-      grid-template-columns: 260px minmax(0, 1fr);
-      column-gap: 36px;
-      align-items: start;
-      padding: 24px 0;
-      border-bottom: 1px solid #dcd4c4;
-    }
-
-    .research-page .research-section-block:last-child {
-      padding-bottom: 0;
-      border-bottom: 0;
-    }
-
-    .research-page .article-entry .research-section-block h2 {
-      margin: 0;
-      padding: 0;
-      border-bottom: 0;
-    }
-  }
-
-  @media (min-width: 1360px) {
-    .research-page .research-section-blocks {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-template-rows: auto 1fr;
-      column-gap: 48px;
-      row-gap: 0;
-      align-items: stretch;
-      padding-top: 32px;
-    }
-
-    .research-page .research-section-block {
-      display: grid;
-      grid-template-rows: subgrid;
-      grid-row: span 2;
-      padding: 0;
-      border-bottom: 0;
-    }
-
-    .research-page .article-entry .research-section-block h2 {
-      display: flex;
-      align-items: flex-end;
-      min-height: 0;
-    }
-
-    .research-page .research-section-block:not(:first-child)::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: -24px;
-      width: 1px;
-      background: #dcd4c4;
-    }
-  }
-
-  @media (min-width: 1680px) {
-    .research-page .research-section-blocks {
-      column-gap: 64px;
-    }
-
-    .research-page .research-section-block:not(:first-child)::before {
-      left: -32px;
-    }
-  }
-
-  @media (min-width: 1360px) and (max-width: 1620px) {
-    .research-page .article-entry .research-section-block h2 {
-      font-size: 17.5px;
-    }
-  }
-
   @media (max-width: 640px) {
     .research-page .article-header h1,
     .research-page .article-header h1.thumb {
@@ -311,6 +198,7 @@
     }
   }
 </style>
+<link rel="stylesheet" href="/css/styles/research-themes.css?v=1">
 <link rel="stylesheet" href="/css/styles/paper-cite.css?v=1">
 </head>
 
@@ -351,7 +239,20 @@
 
               <div class="research-section-blocks">
                 <section class="research-section-block">
-                  <h2>Multiscale Physics + Theory</h2>
+                  <header class="research-theme-header">
+                    <figure class="rt-figure" data-rt-scene="multiscale">
+                      <div class="rt-canvas-wrap" tabindex="0" role="img" aria-label="Interactive 3D multiscale simulation schematic: crystal lattice atoms, pinned dislocation defects, and a cracked continuum mesh">
+                        <canvas class="rt-canvas"></canvas>
+                      </div>
+                      <figcaption class="rt-captions">
+                        <button type="button" class="rt-caption" style="--stage-x: 16.4%">Atoms</button>
+                        <button type="button" class="rt-caption" style="--stage-x: 50%">Defects</button>
+                        <button type="button" class="rt-caption" style="--stage-x: 83.6%">Continuum</button>
+                      </figcaption>
+                    </figure>
+                    <h2 class="research-theme-title">Multiscale Simulation</h2>
+                    <p class="research-theme-subtitle">For theoretical mechanics</p>
+                  </header>
                   <ul>
                     <li>
                       <p class="research-paper-title"><a target="_blank" rel="noopener" href="https://doi.org/10.1016/j.jmps.2026.106533">Link Statistics of Dislocation Network during Strain Hardening</a></p>
@@ -449,7 +350,20 @@
                 </section>
 
                 <section class="research-section-block">
-                  <h2>Computational Mechanics + SciML</h2>
+                  <header class="research-theme-header">
+                    <figure class="rt-figure" data-rt-scene="sciml">
+                      <div class="rt-canvas-wrap" tabindex="0" role="img" aria-label="Interactive 3D computing and AI schematic: unstructured domain mesh, 3-layer neural model, and elevated response field">
+                        <canvas class="rt-canvas"></canvas>
+                      </div>
+                      <figcaption class="rt-captions">
+                        <button type="button" class="rt-caption" style="--stage-x: 16.4%">Domain</button>
+                        <button type="button" class="rt-caption" style="--stage-x: 50%">Model</button>
+                        <button type="button" class="rt-caption" style="--stage-x: 83.6%">Field</button>
+                      </figcaption>
+                    </figure>
+                    <h2 class="research-theme-title">Computing + AI</h2>
+                    <p class="research-theme-subtitle">For scientific modeling</p>
+                  </header>
                   <ul>
                     <li>
                       <p class="research-paper-title"><a target="_blank" rel="noopener" href="https://doi.org/10.1007/s00466-025-02604-6">Stress predictions in polycrystal plasticity using graph neural networks with subgraph training</a></p>
@@ -554,7 +468,19 @@
                 </section>
 
                 <section class="research-section-block">
-                  <h2>Computational Materials Science + Inverse Design</h2>
+                  <header class="research-theme-header">
+                    <figure class="rt-figure" data-rt-scene="optimization">
+                      <div class="rt-canvas-wrap" tabindex="0" role="img" aria-label="Interactive 3D computational optimization schematic: bimodal objective landscape linked to an optimized multi-species crystal lattice">
+                        <canvas class="rt-canvas"></canvas>
+                      </div>
+                      <figcaption class="rt-captions">
+                        <button type="button" class="rt-caption" style="--stage-x: 26.2%">Search</button>
+                        <button type="button" class="rt-caption" style="--stage-x: 78.2%">Design</button>
+                      </figcaption>
+                    </figure>
+                    <h2 class="research-theme-title">Computational Optimization</h2>
+                    <p class="research-theme-subtitle">For materials design</p>
+                  </header>
                   <ul>
                     <li>
                       <p class="research-paper-title"><a target="_blank" rel="noopener" href="https://doi.org/10.1063/5.0177266">Benchmarking Inverse Optimization Algorithms for Materials Design</a></p>
@@ -686,6 +612,7 @@
 <script src="/js/scripts.js"></script>
 <script src="/js/intro-nav.js?v=5"></script>
 <script src="/js/paper-cite.js?v=1"></script>
+<script src="/js/research-themes.js?v=1"></script>
 <a id="rocket" href="#top" class=""></a>
 <script type="text/javascript" src="/js/totop.js?v=1.0.0" async=""></script>
 </body>

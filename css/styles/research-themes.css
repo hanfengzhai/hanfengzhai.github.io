@@ -1,0 +1,327 @@
+/* ==========================================================================
+   Research Themes: Interactive 3D Schematics + Editorial Header System
+   Explicit px units only (Bootstrap 3 sets html { font-size: 10px }).
+   ========================================================================== */
+
+.research-page .research-section-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+  margin: 0;
+  padding-top: 32px;
+  border-top: 1px solid #dcd4c4;
+}
+
+.research-page .research-section-block {
+  position: relative;
+  padding: 0 0 32px;
+  border: 0;
+  border-bottom: 1px solid #dcd4c4;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.research-page .research-section-block:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* Theme Header (Schematic + Stage Labels + Centered Bold Title + Italic Subtitle) */
+.research-page .article-entry .research-theme-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin: 0 0 20px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid #dcd4c4;
+}
+
+.research-page .article-entry .rt-figure {
+  width: 100%;
+  max-width: 450px;
+  margin: 0 auto 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.research-page .article-entry .rt-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 450 / 200;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.research-page .article-entry .rt-canvas-wrap:focus-visible {
+  outline: 1.5px solid rgba(140, 21, 21, 0.5);
+  outline-offset: 4px;
+}
+
+.research-page .article-entry .rt-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  touch-action: auto;
+}
+
+.research-page .article-entry .rt-figure[data-rt-scene="optimization"] .rt-canvas {
+  touch-action: pan-y;
+}
+
+/* Exact Shared-Centroid Stage Caption Rail */
+.research-page .article-entry .rt-captions {
+  position: relative;
+  width: 100%;
+  height: 20px;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.research-page .article-entry .rt-caption {
+  position: absolute;
+  top: 0;
+  left: var(--stage-x, 50%);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: 0.015em;
+  color: #463f37;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.research-page .article-entry .rt-caption:hover,
+.research-page .article-entry .rt-caption:focus-visible,
+.research-page .article-entry .rt-caption.is-active {
+  color: #8C1515;
+  text-decoration-color: rgba(140, 21, 21, 0.48);
+}
+
+.research-page .article-entry .rt-caption:focus-visible {
+  outline: 1.5px solid rgba(140, 21, 21, 0.5);
+  outline-offset: 2px;
+}
+
+/* Title & Italic Subtitle (Explicit px; overrides global .article-entry h2/p) */
+.research-page .article-entry .research-theme-header h2.research-theme-title {
+  margin: 0 0 4px;
+  padding: 0;
+  border: 0;
+  font-family: 'TeX Gyre Pagella', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  color: #1a1815;
+  text-align: center;
+}
+
+.research-page .article-entry .research-theme-header p.research-theme-subtitle {
+  margin: 0;
+  padding: 0;
+  font-family: 'TeX Gyre Pagella', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 21px;
+  letter-spacing: 0.005em;
+  color: #5c5246;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   Tier 2: Tablet & Split-Screen Laptop (768px - 1179px)
+   Horizontal Masthead (Title/Subtitle Left | Schematic Right) above full papers
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) and (max-width: 1179px) {
+  .research-page .research-section-blocks {
+    max-width: 920px;
+    margin-left: auto;
+    margin-right: auto;
+    gap: 42px;
+  }
+
+  .research-page .article-entry .research-theme-header {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(320px, 430px);
+    grid-template-rows: auto auto;
+    column-gap: 32px;
+    row-gap: 4px;
+    align-items: center;
+    text-align: left;
+    padding-bottom: 18px;
+  }
+
+  .research-page .article-entry .research-theme-header .rt-figure {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+    max-width: none;
+  }
+
+  .research-page .article-entry .research-theme-header h2.research-theme-title {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+    text-align: left;
+    font-size: 20px;
+    line-height: 25px;
+    margin: 0;
+  }
+
+  .research-page .article-entry .research-theme-header p.research-theme-subtitle {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    text-align: left;
+    font-size: 15px;
+    line-height: 21px;
+    margin: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Tier 3 & 4: Desktop 3-Column Triptych (>= 1180px)
+   4-Track Nested CSS Subgrid locks Canvas Horizon, Title, Subtitle, & Paper #1
+   -------------------------------------------------------------------------- */
+@media (min-width: 1180px) {
+  .research-page .research-section-blocks {
+    --rt-col-gap: 36px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: var(--rt-col-gap);
+    row-gap: 0;
+    align-items: stretch;
+    padding-top: 32px;
+  }
+
+  .research-page .research-section-block {
+    display: grid;
+    grid-row: 1 / span 4;
+    grid-template-rows: subgrid;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .research-page .research-section-block:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--rt-col-gap) / -2);
+    width: 1px;
+    background: #dcd4c4;
+  }
+
+  .research-page .article-entry .research-theme-header {
+    display: grid;
+    grid-row: 1 / span 3;
+    grid-template-rows: subgrid;
+    justify-items: center;
+    align-items: start;
+    text-align: center;
+    margin: 0 0 20px;
+    padding: 0 0 18px;
+    border-bottom: 1px solid #dcd4c4;
+  }
+
+  .research-page .article-entry .rt-figure {
+    grid-row: 1;
+    width: 100%;
+    max-width: 450px;
+    margin: 0 auto 14px;
+  }
+
+  .research-page .article-entry .research-theme-header h2.research-theme-title {
+    grid-row: 2;
+    font-size: 17.5px;
+    line-height: 23px;
+    white-space: nowrap;
+    margin: 0 0 4px;
+  }
+
+  .research-page .article-entry .research-theme-header p.research-theme-subtitle {
+    grid-row: 3;
+    font-size: 14px;
+    line-height: 19px;
+    margin: 0;
+  }
+
+  .research-page .article-entry .research-section-block > ul {
+    grid-row: 4;
+  }
+}
+
+@media (min-width: 1360px) {
+  .research-page .research-section-blocks {
+    --rt-col-gap: 48px;
+  }
+
+  .research-page .article-entry .research-theme-header h2.research-theme-title {
+    font-size: 19.5px;
+    line-height: 25px;
+  }
+
+  .research-page .article-entry .research-theme-header p.research-theme-subtitle {
+    font-size: 14.5px;
+    line-height: 20px;
+  }
+}
+
+@media (min-width: 1580px) {
+  .research-page .research-section-blocks {
+    --rt-col-gap: 60px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Tier 1: Mobile Phone (<= 767px)
+   Compact aspect ratio keeps visual + title + Paper #1 comfortably reachable
+   -------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  .research-page .article-entry .rt-canvas-wrap {
+    aspect-ratio: 450 / 188;
+  }
+
+  .research-page .article-entry .rt-caption {
+    font-size: 11.5px;
+    line-height: 17px;
+  }
+
+  .research-page .article-entry .research-theme-header {
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+  }
+}
+
+@media (max-width: 375px) {
+  .research-page .article-entry .rt-caption {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .research-page .article-entry .rt-caption {
+    transition: none;
+  }
+}
