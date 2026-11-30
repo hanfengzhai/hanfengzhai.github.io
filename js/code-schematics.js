@@ -1239,11 +1239,12 @@
   }
 
   /* ========================================================================
-     SCENE 6: BubbleNet — Confined Microchannel + Left->Right 3-Track Semi-PINN
-     Round 2 Polish: tighter Taylor-cap confinement, parallel bypass streamlines
-     with directional chevrons + upward buoyancy rise cue, elongated teardrop
-     wake loops (zero googly eyes!), and clean Left->Right Semi-PINN reading
-     flow converging to one right-side PDE conservation node.
+     SCENE 6: BubbleNet — Confined Microchannel Taylor-Cap Dynamics + Semi-PINN
+     Left: 3D-shaded microchannel with parabolic inflow profile, ghosted rising
+     bubble history, phase-field interface halo, stagnation pressure wash, and
+     smooth wake recirculation streamlines.
+     Right: Semi-physics-informed architecture coupling field probes & PDE
+     conservation residual gate into a live R(t) trajectory prediction.
      ======================================================================== */
   function createBubbleNet() {
     function drawDimpledBubblePath(ctx, cx, cy, rx, ry, dimple) {
@@ -1272,6 +1273,30 @@
       ctx.closePath();
     }
 
+    function drawBeveledSlab(ctx, x, y, w, h, topFill, sideFill, strokeCol) {
+      ctx.fillStyle = sideFill;
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = topFill;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 3.5, y - 3);
+      ctx.lineTo(x + w + 3.5, y - 3);
+      ctx.lineTo(x + w, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(42, 58, 74, 0.22)';
+      ctx.beginPath();
+      ctx.moveTo(x + w, y);
+      ctx.lineTo(x + w + 3.5, y - 3);
+      ctx.lineTo(x + w + 3.5, y + h - 3);
+      ctx.lineTo(x + w, y + h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 0.85;
+      ctx.strokeRect(x, y, w, h);
+    }
+
     return {
       initState: function () { return { replay: 1.0 }; },
       onAction: function (st) { st.replay = 0.0; },
@@ -1280,19 +1305,42 @@
       },
       isActive: function (st) { return st.replay < 0.995; },
       render: function (ctx, t, view, st) {
-        var wl = 26, wr = 152, yTop = 18, yBot = 172;
+        var wl = 22, wr = 142, yTop = 18, yBot = 172;
         var midX = 0.5 * (wl + wr);
 
         // Translucent vertical fluid column wash
         var colGrad = ctx.createLinearGradient(wl, yTop, wl, yBot);
-        colGrad.addColorStop(0.0, 'rgba(198, 214, 228, 0.04)');
-        colGrad.addColorStop(0.2, 'rgba(198, 214, 228, 0.22)');
-        colGrad.addColorStop(0.8, 'rgba(198, 214, 228, 0.22)');
-        colGrad.addColorStop(1.0, 'rgba(198, 214, 228, 0.04)');
+        colGrad.addColorStop(0.0, 'rgba(198, 214, 228, 0.05)');
+        colGrad.addColorStop(0.22, 'rgba(198, 214, 228, 0.24)');
+        colGrad.addColorStop(0.78, 'rgba(198, 214, 228, 0.24)');
+        colGrad.addColorStop(1.0, 'rgba(198, 214, 228, 0.05)');
         ctx.fillStyle = colGrad;
         ctx.fillRect(wl, yTop, wr - wl, yBot - yTop);
 
-        // Parallel vertical metallic microchannel walls + exterior architectural hatches
+        // Top & bottom subtle channel collar ellipses for 3D cylindrical depth
+        ctx.strokeStyle = 'rgba(54, 72, 92, 0.28)';
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.ellipse(midX, yTop + 1, (wr - wl) * 0.5, 4.2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(midX, yBot - 1, (wr - wl) * 0.5, 4.2, 0, 0, Math.PI);
+        ctx.stroke();
+
+        // Parabolic laminar Poiseuille inflow profile at top inlet
+        ctx.strokeStyle = 'rgba(62, 82, 104, 0.42)';
+        ctx.lineWidth = 0.9;
+        for (var vi = -2; vi <= 2; vi++) {
+          var vxIn = midX + vi * 18;
+          var uMag = 11 * (1 - (vi * vi) / 7.5);
+          ctx.beginPath();
+          ctx.moveTo(vxIn, yTop + 4);
+          ctx.lineTo(vxIn, yTop + 4 + uMag);
+          ctx.stroke();
+          drawArrowHead(ctx, vxIn, yTop + 4, vxIn, yTop + 5 + uMag, 3.3, 0.44, 'rgba(62, 82, 104, 0.55)');
+        }
+
+        // Parallel vertical metallic microchannel walls + architectural hatches
         [wl, wr].forEach(function (wx, side) {
           var barX = side === 0 ? wx - 4 : wx;
           var wg = ctx.createLinearGradient(barX, 0, barX + 4, 0);
@@ -1307,96 +1355,93 @@
           ctx.lineTo(wx, yBot);
           ctx.stroke();
 
-          ctx.strokeStyle = 'rgba(66, 86, 108, 0.28)';
-          ctx.lineWidth = 0.8;
-          for (var hy = yTop + 10; hy <= yBot - 10; hy += 12) {
+          ctx.strokeStyle = 'rgba(66, 86, 108, 0.25)';
+          ctx.lineWidth = 0.75;
+          for (var hy = yTop + 10; hy <= yBot - 10; hy += 13) {
             ctx.beginPath();
             if (side === 0) {
               ctx.moveTo(wx - 4, hy);
-              ctx.lineTo(wx - 9, hy + 5);
+              ctx.lineTo(wx - 8.5, hy + 4.5);
             } else {
               ctx.moveTo(wx + 4, hy);
-              ctx.lineTo(wx + 9, hy - 5);
+              ctx.lineTo(wx + 8.5, hy - 4.5);
             }
             ctx.stroke();
           }
         });
 
         var phase = st.replay < 1.0 ? smoothstep(0, 1, st.replay) : 1.0;
-        var bob = 3.2 * Math.sin((Math.PI * 2 / 9.0) * t) + view.ptrY * -3.5;
-        var bY = lerp(130, 86, phase) + bob;
+        var bob = 3.0 * Math.sin((Math.PI * 2 / 9.0) * t) + view.ptrY * -3.5;
+        var bY = lerp(128, 86, phase) + bob;
         var bX = midX + view.ptrX * 3.5;
-        var rx = lerp(16, 28, phase) + 0.9 * Math.sin(t * 1.4);
-        var ry = lerp(16, 20, phase) - 0.5 * Math.sin(t * 1.4);
-        var dimple = lerp(0.02, 0.66, phase);
+        var rx = lerp(15, 25, phase) + 0.8 * Math.sin(t * 1.4);
+        var ry = lerp(15, 18.5, phase) - 0.5 * Math.sin(t * 1.4);
+        var dimple = lerp(0.04, 0.64, phase);
 
-        // 2 concentric pressure iso-arcs (p) + sleek upward buoyancy cue above cap
-        ctx.save();
-        ctx.setLineDash([3.5, 3.0]);
-        for (var pi = 0; pi < 2; pi++) {
-          var pr = rx + 8 + pi * 8.5;
-          ctx.beginPath();
-          ctx.arc(bX, bY + 2, pr, Math.PI * 1.20, Math.PI * 1.80);
-          ctx.strokeStyle = 'rgba(72, 92, 114, ' + (0.44 - pi * 0.14).toFixed(2) + ')';
-          ctx.lineWidth = 1.05;
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        // Subtle upward buoyancy arrow above stagnation dome
-        var upY0 = Math.max(yTop + 20, bY - ry - 12);
-        var upY1 = Math.max(yTop + 6, upY0 - 15);
+        // Soft stagnation pressure glow above cap & cool wake wash below
+        var pGlow = ctx.createRadialGradient(bX, bY - ry * 0.9, 2, bX, bY - ry * 0.7, 32);
+        pGlow.addColorStop(0, 'rgba(164, 34, 51, 0.14)');
+        pGlow.addColorStop(1, 'rgba(164, 34, 51, 0)');
+        ctx.fillStyle = pGlow;
         ctx.beginPath();
-        ctx.moveTo(bX, upY0);
-        ctx.lineTo(bX, upY1);
-        ctx.strokeStyle = 'rgba(140, 21, 21, 0.58)';
-        ctx.lineWidth = 1.25;
-        ctx.stroke();
-        drawArrowHead(ctx, bX, upY0, bX, upY1 - 2, 4.6, 0.44, 'rgba(140, 21, 21, 0.72)');
+        ctx.arc(bX, bY - ry * 0.7, 32, 0, Math.PI * 2);
+        ctx.fill();
 
-        // Authentic parallel-entry bypass streamlines + elongated teardrop wake vortices
+        // 2 ghosted prior time-step bubble silhouettes showing rising trajectory
+        for (var gi = 2; gi >= 1; gi--) {
+          var gAlpha = gi === 2 ? 0.14 : 0.24;
+          var gy = bY + gi * 18;
+          var grx = rx * (1 - gi * 0.14);
+          var gry = ry * (1 - gi * 0.12);
+          drawDimpledBubblePath(ctx, bX, gy, grx, gry, dimple * (1 - gi * 0.35));
+          ctx.save();
+          ctx.setLineDash([2.5, 2.5]);
+          ctx.strokeStyle = 'rgba(140, 21, 21, ' + gAlpha.toFixed(2) + ')';
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Smooth bypass streamlines deflecting around bubble & curling into wake
         [-1, 1].forEach(function (sgn) {
-          // Outer & inner parallel bypass streamlines deflecting cleanly around bubble shoulder
-          [24, 44].forEach(function (off, idx) {
+          [20, 38].forEach(function (off, idx) {
             var xEntry = midX + sgn * off;
-            var xBulge = bX + sgn * Math.min(54, rx + (idx === 0 ? 11 : 22));
+            var xBulge = bX + sgn * Math.min(50, rx + (idx === 0 ? 10 : 20));
             ctx.beginPath();
-            ctx.moveTo(xEntry, yTop + 6);
+            ctx.moveTo(xEntry, yTop + 14);
             ctx.bezierCurveTo(xEntry, bY - ry * 1.5, xBulge, bY - ry * 0.45, xBulge, bY + ry * 0.2);
-            ctx.bezierCurveTo(xBulge, bY + ry * 1.1, xEntry, bY + ry * 1.9, xEntry, yBot - 6);
-            ctx.strokeStyle = idx === 0 ? 'rgba(62, 82, 104, 0.48)' : 'rgba(62, 82, 104, 0.28)';
-            ctx.lineWidth = idx === 0 ? 1.15 : 0.9;
+            ctx.bezierCurveTo(xBulge, bY + ry * 1.15, xEntry, bY + ry * 2.0, xEntry, yBot - 8);
+            ctx.strokeStyle = idx === 0 ? 'rgba(62, 82, 104, 0.50)' : 'rgba(62, 82, 104, 0.26)';
+            ctx.lineWidth = idx === 0 ? 1.1 : 0.85;
             ctx.stroke();
             if (idx === 0) {
-              drawArrowHead(ctx, xBulge, bY - 4, xBulge, bY + 6, 4.2, 0.42, 'rgba(62, 82, 104, 0.62)');
+              drawArrowHead(ctx, xBulge, bY - 4, xBulge, bY + 6, 3.8, 0.42, 'rgba(62, 82, 104, 0.65)');
             }
           });
 
-          // Vertically elongated teardrop recirculation wake loop tucked beneath dimpled base
-          var vx = bX + sgn * (rx * 0.42);
-          var vy = bY + ry * 1.24;
-          var vrX = 8.2 * (0.45 + 0.55 * phase);
-          var vrY = 14.5 * (0.45 + 0.55 * phase);
+          // Open spiraling wake recirculation curl behind bubble shoulder
+          var wx0 = bX + sgn * (rx * 0.72);
+          var wy0 = bY + ry * 0.62;
           ctx.beginPath();
-          ctx.moveTo(vx, vy - vrY * 0.92);
+          ctx.moveTo(wx0, wy0);
           ctx.bezierCurveTo(
-            vx + sgn * vrX * 1.45, vy - vrY * 0.55,
-            vx + sgn * vrX * 1.35, vy + vrY * 0.75,
-            vx,                    vy + vrY * 0.95
+            wx0 + sgn * 7, wy0 + 14,
+            bX + sgn * (rx * 0.34), wy0 + 28,
+            bX + sgn * (rx * 0.26), wy0 + 14
           );
-          ctx.bezierCurveTo(
-            vx - sgn * vrX * 0.95, vy + vrY * 0.65,
-            vx - sgn * vrX * 0.85, vy - vrY * 0.45,
-            vx,                    vy - vrY * 0.92
-          );
-          ctx.strokeStyle = 'rgba(54, 74, 94, ' + (0.34 + 0.34 * phase).toFixed(2) + ')';
-          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = 'rgba(54, 74, 94, 0.45)';
+          ctx.lineWidth = 1.05;
           ctx.stroke();
-
-          // Sleek directional shear arrowhead on outer teardrop limb (zero cartoon pupils!)
-          var arrX = vx + sgn * vrX * 0.98;
-          drawArrowHead(ctx, arrX, vy - 5, arrX, vy + 4, 4.0, 0.44, 'rgba(54, 74, 94, 0.68)');
         });
+
+        // Outer phase-field interface contour ring (phi = 0.5 +/- eps)
+        drawDimpledBubblePath(ctx, bX, bY, rx + 4.5, ry + 4.0, dimple);
+        ctx.save();
+        ctx.setLineDash([2.8, 2.6]);
+        ctx.strokeStyle = 'rgba(140, 21, 21, 0.32)';
+        ctx.lineWidth = 0.95;
+        ctx.stroke();
+        ctx.restore();
 
         // Sculpted 3D-shaded pearl-ivory dimpled cap-bubble + crimson phase-field rim
         drawDimpledBubblePath(ctx, bX, bY, rx, ry, dimple);
@@ -1407,62 +1452,117 @@
         bGrad.addColorStop(1.00, '#c89ca2');
         ctx.fillStyle = bGrad;
         ctx.fill();
-
         ctx.strokeStyle = '#8C1515';
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.2;
         ctx.stroke();
 
+        // Glossy specular arc
         ctx.beginPath();
-        ctx.arc(bX - rx * 0.24, bY - ry * 0.26, rx * 0.44, Math.PI * 1.12, Math.PI * 1.56);
+        ctx.arc(bX - rx * 0.24, bY - ry * 0.26, rx * 0.42, Math.PI * 1.12, Math.PI * 1.56);
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 1.7;
         ctx.lineCap = 'round';
         ctx.stroke();
 
-        // --- RIGHT ZONE: Clean Left->Right 3-Track Semi-PINN Manifold (x = 166..270) ---
-        var ys = [54, 96, 138];
-        var mats = ['pewter', 'steel', 'cardinal'];
-        var xIn = 186, xMid = 222, xOut = 264;
-        var sigPulse = (t * 0.45) % 1;
+        // --- RIGHT ZONE: Semi-Physics-Informed Surrogate + R(t) Trajectory (x = 154..274) ---
+        var pulse = (t * 0.42) % 1;
 
-        for (var si2 = 0; si2 < 3; si2++) {
-          var ty = ys[si2];
-          var isPhi = si2 === 2;
+        // Top-right: Predicted R(t) / Bubble Dynamics Trajectory Card (158..272, y = 24..88)
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+        ctx.strokeStyle = 'rgba(54, 72, 92, 0.28)';
+        ctx.lineWidth = 0.9;
+        ctx.fillRect(158, 24, 114, 62);
+        ctx.strokeRect(158, 24, 114, 62);
 
-          // Subtle dotted field-probe tap from microchannel -> left entry of each sub-net track
-          ctx.save();
-          ctx.setLineDash([2.4, 2.4]);
-          ctx.beginPath();
-          ctx.moveTo(wr + 6, ty);
-          ctx.lineTo(xIn - 6, ty);
-          ctx.strokeStyle = isPhi ? 'rgba(140, 21, 21, 0.60)' : 'rgba(66, 86, 108, 0.45)';
-          ctx.lineWidth = isPhi ? 1.25 : 1.0;
-          ctx.stroke();
-          ctx.restore();
-          drawArrowHead(ctx, wr + 8, ty, xIn - 6, ty, 4.2, 0.42, isPhi ? 'rgba(140, 21, 21, 0.68)' : 'rgba(66, 86, 108, 0.56)');
+        // Baseline & subtle grid inside trajectory box
+        ctx.strokeStyle = 'rgba(54, 72, 92, 0.14)';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(164, 56);
+        ctx.lineTo(266, 56);
+        ctx.stroke();
 
-          // Parallel sub-net track flowing Left -> Right into unified right PDE loss node
-          ctx.beginPath();
-          ctx.moveTo(xIn, ty);
-          ctx.lineTo(xMid, ty);
-          ctx.quadraticCurveTo(244, ty, xOut, 96);
-          ctx.strokeStyle = isPhi ? 'rgba(140, 21, 21, 0.76)' : 'rgba(62, 82, 104, 0.56)';
-          ctx.lineWidth = isPhi ? 1.7 : 1.25;
-          ctx.stroke();
-
-          var bp = (sigPulse + si2 * 0.25) % 1;
-          var px = lerp(xIn + 4, xMid - 4, smoothstep(0.1, 0.9, bp));
-          ctx.beginPath();
-          ctx.arc(px, ty, 2.0, 0, Math.PI * 2);
-          ctx.fillStyle = isPhi ? '#8C1515' : '#4a6076';
-          ctx.fill();
-
-          drawSphereSprite(ctx, mats[si2], xIn, ty, isPhi ? 4.9 : 4.3, 0);
-          drawSphereSprite(ctx, mats[si2], xMid, ty, isPhi ? 5.2 : 4.6, 0);
+        // Dashed PDE reference curve (steel)
+        ctx.save();
+        ctx.setLineDash([2.8, 2.2]);
+        ctx.beginPath();
+        for (var ti = 0; ti <= 24; ti++) {
+          var u = ti / 24;
+          var px = lerp(166, 264, u);
+          var py = 56 - 18 * Math.sin(u * Math.PI * 2.1) * Math.exp(-0.7 * u) - 4 * u;
+          if (ti === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
+        ctx.strokeStyle = 'rgba(62, 82, 104, 0.55)';
+        ctx.lineWidth = 1.15;
+        ctx.stroke();
+        ctx.restore();
 
-        // Unified right-side PDE conservation/loss output node
-        drawSphereSprite(ctx, 'steel', xOut, 96, 5.2, 0);
+        // Solid Semi-PINN predicted curve (cardinal)
+        ctx.beginPath();
+        for (var ti2 = 0; ti2 <= 24; ti2++) {
+          var u2 = ti2 / 24;
+          var px2 = lerp(166, 264, u2);
+          var py2 = 56 - 18 * Math.sin(u2 * Math.PI * 2.1 + 0.06) * Math.exp(-0.68 * u2) - 4.2 * u2;
+          if (ti2 === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+        }
+        ctx.strokeStyle = '#8C1515';
+        ctx.lineWidth = 1.65;
+        ctx.stroke();
+
+        // Animated evaluation cursor along R(t) curve
+        var cu = pulse;
+        var cxDot = lerp(166, 264, cu);
+        var cyDot = 56 - 18 * Math.sin(cu * Math.PI * 2.1 + 0.06) * Math.exp(-0.68 * cu) - 4.2 * cu;
+        drawSphereSprite(ctx, 'cardinal', cxDot, cyDot, 3.6, 0);
+
+        // Bottom-right: Operator Slabs (Data + Physics PDE Residual Gate) (y = 104..166)
+        // Left bevel slab: Field Encoder (phi, u, p)
+        drawBeveledSlab(ctx, 166, 110, 16, 48, '#d2dde7', '#94a7ba', '#34485c');
+        // Center bevel slab: Semi-PINN Latent Operator
+        drawBeveledSlab(ctx, 206, 116, 20, 36, '#e8c4c8', '#b8424f', '#6b121c');
+        // Right bevel slab: PDE Residual Gate (Navier-Stokes + Rayleigh-Plesset)
+        drawBeveledSlab(ctx, 248, 110, 16, 48, '#d2dde7', '#7f93a8', '#34485c');
+
+        // Field probes from microchannel -> Encoder & Residual Gate
+        ctx.save();
+        ctx.setLineDash([2.4, 2.4]);
+        ctx.strokeStyle = 'rgba(62, 82, 104, 0.55)';
+        ctx.lineWidth = 1.05;
+        ctx.beginPath();
+        ctx.moveTo(wr + 4, 124);
+        ctx.lineTo(164, 124);
+        ctx.moveTo(wr + 4, 144);
+        ctx.lineTo(164, 144);
+        ctx.stroke();
+        ctx.restore();
+        drawArrowHead(ctx, wr + 6, 124, 164, 124, 3.8, 0.42, 'rgba(62, 82, 104, 0.65)');
+        drawArrowHead(ctx, wr + 6, 144, 164, 144, 3.8, 0.42, 'rgba(62, 82, 104, 0.65)');
+
+        // Coupling bridges between slabs & upward feedback to R(t) trajectory
+        ctx.strokeStyle = 'rgba(140, 21, 21, 0.72)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(185, 134);
+        ctx.lineTo(205, 134);
+        ctx.moveTo(229, 134);
+        ctx.lineTo(247, 134);
+        ctx.stroke();
+
+        // Feedback arrow from PDE Residual Gate & Latent Operator up to R(t) box
+        ctx.beginPath();
+        ctx.moveTo(216, 113);
+        ctx.lineTo(216, 90);
+        ctx.strokeStyle = 'rgba(140, 21, 21, 0.75)';
+        ctx.lineWidth = 1.35;
+        ctx.stroke();
+        drawArrowHead(ctx, 216, 110, 216, 88, 4.2, 0.42, 'rgba(140, 21, 21, 0.82)');
+
+        ctx.beginPath();
+        ctx.moveTo(256, 107);
+        ctx.quadraticCurveTo(256, 96, 240, 88);
+        ctx.strokeStyle = 'rgba(62, 82, 104, 0.52)';
+        ctx.lineWidth = 1.05;
+        ctx.stroke();
       }
     };
   }
