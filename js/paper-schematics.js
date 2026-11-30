@@ -2021,7 +2021,7 @@
      ======================================================================== */
   function createBiofilmPorous() {
     var H_TRUSS = 0.94;
-    var W_BEAM_BASE = 0.265;
+    var W_BEAM_BASE = 0.220;
 
     // Luminous brushed silver-steel (calibrated to Row 2 CompMech) + Stanford Crimson
     var STEEL_FACE = {
@@ -2030,9 +2030,9 @@
       x: [210, 220, 232]
     };
     var CRIMSON_FACE = {
-      y: [164, 34, 42],
-      z: [182, 36, 46],
-      x: [198, 40, 50]
+      y: [182, 42, 48],
+      z: [194, 42, 50],
+      x: [222, 48, 56]
     };
 
     function isSolidCell(ix, iy, iz) {
@@ -2065,7 +2065,10 @@
 
       function drawTrussFace(ix, iy, iz, axis, crim, fDepth) {
         var isExt = (axis === 'x' && ix === 4) || (axis === 'y' && iy === 4) || (axis === 'z' && iz === 4);
-        var ao = isExt ? (0.91 + 0.09 * fDepth) : (0.76 + 0.24 * fDepth);
+        // Keep interior +y pore floor ledges bright while deepening interior vertical cavity walls for clean pore read
+        var ao = isExt
+          ? (0.91 + 0.09 * fDepth)
+          : (axis === 'y' ? (0.92 + 0.08 * fDepth) : (crim ? (0.68 + 0.24 * fDepth) : (0.72 + 0.24 * fDepth)));
         var base = crim ? CRIMSON_FACE[axis] : STEEL_FACE[axis];
         var q, edgeChecks, topHighlightEdge = -1;
 
@@ -2469,9 +2472,9 @@
         if (m < 0.5) {
           var uA = m * 2;
           var alphaA = clamp(1 - uA, 0, 1);
-          var yawA = -0.58 + view.px * 0.09 + sway + 0.07 * uA;
-          var pitchA = 0.44 - view.py * 0.055;
-          var scaleA = 45.0 * (1 - 0.03 * uA);
+          var yawA = -0.68 + view.px * 0.09 + sway + 0.07 * uA;
+          var pitchA = 0.42 - view.py * 0.055;
+          var scaleA = 44.5 * (1 - 0.03 * uA);
           var camA = makeCamera(144, 94.0, scaleA, 13.5, yawA, pitchA);
           var wBeam = W_BEAM_BASE * (1 - 0.055 * breath);
           renderStrutTruss(ctx, camA, wBeam, alphaA);
