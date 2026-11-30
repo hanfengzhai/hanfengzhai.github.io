@@ -149,7 +149,7 @@
     align-items: stretch;
     column-gap: 0;
     row-gap: 0;
-    padding: 16px 0;
+    padding: 12px 0 18px;
   }
 
   #post-index .article-entry .paper-schematic-stage {
@@ -158,7 +158,7 @@
     height: auto;
     aspect-ratio: 3 / 2;
     align-self: center;
-    margin: 0 auto 10px;
+    margin: 0 auto 6px;
   }
 
   #post-index .article-entry .paper-item .paper-content {
