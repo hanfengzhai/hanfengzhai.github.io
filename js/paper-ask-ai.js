@@ -858,7 +858,7 @@
       '<div id="paper-ai-stream" class="paper-ai-stream"></div>' +
       '<div class="paper-ai-composer">' +
         '<form id="paper-ai-form" class="paper-ai-form">' +
-          '<textarea id="paper-ai-input" class="paper-ai-input" rows="1" placeholder="Ask about this paper, methods, or any term..." aria-label="Ask a question about this paper"></textarea>' +
+          '<textarea id="paper-ai-input" class="paper-ai-input" rows="1" placeholder="Ask about this paper..." aria-label="Ask a question about this paper"></textarea>' +
           '<button id="paper-ai-submit" class="paper-ai-submit-btn" type="submit">Ask</button>' +
         '</form>' +
         '<div class="paper-ai-composer-foot">' +
