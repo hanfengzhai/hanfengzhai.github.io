@@ -507,31 +507,6 @@
     padding-bottom: 4px;
   }
 
-  #post-index .article-entry .paper-schematic-frame {
-    flex: 0 0 clamp(122px, 9.2vw, 150px);
-    width: clamp(122px, 9.2vw, 150px);
-    height: clamp(86px, 6.4vw, 106px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    background: #ffffff;
-    border: 1px solid #dcd4c4;
-    border-radius: 0;
-    box-sizing: border-box;
-    overflow: hidden;
-  }
-
-  #post-index .article-entry .paper-schematic-frame img {
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    margin: 0;
-    object-fit: contain;
-    display: block;
-  }
-
   #post-index .article-entry .paper-content {
     flex: 1 1 auto;
     min-width: 0;
@@ -851,12 +826,6 @@
     #post-index .article-entry .paper-item {
       gap: 14px;
     }
-
-    #post-index .article-entry .paper-schematic-frame {
-      flex: 0 0 108px;
-      width: 108px;
-      height: 76px;
-    }
   }
 
   /* Tablet: 768px to 960px */
@@ -895,12 +864,6 @@
     #post-index .article-entry .home-right-rail {
       border-left: 0;
       padding-left: 0;
-    }
-
-    #post-index .article-entry .paper-schematic-frame {
-      flex: 0 0 168px;
-      width: 168px;
-      height: 116px;
     }
   }
 
@@ -1004,15 +967,6 @@
       gap: 12px;
     }
 
-    #post-index .article-entry .paper-schematic-frame {
-      flex: 0 0 104px !important;
-      width: 104px !important;
-      max-width: 104px !important;
-      height: 74px !important;
-      aspect-ratio: auto;
-      max-height: none;
-    }
-
     #post-index .article-entry .paper-content {
       flex: 1 1 auto;
       min-width: 0;
@@ -1090,6 +1044,7 @@
 </style>
 <link rel="stylesheet" href="/css/styles/paper-cite.css?v=1">
 <link rel="stylesheet" href="/css/styles/paper-ask-ai.css?v=1">
+<link rel="stylesheet" href="/css/styles/paper-schematics.css?v=1">
 </head>
 
 <body class="home-page">
@@ -1172,7 +1127,7 @@
   </div>
 <div class="paper-list">
   <article class="paper-item">
-    <div class="paper-schematic-frame"><img src="/assets/img/publications/linklen_schematic.png" alt=""></div>
+    <button type="button" class="paper-schematic-stage" data-paper-schematic="dislocation-links" aria-pressed="false" aria-label="Interactive 3D dislocation link statistics schematic: click to toggle loaded active bowing versus stress-relaxed single-exponential state"><canvas class="paper-schematic-canvas" width="288" height="192" aria-hidden="true"></canvas></button>
     <div class="paper-content">
       <p class="paper-title"><a target="_blank" rel="noopener" href="https://doi.org/10.1016/j.jmps.2026.106533">Link Statistics of Dislocation Network during Strain Hardening</a></p>
       <p class="paper-authors">Akhondzadeh<sup>1</sup>, <strong>Zhai</strong><sup>1</sup>, Jian, Sills, Bertin, Cai<sup>*</sup></p>
@@ -1212,7 +1167,7 @@
     </div>
   </article>
   <article class="paper-item">
-    <div class="paper-schematic-frame"><img src="/assets/img/publications/gnn_fem_compmech.jpeg" alt=""></div>
+    <button type="button" class="paper-schematic-stage" data-paper-schematic="polycrystal-gnn" aria-pressed="false" aria-label="Interactive 3D polycrystal plasticity GNN schematic: click to resample local cell-centroid subgraph across grain boundaries"><canvas class="paper-schematic-canvas" width="288" height="192" aria-hidden="true"></canvas></button>
     <div class="paper-content">
       <p class="paper-title"><a target="_blank" rel="noopener" href="https://link.springer.com/article/10.1007/s00466-025-02604-6">Stress predictions in polycrystal plasticity using graph neural networks with subgraph training</a></p>
       <p class="paper-authors"><strong>Zhai</strong></p>
@@ -1251,7 +1206,7 @@
     </div>
   </article>
   <article class="paper-item">
-    <div class="paper-schematic-frame"><img src="/assets/img/publications/FIGURE_MatOpt.png" alt=""></div>
+    <button type="button" class="paper-schematic-stage" data-paper-schematic="inverse-matopt" aria-pressed="false" aria-label="Interactive inverse materials optimization benchmark schematic: click to toggle RUN summit exploitation versus Bayesian optimization global exploration"><canvas class="paper-schematic-canvas" width="288" height="192" aria-hidden="true"></canvas></button>
     <div class="paper-content">
       <p class="paper-title"><a target="_blank" rel="noopener" href="https://doi.org/10.1063/5.0177266">Benchmarking inverse optimization algorithms for materials design</a></p>
       <p class="paper-authors"><strong>Zhai</strong>, Hao, Yeo<sup>*</sup></p>
@@ -1289,7 +1244,7 @@
     </div>
   </article>
   <article class="paper-item">
-    <div class="paper-schematic-frame"><img src="/assets/img/publications/bo_1d_sampling.gif" alt=""></div>
+    <button type="button" class="paper-schematic-stage" data-paper-schematic="antimicrobial-bo" aria-pressed="false" aria-label="Interactive 3D antimicrobial active surface schematic: click to morph between shear-optimal tall slim pillars and vibration-optimal stout cones"><canvas class="paper-schematic-canvas" width="288" height="192" aria-hidden="true"></canvas></button>
     <div class="paper-content">
       <p class="paper-title"><a target="_blank" rel="noopener" href="https://doi.org/10.1021/acsbiomaterials.2c01079">Computational design of antimicrobial active surfaces via automated Bayesian optimization</a></p>
       <p class="paper-authors"><strong>Zhai</strong> &amp; Yeo<sup>*</sup></p>
@@ -1328,7 +1283,7 @@
     </div>
   </article>
   <article class="paper-item">
-    <div class="paper-schematic-frame"><img src="/assets/img/publications/‎schematic_bioporous.png" alt=""></div>
+    <button type="button" class="paper-schematic-stage" data-paper-schematic="biofilm-porous" aria-pressed="false" aria-label="Interactive 3D porous metamaterial biofilm transport schematic: click to toggle optimal upward pore confinement versus choked high-solid scaffold"><canvas class="paper-schematic-canvas" width="288" height="192" aria-hidden="true"></canvas></button>
     <div class="paper-content">
       <p class="paper-title"><a target="_blank" rel="noopener" href="https://doi.org/10.1016/j.jmbbm.2023.106127">Controlling biofilm transport with porous metamaterials designed with Bayesian learning</a></p>
       <p class="paper-authors"><strong>Zhai</strong> &amp; Yeo<sup>*</sup></p>
@@ -1517,6 +1472,7 @@
 <script src="/js/intro-nav.js?v=5"></script>
 <script src="/js/paper-cite.js?v=1"></script>
 <script src="/js/paper-ask-ai.js?v=4"></script>
+<script src="/js/paper-schematics.js?v=1"></script>
 <script>
 (function () {
   document.addEventListener('click', function (e) {
