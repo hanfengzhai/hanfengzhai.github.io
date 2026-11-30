@@ -82,33 +82,6 @@
     padding-bottom: 0;
   }
 
-  .code-page .code-schematic-frame {
-    flex: 0 0 220px;
-    width: 220px;
-    height: 165px;
-    display: block;
-    padding: 6px;
-    border: 1px solid #d8d0c0;
-    border-radius: 0;
-    box-sizing: border-box;
-    overflow: hidden;
-    background: #fff;
-    box-shadow: none;
-  }
-
-  .code-page .code-item .code-schematic-frame img {
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    margin: 0;
-    object-fit: contain;
-    display: block;
-  }
-
-  .code-page .code-schematic-frame .caption {
-    display: none !important;
-  }
-
   .code-page .code-content {
     flex: 1;
     min-width: 0;
@@ -149,91 +122,7 @@
     margin: 3px 0;
   }
 
-  @media (min-width: 1100px) {
-    .code-page .code-list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 56px;
-      row-gap: 0;
-      align-items: stretch;
-    }
-
-    .code-page .code-list.code-list-single {
-      grid-template-columns: minmax(0, 1fr);
-      max-width: 920px;
-      margin-inline: auto;
-    }
-
-    .code-page .code-item {
-      gap: 20px;
-      padding: 26px 0;
-      border-bottom: 1px solid #e6dfd1;
-    }
-
-    .code-page .code-item:nth-child(1),
-    .code-page .code-item:nth-child(2) {
-      padding-top: 0;
-    }
-
-    .code-page .code-item:last-child,
-    .code-page .code-item:nth-last-child(2):nth-child(odd) {
-      border-bottom: 0;
-      padding-bottom: 0;
-    }
-
-    .code-page .code-item:nth-child(even)::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: -28px;
-      width: 1px;
-      background: #dcd4c4;
-    }
-
-    .code-page .code-schematic-frame {
-      flex: 0 0 168px;
-      width: 168px;
-      height: 126px;
-    }
-  }
-
-  @media (min-width: 1440px) {
-    .code-page .code-list {
-      column-gap: 68px;
-    }
-
-    .code-page .code-item:nth-child(even)::before {
-      left: -34px;
-    }
-
-    .code-page .code-item {
-      gap: 24px;
-    }
-
-    .code-page .code-schematic-frame {
-      flex: 0 0 220px;
-      width: 220px;
-      height: 165px;
-    }
-  }
-
   @media (max-width: 767px) {
-    .code-page .code-item {
-      flex-direction: column;
-      align-items: stretch;
-      padding: 20px 0;
-      gap: 12px;
-    }
-
-    .code-page .code-schematic-frame {
-      flex: 0 0 auto;
-      width: 184px;
-      max-width: 60%;
-      height: 132px;
-      margin: 0 auto;
-    }
-
     .code-page .code-content {
       width: 100%;
       max-width: 100%;
@@ -245,6 +134,7 @@
     }
   }
 </style>
+<link rel="stylesheet" href="/css/styles/code-schematics.css?v=1">
 </head>
 <body>
 <div id="container">
@@ -266,7 +156,14 @@
               <h1 id="Research">Research Software</h1>
               <div class="code-list">
                 <article class="code-item">
-                  <div class="code-schematic-frame"><img src="/assets/img/code/opendis-logo.png" alt=""></div>
+                  <figure class="cs-figure" data-cs-scene="opendis">
+                    <div class="cs-canvas-wrap" tabindex="0" role="img" aria-label="Interactive 3D OpenDiS schematic: machined open simulation chamber with a crimson binary dislocation junction emerging from the cavity">
+                      <canvas class="cs-canvas"></canvas>
+                    </div>
+                    <figcaption class="cs-captions">
+                      <button type="button" class="cs-caption">Dislocation Junction</button>
+                    </figcaption>
+                  </figure>
                   <div class="code-content">
                     <p class="code-title"><a target="_blank" rel="noopener" href="https://github.com/OpenDiS/OpenDiS">OpenDiS</a></p>
                     <p class="code-desc">Open Dislocation Simulator: revolutionizing dislocation dynamics simulations through open source collaboration. Updated version of <a target="_blank" rel="noopener" href="https://www.llnl.gov/sites/www/files/2020-05/Paradis-STR-Nov-05.pdf">ParaDiS</a>.</p>
@@ -278,7 +175,14 @@
                 </article>
 
                 <article class="code-item">
-                  <div class="code-schematic-frame"><img src="/assets/img/code/AI_DislLinks_DDD.png" alt=""></div>
+                  <figure class="cs-figure" data-cs-scene="dislocation-links">
+                    <div class="cs-canvas-wrap" tabindex="0" role="img" aria-label="Interactive 3D Dislocation Link Analysis schematic: bowed active dislocation link on a tilted slip plane paired with single- versus double-exponential semi-log link length statistics">
+                      <canvas class="cs-canvas"></canvas>
+                    </div>
+                    <figcaption class="cs-captions">
+                      <button type="button" class="cs-caption">Bowing Link Statistics</button>
+                    </figcaption>
+                  </figure>
                   <div class="code-content">
                     <p class="code-title"><a target="_blank" rel="noopener" href="https://gitlab.com/micronano_public/Dislocation_Links">Dislocation Link Analysis</a></p>
                     <p class="code-desc">Analysis toolkit for link statistics of dislocation networks during strain hardening from discrete dislocation dynamics (DDD) simulations.</p>
@@ -290,7 +194,14 @@
                 </article>
 
                 <article class="code-item">
-                  <div class="code-schematic-frame"><img src="/assets/img/code/gnn_plasti_fem.png" alt=""></div>
+                  <figure class="cs-figure" data-cs-scene="gnn-polyplas">
+                    <div class="cs-canvas-wrap" tabindex="0" role="img" aria-label="Interactive GNN FEM Polycrystal Plasticity schematic: triangulated 7-grain Voronoi polycrystal with a sampled circular subgraph window and message passing onto a crimson triple-junction stress hotspot">
+                      <canvas class="cs-canvas"></canvas>
+                    </div>
+                    <figcaption class="cs-captions">
+                      <button type="button" class="cs-caption">Polycrystal Mesh Graph</button>
+                    </figcaption>
+                  </figure>
                   <div class="code-content">
                     <p class="code-title"><a target="_blank" rel="noopener" href="https://gitlab.com/hanfengzhai2/GNN-FEM-PolyPlas">GNN FEM Polycrystal Plasticity</a></p>
                     <p class="code-desc">Using graph neural networks to predict stress in polycrystal plasticity based on finite element meshes to accelerate simulations.</p>
@@ -302,7 +213,14 @@
                 </article>
 
                 <article class="code-item">
-                  <div class="code-schematic-frame"><img src="/assets/img/code/code_matdes.png" alt=""></div>
+                  <figure class="cs-figure" data-cs-scene="matdes-bench">
+                    <div class="cs-canvas-wrap" tabindex="0" role="img" aria-label="Interactive 3D Materials Discovery Benchmark schematic: multimodal property contour landscape with competing optimizer trajectories and a crimson path reaching a multi-element crystal motif">
+                      <canvas class="cs-canvas"></canvas>
+                    </div>
+                    <figcaption class="cs-captions">
+                      <button type="button" class="cs-caption">Inverse Crystal Search</button>
+                    </figcaption>
+                  </figure>
                   <div class="code-content">
                     <p class="code-title"><a target="_blank" rel="noopener" href="https://github.com/hanfengzhai/materials-discovery-benchmark/tree/master/inverse_opt">Materials Discovery Benchmark</a></p>
                     <p class="code-desc">Optimization methods for materials design and discovery based on the <a target="_blank" rel="noopener" href="https://next-gen.materialsproject.org/">Materials Project</a> database with targeted properties.</p>
@@ -314,7 +232,14 @@
                 </article>
 
                 <article class="code-item">
-                  <div class="code-schematic-frame"><img src="/assets/img/code/pylamdo.jpeg" alt=""></div>
+                  <figure class="cs-figure" data-cs-scene="pylamdo">
+                    <div class="cs-canvas-wrap" tabindex="0" role="img" aria-label="Interactive PyLAMDO schematic: pinched Gaussian process uncertainty ribbon coupled in a closed loop with four flexing antibiofilm micro-pillars deflecting microbial beads">
+                      <canvas class="cs-canvas"></canvas>
+                    </div>
+                    <figcaption class="cs-captions">
+                      <button type="button" class="cs-caption">Bayesian Surface Loop</button>
+                    </figcaption>
+                  </figure>
                   <div class="code-content">
                     <p class="code-title"><a target="_blank" rel="noopener" href="https://github.com/hanfengzhai/PyLAMDO">PyLAMDO</a></p>
                     <p class="code-desc"><strong>Py</strong>thon-<strong>LA</strong>MMPS toolkit for <strong>M</strong>ultiscale, <strong>M</strong>ultiphysics, <strong>M</strong>aterials <strong>D</strong>esign &amp; <strong>O</strong>ptimization. Used for designing antibiofilm active surfaces and porous materials.</p>
@@ -326,7 +251,14 @@
                 </article>
 
                 <article class="code-item">
-                  <div class="code-schematic-frame"><img src="/assets/img/code/bblnet.png" alt=""></div>
+                  <figure class="cs-figure" data-cs-scene="bubblenet">
+                    <div class="cs-canvas-wrap" tabindex="0" role="img" aria-label="Interactive BubbleNet schematic: vertical microchannel with a crimson-rimmed rising dimpled cap-bubble and twin wake vortices coupled to a three-branch semi-physics-informed network">
+                      <canvas class="cs-canvas"></canvas>
+                    </div>
+                    <figcaption class="cs-captions">
+                      <button type="button" class="cs-caption">Microchannel Bubble Flow</button>
+                    </figcaption>
+                  </figure>
                   <div class="code-content">
                     <p class="code-title"><a target="_blank" rel="noopener" href="https://github.com/hanfengzhai/BubbleNet">BubbleNet</a></p>
                     <p class="code-desc">Deep learning framework to predict and obtain the physics of micro-bubble dynamics based on the general structure of <a target="_blank" rel="noopener" href="https://maziarraissi.github.io/PINNs/">PINNs</a>.</p>
@@ -341,7 +273,14 @@
               <h1 id="Education">Education</h1>
               <div class="code-list code-list-single">
                 <article class="code-item">
-                  <div class="code-schematic-frame"><img src="/assets/img/code/dft.jpeg" alt=""></div>
+                  <figure class="cs-figure" data-cs-scene="dft-qe">
+                    <div class="cs-canvas-wrap" tabindex="0" role="img" aria-label="Interactive 3D DFT schematic: open five-atom covalent tetrahedral cluster with translucent bond charge-density lobes modulated by a sweeping crimson Bloch plane wave">
+                      <canvas class="cs-canvas"></canvas>
+                    </div>
+                    <figcaption class="cs-captions">
+                      <button type="button" class="cs-caption">Bloch Plane-Wave DFT</button>
+                    </figcaption>
+                  </figure>
                   <div class="code-content">
                     <p class="code-title"><a target="_blank" rel="noopener" href="https://github.com/hanfengzhai/MSE5720-HW">Density Functional Theory Computation of Materials</a></p>
                     <p class="code-desc">Code and data archive for <a target="_blank" rel="noopener" href="https://classes.cornell.edu/browse/roster/SP21/class/MSE/5720">Computational Materials Science</a>, containing <a target="_blank" rel="noopener" href="https://www.quantum-espresso.org/">Quantum ESPRESSO</a> workflows for DFT computation of materials properties. Originally run on <a target="_blank" rel="noopener" href="https://tacc.utexas.edu/systems/stampede2/">TACC Stampede2</a>.</p>
@@ -376,6 +315,7 @@
 </div>
 <script src="/js/scripts.js"></script>
 <script src="/js/intro-nav.js?v=5"></script>
+<script src="/js/code-schematics.js?v=1"></script>
 <a id="rocket" href="#top" class=""></a>
 <script type="text/javascript" src="/js/totop.js?v=1.0.0" async=""></script>
 </body>
