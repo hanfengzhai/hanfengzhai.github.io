@@ -1410,7 +1410,7 @@
     const jumpsHtml = local.jumpSlides.length
       ? '<div class="ai-slide-jumps">' +
           local.jumpSlides.map(function (sl) {
-            return '<button type="button" class="ai-slide-pill" data-jump-slide="' + sl.index + '">Slide ' + sl.number + ' · ' + escapeHtml(sl.title.slice(0, 32)) + ' →</button>';
+            return '<button type="button" class="ai-slide-pill" data-jump-slide="' + sl.index + '"><span class="ai-slide-pill-text">Slide ' + sl.number + ' · ' + escapeHtml(sl.title.slice(0, 32)) + '</span><span aria-hidden="true">→</span></button>';
           }).join('') +
         '</div>'
       : '';
