@@ -4,7 +4,7 @@
    Virtual space: 450 x 158 (locked shared horizon at y = 78 across all 8 icons)
    Scenes:
      1. multiscale   -> Atoms (3x3x3 open steel) | Defects (3 bowed curves) | Continuum (6x6 V-wedge)
-     2. sciml        -> Domain (Delaunay pebble) | Model (3-4-3 focal) | Field (broad dome + contours)
+     2. sciml        -> Domain (Delaunay pebble) | Model (V^T -> Sigma -> U operator) | Field (broad dome + contours)
      3. optimization -> Search (1.9:1 twin-hill + plane) --- Design (3x3x3 alloy bookend)
    ========================================================================== */
 (function () {
@@ -854,32 +854,11 @@
     var projPts = new Array(mesh.pts.length);
     var triOrder = new Array(mesh.tris.length);
 
-    // Widened 3-4-3 neural network matching reference slide proportions (~1.35:1)
-    var netNodes = [
-      { layer: 0, idx: 0, x: -1.46, y:  0.86, z: -0.08 },
-      { layer: 0, idx: 1, x: -1.46, y:  0.00, z:  0.14 },
-      { layer: 0, idx: 2, x: -1.46, y: -0.86, z: -0.08 },
-      { layer: 1, idx: 0, x:  0.00, y:  1.16, z: -0.12 },
-      { layer: 1, idx: 1, x:  0.00, y:  0.39, z:  0.18 },
-      { layer: 1, idx: 2, x:  0.00, y: -0.39, z:  0.18 },
-      { layer: 1, idx: 3, x:  0.00, y: -1.16, z: -0.12 },
-      { layer: 2, idx: 0, x:  1.46, y:  0.86, z: -0.08 },
-      { layer: 2, idx: 1, x:  1.46, y:  0.00, z:  0.14 },
-      { layer: 2, idx: 2, x:  1.46, y: -0.86, z: -0.08 }
-    ];
-
-    var netEdges = [];
-    for (var i = 0; i < 3; i++) {
-      for (var h = 3; h < 7; h++) netEdges.push([i, h]);
-    }
-    for (var h2 = 3; h2 < 7; h2++) {
-      for (var o = 7; o < 10; o++) netEdges.push([h2, o]);
-    }
-
-    var SPINES = [
-      { nodes: [0, 3, 7], peak: [-0.14, -0.18] },
-      { nodes: [1, 4, 8], peak: [ 0.04, -0.02] },
-      { nodes: [2, 5, 9], peak: [ 0.14,  0.16] }
+    // Low-rank operator surrogate contraction modes (V^T -> Sigma_0..2 -> U)
+    var MODES = [
+      { w: 34, h: 15, d: 22, yMid:  17, zBase: -2, peak: [-0.14, -0.18] },
+      { w: 26, h: 13, d: 18, yMid:   0, zBase:  2, peak: [ 0.04, -0.02] },
+      { w: 18, h: 11, d: 14, yMid: -16, zBase:  6, peak: [ 0.14,  0.16] }
     ];
 
     // Luminous slate-to-muted-burgundy dome ramp (never dark blackish-maroon!)
@@ -950,73 +929,207 @@
       ctx.stroke();
     }
 
-    function drawModel(ctx, t, psi, phi, spineIdx, sweepAmt) {
-      var cx = 225, cy = 76, k = 30.5, D = 10.5;
-      drawContactShadow(ctx, cx, 138, 52, 10, 0.08);
+    var BOX_FACES = [
+      [4, 5, 6, 7], // +z front
+      [1, 0, 3, 2], // -z back
+      [3, 7, 6, 2], // +y top
+      [0, 1, 5, 4], // -y bottom
+      [5, 1, 2, 6], // +x right
+      [0, 4, 7, 3]  // -x left
+    ];
 
-      var spine = SPINES[spineIdx] || SPINES[1];
-      var s0 = spine.nodes[0], s1 = spine.nodes[1], s2 = spine.nodes[2];
-      var w = (Math.PI * 2) / 14.0;
-      var wave = 0.5 + 0.5 * Math.sin(w * t * 2 - 0.6);
+    function drawOperatorBox(ctx, box, cx, cy, k, D, psi, phi) {
+      var x0 = box.x0, x1 = box.x1, y0 = box.y0, y1 = box.y1, z0 = box.z0, z1 = box.z1;
+      var corners = [
+        project3D(x0, y0, z0, cx, cy, k, D, psi, phi),
+        project3D(x1, y0, z0, cx, cy, k, D, psi, phi),
+        project3D(x1, y1, z0, cx, cy, k, D, psi, phi),
+        project3D(x0, y1, z0, cx, cy, k, D, psi, phi),
+        project3D(x0, y0, z1, cx, cy, k, D, psi, phi),
+        project3D(x1, y0, z1, cx, cy, k, D, psi, phi),
+        project3D(x1, y1, z1, cx, cy, k, D, psi, phi),
+        project3D(x0, y1, z1, cx, cy, k, D, psi, phi)
+      ];
 
-      var proj = new Array(netNodes.length);
-      for (var i = 0; i < netNodes.length; i++) {
-        var nd = netNodes[i];
-        proj[i] = { idx: i, p: project3D(nd.x, nd.y, nd.z, cx, cy, k, D, psi, phi) };
+      var visible = [];
+      for (var fi = 0; fi < BOX_FACES.length; fi++) {
+        var f = BOX_FACES[fi];
+        var p0 = corners[f[0]], p1 = corners[f[1]], p2 = corners[f[2]], p3 = corners[f[3]];
+        // Screen-space CCW check (y points down in Canvas2D, so outward front face has area < 0)
+        var area = (p1.sx - p0.sx) * (p2.sy - p0.sy) - (p1.sy - p0.sy) * (p2.sx - p0.sx);
+        if (area < -0.5) {
+          visible.push({
+            idx: fi,
+            pts: [p0, p1, p2, p3],
+            zc: (p0.zc + p1.zc + p2.zc + p3.zc) * 0.25
+          });
+        }
       }
+      visible.sort(function (a, b) { return a.zc - b.zc; });
 
-      // Soft inactive bipartite synapses (0.22 alpha so the crimson spine dominates)
-      ctx.lineCap = 'round';
-      for (var e = 0; e < netEdges.length; e++) {
-        var a = netEdges[e][0], b = netEdges[e][1];
-        if ((a === s0 && b === s1) || (a === s1 && b === s2)) continue;
-        var pa = proj[a].p, pb = proj[b].p;
+      for (var vi = 0; vi < visible.length; vi++) {
+        var face = visible[vi];
+        var q = face.pts;
+        var shaded = shadeFacetRGB(q[0], q[1], q[2], box.rgb, false, box.spec || 16);
         ctx.beginPath();
-        ctx.moveTo(pa.sx, pa.sy);
-        ctx.lineTo(pb.sx, pb.sy);
-        ctx.strokeStyle = 'rgba(74, 90, 108, 0.22)';
-        ctx.lineWidth = 0.8;
+        ctx.moveTo(q[0].sx, q[0].sy);
+        ctx.lineTo(q[1].sx, q[1].sy);
+        ctx.lineTo(q[2].sx, q[2].sy);
+        ctx.lineTo(q[3].sx, q[3].sy);
+        ctx.closePath();
+        ctx.fillStyle = rgbStr(shaded, box.alpha || 0.96);
+        ctx.fill();
+        ctx.strokeStyle = box.edge;
+        ctx.lineWidth = box.edgeW || 0.78;
+        ctx.lineJoin = 'round';
         ctx.stroke();
       }
 
-      // Active 2-edge focal crimson spine + quiet sheen
-      var pA = proj[s0].p, pB = proj[s1].p, pC = proj[s2].p;
-      ctx.beginPath();
-      ctx.moveTo(pA.sx, pA.sy);
-      ctx.lineTo(pB.sx, pB.sy);
-      ctx.lineTo(pC.sx, pC.sy);
-      ctx.strokeStyle = 'rgba(156, 36, 52,' + (0.82 + 0.18 * wave).toFixed(2) + ')';
-      ctx.lineWidth = 1.9 + 0.25 * wave + 0.45 * sweepAmt;
-      ctx.stroke();
-
-      var phase = (t / 4.8) % 1;
-      var sheenX = phase < 0.5 ? lerp(pA.sx, pB.sx, phase * 2) : lerp(pB.sx, pC.sx, (phase - 0.5) * 2);
-      var sheenY = phase < 0.5 ? lerp(pA.sy, pB.sy, phase * 2) : lerp(pB.sy, pC.sy, (phase - 0.5) * 2);
-      var sg = ctx.createRadialGradient(sheenX, sheenY, 0, sheenX, sheenY, 9);
-      sg.addColorStop(0, 'rgba(218, 92, 104, 0.38)');
-      sg.addColorStop(1, 'rgba(218, 92, 104, 0)');
-      ctx.fillStyle = sg;
-      ctx.beginPath();
-      ctx.arc(sheenX, sheenY, 9, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Larger spheres + 1.35x enlarged glossy cardinal output node
-      proj.sort(function (u, v) { return u.p.zc - v.p.zc; });
-      for (var n = 0; n < proj.length; n++) {
-        var item = proj[n];
-        var mat = 'steel';
-        var rW = 0.315;
-        if (item.idx === s0) {
-          mat = 'plum';
-          rW = 0.33;
-        } else if (item.idx === s1) {
-          mat = 'burgundy';
-          rW = 0.345;
-        } else if (item.idx === s2) {
-          mat = 'cardinal';
-          rW = 0.425 * (1 + 0.025 * wave + 0.045 * sweepAmt);
+      // Subtle 3x3 matrix grid etched onto outer slab faces
+      if (box.etchSide) {
+        var ex = box.etchSide < 0 ? x0 - 0.15 : x1 + 0.15;
+        ctx.strokeStyle = 'rgba(43, 54, 64, 0.22)';
+        ctx.lineWidth = 0.55;
+        for (var g = 1; g <= 2; g++) {
+          var yf = lerp(y0, y1, g / 3);
+          var zf = lerp(z0, z1, g / 3);
+          var hA = project3D(ex, yf, z0 + 2, cx, cy, k, D, psi, phi);
+          var hB = project3D(ex, yf, z1 - 2, cx, cy, k, D, psi, phi);
+          ctx.beginPath();
+          ctx.moveTo(hA.sx, hA.sy);
+          ctx.lineTo(hB.sx, hB.sy);
+          ctx.stroke();
+          var vA = project3D(ex, y0 + 2, zf, cx, cy, k, D, psi, phi);
+          var vB = project3D(ex, y1 - 2, zf, cx, cy, k, D, psi, phi);
+          ctx.beginPath();
+          ctx.moveTo(vA.sx, vA.sy);
+          ctx.lineTo(vB.sx, vB.sy);
+          ctx.stroke();
         }
-        drawSphereSprite(ctx, mat, item.p.sx, item.p.sy, rW * k * item.p.p, 0);
+      }
+    }
+
+    function drawModel(ctx, t, psi, phi, modeIdx, sweepAmt) {
+      var cx = 225, cy = 76, k = 1.0, D = 320;
+      drawContactShadow(ctx, cx, 134, 52, 10, 0.085);
+
+      var w = (Math.PI * 2) / 14.0;
+      var wave = 0.5 + 0.5 * Math.sin(w * t * 2 - 0.6);
+
+      var slateRGB = [176, 192, 208];
+      var slateEdge = 'rgba(43, 54, 64, 0.58)';
+      var activeRGB = mixRGB([164, 42, 56], [190, 56, 68], 0.35 * wave + 0.45 * sweepAmt);
+      var activeEdge = 'rgba(84, 14, 22, 0.78)';
+
+      var solids = [
+        {
+          kind: 'slabL',
+          x0: -43, x1: -37, y0: -25, y1: 25, z0: -20, z1: 20,
+          rgb: slateRGB, edge: slateEdge, edgeW: 0.8, spec: 14, etchSide: 1
+        },
+        {
+          kind: 'slabR',
+          x0: 37, x1: 43, y0: -25, y1: 25, z0: -20, z1: 20,
+          rgb: slateRGB, edge: slateEdge, edgeW: 0.8, spec: 14, etchSide: 1
+        }
+      ];
+
+      var modeCenters = new Array(MODES.length);
+      for (var mi = 0; mi < MODES.length; mi++) {
+        var md = MODES[mi];
+        var isAct = mi === modeIdx;
+        var dyFloat = Math.sin(t * 1.4 + mi * 0.9) * 0.85;
+        var dzPop = isAct ? 4.8 * (0.45 + 0.55 * sweepAmt) : 0;
+        var yMid = md.yMid + dyFloat;
+        var zMid = md.zBase + dzPop;
+        var hw = md.w * 0.5, hh = md.h * 0.5, hd = md.d * 0.5;
+        modeCenters[mi] = { hw: hw, yMid: yMid, zMid: zMid };
+        solids.push({
+          kind: 'mode',
+          modeIdx: mi,
+          active: isAct,
+          x0: -hw, x1: hw,
+          y0: yMid - hh, y1: yMid + hh,
+          z0: zMid - hd, z1: zMid + hd,
+          rgb: isAct ? activeRGB : mixRGB([154, 172, 190], [182, 196, 210], (2 - mi) * 0.35),
+          edge: isAct ? activeEdge : slateEdge,
+          edgeW: isAct ? 0.95 : 0.78,
+          spec: isAct ? 22 : 14
+        });
+      }
+
+      // Compute rotated centroid zc for Painter's sort
+      for (var si = 0; si < solids.length; si++) {
+        var s = solids[si];
+        var pc = project3D((s.x0 + s.x1) * 0.5, (s.y0 + s.y1) * 0.5, (s.z0 + s.z1) * 0.5, cx, cy, k, D, psi, phi);
+        s.zc = pc.zc;
+      }
+      solids.sort(function (a, b) { return a.zc - b.zc; });
+
+      function drawRays(activeOnly) {
+        ctx.lineCap = 'round';
+        for (var r = 0; r < MODES.length; r++) {
+          var isA = r === modeIdx;
+          if (activeOnly && !isA) continue;
+          if (!activeOnly && isA) continue;
+          var mc = modeCenters[r];
+          var lTop = project3D(-37, mc.yMid, -7, cx, cy, k, D, psi, phi);
+          var lBot = project3D(-37, mc.yMid,  7, cx, cy, k, D, psi, phi);
+          var mL1  = project3D(-mc.hw, mc.yMid, mc.zMid - 3.5, cx, cy, k, D, psi, phi);
+          var mL2  = project3D(-mc.hw, mc.yMid, mc.zMid + 3.5, cx, cy, k, D, psi, phi);
+          var mR1  = project3D( mc.hw, mc.yMid, mc.zMid - 3.5, cx, cy, k, D, psi, phi);
+          var mR2  = project3D( mc.hw, mc.yMid, mc.zMid + 3.5, cx, cy, k, D, psi, phi);
+          var rTop = project3D( 37, mc.yMid, -7, cx, cy, k, D, psi, phi);
+          var rBot = project3D( 37, mc.yMid,  7, cx, cy, k, D, psi, phi);
+
+          ctx.strokeStyle = isA
+            ? 'rgba(156, 36, 52, ' + (0.62 + 0.28 * sweepAmt).toFixed(2) + ')'
+            : 'rgba(58, 74, 90, 0.22)';
+          ctx.lineWidth = isA ? 1.25 : 0.72;
+
+          ctx.beginPath();
+          ctx.moveTo(lTop.sx, lTop.sy); ctx.lineTo(mL1.sx, mL1.sy);
+          ctx.moveTo(lBot.sx, lBot.sy); ctx.lineTo(mL2.sx, mL2.sy);
+          ctx.moveTo(mR1.sx, mR1.sy);  ctx.lineTo(rTop.sx, rTop.sy);
+          ctx.moveTo(mR2.sx, mR2.sy);  ctx.lineTo(rBot.sx, rBot.sy);
+          ctx.stroke();
+
+          if (isA) {
+            var u = (t * 0.26) % 1;
+            var px, py, pz;
+            if (u < 0.34) {
+              var a1 = u / 0.34;
+              px = lerp(-37, -mc.hw, a1); pz = lerp(0, mc.zMid, a1);
+            } else if (u < 0.66) {
+              var a2 = (u - 0.34) / 0.32;
+              px = lerp(-mc.hw, mc.hw, a2); pz = mc.zMid;
+            } else {
+              var a3 = (u - 0.66) / 0.34;
+              px = lerp(mc.hw, 37, a3); pz = lerp(mc.zMid, 0, a3);
+            }
+            py = mc.yMid;
+            var sp = project3D(px, py, pz, cx, cy, k, D, psi, phi);
+            var sg = ctx.createRadialGradient(sp.sx, sp.sy, 0, sp.sx, sp.sy, 7.5);
+            sg.addColorStop(0, 'rgba(210, 72, 88, 0.55)');
+            sg.addColorStop(1, 'rgba(210, 72, 88, 0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath();
+            ctx.arc(sp.sx, sp.sy, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Draw back slab, inactive rays, central mode prisms, active rays, front slab
+      drawRays(false);
+      var drewActiveRays = false;
+      for (var di = 0; di < solids.length; di++) {
+        var solid = solids[di];
+        if (!drewActiveRays && di === solids.length - 1) {
+          drawRays(true);
+          drewActiveRays = true;
+        }
+        drawOperatorBox(ctx, solid, cx, cy, k, D, psi, phi);
       }
     }
 
@@ -1110,17 +1223,17 @@
       }
     }
 
-    var curPeakX = SPINES[1].peak[0];
-    var curPeakZ = SPINES[1].peak[1];
+    var curPeakX = MODES[1].peak[0];
+    var curPeakZ = MODES[1].peak[1];
 
     return {
       heroTime: 1.8,
       render: function (ctx, t, state) {
-        var spineIdx = state.selectedSpine;
+        var modeIdx = state.selectedSpine;
         if (state.hovering && state.hoverStage >= 1) {
-          spineIdx = state.ptrY < -0.30 ? 0 : (state.ptrY > 0.30 ? 2 : 1);
+          modeIdx = state.ptrY < -0.30 ? 0 : (state.ptrY > 0.30 ? 2 : 1);
         }
-        var targetPeak = SPINES[spineIdx].peak;
+        var targetPeak = MODES[modeIdx].peak;
         var tgtX = targetPeak[0] + (state.hovering ? state.ptrX * 0.14 : 0);
         var tgtZ = targetPeak[1] + (state.hovering ? state.ptrY * 0.14 : 0);
         curPeakX = lerp(curPeakX, tgtX, 0.09);
@@ -1131,7 +1244,7 @@
         var sw = state.sweep;
 
         drawDomain(ctx, t, -0.18 + dPsi * 0.8, 0.52 + dPhi * 0.6, sw);
-        drawModel(ctx, t, 0.05 + dPsi * 0.6, 0.05 + dPhi * 0.6, spineIdx, sw);
+        drawModel(ctx, t, -0.56 + dPsi * 0.6, 0.36 + dPhi * 0.6, modeIdx, sw);
         drawField(ctx, t, -0.18 + dPsi * 0.9, 0.50 + dPhi * 0.7, curPeakX, curPeakZ, sw);
       }
     };
