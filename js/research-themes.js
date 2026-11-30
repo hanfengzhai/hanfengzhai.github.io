@@ -624,11 +624,29 @@
 
       var w = (Math.PI * 2) / 12.0;
       var N = 6; // Crisp 6x6 technical FEM subdivision
+      var CRACK_A_MAX = 4; // x from -1 to xTip = 1/3 (4 elements split along z = 0)
+      var CRACK_B_MIN = 2; // y from yTip = -1/3 to 1 (4 elements split along z = 0)
+      var xTip = -1 + (2 * CRACK_A_MAX) / N;
+      var yTip = -1 + (2 * CRACK_B_MIN) / N;
+
+      var openPulse = 0.5 + 0.5 * Math.sin(w * t - 0.8);
+      var openAmt = 0.88 + (0.14 + 0.22 * focusBoost + 0.26 * sweepAmt) * openPulse;
+      var maxHalfOpen = 0.125 * openAmt;
+
+      function deformPt(x, y, z, side) {
+        var sx = clamp((xTip - x) / (xTip + 1), 0, 1);
+        var sy = clamp((y - yTip) / (1 - yTip), 0, 1);
+        var crackField = Math.pow(sx * sy, 0.72);
+        var dz = side * maxHalfOpen * crackField * (1 - 0.32 * Math.abs(z));
+        var dy = crackField * 0.028 * openAmt * (1 - 0.25 * Math.abs(z));
+        var dx = -crackField * 0.014 * openAmt * (1 - Math.abs(z));
+        return [x + dx, y + dy, z + dz];
+      }
 
       var faces = [
-        { name: 'top',   fill: '#eaeff3', grid: 'rgba(54, 70, 88, 0.34)' },
-        { name: 'left',  fill: '#b8c6d3', grid: 'rgba(46, 62, 80, 0.36)' },
-        { name: 'right', fill: '#5e7286', grid: 'rgba(32, 46, 62, 0.40)' }
+        { name: 'top',   fill: '#eaeff3', grid: 'rgba(54, 70, 88, 0.36)' },
+        { name: 'left',  fill: '#b8c6d3', grid: 'rgba(46, 62, 80, 0.38)' },
+        { name: 'right', fill: '#5e7286', grid: 'rgba(32, 46, 62, 0.42)' }
       ];
 
       continuumQuads.length = 0;
@@ -639,12 +657,31 @@
             var u0 = -1 + (2 * a) / N, u1 = -1 + (2 * (a + 1)) / N;
             var v0 = -1 + (2 * b) / N, v1 = -1 + (2 * (b + 1)) / N;
             var pts3;
+            var side = 1;
             if (f.name === 'top') {
-              pts3 = [[u0, 1, v0], [u1, 1, v0], [u1, 1, v1], [u0, 1, v1]];
+              side = b < N / 2 ? -1 : 1;
+              pts3 = [
+                deformPt(u0, 1, v0, side),
+                deformPt(u1, 1, v0, side),
+                deformPt(u1, 1, v1, side),
+                deformPt(u0, 1, v1, side)
+              ];
             } else if (f.name === 'left') {
-              pts3 = [[-1, v0, u0], [-1, v0, u1], [-1, v1, u1], [-1, v1, u0]];
+              side = a < N / 2 ? -1 : 1;
+              pts3 = [
+                deformPt(-1, v0, u0, side),
+                deformPt(-1, v0, u1, side),
+                deformPt(-1, v1, u1, side),
+                deformPt(-1, v1, u0, side)
+              ];
             } else {
-              pts3 = [[u0, v0, 1], [u1, v0, 1], [u1, v1, 1], [u0, v1, 1]];
+              side = 1;
+              pts3 = [
+                deformPt(u0, v0, 1, side),
+                deformPt(u1, v0, 1, side),
+                deformPt(u1, v1, 1, side),
+                deformPt(u0, v1, 1, side)
+              ];
             }
             var prj = [];
             for (var q = 0; q < 4; q++) {
@@ -655,11 +692,41 @@
               zc: (prj[0].zc + prj[1].zc + prj[2].zc + prj[3].zc) * 0.25,
               prj: prj,
               fill: f.fill,
-              grid: f.grid
+              grid: f.grid,
+              lw: 0.72
             });
           }
         }
       }
+
+      // Inner z = 0 fracture cavity wall (back face, side = -1, mesh-conforming along x and y)
+      for (var ca = 0; ca < CRACK_A_MAX; ca++) {
+        for (var cb = CRACK_B_MIN; cb < N; cb++) {
+          var cx0 = -1 + (2 * ca) / N, cx1 = -1 + (2 * (ca + 1)) / N;
+          var cy0 = -1 + (2 * cb) / N, cy1 = -1 + (2 * (cb + 1)) / N;
+          var cPts = [
+            deformPt(cx0, cy0, 0, -1),
+            deformPt(cx1, cy0, 0, -1),
+            deformPt(cx1, cy1, 0, -1),
+            deformPt(cx0, cy1, 0, -1)
+          ];
+          var cPrj = [];
+          for (var cq = 0; cq < 4; cq++) {
+            var cc = cPts[cq];
+            cPrj.push(project3D(cc[0], cc[1], cc[2], cx, cy, k, D, psi, phi));
+          }
+          var tipFrac = (ca / CRACK_A_MAX + (N - 1 - cb) / (N - CRACK_B_MIN)) * 0.5;
+          var wallRGB = mixRGB([48, 18, 24], [148, 28, 44], clamp(tipFrac * 0.9, 0, 1));
+          continuumQuads.push({
+            zc: (cPrj[0].zc + cPrj[1].zc + cPrj[2].zc + cPrj[3].zc) * 0.25 - 0.02,
+            prj: cPrj,
+            fill: rgbStr(wallRGB, 0.98),
+            grid: 'rgba(60, 16, 24, 0.55)',
+            lw: 0.6
+          });
+        }
+      }
+
       continuumQuads.sort(function (a, b) { return a.zc - b.zc; });
 
       for (var qi = 0; qi < continuumQuads.length; qi++) {
@@ -673,164 +740,52 @@
         ctx.fillStyle = qd.fill;
         ctx.fill();
         ctx.strokeStyle = qd.grid;
-        ctx.lineWidth = 0.7;
+        ctx.lineWidth = qd.lw;
         ctx.stroke();
       }
 
-      // Outer cube silhouette for smooth clipped stress gradient + crisp edges
-      var corners = {
-        tlb: project3D(-1,  1, -1, cx, cy, k, D, psi, phi),
-        trb: project3D( 1,  1, -1, cx, cy, k, D, psi, phi),
-        trf: project3D( 1,  1,  1, cx, cy, k, D, psi, phi),
-        tlf: project3D(-1,  1,  1, cx, cy, k, D, psi, phi),
-        blb: project3D(-1, -1, -1, cx, cy, k, D, psi, phi),
-        blf: project3D(-1, -1,  1, cx, cy, k, D, psi, phi),
-        brf: project3D( 1, -1,  1, cx, cy, k, D, psi, phi)
-      };
-
-      // Slender 3D Mode-I slit crack slicing across the top face and down into the front-right body
-      var openAmt = 0.92 + (0.08 + 0.14 * focusBoost + 0.18 * sweepAmt) * (0.5 + 0.5 * Math.sin(w * t - 0.8));
-      var tipAdvance = (0.06 * focusBoost + 0.09 * sweepAmt) * (0.5 + 0.5 * Math.sin(w * t - 0.8));
-      var maxHalfW = 0.027 * openAmt;
-
-      // Top-face centerline (y = +1): interior tip -> front-right top edge (off vertical ridge)
-      var topCenter3 = [
-        [-0.22, 1.004, -0.06],
-        [-0.36, 1.004,  0.17],
-        [-0.51, 1.004,  0.41],
-        [-0.65, 1.004,  0.66],
-        [-0.76, 1.004,  0.84],
-        [-0.84, 1.004,  1.00]
-      ];
-      // Front-right body centerline (z = +1): top edge -> interior body tip
-      var frontCenter3 = [
-        [-0.84, 1.00,              1.004],
-        [-0.79, 0.80 - tipAdvance * 0.35, 1.004],
-        [-0.74, 0.59 - tipAdvance * 0.65, 1.004],
-        [-0.68, 0.38 - tipAdvance * 0.85, 1.004],
-        [-0.63, 0.18 - tipAdvance,        1.004]
-      ];
-
-      var tipTop = project3D(topCenter3[0][0], topCenter3[0][1], topCenter3[0][2], cx, cy, k, D, psi, phi);
-      var tipFront = project3D(frontCenter3[4][0], frontCenter3[4][1], frontCenter3[4][2], cx, cy, k, D, psi, phi);
-
-      // Subtle clipped crack-tip stress concentration glow (strictly inside cube silhouette)
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(corners.tlb.sx, corners.tlb.sy);
-      ctx.lineTo(corners.trb.sx, corners.trb.sy);
-      ctx.lineTo(corners.trf.sx, corners.trf.sy);
-      ctx.lineTo(corners.brf.sx, corners.brf.sy);
-      ctx.lineTo(corners.blf.sx, corners.blf.sy);
-      ctx.lineTo(corners.blb.sx, corners.blb.sy);
-      ctx.closePath();
-      ctx.clip();
-
-      var gTip = ctx.createRadialGradient(tipFront.sx, tipFront.sy, 0.5, tipFront.sx, tipFront.sy, 9);
-      gTip.addColorStop(0, 'rgba(140, 21, 21,' + (0.14 * openAmt).toFixed(3) + ')');
-      gTip.addColorStop(1, 'rgba(140, 21, 21, 0)');
-      ctx.fillStyle = gTip;
-      ctx.beginPath();
-      ctx.arc(tipFront.sx, tipFront.sy, 9, 0, Math.PI * 2);
-      ctx.fill();
-
-      var gTop = ctx.createRadialGradient(tipTop.sx, tipTop.sy, 0.5, tipTop.sx, tipTop.sy, 7);
-      gTop.addColorStop(0, 'rgba(140, 21, 21,' + (0.09 * openAmt).toFixed(3) + ')');
-      gTop.addColorStop(1, 'rgba(140, 21, 21, 0)');
-      ctx.fillStyle = gTop;
-      ctx.beginPath();
-      ctx.arc(tipTop.sx, tipTop.sy, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Crisp silhouette outline + intact front vertical ridge
-      ctx.strokeStyle = '#314458';
-      ctx.lineWidth = 0.9;
-      ctx.beginPath();
-      ctx.moveTo(corners.tlb.sx, corners.tlb.sy);
-      ctx.lineTo(corners.trb.sx, corners.trb.sy);
-      ctx.lineTo(corners.trf.sx, corners.trf.sy);
-      ctx.lineTo(corners.brf.sx, corners.brf.sy);
-      ctx.lineTo(corners.blf.sx, corners.blf.sy);
-      ctx.lineTo(corners.blb.sx, corners.blb.sy);
-      ctx.closePath();
-      ctx.stroke();
-
-      // Build razor-thin slit lips + internal depth wall in 3D
-      var topL = [], topR = [], topMid = [];
-      for (var ti = 0; ti < topCenter3.length; ti++) {
-        var tf = ti / (topCenter3.length - 1); // 0 at interior tip -> 1 at front edge
-        var hwT = maxHalfW * Math.pow(tf, 0.78);
-        var ptT = topCenter3[ti];
-        var isSeam = ti === topCenter3.length - 1;
-        var nxT = isSeam ? 0.96 : 0.86;
-        var nzT = isSeam ? 0.0 : 0.51;
-        var zL = isSeam ? 1.004 : ptT[2] - nzT * hwT;
-        var zR = isSeam ? 1.004 : ptT[2] + nzT * hwT;
-        var xL = ptT[0] - nxT * hwT;
-        var xR = ptT[0] + nxT * hwT;
-        topL.push(project3D(xL, 1.004, zL, cx, cy, k, D, psi, phi));
-        topR.push(project3D(xR, 1.004, zR, cx, cy, k, D, psi, phi));
-        topMid.push(project3D(lerp(xL, xR, 0.42), 1.004, lerp(zL, zR, 0.42), cx, cy, k, D, psi, phi));
-      }
-
-      var frL = [], frR = [], frMid = [];
-      for (var fi2 = 0; fi2 < frontCenter3.length; fi2++) {
-        var ff = 1 - fi2 / (frontCenter3.length - 1); // 1 at top edge -> 0 at lower tip
-        var hwF = maxHalfW * Math.pow(ff, 0.78);
-        var ptF = frontCenter3[fi2];
-        var xFL = ptF[0] - hwF * 0.96;
-        var xFR = ptF[0] + hwF * 0.96;
-        frL.push(project3D(xFL, ptF[1], 1.004, cx, cy, k, D, psi, phi));
-        frR.push(project3D(xFR, ptF[1], 1.004, cx, cy, k, D, psi, phi));
-        frMid.push(project3D(lerp(xFL, xFR, 0.42), ptF[1], 1.004, cx, cy, k, D, psi, phi));
-      }
-
-      // Deep dark shadowed slit cavity cut into the solid body
-      ctx.beginPath();
-      ctx.moveTo(tipTop.sx, tipTop.sy);
-      for (var i1 = 1; i1 < topL.length; i1++) ctx.lineTo(topL[i1].sx, topL[i1].sy);
-      for (var i2 = 1; i2 < frL.length; i2++) ctx.lineTo(frL[i2].sx, frL[i2].sy);
-      for (var i3 = frR.length - 2; i3 >= 0; i3--) ctx.lineTo(frR[i3].sx, frR[i3].sy);
-      for (var i4 = topR.length - 2; i4 >= 1; i4--) ctx.lineTo(topR[i4].sx, topR[i4].sy);
-      ctx.closePath();
-      ctx.fillStyle = '#1b0d12';
-      ctx.fill();
-
-      // Subtle illuminated crimson-burgundy inner fracture wall along the right recess
-      ctx.beginPath();
-      ctx.moveTo(tipTop.sx, tipTop.sy);
-      for (var i5 = 1; i5 < topMid.length; i5++) ctx.lineTo(topMid[i5].sx, topMid[i5].sy);
-      for (var i6 = 1; i6 < frMid.length; i6++) ctx.lineTo(frMid[i6].sx, frMid[i6].sy);
-      for (var i7 = frR.length - 2; i7 >= 0; i7--) ctx.lineTo(frR[i7].sx, frR[i7].sy);
-      for (var i8 = topR.length - 2; i8 >= 1; i8--) ctx.lineTo(topR[i8].sx, topR[i8].sy);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(148, 28, 44, 0.86)';
-      ctx.fill();
-
-      // Knife-sharp slit outline + subtle bright bevel on top-face cut edge
-      ctx.beginPath();
-      ctx.moveTo(tipTop.sx, tipTop.sy);
-      for (var j1 = 1; j1 < topL.length; j1++) ctx.lineTo(topL[j1].sx, topL[j1].sy);
-      for (var j2 = 1; j2 < frL.length; j2++) ctx.lineTo(frL[j2].sx, frL[j2].sy);
-      ctx.strokeStyle = '#3c121a';
-      ctx.lineWidth = 0.75;
+      // Crisp crimson highlight along the open z = 0 crack mouth lips (conforming strictly to mesh edges)
+      ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.stroke();
+      for (var lipSide = -1; lipSide <= 1; lipSide += 2) {
+        ctx.beginPath();
+        for (var la = CRACK_A_MAX; la >= 0; la--) {
+          var lx = -1 + (2 * la) / N;
+          var lp = deformPt(lx, 1, 0, lipSide);
+          var pj = project3D(lp[0], lp[1], lp[2], cx, cy, k, D, psi, phi);
+          if (la === CRACK_A_MAX) ctx.moveTo(pj.sx, pj.sy); else ctx.lineTo(pj.sx, pj.sy);
+        }
+        for (var lb = N - 1; lb >= CRACK_B_MIN; lb--) {
+          var ly = -1 + (2 * lb) / N;
+          var lp2 = deformPt(-1, ly, 0, lipSide);
+          var pj2 = project3D(lp2[0], lp2[1], lp2[2], cx, cy, k, D, psi, phi);
+          ctx.lineTo(pj2.sx, pj2.sy);
+        }
+        ctx.strokeStyle = lipSide === 1 ? 'rgba(156, 36, 52, 0.85)' : 'rgba(60, 18, 26, 0.72)';
+        ctx.lineWidth = lipSide === 1 ? 1.05 : 0.8;
+        ctx.stroke();
+      }
 
+      // Subtle crack-tip stress concentration glow at the two mesh-conforming crack tips
+      var tipTop3 = deformPt(xTip, 1, 0, 0);
+      var tipLeft3 = deformPt(-1, yTip, 0, 0);
+      var tipTopP = project3D(tipTop3[0], tipTop3[1], tipTop3[2], cx, cy, k, D, psi, phi);
+      var tipLeftP = project3D(tipLeft3[0], tipLeft3[1], tipLeft3[2], cx, cy, k, D, psi, phi);
+      var gTipT = ctx.createRadialGradient(tipTopP.sx, tipTopP.sy, 0.5, tipTopP.sx, tipTopP.sy, 7.5);
+      gTipT.addColorStop(0, 'rgba(140, 21, 21,' + (0.16 * openAmt).toFixed(3) + ')');
+      gTipT.addColorStop(1, 'rgba(140, 21, 21, 0)');
+      ctx.fillStyle = gTipT;
       ctx.beginPath();
-      ctx.moveTo(tipTop.sx, tipTop.sy);
-      for (var j3 = 1; j3 < topR.length; j3++) ctx.lineTo(topR[j3].sx, topR[j3].sy);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-      ctx.lineWidth = 0.65;
-      ctx.stroke();
+      ctx.arc(tipTopP.sx, tipTopP.sy, 7.5, 0, Math.PI * 2);
+      ctx.fill();
 
+      var gTipL = ctx.createRadialGradient(tipLeftP.sx, tipLeftP.sy, 0.5, tipLeftP.sx, tipLeftP.sy, 7.5);
+      gTipL.addColorStop(0, 'rgba(140, 21, 21,' + (0.16 * openAmt).toFixed(3) + ')');
+      gTipL.addColorStop(1, 'rgba(140, 21, 21, 0)');
+      ctx.fillStyle = gTipL;
       ctx.beginPath();
-      ctx.moveTo(frR[0].sx, frR[0].sy);
-      for (var j4 = 1; j4 < frR.length; j4++) ctx.lineTo(frR[j4].sx, frR[j4].sy);
-      ctx.strokeStyle = 'rgba(164, 38, 56, 0.72)';
-      ctx.lineWidth = 0.7;
-      ctx.stroke();
+      ctx.arc(tipLeftP.sx, tipLeftP.sy, 7.5, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     return {
