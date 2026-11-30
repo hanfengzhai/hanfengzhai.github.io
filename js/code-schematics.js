@@ -1,15 +1,15 @@
 /* ==========================================================================
-   Code Page: Unified Interactive 3D Canvas2D Schematics Engine
+   Code Page: Unified Interactive 3D Canvas2D Schematics Engine (Round 2 Polish)
    Zero dependencies · HiDPI Retina · Shared Blinn-Phong Metallic Sprites
    Virtual space: 288 x 192 (exact 3:2) · Seamless #f5f0e4 archival parchment
    Scenes (declarative registry — zero ad-hoc per-figure scripts):
-     1. opendis           -> Open steel box + emerging crimson H-junction
-     2. dislocation-links -> Tilted {111} crimson bow | Convex semi-log tail
-     3. gnn-polyplas      -> 7-grain Voronoi FEM slab + circular subgraph star
-     4. matdes-bench      -> 2.5D topographic contour race + 3-atom crystal motif
-     5. pylamdo           -> Pinched 1D GP ribbon <-> 4 active antibiofilm pillars
-     6. bubblenet         -> Vertical microchannel cap-bubble + 3-track semi-PINN
-     7. dft-qe            -> Open 5-atom tetrahedral basis + sweeping Bloch wave
+     1. opendis           -> Hero open steel chamber + high emerging crimson H-junction
+     2. dislocation-links -> Sculpted {111} crimson bow | Sharp convex semi-log tail
+     3. gnn-polyplas      -> Inset 7-grain Voronoi FEM slab + haloed 1-hop subgraph star
+     4. matdes-bench      -> Topographic race + summit target ring + upright 3-atom triad
+     5. pylamdo           -> Pinched 1D GP ribbon <-> 4 tangent-capped active pillars
+     6. bubblenet         -> Confined microchannel cap-bubble + L->R 3-branch semi-PINN
+     7. dft-qe            -> Non-eclipsing 5-atom tetrahedron + smooth periodic Bloch wave
    ========================================================================== */
 (function () {
   'use strict';
@@ -287,14 +287,13 @@
   }
 
   /* ========================================================================
-     SCENE 1: OpenDiS — Open Machined Chamber + Emerging Crimson H-Junction
-     Sole box silhouette on /code. 4-layer analytical y = hRim occlusion split:
-     lower arms anchor authentically INSIDE the periodic box cavity, erupting
-     above the open mouth into a Burgers-conserving crimson binary junction.
+     SCENE 1: OpenDiS — Hero Open Steel Box + High Emerging Crimson H-Junction
+     Round 2 Polish: larger heroic scale matching grid weight, trimmed flaps,
+     and H-junction elevated clearly above the rim into bright parchment sky.
      ======================================================================== */
   function createOpenDiS() {
-    var H_BOT = -0.72;
-    var H_RIM = 0.22;
+    var H_BOT = -0.68;
+    var H_RIM = 0.20;
     var S = 0.86;
 
     function evalQuad3(p0, pc, p1, u) {
@@ -336,13 +335,12 @@
       },
       isActive: function (st) { return st.pulse > 0.008; },
       render: function (ctx, t, view, st) {
-        var psi = 0.72 + view.orbitYaw + view.ptrX * 0.14;
-        var phi = 0.54 + view.orbitPitch - view.ptrY * 0.08;
-        var cam = makeCamera(144, 104, 46.5, 13.0, psi, phi);
+        var psi = 0.70 + view.orbitYaw + view.ptrX * 0.14;
+        var phi = 0.45 + view.orbitPitch - view.ptrY * 0.08;
+        var cam = makeCamera(144, 118, 53.0, 13.5, psi, phi);
 
-        drawContactShadow(ctx, 144, 169, 80, 12, 0.105);
+        drawContactShadow(ctx, 144, 174, 88, 11, 0.10);
 
-        // Box corners (top rim y = H_RIM, floor y = H_BOT)
         var b00 = project3D(-S, H_BOT, -S, cam);
         var b10 = project3D( S, H_BOT, -S, cam);
         var b11 = project3D( S, H_BOT,  S, cam);
@@ -352,39 +350,38 @@
         var t11 = project3D( S, H_RIM,  S, cam);
         var t01 = project3D(-S, H_RIM,  S, cam);
 
-        // 4 splayed machined flaps (back two angled gracefully up, front two splayed open)
+        // Trimmed architectural flaps so the upper H-junction sits against open parchment sky
         var flapBackL = [
           t00, t10,
-          project3D( S, H_RIM + 0.34, -S - 0.44, cam),
-          project3D(-S, H_RIM + 0.34, -S - 0.44, cam)
+          project3D( S, H_RIM + 0.19, -S - 0.34, cam),
+          project3D(-S, H_RIM + 0.19, -S - 0.34, cam)
         ];
         var flapBackR = [
           t10, t11,
-          project3D( S + 0.44, H_RIM + 0.32,  S, cam),
-          project3D( S + 0.44, H_RIM + 0.32, -S, cam)
+          project3D( S + 0.34, H_RIM + 0.18,  S, cam),
+          project3D( S + 0.34, H_RIM + 0.18, -S, cam)
         ];
         var flapFrontL = [
           t00, t01,
-          project3D(-S - 0.50, H_RIM - 0.10,  S, cam),
-          project3D(-S - 0.50, H_RIM - 0.10, -S, cam)
+          project3D(-S - 0.38, H_RIM - 0.08,  S, cam),
+          project3D(-S - 0.38, H_RIM - 0.08, -S, cam)
         ];
         var flapFrontR = [
           t01, t11,
-          project3D( S, H_RIM - 0.10, S + 0.50, cam),
-          project3D(-S, H_RIM - 0.10, S + 0.50, cam)
+          project3D( S, H_RIM - 0.08, S + 0.38, cam),
+          project3D(-S, H_RIM - 0.08, S + 0.38, cam)
         ];
 
         var edgeCol = 'rgba(42, 58, 74, 0.48)';
 
         // LAYER 1: Back flaps + recessed dark interior cavity + periodic floor grid
-        drawQuad(ctx, flapBackL, rgbStr(shadeFacetRGB(flapBackL[0], flapBackL[1], flapBackL[2], [218, 228, 238], true, 24)), edgeCol, 0.9);
-        drawQuad(ctx, flapBackR, rgbStr(shadeFacetRGB(flapBackR[0], flapBackR[1], flapBackR[2], [198, 211, 224], true, 20)), edgeCol, 0.9);
-        drawQuad(ctx, [b00, b10, b11, b01], '#46596c', 'rgba(30, 42, 54, 0.42)', 0.8);
-        drawQuad(ctx, [b00, b10, t10, t00], '#60768b', edgeCol, 0.85);
-        drawQuad(ctx, [b10, b11, t11, t10], '#51657a', edgeCol, 0.85);
+        drawQuad(ctx, flapBackL, rgbStr(shadeFacetRGB(flapBackL[0], flapBackL[1], flapBackL[2], [218, 228, 238], true, 22)), edgeCol, 0.9);
+        drawQuad(ctx, flapBackR, rgbStr(shadeFacetRGB(flapBackR[0], flapBackR[1], flapBackR[2], [198, 211, 224], true, 18)), edgeCol, 0.9);
+        drawQuad(ctx, [b00, b10, b11, b01], '#44576a', 'rgba(30, 42, 54, 0.42)', 0.8);
+        drawQuad(ctx, [b00, b10, t10, t00], '#5e7489', edgeCol, 0.85);
+        drawQuad(ctx, [b10, b11, t11, t10], '#4e6378', edgeCol, 0.85);
 
-        // Subtle periodic floor grid lines inside cavity
-        ctx.strokeStyle = 'rgba(218, 228, 238, 0.16)';
+        ctx.strokeStyle = 'rgba(218, 228, 238, 0.18)';
         ctx.lineWidth = 0.7;
         for (var g = -1; g <= 1; g += 2) {
           var gx = g * 0.36;
@@ -394,61 +391,59 @@
           ctx.beginPath(); ctx.moveTo(gc.sx, gc.sy); ctx.lineTo(gd.sx, gd.sy); ctx.stroke();
         }
 
-        // Dynamic junction zipping/unzipping kinematics (Burgers-conserving H-junction)
-        var idleBreath = Math.sin((Math.PI * 2 / 11.0) * t) * (view.hovering ? 0.16 : 0.08);
-        var reactionDip = st.pulse > 0 ? Math.sin(st.pulse * Math.PI) * 0.56 : 0;
-        var halfLen = clamp(0.42 + idleBreath - reactionDip * 0.34, 0.12, 0.58);
-        var jCenter = [-0.04, 0.46, 0.06];
-        var jDir = [0.64, -0.14, 0.75];
+        // Dynamic Burgers-conserving H-junction riding clearly ABOVE the box rim
+        var idleBreath = Math.sin((Math.PI * 2 / 11.0) * t) * (view.hovering ? 0.14 : 0.07);
+        var reactionDip = st.pulse > 0 ? Math.sin(st.pulse * Math.PI) * 0.55 : 0;
+        var halfLen = clamp(0.45 + idleBreath - reactionDip * 0.34, 0.14, 0.58);
+        var jCenter = [-0.02, 0.78, 0.02];
+        var jDir = [0.76, 0.16, 0.40];
         var j1 = [jCenter[0] - jDir[0] * halfLen, jCenter[1] - jDir[1] * halfLen, jCenter[2] - jDir[2] * halfLen];
         var j2 = [jCenter[0] + jDir[0] * halfLen, jCenter[1] + jDir[1] * halfLen, jCenter[2] + jDir[2] * halfLen];
 
-        // 4 dislocation arms: 2 anchor deep inside periodic box walls/floor; 2 rise gracefully out
-        var aIn1 = [-0.62, -0.34, -0.84]; // anchored on back-left inner wall
-        var aIn2 = [ 0.78, -0.28, -0.26]; // anchored on back-right inner wall
-        var aOut1 = [-0.94, 0.88, -0.32]; // upper left emerging arm
-        var aOut2 = [ 0.44, 0.62,  0.96]; // front-right emerging arm
+        // 2 lower arms anchored deep inside cavity; 2 upper arms flaring high into clear sky
+        var aIn1 = [-0.66, -0.34, -0.78];
+        var aIn2 = [ 0.70, -0.30, -0.32];
+        var aOut1 = [-1.14, 1.18, -0.20];
+        var aOut2 = [ 1.04, 1.04,  0.34];
 
-        var bowAmp = 0.14 + 0.06 * Math.sin(t * 0.7) + 0.08 * reactionDip;
-        var arm1 = sampleArm(aIn1, [-0.52, 0.12, -0.60], j1, 18, cam);
-        var arm2 = sampleArm(aIn2, [ 0.54, 0.08, -0.02], j2, 18, cam);
-        var arm3 = sampleArm(aOut1, [-0.68, 0.76 + bowAmp, -0.26], j1, 14, cam);
-        var arm4 = sampleArm(aOut2, [ 0.42, 0.48 + bowAmp * 0.7, 0.74], j2, 14, cam);
+        var bowAmp = 0.12 + 0.05 * Math.sin(t * 0.7) + 0.08 * reactionDip;
+        var arm1 = sampleArm(aIn1, [-0.56, 0.24, -0.46], j1, 18, cam);
+        var arm2 = sampleArm(aIn2, [ 0.56, 0.22,  0.02], j2, 18, cam);
+        var arm3 = sampleArm(aOut1, [-0.82, 1.04 + bowAmp, -0.18], j1, 14, cam);
+        var arm4 = sampleArm(aOut2, [ 0.74, 0.96 + bowAmp * 0.8, 0.28], j2, 14, cam);
 
-        // LAYER 2: Interior dislocation segments strictly below H_RIM + wall anchor rings
-        drawSplitCurve(ctx, arm1, true, 2.2, '#8fa6bd', 'rgba(242,247,252,0.45)');
-        drawSplitCurve(ctx, arm2, true, 2.2, '#738ba3', 'rgba(232,240,248,0.40)');
+        // LAYER 2: Interior dislocation legs strictly below H_RIM + wall anchor rings
+        drawSplitCurve(ctx, arm1, true, 2.3, '#8fa6bd', 'rgba(242,247,252,0.45)');
+        drawSplitCurve(ctx, arm2, true, 2.3, '#738ba3', 'rgba(232,240,248,0.40)');
         [arm1[0], arm2[0]].forEach(function (anc) {
           ctx.beginPath();
           ctx.arc(anc.sx, anc.sy, 3.0 * anc.p, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(232, 240, 248, 0.65)';
+          ctx.strokeStyle = 'rgba(232, 240, 248, 0.68)';
           ctx.lineWidth = 1.1;
           ctx.stroke();
         });
 
-        // LAYER 3: Front-left & front-right outer walls + wide open front flaps
+        // LAYER 3: Front walls + trimmed splayed front flaps
         drawQuad(ctx, [b00, b01, t01, t00], rgbStr(shadeFacetRGB(b00, b01, t01, [186, 200, 214], true, 16)), edgeCol, 0.9);
         drawQuad(ctx, [b01, b11, t11, t01], rgbStr(shadeFacetRGB(b01, b11, t11, [120, 140, 160], true, 14)), edgeCol, 0.9);
-        drawQuad(ctx, flapFrontL, rgbStr(shadeFacetRGB(flapFrontL[0], flapFrontL[1], flapFrontL[2], [220, 230, 240], true, 26)), edgeCol, 0.9);
+        drawQuad(ctx, flapFrontL, rgbStr(shadeFacetRGB(flapFrontL[0], flapFrontL[1], flapFrontL[2], [220, 230, 240], true, 24)), edgeCol, 0.9);
         drawQuad(ctx, flapFrontR, rgbStr(shadeFacetRGB(flapFrontR[0], flapFrontR[1], flapFrontR[2], [164, 182, 198], true, 18)), edgeCol, 0.9);
 
-        // LAYER 4: Emerging upper dislocation arms (y > H_RIM) + bold crimson zipped junction
-        drawSplitCurve(ctx, arm1, false, 2.3, '#52687e', 'rgba(240,246,252,0.52)');
-        drawSplitCurve(ctx, arm2, false, 2.3, '#72889e', 'rgba(245,250,255,0.55)');
-        drawSplitCurve(ctx, arm3, false, 2.3, '#72889e', 'rgba(245,250,255,0.55)');
-        drawSplitCurve(ctx, arm4, false, 2.3, '#52687e', 'rgba(240,246,252,0.52)');
+        // LAYER 4: High-contrast emerging arms + heroic crimson zipped junction in open sky
+        drawSplitCurve(ctx, arm1, false, 2.6, '#3f566c', 'rgba(242,248,254,0.52)');
+        drawSplitCurve(ctx, arm2, false, 2.6, '#5c748c', 'rgba(245,250,255,0.55)');
+        drawSplitCurve(ctx, arm3, false, 2.6, '#5c748c', 'rgba(245,250,255,0.55)');
+        drawSplitCurve(ctx, arm4, false, 2.6, '#3f566c', 'rgba(242,248,254,0.52)');
 
         var pj1 = project3D(j1[0], j1[1], j1[2], cam);
         var pj2 = project3D(j2[0], j2[1], j2[2], cam);
-        // Active Stanford crimson zipped junction rod
-        drawShadedRod(ctx, pj1, pj2, 3.2, '#8C1515', 'rgba(253, 214, 218, 0.65)');
+        drawShadedRod(ctx, pj1, pj2, 3.6, '#8C1515', 'rgba(253, 216, 220, 0.70)');
 
-        // Depth-sorted metallic nodes (2 outer arm caps + 2 crimson triple-junction beads)
         var nodes = [
-          { p: arm3[0], r: 4.5, mat: 'pewter' },
-          { p: arm4[0], r: 4.5, mat: 'steel' },
-          { p: pj1, r: 5.5, mat: 'cardinal' },
-          { p: pj2, r: 5.5, mat: 'cardinal' }
+          { p: arm3[0], r: 4.8, mat: 'pewter' },
+          { p: arm4[0], r: 4.8, mat: 'steel' },
+          { p: pj1, r: 5.8, mat: 'cardinal' },
+          { p: pj2, r: 5.8, mat: 'cardinal' }
         ];
         nodes.sort(function (a, b) { return a.p.zc - b.p.zc; });
         for (var ni = 0; ni < nodes.length; ni++) {
@@ -459,15 +454,12 @@
   }
 
   /* ========================================================================
-     SCENE 2: Dislocation Link Analysis — Tilted {111} Bow | Semi-Log Tail
-     Zero bounding cube. Left: unboxed tilted {111} slip hexagon showing a
-     short taut slate link vs long actively bowing crimson link under shear.
-     Right: Tufte L-axes with authentic log minor ticks, straight dashed
-     single-exponential baseline, strictly convex crimson double-exponential
-     tail, and 1 synchronized crimson tracker bead.
+     SCENE 2: Dislocation Link Analysis — Sculpted {111} Bow | Sharp Semi-Log
+     Round 2 Polish: larger gradient-shaded {111} slip hexagon matching plot
+     height, tighter gutter, unmistakable convex double-exp knee & 3-decade
+     visible logarithmic minor ticks.
      ======================================================================== */
   function createDislocationLinks() {
-    // Regular hexagon on the (-1,1,1) slip plane: -x + y + z = 0
     var e1 = [1 / Math.SQRT2, 1 / Math.SQRT2, 0];
     var e2 = [1 / Math.sqrt(6), -1 / Math.sqrt(6), 2 / Math.sqrt(6)];
     function planePt(u, v) {
@@ -477,7 +469,7 @@
     var hexPts = [];
     for (var hi = 0; hi < 6; hi++) {
       var ang = (Math.PI / 3) * hi + Math.PI / 6;
-      hexPts.push(planePt(1.22 * Math.cos(ang), 1.22 * Math.sin(ang)));
+      hexPts.push(planePt(1.24 * Math.cos(ang), 1.24 * Math.sin(ang)));
     }
 
     return {
@@ -491,25 +483,36 @@
       },
       isActive: function (st) { return st.pulse > 0.008; },
       render: function (ctx, t, view, st) {
-        // Synchronized shear-stress parameter tau in [0.15, 1.0]
-        var baseTau = st.hardened ? 0.78 : 0.24;
-        var idleWave = 0.14 * Math.sin((Math.PI * 2 / 12.0) * t);
-        var scrub = (view.hovering && view.vx > 154)
-          ? clamp((view.vx - 166) / 104, 0.06, 0.98)
+        var baseTau = st.hardened ? 0.80 : 0.24;
+        var idleWave = 0.12 * Math.sin((Math.PI * 2 / 12.0) * t);
+        var scrub = (view.hovering && view.vx > 148)
+          ? clamp((view.vx - 156) / 112, 0.06, 0.98)
           : null;
         var tau = scrub !== null
-          ? clamp(0.22 + 0.76 * scrub, 0.15, 1.0)
+          ? clamp(0.20 + 0.78 * scrub, 0.15, 1.0)
           : clamp(baseTau + idleWave + 0.16 * st.pulse, 0.15, 1.0);
 
-        // --- LEFT ZONE: Unboxed Tilted {111} Slip Plane + Bowed Active Link ---
-        var cam = makeCamera(78, 96, 40.0, 12.5, 0.56 + view.ptrX * 0.12, 0.44 - view.ptrY * 0.08);
-        drawContactShadow(ctx, 80, 168, 56, 10, 0.085);
+        // --- LEFT ZONE: Sculpted Full-Height {111} Slip Hexagon + Bowed Active Link ---
+        var cam = makeCamera(74, 96, 49.0, 12.5, 0.42 + view.ptrX * 0.12, 0.36 - view.ptrY * 0.08);
+        drawContactShadow(ctx, 76, 170, 58, 10, 0.09);
 
         var hexPrj = hexPts.map(function (p) { return project3D(p[0], p[1], p[2], cam); });
-        drawQuad(ctx, hexPrj, 'rgba(216, 226, 236, 0.46)', 'rgba(72, 92, 112, 0.42)', 1.0);
+        // Subtle 2.5px lower bevel edge for architectural solidity
+        ctx.beginPath();
+        ctx.moveTo(hexPrj[0].sx, hexPrj[0].sy + 2.5);
+        for (var hb = 1; hb < 6; hb++) ctx.lineTo(hexPrj[hb].sx, hexPrj[hb].sy + 2.5);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(72, 92, 112, 0.28)';
+        ctx.fill();
+
+        var hGrad = ctx.createLinearGradient(hexPrj[3].sx, hexPrj[4].sy, hexPrj[0].sx, hexPrj[1].sy);
+        hGrad.addColorStop(0, '#eaf0f5');
+        hGrad.addColorStop(0.55, '#d6e1eb');
+        hGrad.addColorStop(1, '#c3d2e0');
+        drawQuad(ctx, hexPrj, hGrad, '#465d74', 1.2);
 
         // Subtle internal {111} glide direction hairline guides
-        ctx.strokeStyle = 'rgba(78, 98, 118, 0.16)';
+        ctx.strokeStyle = 'rgba(66, 86, 108, 0.20)';
         ctx.lineWidth = 0.75;
         for (var gi = -1; gi <= 1; gi++) {
           var gA = project3D.apply(null, planePt(-0.92, gi * 0.46).concat([cam]));
@@ -517,62 +520,61 @@
           ctx.beginPath(); ctx.moveTo(gA.sx, gA.sy); ctx.lineTo(gB.sx, gB.sy); ctx.stroke();
         }
 
-        // Short taut inactive-like slate link on left side of slip plane
+        // Short taut inactive-like slate link
         var sA3 = planePt(-0.66, 0.44), sB3 = planePt(-0.46, -0.34);
         var sA = project3D(sA3[0], sA3[1], sA3[2], cam);
         var sB = project3D(sB3[0], sB3[1], sB3[2], cam);
-        var sMid3 = planePt(-0.56 + 0.06, 0.05);
+        var sMid3 = planePt(-0.50, 0.05);
         var sMid = project3D(sMid3[0], sMid3[1], sMid3[2], cam);
         ctx.beginPath();
         ctx.moveTo(sA.sx, sA.sy);
         ctx.quadraticCurveTo(sMid.sx, sMid.sy, sB.sx, sB.sy);
-        ctx.strokeStyle = '#52687e';
-        ctx.lineWidth = 1.75;
+        ctx.strokeStyle = '#475e75';
+        ctx.lineWidth = 1.9;
         ctx.stroke();
 
-        // Short fading outer stub arms at pinning nodes (implies 3D network embedding)
-        var pA3 = planePt(-0.08, 0.64), pB3 = planePt(-0.14, -0.62);
+        // Short fading outer stub arms at pinning nodes
+        var pA3 = planePt(-0.10, 0.64), pB3 = planePt(-0.16, -0.62);
         var stubs = [
-          [pA3, planePt(-0.34, 1.02)],
-          [pA3, planePt( 0.28, 0.98)],
-          [pB3, planePt(-0.42, -0.96)],
-          [pB3, planePt( 0.24, -0.96)]
+          [pA3, planePt(-0.34, 1.00)],
+          [pA3, planePt( 0.24, 0.96)],
+          [pB3, planePt(-0.40, -0.94)],
+          [pB3, planePt( 0.22, -0.94)]
         ];
         stubs.forEach(function (pair) {
           var q0 = project3D(pair[0][0], pair[0][1], pair[0][2], cam);
           var q1 = project3D(pair[1][0], pair[1][1], pair[1][2], cam);
           var grd = ctx.createLinearGradient(q0.sx, q0.sy, q1.sx, q1.sy);
-          grd.addColorStop(0, 'rgba(72, 92, 112, 0.58)');
-          grd.addColorStop(1, 'rgba(72, 92, 112, 0)');
+          grd.addColorStop(0, 'rgba(62, 82, 102, 0.62)');
+          grd.addColorStop(1, 'rgba(62, 82, 102, 0)');
           ctx.beginPath();
           ctx.moveTo(q0.sx, q0.sy);
           ctx.lineTo(q1.sx, q1.sy);
           ctx.strokeStyle = grd;
-          ctx.lineWidth = 1.4;
+          ctx.lineWidth = 1.45;
           ctx.stroke();
         });
 
-        // Active long crimson bowing dislocation arc on {111}
+        // Bold actively bowing crimson dislocation arc on {111}
         var pA = project3D(pA3[0], pA3[1], pA3[2], cam);
         var pB = project3D(pB3[0], pB3[1], pB3[2], cam);
-        var bowAmp = 0.22 + 0.68 * tau;
+        var bowAmp = 0.28 + 0.72 * tau;
         var arcPts = [];
-        for (var ai = 0; ai <= 22; ai++) {
-          var af = ai / 22;
-          var uVal = lerp(-0.08, -0.14, af) + bowAmp * Math.sin(Math.PI * af);
+        for (var ai = 0; ai <= 24; ai++) {
+          var af = ai / 24;
+          var uVal = lerp(-0.10, -0.16, af) + bowAmp * Math.sin(Math.PI * af);
           var vVal = lerp(0.64, -0.62, af);
           var ap = planePt(uVal, vVal);
           arcPts.push(project3D(ap[0], ap[1], ap[2], cam));
         }
 
-        // Faint dashed original unbowed chord + swept-area crimson wash
         ctx.save();
         ctx.setLineDash([2.8, 2.8]);
         ctx.beginPath();
         ctx.moveTo(pA.sx, pA.sy);
         ctx.lineTo(pB.sx, pB.sy);
-        ctx.strokeStyle = 'rgba(78, 98, 118, 0.36)';
-        ctx.lineWidth = 0.95;
+        ctx.strokeStyle = 'rgba(66, 86, 108, 0.44)';
+        ctx.lineWidth = 1.0;
         ctx.stroke();
         ctx.restore();
 
@@ -580,22 +582,21 @@
         ctx.moveTo(arcPts[0].sx, arcPts[0].sy);
         for (var wi = 1; wi < arcPts.length; wi++) ctx.lineTo(arcPts[wi].sx, arcPts[wi].sy);
         ctx.closePath();
-        ctx.fillStyle = 'rgba(140, 21, 21, ' + (0.06 + 0.08 * tau).toFixed(3) + ')';
+        ctx.fillStyle = 'rgba(140, 21, 21, ' + (0.09 + 0.08 * tau).toFixed(3) + ')';
         ctx.fill();
 
-        // Sleek in-plane shear driving arrow inside bow
-        var sh0 = project3D.apply(null, planePt(0.02, 0.0).concat([cam]));
-        var sh1 = project3D.apply(null, planePt(0.02 + Math.max(0.18, bowAmp * 0.52), 0.0).concat([cam]));
+        // Crisp shear driving vector inside bow
+        var sh0 = project3D.apply(null, planePt(0.00, 0.0).concat([cam]));
+        var sh1 = project3D.apply(null, planePt(0.00 + Math.max(0.22, bowAmp * 0.54), 0.0).concat([cam]));
         ctx.beginPath(); ctx.moveTo(sh0.sx, sh0.sy); ctx.lineTo(sh1.sx, sh1.sy);
-        ctx.strokeStyle = 'rgba(140, 21, 21, 0.52)'; ctx.lineWidth = 1.2; ctx.stroke();
-        drawArrowHead(ctx, sh0.sx, sh0.sy, sh1.sx, sh1.sy, 5.2, 0.44, 'rgba(140, 21, 21, 0.65)');
+        ctx.strokeStyle = 'rgba(140, 21, 21, 0.78)'; ctx.lineWidth = 1.35; ctx.stroke();
+        drawArrowHead(ctx, sh0.sx, sh0.sy, sh1.sx, sh1.sy, 6.0, 0.44, 'rgba(140, 21, 21, 0.85)');
 
-        // Bold Stanford crimson active bowed link + subtle specular ridge
         ctx.beginPath();
         ctx.moveTo(arcPts[0].sx, arcPts[0].sy);
         for (var ci = 1; ci < arcPts.length; ci++) ctx.lineTo(arcPts[ci].sx, arcPts[ci].sy);
         ctx.strokeStyle = '#8C1515';
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 3.1;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.stroke();
@@ -603,59 +604,57 @@
         ctx.beginPath();
         ctx.moveTo(arcPts[0].sx - 0.3, arcPts[0].sy - 0.5);
         for (var ci2 = 1; ci2 < arcPts.length; ci2++) ctx.lineTo(arcPts[ci2].sx - 0.3, arcPts[ci2].sy - 0.5);
-        ctx.strokeStyle = 'rgba(253, 216, 220, 0.55)';
-        ctx.lineWidth = 0.75;
+        ctx.strokeStyle = 'rgba(253, 216, 220, 0.60)';
+        ctx.lineWidth = 0.8;
         ctx.stroke();
 
-        // Pinning nodes (2 steel for taut link, 2 cardinal for bowing link)
-        drawSphereSprite(ctx, 'steel', sA.sx, sA.sy, 3.8 * sA.p, 0);
-        drawSphereSprite(ctx, 'steel', sB.sx, sB.sy, 3.8 * sB.p, 0);
-        drawSphereSprite(ctx, 'cardinal', pA.sx, pA.sy, 4.9 * pA.p, 0);
-        drawSphereSprite(ctx, 'cardinal', pB.sx, pB.sy, 4.9 * pB.p, 0);
+        drawSphereSprite(ctx, 'steel', sA.sx, sA.sy, 4.0 * sA.p, 0);
+        drawSphereSprite(ctx, 'steel', sB.sx, sB.sy, 4.0 * sB.p, 0);
+        drawSphereSprite(ctx, 'cardinal', pA.sx, pA.sy, 5.1 * pA.p, 0);
+        drawSphereSprite(ctx, 'cardinal', pB.sx, pB.sy, 5.1 * pB.p, 0);
 
-        // --- RIGHT ZONE: Crisp Tufte Semi-Log Single vs Double-Exponential Plot ---
-        var ox = 166, oy = 158, axW = 104, axH = 122;
-        ctx.strokeStyle = '#3c4f63';
-        ctx.lineWidth = 1.3;
+        // --- RIGHT ZONE: Crisp Semi-Log Plot with Unmistakable Convex Elbow ---
+        var ox = 156, oy = 158, axW = 114, axH = 122;
+        ctx.strokeStyle = '#364a5e';
+        ctx.lineWidth = 1.35;
         ctx.beginPath();
         ctx.moveTo(ox, oy - axH);
         ctx.lineTo(ox, oy);
         ctx.lineTo(ox + axW, oy);
         ctx.stroke();
-        drawArrowHead(ctx, ox, oy, ox, oy - axH - 3, 5.2, 0.42, '#3c4f63');
-        drawArrowHead(ctx, ox, oy, ox + axW + 3, oy, 5.2, 0.42, '#3c4f63');
+        drawArrowHead(ctx, ox, oy, ox, oy - axH - 3, 5.4, 0.42, '#364a5e');
+        drawArrowHead(ctx, ox, oy, ox + axW + 3, oy, 5.4, 0.42, '#364a5e');
 
-        // Authentic logarithmic minor ticks along y-axis (2 decades -> instant semi-log cue)
-        ctx.strokeStyle = 'rgba(60, 79, 99, 0.46)';
-        ctx.lineWidth = 0.85;
-        var decadeH = 52;
-        for (var dec = 0; dec < 2; dec++) {
+        // Clearly legible 3-decade logarithmic minor tick marks on y-axis
+        ctx.strokeStyle = 'rgba(48, 66, 84, 0.64)';
+        ctx.lineWidth = 1.0;
+        var decadeH = 37;
+        for (var dec = 0; dec < 3; dec++) {
           var yBase = oy - dec * decadeH;
           [1, 2, 3, 5, 7].forEach(function (m) {
             var yT = yBase - decadeH * Math.log10(m);
-            if (yT < oy - axH + 6) return;
-            var tickL = m === 1 ? 4.5 : 2.5;
+            if (yT < oy - axH + 7 || yT >= oy - 1) return;
+            var tickL = m === 1 ? 5.5 : 3.2;
             ctx.beginPath(); ctx.moveTo(ox, yT); ctx.lineTo(ox + tickL, yT); ctx.stroke();
           });
         }
 
-        // Exact semi-log physics: single-exp = straight line (-lam1 * u),
-        // double-exp = strictly convex curve lifting above straight line into heavy tail
-        var lam1 = 4.6;
-        var lam2 = lerp(2.6, 1.12, tau);
-        var w2 = lerp(0.012, 0.14, tau);
+        // Sharp convex double-exponential knee: hugs steep single-exp initially,
+        // then bends decisively upward into heavy long-link tail
+        var lam1 = 7.2;
+        var lam2 = lerp(2.2, 0.72, tau);
+        var w2 = lerp(0.008, 0.055, tau);
         var w1 = 1 - w2;
-        var yTop = oy - axH + 14;
-        var ySpan = axH - 20;
-        var logFloor = -4.6;
+        var yTop = oy - axH + 12;
+        var ySpan = axH - 16;
+        var logFloor = -5.4;
 
         function mapY(logVal) {
           var frac = clamp(logVal / logFloor, 0, 1);
           return yTop + frac * ySpan;
         }
 
-        // Translucent wedge showing active long-link tail excess over single-exp baseline
-        var nPlot = 36;
+        var nPlot = 44;
         var dblPts = [];
         var sglPts = [];
         for (var pi = 0; pi <= nPlot; pi++) {
@@ -672,17 +671,19 @@
         for (var k1 = 1; k1 <= nPlot; k1++) ctx.lineTo(dblPts[k1].x, dblPts[k1].y);
         for (var k2 = nPlot; k2 >= 0; k2--) ctx.lineTo(sglPts[k2].x, sglPts[k2].y);
         ctx.closePath();
-        ctx.fillStyle = 'rgba(140, 21, 21, 0.09)';
+        ctx.fillStyle = 'rgba(140, 21, 21, 0.11)';
         ctx.fill();
 
-        // Straight dashed single-exponential inactive baseline
+        // Straight dashed single-exponential inactive baseline (stopping cleanly at x-axis)
+        var sglEnd = nPlot;
+        while (sglEnd > 1 && sglPts[sglEnd - 1].y >= oy - 4.2) sglEnd--;
         ctx.save();
-        ctx.setLineDash([3.6, 3.2]);
+        ctx.setLineDash([3.8, 3.2]);
         ctx.beginPath();
         ctx.moveTo(sglPts[0].x, sglPts[0].y);
-        ctx.lineTo(sglPts[nPlot].x, sglPts[nPlot].y);
-        ctx.strokeStyle = 'rgba(72, 92, 112, 0.72)';
-        ctx.lineWidth = 1.4;
+        ctx.lineTo(sglPts[sglEnd].x, sglPts[sglEnd].y);
+        ctx.strokeStyle = 'rgba(66, 86, 108, 0.78)';
+        ctx.lineWidth = 1.45;
         ctx.stroke();
         ctx.restore();
 
@@ -691,50 +692,50 @@
         ctx.moveTo(dblPts[0].x, dblPts[0].y);
         for (var k3 = 1; k3 <= nPlot; k3++) ctx.lineTo(dblPts[k3].x, dblPts[k3].y);
         ctx.strokeStyle = '#8C1515';
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.5;
         ctx.lineCap = 'round';
         ctx.stroke();
 
-        // 1 synchronized crimson tracker bead sliding along the long-link tail
-        var trackU = scrub !== null ? scrub : clamp(0.28 + 0.56 * tau, 0.16, 0.90);
+        // Synchronized crimson tracker bead seated squarely on the lifted tail elbow
+        var trackU = scrub !== null ? scrub : clamp(0.32 + 0.48 * tau, 0.18, 0.88);
         var txP = ox + 4 + trackU * (axW - 8);
         var tyP = mapY(Math.log(w1 * Math.exp(-lam1 * trackU) + w2 * Math.exp(-lam2 * trackU)));
 
         ctx.save();
         ctx.setLineDash([2.2, 2.6]);
         ctx.beginPath();
-        ctx.moveTo(txP, tyP + 4);
+        ctx.moveTo(txP, tyP + 5);
         ctx.lineTo(txP, oy);
-        ctx.strokeStyle = 'rgba(140, 21, 21, 0.42)';
-        ctx.lineWidth = 0.95;
+        ctx.strokeStyle = 'rgba(140, 21, 21, 0.48)';
+        ctx.lineWidth = 1.0;
         ctx.stroke();
         ctx.restore();
 
-        drawSphereSprite(ctx, 'cardinal', txP, tyP, 4.8, 0);
+        drawSphereSprite(ctx, 'cardinal', txP, tyP, 5.1, 0);
       }
     };
   }
 
   /* ========================================================================
-     SCENE 3: GNN FEM Polycrystal Plasticity — Voronoi FEM Slab + Subgraph Star
-     Wide 2.5D beveled 7-grain Voronoi polycrystal subdivided into coarse FEM
-     triangles, with a crisp circular subgraph sampling spotlight illuminating
-     cell-centroid message passing onto a crimson triple-junction stress cell.
+     SCENE 3: GNN FEM Polycrystal Plasticity — Inset Voronoi Slab + Haloed Star
+     Round 2 Polish: slightly inset slab with metallic sheen, 5 well-spaced
+     neighbor centroids strictly inside d < sr - 10 (zero ring collision),
+     parchment edge halos separating GNN graph from Voronoi lines, larger
+     r=2.7 message droplets.
      ======================================================================== */
   function createGnnPolyplas() {
-    var X0 = 22, X1 = 266, Y0 = 24, Y1 = 160;
+    var X0 = 30, X1 = 258, Y0 = 28, Y1 = 156;
     var boxPoly = [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]];
     var seeds = [
-      { x: 64,  y: 56,  tone: '#dce4ec' },
-      { x: 142, y: 48,  tone: '#c9d5e1' },
-      { x: 224, y: 58,  tone: '#d5dfe8' },
-      { x: 56,  y: 124, tone: '#c2cfdc' },
-      { x: 132, y: 118, tone: '#d7e0e9' },
-      { x: 204, y: 126, tone: '#bdcad8' },
-      { x: 248, y: 112, tone: '#cfdbe6' }
+      { x: 68,  y: 58,  tone: '#dce4ec' },
+      { x: 142, y: 50,  tone: '#c9d5e1' },
+      { x: 220, y: 60,  tone: '#d5dfe8' },
+      { x: 62,  y: 122, tone: '#c2cfdc' },
+      { x: 134, y: 118, tone: '#d7e0e9' },
+      { x: 202, y: 124, tone: '#bdcad8' },
+      { x: 242, y: 110, tone: '#cfdbe6' }
     ];
 
-    // Precompute exact Voronoi cells & coarse FEM triangles once
     var cells = [];
     var allTris = [];
     for (var i = 0; i < seeds.length; i++) {
@@ -755,34 +756,54 @@
       cx /= poly.length; cy /= poly.length;
       cells.push({ poly: poly, cx: cx, cy: cy, tone: si.tone });
 
-      // Coarse FEM triangulation (centroid fan)
       for (var k2 = 0; k2 < poly.length; k2++) {
         var v0 = poly[k2], v1 = poly[(k2 + 1) % poly.length];
-        var tcx = (cx + v0[0] + v1[0]) / 3;
-        var tcy = (cy + v0[1] + v1[1]) / 3;
         allTris.push({
           pts: [[cx, cy], v0, v1],
-          cx: tcx, cy: tcy,
+          cx: (cx + v0[0] + v1[0]) / 3,
+          cy: (cy + v0[1] + v1[1]) / 3,
           grain: i
         });
       }
     }
 
-    // 3 curated triple-junction subgraph centers to cycle on click
+    var SPOT_R = 54;
     var spots = [
-      { x: 142, y: 88 },
-      { x: 96,  y: 88 },
-      { x: 192, y: 92 }
+      { x: 142, y: 90 },
+      { x: 100, y: 90 },
+      { x: 186, y: 92 }
     ];
 
     function buildSubgraph(spot) {
-      var ranked = allTris.map(function (tr, idx) {
-        return { idx: idx, tr: tr, d: Math.hypot(tr.cx - spot.x, tr.cy - spot.y) };
+      var ranked = allTris.map(function (tr) {
+        return { tr: tr, d: Math.hypot(tr.cx - spot.x, tr.cy - spot.y) };
       }).sort(function (a, b) { return a.d - b.d; });
+      var center = ranked[0].tr;
+      // Pick up to 5 angularly well-separated neighbor centroids strictly inside d < SPOT_R - 11
+      var cands = ranked.slice(1).filter(function (r) {
+        var dc = Math.hypot(r.tr.cx - center.cx, r.tr.cy - center.cy);
+        return dc > 15 && dc < SPOT_R - 11;
+      });
+      var chosen = [];
+      for (var ci = 0; ci < cands.length && chosen.length < 5; ci++) {
+        var tr = cands[ci].tr;
+        var ang = Math.atan2(tr.cy - center.cy, tr.cx - center.cx);
+        var tooClose = false;
+        for (var k = 0; k < chosen.length; k++) {
+          var da = Math.abs(ang - chosen[k].ang);
+          if (da > Math.PI) da = Math.PI * 2 - da;
+          if (da < 0.72) { tooClose = true; break; }
+        }
+        if (!tooClose) chosen.push({ tr: tr, ang: ang });
+      }
+      // Fallback if fewer than 5
+      for (var fi = 0; fi < cands.length && chosen.length < 5; fi++) {
+        var tr2 = cands[fi].tr;
+        if (chosen.every(function (c) { return c.tr !== tr2; })) chosen.push({ tr: tr2, ang: 0 });
+      }
       return {
-        spot: spot,
-        center: ranked[0].tr,
-        neighbors: ranked.slice(1, 7).map(function (r) { return r.tr; })
+        center: center,
+        neighbors: chosen.map(function (c) { return c.tr; })
       };
     }
 
@@ -800,28 +821,28 @@
       isActive: function (st) { return st.pulse > 0.008; },
       render: function (ctx, t, view, st) {
         var sg = subgraphs[st.spotIdx];
-        var ox = view.ptrX * 2.5;
-        var oy = view.ptrY * 1.8;
+        var ox = view.ptrX * 2.4;
+        var oy = view.ptrY * 1.6;
 
-        drawContactShadow(ctx, 144 + ox * 0.5, 173, 114, 11, 0.095);
+        drawContactShadow(ctx, 144 + ox * 0.5, 172, 108, 11, 0.095);
 
         ctx.save();
         ctx.translate(ox, oy);
 
-        // 2.5D beveled lower metallic slab edge (gives crisp architectural plate thickness)
+        // 2.5D beveled lower metallic slab thickness
         ctx.beginPath();
         ctx.moveTo(X0, Y1);
         ctx.lineTo(X1, Y1);
         ctx.lineTo(X1 - 4, Y1 + 7);
         ctx.lineTo(X0 + 4, Y1 + 7);
         ctx.closePath();
-        ctx.fillStyle = '#6c8094';
+        ctx.fillStyle = '#687d92';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(42, 58, 74, 0.5)';
+        ctx.strokeStyle = 'rgba(42, 58, 74, 0.50)';
         ctx.lineWidth = 0.85;
         ctx.stroke();
 
-        // Draw 7 metallic Voronoi grains
+        // 7 metallic Voronoi grains + subtle diagonal metallic sheen
         for (var ci = 0; ci < cells.length; ci++) {
           var cell = cells[ci];
           ctx.beginPath();
@@ -831,10 +852,16 @@
           ctx.fillStyle = cell.tone;
           ctx.fill();
         }
+        var sheen = ctx.createLinearGradient(X0, Y0, X1, Y1);
+        sheen.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+        sheen.addColorStop(0.5, 'rgba(255, 255, 255, 0)');
+        sheen.addColorStop(1, 'rgba(40, 56, 72, 0.08)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
 
-        // Quiet global FEM triangle mesh across the entire polycrystal
+        // Quiet global FEM triangle mesh
         ctx.strokeStyle = 'rgba(54, 74, 94, 0.22)';
-        ctx.lineWidth = 0.75;
+        ctx.lineWidth = 0.72;
         for (var ti = 0; ti < allTris.length; ti++) {
           var tr = allTris[ti].pts;
           ctx.beginPath();
@@ -845,9 +872,9 @@
           ctx.stroke();
         }
 
-        // Bold Voronoi grain boundaries
-        ctx.strokeStyle = '#32465a';
-        ctx.lineWidth = 1.35;
+        // Voronoi grain boundaries (softer so GNN graph stands cleanly above)
+        ctx.strokeStyle = 'rgba(48, 68, 88, 0.68)';
+        ctx.lineWidth = 1.25;
         for (var ci2 = 0; ci2 < cells.length; ci2++) {
           var poly2 = cells[ci2].poly;
           ctx.beginPath();
@@ -857,28 +884,26 @@
           ctx.stroke();
         }
 
-        // Outer crisp RVE slab border
         ctx.strokeStyle = '#2d4054';
         ctx.lineWidth = 1.25;
         ctx.strokeRect(X0, Y0, X1 - X0, Y1 - Y0);
 
-        // Circular Subgraph Sampling Spotlight centered on active triple junction
-        var sx = sg.center.cx, sy = sg.center.cy, sr = 54;
+        // Circular Subgraph Sampling Spotlight
+        var sx = sg.center.cx, sy = sg.center.cy;
         ctx.save();
         ctx.beginPath();
-        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.arc(sx, sy, SPOT_R, 0, Math.PI * 2);
         ctx.clip();
 
-        // Warm subtle spotlight + sharpened FEM edges inside sampled subgraph
-        var gSpot = ctx.createRadialGradient(sx, sy, 4, sx, sy, sr);
-        gSpot.addColorStop(0, 'rgba(156, 32, 48, 0.20)');
-        gSpot.addColorStop(0.52, 'rgba(250, 246, 236, 0.18)');
-        gSpot.addColorStop(1, 'rgba(250, 246, 236, 0.04)');
+        var gSpot = ctx.createRadialGradient(sx, sy, 4, sx, sy, SPOT_R);
+        gSpot.addColorStop(0, 'rgba(156, 32, 48, 0.22)');
+        gSpot.addColorStop(0.55, 'rgba(250, 246, 236, 0.22)');
+        gSpot.addColorStop(1, 'rgba(250, 246, 236, 0.05)');
         ctx.fillStyle = gSpot;
         ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
 
-        ctx.strokeStyle = 'rgba(42, 60, 78, 0.44)';
-        ctx.lineWidth = 0.9;
+        ctx.strokeStyle = 'rgba(42, 60, 78, 0.42)';
+        ctx.lineWidth = 0.85;
         for (var ti2 = 0; ti2 < allTris.length; ti2++) {
           var tr2 = allTris[ti2].pts;
           ctx.beginPath();
@@ -889,9 +914,9 @@
           ctx.stroke();
         }
 
-        // Highlighted crimson von Mises stress hotspot cell at target centroid
+        // Highlighted crimson von Mises stress hotspot cell
         var ct = sg.center.pts;
-        var stressPulse = 0.44 + 0.12 * Math.sin(t * 1.4) + 0.18 * st.pulse;
+        var stressPulse = 0.44 + 0.10 * Math.sin(t * 1.4) + 0.18 * st.pulse;
         ctx.beginPath();
         ctx.moveTo(ct[0][0], ct[0][1]);
         ctx.lineTo(ct[1][0], ct[1][1]);
@@ -904,64 +929,69 @@
         ctx.stroke();
         ctx.restore();
 
-        // Crisp dashed circular subgraph boundary ring
+        // Crisp dashed circular subgraph sampling window
         ctx.save();
         ctx.setLineDash([4.0, 3.2]);
         ctx.beginPath();
-        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(44, 62, 80, 0.72)';
+        ctx.arc(sx, sy, SPOT_R, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(42, 60, 78, 0.78)';
         ctx.lineWidth = 1.25;
         ctx.stroke();
         ctx.restore();
 
-        // Dual FEM-cell-centroid 1-hop GNN message-passing star
+        // Haloed 1-hop GNN message-passing star (cleanly separated from Voronoi mesh)
         var msgPhase = ((t * 0.42) + st.pulse * 0.8) % 1;
         for (var ni = 0; ni < sg.neighbors.length; ni++) {
           var nb = sg.neighbors[ni];
+          // Parchment halo prevents GNN edges from visually merging into grain seams
           ctx.beginPath();
           ctx.moveTo(nb.cx, nb.cy);
           ctx.lineTo(sx, sy);
-          ctx.strokeStyle = ni < 3 ? 'rgba(140, 21, 21, 0.72)' : 'rgba(44, 62, 80, 0.68)';
-          ctx.lineWidth = 1.65;
+          ctx.strokeStyle = 'rgba(248, 244, 236, 0.76)';
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
           ctx.stroke();
 
-          // 3 calm inward-gliding message droplets
-          if (ni % 2 === 0) {
-            var mp = (msgPhase + ni * 0.16) % 1;
-            var ease = smoothstep(0.05, 0.95, mp);
+          ctx.beginPath();
+          ctx.moveTo(nb.cx, nb.cy);
+          ctx.lineTo(sx, sy);
+          ctx.strokeStyle = ni < 3 ? '#8C1515' : '#25394d';
+          ctx.lineWidth = 1.85;
+          ctx.stroke();
+
+          if (ni < 3) {
+            var mp = (msgPhase + ni * 0.33) % 1;
+            var ease = smoothstep(0.08, 0.92, mp);
             var dx = lerp(nb.cx, sx, ease);
             var dy = lerp(nb.cy, sy, ease);
-            drawSphereSprite(ctx, 'pearl', dx, dy, 2.2, 0);
+            drawSphereSprite(ctx, 'pearl', dx, dy, 2.7, 0);
           }
-          drawSphereSprite(ctx, 'steel', nb.cx, nb.cy, 4.3, 0);
+          drawSphereSprite(ctx, 'steel', nb.cx, nb.cy, 4.4, 0);
         }
 
-        // Center target von Mises stress node
-        drawSphereSprite(ctx, 'cardinal', sx, sy, 5.8 + st.pulse * 0.8, 0);
+        drawSphereSprite(ctx, 'cardinal', sx, sy, 5.9 + st.pulse * 0.8, 0);
         ctx.restore();
       }
     };
   }
 
   /* ========================================================================
-     SCENE 4: Materials Discovery Benchmark — Topographic Race + Crystal Motif
-     Full-width sculpted 2.5D multimodal property landscape with smooth shaded
-     facets + crisp topographic iso-contours, 3 competing optimizer paths
-     (2 steel stalling in local hills vs 1 crimson champion reaching global
-     summit), and a jewel-like 3-atom multi-element MEGNet crystal motif.
+     SCENE 4: Materials Discovery Benchmark — Topographic Race + Crystal Triad
+     Round 2 Polish: guaranteed non-eclipsing upright 3-atom MEGNet crystal
+     triad, dashed crimson summit target ring (zero double-bead clash),
+     bright haloed stalling steel tracks, balanced centered summit.
      ======================================================================== */
   function createMatdesBench() {
     var NX = 18, NZ = 13;
     var XMIN = -1.62, XMAX = 1.62, ZMIN = -1.04, ZMAX = 1.04;
 
     function surfH(x, z) {
-      var hGlobal = 0.96 * Math.exp(-((x - 0.68) * (x - 0.68) / 0.36 + (z + 0.16) * (z + 0.16) / 0.30));
-      var hLoc1 = 0.56 * Math.exp(-((x + 0.88) * (x + 0.88) / 0.34 + (z - 0.24) * (z - 0.24) / 0.32));
-      var hLoc2 = 0.44 * Math.exp(-((x - 0.04) * (x - 0.04) / 0.28 + (z - 0.56) * (z - 0.56) / 0.24));
+      var hGlobal = 0.98 * Math.exp(-((x - 0.50) * (x - 0.50) / 0.36 + (z + 0.14) * (z + 0.14) / 0.30));
+      var hLoc1 = 0.56 * Math.exp(-((x + 0.90) * (x + 0.90) / 0.34 + (z - 0.22) * (z - 0.22) / 0.32));
+      var hLoc2 = 0.46 * Math.exp(-((x - 0.08) * (x - 0.08) / 0.28 + (z - 0.56) * (z - 0.56) / 0.24));
       return hGlobal + hLoc1 + hLoc2 - 0.14;
     }
 
-    // Pre-build 3 competing benchmark optimizer paths on the landscape
     function buildPath(pts) {
       var out = [];
       for (var i = 0; i < pts.length - 1; i++) {
@@ -970,19 +1000,19 @@
           var f = s / 6;
           var px = lerp(a[0], b[0], f);
           var pz = lerp(a[1], b[1], f);
-          out.push([px, surfH(px, pz) + 0.035, pz]);
+          out.push([px, surfH(px, pz) + 0.038, pz]);
         }
       }
       var last = pts[pts.length - 1];
-      out.push([last[0], surfH(last[0], last[1]) + 0.035, last[1]]);
+      out.push([last[0], surfH(last[0], last[1]) + 0.038, last[1]]);
       return out;
     }
 
-    var pathWin = buildPath([[-1.34, 0.72], [-0.62, 0.42], [-0.14, 0.04], [0.30, -0.14], [0.68, -0.16]]);
-    var pathStall1 = buildPath([[-1.38, -0.44], [-1.14, -0.02], [-0.94, 0.18], [-0.88, 0.24]]);
-    var pathStall2 = buildPath([[ 0.82, 0.86], [ 0.44, 0.74], [ 0.14, 0.62], [-0.04, 0.56]]);
+    var pathWin = buildPath([[-1.34, 0.70], [-0.66, 0.40], [-0.18, 0.04], [0.18, -0.10], [0.50, -0.14]]);
+    var pathStall1 = buildPath([[-1.38, -0.44], [-1.14, -0.02], [-0.96, 0.16], [-0.90, 0.22]]);
+    var pathStall2 = buildPath([[ 0.86, 0.84], [ 0.46, 0.72], [ 0.18, 0.62], [ 0.08, 0.56]]);
 
-    var ISO_LEVELS = [0.14, 0.32, 0.50, 0.68, 0.78];
+    var ISO_LEVELS = [0.14, 0.32, 0.50, 0.68, 0.80];
     var gridP = [];
     var quads = [];
 
@@ -994,10 +1024,9 @@
       },
       isActive: function (st) { return st.raceT < 0.995; },
       render: function (ctx, t, view, st) {
-        var cam = makeCamera(144, 119, 59.0, 11.5, 0.44 + view.ptrX * 0.14, 0.58 - view.ptrY * 0.08);
-        drawContactShadow(ctx, 144, 169, 104, 11, 0.10);
+        var cam = makeCamera(144, 117, 61.0, 11.5, 0.42 + view.ptrX * 0.14, 0.55 - view.ptrY * 0.08);
+        drawContactShadow(ctx, 144, 171, 106, 11, 0.10);
 
-        // Project height grid
         gridP.length = 0;
         for (var ix = 0; ix <= NX; ix++) {
           var row = [];
@@ -1012,17 +1041,15 @@
           gridP.push(row);
         }
 
-        // Painter-sorted sculpted topographic surface quads
         quads.length = 0;
         for (var i = 0; i < NX; i++) {
           for (var j = 0; j < NZ; j++) {
             var p00 = gridP[i][j], p10 = gridP[i + 1][j];
             var p11 = gridP[i + 1][j + 1], p01 = gridP[i][j + 1];
-            var hAvg = 0.25 * (p00.h + p10.h + p11.h + p01.h);
             quads.push({
               zc: 0.25 * (p00.zc + p10.zc + p11.zc + p01.zc),
               pts: [p00, p10, p11, p01],
-              h: hAvg
+              h: 0.25 * (p00.h + p10.h + p11.h + p01.h)
             });
           }
         }
@@ -1030,7 +1057,7 @@
 
         for (var qi = 0; qi < quads.length; qi++) {
           var q = quads[qi];
-          var u = clamp((q.h + 0.14) / 0.96, 0, 1);
+          var u = clamp((q.h + 0.14) / 0.98, 0, 1);
           var base = mixRGB([214, 223, 232], [148, 166, 184], u * 0.72);
           if (u > 0.76) {
             base = mixRGB(base, [178, 86, 98], (u - 0.76) / 0.24 * 0.52);
@@ -1038,7 +1065,6 @@
           var shaded = shadeFacetRGB(q.pts[0], q.pts[1], q.pts[2], base, true, 14);
           drawQuad(ctx, q.pts, rgbStr(shaded), 'rgba(60, 78, 96, 0.12)', 0.45);
 
-          // Marching-triangles topographic iso-contours on this quad
           var tris = [[q.pts[0], q.pts[1], q.pts[2]], [q.pts[0], q.pts[2], q.pts[3]]];
           for (var li = 0; li < ISO_LEVELS.length; li++) {
             var iso = ISO_LEVELS[li];
@@ -1056,7 +1082,7 @@
                 ctx.beginPath();
                 ctx.moveTo(hits[0][0], hits[0][1]);
                 ctx.lineTo(hits[1][0], hits[1][1]);
-                ctx.strokeStyle = li >= 3 ? 'rgba(148, 30, 46, 0.56)' : 'rgba(54, 72, 92, 0.34)';
+                ctx.strokeStyle = li >= 3 ? 'rgba(148, 30, 46, 0.58)' : 'rgba(54, 72, 92, 0.34)';
                 ctx.lineWidth = li >= 3 ? 0.95 : 0.75;
                 ctx.stroke();
               }
@@ -1064,76 +1090,94 @@
           }
         }
 
-        // Race progress: serene continuous replay pulse + full click-triggered race
+        // Summit target ring (zero double-bead overlap when racing bead nears peak!)
+        var peak3 = [0.50, surfH(0.50, -0.14) + 0.04, -0.14];
+        var peakP = project3D(peak3[0], peak3[1], peak3[2], cam);
+        ctx.save();
+        ctx.setLineDash([2.6, 2.2]);
+        ctx.beginPath();
+        ctx.arc(peakP.sx, peakP.sy, 7.6, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(140, 21, 21, 0.70)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+
         var prog = st.raceT < 1.0
           ? smoothstep(0, 1, st.raceT)
-          : clamp(0.68 + 0.32 * (0.5 + 0.5 * Math.sin((Math.PI * 2 / 14.0) * t + 0.8)), 0.65, 1.0);
+          : clamp(0.72 + 0.28 * (0.5 + 0.5 * Math.sin((Math.PI * 2 / 14.0) * t + 0.8)), 0.70, 1.0);
 
-        function drawTrack(pts3, frac, color, width, beadMat, beadR) {
+        function drawTrack(pts3, frac, halo, color, width, beadMat, beadR) {
           var endIdx = Math.max(1, Math.floor((pts3.length - 1) * frac));
-          var head = null;
-          ctx.beginPath();
+          var projected = [];
           for (var i = 0; i <= endIdx; i++) {
-            var p = project3D(pts3[i][0], pts3[i][1], pts3[i][2], cam);
-            if (i === 0) ctx.moveTo(p.sx, p.sy);
-            else ctx.lineTo(p.sx, p.sy);
-            head = p;
+            projected.push(project3D(pts3[i][0], pts3[i][1], pts3[i][2], cam));
+          }
+          if (halo) {
+            ctx.beginPath();
+            for (var h1 = 0; h1 < projected.length; h1++) {
+              if (h1 === 0) ctx.moveTo(projected[h1].sx, projected[h1].sy);
+              else ctx.lineTo(projected[h1].sx, projected[h1].sy);
+            }
+            ctx.strokeStyle = halo;
+            ctx.lineWidth = width + 1.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          for (var k = 0; k < projected.length; k++) {
+            if (k === 0) ctx.moveTo(projected[k].sx, projected[k].sy);
+            else ctx.lineTo(projected[k].sx, projected[k].sy);
           }
           ctx.strokeStyle = color;
           ctx.lineWidth = width;
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
           ctx.stroke();
+          var head = projected[projected.length - 1];
           if (head) drawSphereSprite(ctx, beadMat, head.sx, head.sy, beadR * head.p, 0);
-          return head;
         }
 
-        // 2 competing muted steel trajectories stalling in secondary local hills
-        drawTrack(pathStall1, Math.min(1, prog * 1.15), 'rgba(62, 80, 98, 0.68)', 1.5, 'steel', 3.7);
-        drawTrack(pathStall2, Math.min(1, prog * 1.10), 'rgba(92, 108, 126, 0.68)', 1.5, 'pewter', 3.5);
-        // 1 decisive crimson champion trajectory reaching the global summit
-        drawTrack(pathWin, prog, '#8C1515', 2.35, 'cardinal', 5.0);
+        // 2 bright-haloed competing steel/pewter tracks stalling on secondary local hills
+        drawTrack(pathStall1, Math.min(1, prog * 1.15), 'rgba(244, 247, 250, 0.72)', '#2f4358', 1.85, 'steel', 4.3);
+        drawTrack(pathStall2, Math.min(1, prog * 1.10), 'rgba(244, 247, 250, 0.72)', '#486078', 1.80, 'pewter', 4.1);
+        // 1 decisive crimson champion trajectory plunging cleanly into the summit ring
+        drawTrack(pathWin, prog, 'rgba(250, 244, 238, 0.55)', '#8C1515', 2.4, 'cardinal', 5.0);
 
-        // Persistent global optimum marker + vertical dashed crimson tether to 3-atom MEGNet crystal triad
-        var peak3 = [0.68, surfH(0.68, -0.16) + 0.04, -0.16];
-        var peakP = project3D(peak3[0], peak3[1], peak3[2], cam);
-        if (prog < 0.96) {
-          drawSphereSprite(ctx, 'cardinal', peakP.sx, peakP.sy, 4.2 * peakP.p, 0.15);
-        }
-
+        // Short vertical dashed crimson tether to upright non-eclipsing 3-atom MEGNet crystal triad
         var motifCx = peakP.sx;
-        var motifCy = 35 + 2.2 * Math.sin(t * 0.9);
+        var motifCy = 35 + 1.8 * Math.sin(t * 0.9);
         ctx.save();
         ctx.setLineDash([2.8, 2.8]);
         ctx.beginPath();
-        ctx.moveTo(peakP.sx, peakP.sy - 5);
-        ctx.lineTo(motifCx, motifCy + 14);
-        ctx.strokeStyle = 'rgba(140, 21, 21, 0.62)';
-        ctx.lineWidth = 1.1;
+        ctx.moveTo(peakP.sx, peakP.sy - 8);
+        ctx.lineTo(motifCx, motifCy + 12);
+        ctx.strokeStyle = 'rgba(140, 21, 21, 0.66)';
+        ctx.lineWidth = 1.15;
         ctx.stroke();
         ctx.restore();
 
-        // Jewel-like 3-atom multi-element MEGNet crystal composition triad (zero wireframe cube!)
-        var rot = t * 0.32 + view.ptrX * 0.5;
-        var triNodes = [
-          { x: 16 * Math.cos(rot),                 y: -8 + 4 * Math.sin(rot),       z: Math.sin(rot),       mat: 'steel',    r: 5.2 },
-          { x: 16 * Math.cos(rot + 2.094),         y: -8 + 4 * Math.sin(rot + 2.1), z: Math.sin(rot + 2.1), mat: 'pearl',    r: 4.8 },
-          { x: 16 * Math.cos(rot + 4.189),         y: -8 + 4 * Math.sin(rot + 4.2), z: Math.sin(rot + 4.2), mat: 'cardinal', r: 5.5 }
+        // Upright tilted equilateral 3-atom crystal triad (minimum pairwise spacing >= 26px — zero eclipse!)
+        var tilt = 0.14 * Math.sin(t * 0.55) + view.ptrX * 0.22;
+        var ct = Math.cos(tilt), st2 = Math.sin(tilt);
+        var rawTri = [
+          { x:   0, y: -14, mat: 'cardinal', r: 5.5 },
+          { x: -15, y:   9, mat: 'steel',    r: 5.1 },
+          { x:  15, y:   7, mat: 'pearl',    r: 4.9 }
         ];
-        // Clean triangular crystal graph bonds
-        ctx.strokeStyle = 'rgba(54, 72, 92, 0.62)';
-        ctx.lineWidth = 1.35;
+        var triPts = rawTri.map(function (pt) {
+          return {
+            sx: motifCx + pt.x * ct - pt.y * st2,
+            sy: motifCy + pt.x * st2 + pt.y * ct,
+            mat: pt.mat,
+            r: pt.r
+          };
+        });
         for (var e1 = 0; e1 < 3; e1++) {
-          var na = triNodes[e1], nb = triNodes[(e1 + 1) % 3];
-          ctx.beginPath();
-          ctx.moveTo(motifCx + na.x, motifCy + na.y);
-          ctx.lineTo(motifCx + nb.x, motifCy + nb.y);
-          ctx.stroke();
+          drawShadedRod(ctx, triPts[e1], triPts[(e1 + 1) % 3], 2.0, '#4a6076', 'rgba(242, 247, 252, 0.55)');
         }
-        triNodes.sort(function (a, b) { return a.z - b.z; });
         for (var mi = 0; mi < 3; mi++) {
-          var tn = triNodes[mi];
-          drawSphereSprite(ctx, tn.mat, motifCx + tn.x, motifCy + tn.y, tn.r, 0);
+          drawSphereSprite(ctx, triPts[mi].mat, triPts[mi].sx, triPts[mi].sy, triPts[mi].r, 0);
         }
       }
     };
@@ -1141,19 +1185,19 @@
 
   /* ========================================================================
      SCENE 5: PyLAMDO — Pinched 1D GP Surrogate (L) <-> 4 Active Pillars (R)
-     Full-height horizontal closed-loop architecture mirroring dislocation-links.
-     Click executes a live Bayesian Optimization iteration collapsing the GP
-     uncertainty balloon and updating the micro-pillar geometry & biofilm lift.
+     Round 2 Polish: tangent-aligned hemispherical pillar caps + axis-centered
+     cylindrical gradients (zero seam kinks), clean vertical GP axis, balanced
+     GP vertical range, wider 44px loop gutter, single organic lift streamline.
      ======================================================================== */
   function createPyLAMDO() {
     var BO_STAGES = [
       { obs: [0.12, 0.42, 0.88], nextX: 0.66, pillarH: 64, activeIdx: 2 },
       { obs: [0.12, 0.42, 0.66, 0.88], nextX: 0.27, pillarH: 72, activeIdx: 1 },
-      { obs: [0.12, 0.27, 0.42, 0.66, 0.88], nextX: 0.78, pillarH: 78, activeIdx: 3 }
+      { obs: [0.12, 0.27, 0.42, 0.66, 0.88], nextX: 0.78, pillarH: 76, activeIdx: 3 }
     ];
 
     function gpMean(u) {
-      return 0.44 + 0.24 * Math.sin(u * Math.PI * 2.0 - 0.5) + 0.14 * Math.cos(u * Math.PI * 3.1 + 0.4);
+      return 0.48 + 0.21 * Math.sin(u * Math.PI * 1.9 - 0.35) + 0.11 * Math.cos(u * Math.PI * 3.2 + 0.45);
     }
 
     function gpSigma(u, obs) {
@@ -1162,7 +1206,7 @@
         var d = u - obs[i];
         if (d * d < minD2) minD2 = d * d;
       }
-      return 0.025 + 0.24 * (1 - Math.exp(-minD2 / 0.015));
+      return 0.025 + 0.22 * (1 - Math.exp(-minD2 / 0.015));
     }
 
     return {
@@ -1178,12 +1222,13 @@
       render: function (ctx, t, view, st) {
         var cfg = BO_STAGES[st.step];
 
-        // --- LEFT ZONE: Airy 1D Gaussian Process Surrogate (x = 14..128) ---
-        var gx0 = 14, gxW = 114, gyBase = 154, gySpan = 112;
-        ctx.strokeStyle = 'rgba(58, 76, 94, 0.36)';
-        ctx.lineWidth = 1.1;
+        // --- LEFT ZONE: Airy 1D Gaussian Process Surrogate (x = 14..122) ---
+        var gx0 = 14, gxW = 108, gyBase = 156, gySpan = 114;
+        ctx.strokeStyle = 'rgba(58, 76, 94, 0.42)';
+        ctx.lineWidth = 1.15;
         ctx.beginPath();
-        ctx.moveTo(gx0, gyBase);
+        ctx.moveTo(gx0, gyBase - gySpan - 4);
+        ctx.lineTo(gx0, gyBase);
         ctx.lineTo(gx0 + gxW, gyBase);
         ctx.stroke();
 
@@ -1193,13 +1238,12 @@
           var u = i / N;
           var x = gx0 + u * gxW;
           var m = gpMean(u);
-          var s = gpSigma(u, cfg.obs) * (1 + 0.06 * Math.sin(t * 0.8));
+          var s = gpSigma(u, cfg.obs) * (1 + 0.05 * Math.sin(t * 0.8));
           meanPts.push([x, gyBase - m * gySpan]);
-          upper.push([x, gyBase - clamp(m + s, 0.06, 1.04) * gySpan]);
-          lower.push([x, gyBase - clamp(m - s, 0.04, 0.98) * gySpan]);
+          upper.push([x, gyBase - clamp(m + s, 0.08, 1.02) * gySpan]);
+          lower.push([x, gyBase - clamp(m - s, 0.06, 0.96) * gySpan]);
         }
 
-        // Translucent pinched +-2sigma uncertainty ribbon
         ctx.beginPath();
         ctx.moveTo(upper[0][0], upper[0][1]);
         for (var i1 = 1; i1 <= N; i1++) ctx.lineTo(upper[i1][0], upper[i1][1]);
@@ -1208,10 +1252,9 @@
         ctx.fillStyle = 'rgba(104, 126, 150, 0.22)';
         ctx.fill();
 
-        // Crisp hairline dashed confidence bounds
         ctx.save();
         ctx.setLineDash([3.0, 2.8]);
-        ctx.strokeStyle = 'rgba(66, 86, 108, 0.44)';
+        ctx.strokeStyle = 'rgba(66, 86, 108, 0.46)';
         ctx.lineWidth = 0.85;
         ctx.beginPath();
         ctx.moveTo(upper[0][0], upper[0][1]);
@@ -1223,7 +1266,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Posterior mean spline
         ctx.beginPath();
         ctx.moveTo(meanPts[0][0], meanPts[0][1]);
         for (var m1 = 1; m1 <= N; m1++) ctx.lineTo(meanPts[m1][0], meanPts[m1][1]);
@@ -1231,50 +1273,48 @@
         ctx.lineWidth = 2.05;
         ctx.stroke();
 
-        // Evaluated LAMMPS observation nodes (pinching ribbon to zero)
         for (var oi = 0; oi < cfg.obs.length; oi++) {
           var ou = cfg.obs[oi];
           drawSphereSprite(ctx, 'steel', gx0 + ou * gxW, gyBase - gpMean(ou) * gySpan, 4.3, 0);
         }
 
-        // Crimson next-query acquisition peak (UCB crest) + vertical hairline drop
+        // Crimson UCB next-query crest
         var qx = gx0 + cfg.nextX * gxW;
         var qm = gpMean(cfg.nextX);
         var qs = gpSigma(cfg.nextX, cfg.obs);
-        var qy = gyBase - clamp(qm + qs, 0.1, 1.02) * gySpan;
+        var qy = gyBase - clamp(qm + qs, 0.12, 1.00) * gySpan;
         ctx.save();
         ctx.setLineDash([2.4, 2.4]);
         ctx.beginPath();
         ctx.moveTo(qx, qy + 5);
         ctx.lineTo(qx, gyBase);
-        ctx.strokeStyle = 'rgba(140, 21, 21, 0.48)';
+        ctx.strokeStyle = 'rgba(140, 21, 21, 0.50)';
         ctx.lineWidth = 1.0;
         ctx.stroke();
         ctx.restore();
         drawSphereSprite(ctx, 'cardinal', qx, qy, 5.2 + st.pulse * 0.7, 0);
 
-        // --- CENTER GUTTER: Compact Closed-Loop Query / Feedback Arrows ---
+        // --- WIDE 44px CENTER LOOP GUTTER (x = 124..164) ---
         ctx.beginPath();
-        ctx.moveTo(134, 80);
-        ctx.quadraticCurveTo(146, 70, 158, 80);
+        ctx.moveTo(128, 78);
+        ctx.quadraticCurveTo(145, 65, 160, 78);
         ctx.strokeStyle = '#8C1515';
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.65;
         ctx.stroke();
-        drawArrowHead(ctx, 146, 72, 160, 81, 5.4, 0.44, '#8C1515');
+        drawArrowHead(ctx, 148, 68, 162, 79, 5.4, 0.44, '#8C1515');
 
         ctx.beginPath();
-        ctx.moveTo(158, 114);
-        ctx.quadraticCurveTo(146, 124, 134, 114);
-        ctx.strokeStyle = 'rgba(66, 86, 108, 0.68)';
-        ctx.lineWidth = 1.35;
+        ctx.moveTo(160, 118);
+        ctx.quadraticCurveTo(145, 131, 128, 118);
+        ctx.strokeStyle = 'rgba(62, 82, 104, 0.72)';
+        ctx.lineWidth = 1.4;
         ctx.stroke();
-        drawArrowHead(ctx, 146, 122, 132, 113, 5.0, 0.44, 'rgba(66, 86, 108, 0.72)');
+        drawArrowHead(ctx, 142, 128, 126, 117, 5.2, 0.44, 'rgba(62, 82, 104, 0.78)');
 
-        // --- RIGHT ZONE: 4 Chunky Sculptural Active Micro-Pillars + Detaching Biofilm ---
+        // --- RIGHT ZONE: 4 Chunky Tangent-Capped Active Micro-Pillars ---
         drawContactShadow(ctx, 220, 171, 54, 9, 0.095);
         var subX = 168, subW = 104, subY = 148, subH = 12;
 
-        // Beveled metallic substrate wafer bar
         var subGrad = ctx.createLinearGradient(subX, subY, subX, subY + subH);
         subGrad.addColorStop(0, '#c8d4e0');
         subGrad.addColorStop(0.35, '#8fa3b8');
@@ -1285,39 +1325,43 @@
         ctx.lineWidth = 0.95;
         ctx.strokeRect(subX, subY, subW, subH);
 
-        // 4 chunky, widely spaced flexing micro-pillars (zero comb clutter)
-        var flexGain = 1.0 + (view.hovering ? 0.45 : 0) + st.pulse * 0.5;
-        var tipXs = [];
-        var tipYs = [];
+        var flexGain = 1.0 + (view.hovering ? 0.45 : 0) + st.pulse * 0.45;
         for (var pIdx = 0; pIdx < 4; pIdx++) {
           var bx = 181 + pIdx * 26;
           var pH = cfg.pillarH + (pIdx === 1 || pIdx === 2 ? 6 : 0);
-          var pW = 11.5;
-          var sway = (4.8 * flexGain) * Math.sin((Math.PI * 2 / 7.5) * t - pIdx * 0.85 + view.ptrX * 0.8);
+          var rBase = 5.6, rTip = 4.6;
+          var sway = (4.6 * flexGain) * Math.sin((Math.PI * 2 / 7.5) * t - pIdx * 0.85 + view.ptrX * 0.8);
           var tipX = bx + sway;
           var tipY = subY - pH;
-          tipXs.push(tipX);
-          tipYs.push(tipY);
 
+          // Exact Bezier end tangent so hemispherical cap joins flexing sides with ZERO kink
+          var ctrlX = bx;
+          var ctrlY = subY - pH * 0.52;
+          var tanAng = Math.atan2(tipY - ctrlY, tipX - ctrlX);
+          var normAng = tanAng + Math.PI * 0.5;
+          var nx = Math.cos(normAng), ny = Math.sin(normAng);
+
+          var midX = 0.5 * (bx + tipX);
+          var midY = subY - pH * 0.5;
           var isTarget = pIdx === cfg.activeIdx;
-          var pGrad = ctx.createLinearGradient(bx - pW * 0.5, tipY, bx + pW * 0.5, tipY);
+          var pGrad = ctx.createLinearGradient(midX - nx * rBase, midY - ny * rBase, midX + nx * rBase, midY + ny * rBase);
           if (isTarget) {
             pGrad.addColorStop(0.0, '#ebcdd2');
             pGrad.addColorStop(0.28, '#be4656');
-            pGrad.addColorStop(0.68, '#8C1515');
+            pGrad.addColorStop(0.70, '#8C1515');
             pGrad.addColorStop(1.0, '#4f101a');
           } else {
             pGrad.addColorStop(0.0, '#e8eff5');
             pGrad.addColorStop(0.28, '#9eb3c8');
-            pGrad.addColorStop(0.68, '#5a7086');
+            pGrad.addColorStop(0.70, '#5a7086');
             pGrad.addColorStop(1.0, '#334558');
           }
 
           ctx.beginPath();
-          ctx.moveTo(bx - pW * 0.5, subY);
-          ctx.quadraticCurveTo(bx - pW * 0.48, subY - pH * 0.52, tipX - pW * 0.42, tipY);
-          ctx.arc(tipX, tipY, pW * 0.42, Math.PI, 0, false);
-          ctx.quadraticCurveTo(bx + pW * 0.48, subY - pH * 0.52, bx + pW * 0.5, subY);
+          ctx.moveTo(bx - rBase, subY);
+          ctx.quadraticCurveTo(ctrlX - rBase * 0.92, ctrlY, tipX - nx * rTip, tipY - ny * rTip);
+          ctx.arc(tipX, tipY, rTip, normAng + Math.PI, normAng, false);
+          ctx.quadraticCurveTo(ctrlX + rBase * 0.92, ctrlY, bx + rBase, subY);
           ctx.closePath();
           ctx.fillStyle = pGrad;
           ctx.fill();
@@ -1326,45 +1370,50 @@
           ctx.stroke();
         }
 
-        // 2 sleek curved shear/detachment streamlines peeling biofilm away above crests
-        var liftY = subY - cfg.pillarH - 22;
-        ctx.strokeStyle = 'rgba(66, 86, 108, 0.46)';
-        ctx.lineWidth = 1.15;
-        [0, 1].forEach(function (si) {
-          var y0 = liftY - si * 15;
-          ctx.beginPath();
-          ctx.moveTo(166, y0 + 10);
-          ctx.bezierCurveTo(198, y0 + 8, 224, y0 - 8, 266, y0 - 14);
-          ctx.stroke();
-          drawArrowHead(ctx, 248, y0 - 11, 268, y0 - 14, 4.8, 0.42, 'rgba(66, 86, 108, 0.58)');
-        });
+        // Single graceful curved shear-lift streamline + subtle trailing curl
+        var liftY = subY - cfg.pillarH - 20;
+        ctx.strokeStyle = 'rgba(66, 86, 108, 0.52)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(166, liftY + 12);
+        ctx.bezierCurveTo(196, liftY + 10, 224, liftY - 12, 268, liftY - 18);
+        ctx.stroke();
+        drawArrowHead(ctx, 250, liftY - 15, 270, liftY - 18, 5.2, 0.42, 'rgba(66, 86, 108, 0.65)');
 
-        // 4 crisp pearl/pewter biofilm beads lifting cleanly off the active crests
+        ctx.save();
+        ctx.setLineDash([2.8, 2.8]);
+        ctx.strokeStyle = 'rgba(66, 86, 108, 0.34)';
+        ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.moveTo(188, liftY - 4);
+        ctx.bezierCurveTo(214, liftY - 12, 238, liftY - 22, 260, liftY - 26);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4 crisp pearl/pewter biofilm microbe droplets lifting off the crests
         var bioSpecs = [
-          { x: 186, y: liftY + 2,  r: 4.5, mat: 'pearl',  ph: 0.0 },
+          { x: 186, y: liftY + 3,  r: 4.5, mat: 'pearl',  ph: 0.0 },
           { x: 212, y: liftY - 6,  r: 5.0, mat: 'pewter', ph: 1.4 },
           { x: 238, y: liftY - 14, r: 4.6, mat: 'pearl',  ph: 2.7 },
           { x: 256, y: liftY - 22, r: 4.1, mat: 'pewter', ph: 4.0 }
         ];
         for (var bi = 0; bi < bioSpecs.length; bi++) {
           var b = bioSpecs[bi];
-          var bobY = 2.6 * Math.sin(t * 1.1 + b.ph);
-          var driftX = 2.2 * Math.cos(t * 0.8 + b.ph);
-          drawSphereSprite(ctx, b.mat, b.x + driftX, b.y + bobY, b.r, 0);
+          drawSphereSprite(ctx, b.mat, b.x + 2.0 * Math.cos(t * 0.8 + b.ph), b.y + 2.4 * Math.sin(t * 1.1 + b.ph), b.r, 0);
         }
       }
     };
   }
 
   /* ========================================================================
-     SCENE 6: BubbleNet — Vertical Microchannel Cap-Bubble + 3-Track Semi-PINN
-     Planar vertical microchannel with sculpted dimpled spherical-cap bubble
-     outlined in crimson phase contour, symmetric twin dipole wake vortices,
-     subtle pressure arcs, and a clean geometric 3-branch semi-PINN manifold.
+     SCENE 6: BubbleNet — Confined Microchannel + Left->Right 3-Track Semi-PINN
+     Round 2 Polish: tighter Taylor-cap confinement, parallel bypass streamlines
+     with directional chevrons + upward buoyancy rise cue, elongated teardrop
+     wake loops (zero googly eyes!), and clean Left->Right Semi-PINN reading
+     flow converging to one right-side PDE conservation node.
      ======================================================================== */
   function createBubbleNet() {
     function drawDimpledBubblePath(ctx, cx, cy, rx, ry, dimple) {
-      // Smooth dimpled spherical-cap contour (arched dome + concave base cavity)
       ctx.beginPath();
       ctx.moveTo(cx - rx, cy + ry * 0.28);
       ctx.bezierCurveTo(
@@ -1398,10 +1447,10 @@
       },
       isActive: function (st) { return st.replay < 0.995; },
       render: function (ctx, t, view, st) {
-        var wl = 36, wr = 172, yTop = 18, yBot = 172;
+        var wl = 26, wr = 152, yTop = 18, yBot = 172;
         var midX = 0.5 * (wl + wr);
 
-        // Subtle translucent vertical fluid column wash
+        // Translucent vertical fluid column wash
         var colGrad = ctx.createLinearGradient(wl, yTop, wl, yBot);
         colGrad.addColorStop(0.0, 'rgba(198, 214, 228, 0.04)');
         colGrad.addColorStop(0.2, 'rgba(198, 214, 228, 0.22)');
@@ -1410,7 +1459,7 @@
         ctx.fillStyle = colGrad;
         ctx.fillRect(wl, yTop, wr - wl, yBot - yTop);
 
-        // Machined parallel vertical microchannel walls + crisp exterior architectural hatches
+        // Parallel vertical metallic microchannel walls + exterior architectural hatches
         [wl, wr].forEach(function (wx, side) {
           var barX = side === 0 ? wx - 4 : wx;
           var wg = ctx.createLinearGradient(barX, 0, barX + 4, 0);
@@ -1440,72 +1489,83 @@
           }
         });
 
-        // Bubble ascent kinematics (click replays sphere -> oblate -> dimpled cap)
         var phase = st.replay < 1.0 ? smoothstep(0, 1, st.replay) : 1.0;
-        var bob = 3.5 * Math.sin((Math.PI * 2 / 9.0) * t) + view.ptrY * -4;
-        var bY = lerp(132, 84, phase) + bob;
-        var bX = midX + view.ptrX * 4;
-        var rx = lerp(17, 30, phase) + 1.0 * Math.sin(t * 1.4);
-        var ry = lerp(17, 21, phase) - 0.6 * Math.sin(t * 1.4);
+        var bob = 3.2 * Math.sin((Math.PI * 2 / 9.0) * t) + view.ptrY * -3.5;
+        var bY = lerp(130, 86, phase) + bob;
+        var bX = midX + view.ptrX * 3.5;
+        var rx = lerp(16, 28, phase) + 0.9 * Math.sin(t * 1.4);
+        var ry = lerp(16, 20, phase) - 0.5 * Math.sin(t * 1.4);
         var dimple = lerp(0.02, 0.66, phase);
 
-        // 2 delicate concentric pressure iso-arcs (p) above stagnation dome
+        // 2 concentric pressure iso-arcs (p) + sleek upward buoyancy cue above cap
         ctx.save();
         ctx.setLineDash([3.5, 3.0]);
         for (var pi = 0; pi < 2; pi++) {
-          var pr = rx + 9 + pi * 9;
+          var pr = rx + 8 + pi * 8.5;
           ctx.beginPath();
-          ctx.arc(bX, bY + 2, pr, Math.PI * 1.18, Math.PI * 1.82);
-          ctx.strokeStyle = 'rgba(72, 92, 114, ' + (0.42 - pi * 0.14).toFixed(2) + ')';
+          ctx.arc(bX, bY + 2, pr, Math.PI * 1.20, Math.PI * 1.80);
+          ctx.strokeStyle = 'rgba(72, 92, 114, ' + (0.44 - pi * 0.14).toFixed(2) + ')';
           ctx.lineWidth = 1.05;
           ctx.stroke();
         }
         ctx.restore();
 
-        // Symmetric counter-rotating dipole streamlines (psi) + twin wake vortex curls
+        // Subtle upward buoyancy arrow above stagnation dome
+        var upY0 = Math.max(yTop + 20, bY - ry - 12);
+        var upY1 = Math.max(yTop + 6, upY0 - 15);
+        ctx.beginPath();
+        ctx.moveTo(bX, upY0);
+        ctx.lineTo(bX, upY1);
+        ctx.strokeStyle = 'rgba(140, 21, 21, 0.58)';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+        drawArrowHead(ctx, bX, upY0, bX, upY1 - 2, 4.6, 0.44, 'rgba(140, 21, 21, 0.72)');
+
+        // Authentic parallel-entry bypass streamlines + elongated teardrop wake vortices
         [-1, 1].forEach(function (sgn) {
-          // Outer passing streamline curving down around bubble skirt
+          // Outer & inner parallel bypass streamlines deflecting cleanly around bubble shoulder
+          [24, 44].forEach(function (off, idx) {
+            var xEntry = midX + sgn * off;
+            var xBulge = bX + sgn * Math.min(54, rx + (idx === 0 ? 11 : 22));
+            ctx.beginPath();
+            ctx.moveTo(xEntry, yTop + 6);
+            ctx.bezierCurveTo(xEntry, bY - ry * 1.5, xBulge, bY - ry * 0.45, xBulge, bY + ry * 0.2);
+            ctx.bezierCurveTo(xBulge, bY + ry * 1.1, xEntry, bY + ry * 1.9, xEntry, yBot - 6);
+            ctx.strokeStyle = idx === 0 ? 'rgba(62, 82, 104, 0.48)' : 'rgba(62, 82, 104, 0.28)';
+            ctx.lineWidth = idx === 0 ? 1.15 : 0.9;
+            ctx.stroke();
+            if (idx === 0) {
+              drawArrowHead(ctx, xBulge, bY - 4, xBulge, bY + 6, 4.2, 0.42, 'rgba(62, 82, 104, 0.62)');
+            }
+          });
+
+          // Vertically elongated teardrop recirculation wake loop tucked beneath dimpled base
+          var vx = bX + sgn * (rx * 0.42);
+          var vy = bY + ry * 1.24;
+          var vrX = 8.2 * (0.45 + 0.55 * phase);
+          var vrY = 14.5 * (0.45 + 0.55 * phase);
           ctx.beginPath();
-          ctx.moveTo(bX + sgn * 10, yTop + 12);
+          ctx.moveTo(vx, vy - vrY * 0.92);
           ctx.bezierCurveTo(
-            bX + sgn * (rx + 18), bY - ry * 0.9,
-            bX + sgn * (rx + 22), bY + ry * 0.85,
-            bX + sgn * 16,        yBot - 12
+            vx + sgn * vrX * 1.45, vy - vrY * 0.55,
+            vx + sgn * vrX * 1.35, vy + vrY * 0.75,
+            vx,                    vy + vrY * 0.95
           );
-          ctx.strokeStyle = 'rgba(66, 86, 108, 0.44)';
-          ctx.lineWidth = 1.15;
+          ctx.bezierCurveTo(
+            vx - sgn * vrX * 0.95, vy + vrY * 0.65,
+            vx - sgn * vrX * 0.85, vy - vrY * 0.45,
+            vx,                    vy - vrY * 0.92
+          );
+          ctx.strokeStyle = 'rgba(54, 74, 94, ' + (0.34 + 0.34 * phase).toFixed(2) + ')';
+          ctx.lineWidth = 1.25;
           ctx.stroke();
 
-          // Inner wake recirculation vortex curl tucked beneath dimpled base
-          var vx = bX + sgn * (rx * 0.52);
-          var vy = bY + ry * 1.15;
-          var vr = 12.5 * (0.45 + 0.55 * phase);
-          ctx.beginPath();
-          for (var a = 0; a <= 24; a++) {
-            var frac = a / 24;
-            var theta = sgn * (-Math.PI * 0.35 + frac * Math.PI * 1.85);
-            var rad = vr * (1.0 - 0.55 * frac);
-            var px = vx + Math.cos(theta) * rad;
-            var py = vy + Math.sin(theta) * rad * 1.15;
-            if (a === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.strokeStyle = 'rgba(54, 74, 94, ' + (0.35 + 0.32 * phase).toFixed(2) + ')';
-          ctx.lineWidth = 1.3;
-          ctx.lineCap = 'round';
-          ctx.stroke();
-
-          // Subtle gliding wake tracer dot
-          var trAng = sgn * ((t * 0.85) % (Math.PI * 2));
-          var tx = vx + Math.cos(trAng) * (vr * 0.72);
-          var ty = vy + Math.sin(trAng) * (vr * 0.82);
-          ctx.beginPath();
-          ctx.arc(tx, ty, 1.8, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(54, 74, 94, 0.65)';
-          ctx.fill();
+          // Sleek directional shear arrowhead on outer teardrop limb (zero cartoon pupils!)
+          var arrX = vx + sgn * vrX * 0.98;
+          drawArrowHead(ctx, arrX, vy - 5, arrX, vy + 4, 4.0, 0.44, 'rgba(54, 74, 94, 0.68)');
         });
 
-        // Sculpted 3D-shaded translucent pearl-ivory dimpled cap-bubble + crimson phase rim
+        // Sculpted 3D-shaded pearl-ivory dimpled cap-bubble + crimson phase-field rim
         drawDimpledBubblePath(ctx, bX, bY, rx, ry, dimple);
         var bGrad = ctx.createRadialGradient(bX - rx * 0.34, bY - ry * 0.44, 2, bX, bY, rx * 1.15);
         bGrad.addColorStop(0.00, '#ffffff');
@@ -1515,89 +1575,83 @@
         ctx.fillStyle = bGrad;
         ctx.fill();
 
-        // Razor-sharp Stanford crimson phase-field contour (phi = 0.5)
         ctx.strokeStyle = '#8C1515';
         ctx.lineWidth = 2.4;
         ctx.stroke();
 
-        // Crisp wet top-left specular crescent on bubble dome
         ctx.beginPath();
         ctx.arc(bX - rx * 0.24, bY - ry * 0.26, rx * 0.44, Math.PI * 1.12, Math.PI * 1.56);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.86)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
         ctx.lineWidth = 1.8;
         ctx.lineCap = 'round';
         ctx.stroke();
 
-        // --- RIGHT ZONE: Compact 3-Branch Semi-PINN Manifold (x = 194..272) ---
-        var barX2 = 198, inX = 264;
-        var ys = [56, 96, 136];
+        // --- RIGHT ZONE: Clean Left->Right 3-Track Semi-PINN Manifold (x = 166..270) ---
+        var ys = [54, 96, 138];
         var mats = ['pewter', 'steel', 'cardinal'];
-
-        // Vertical PDE conservation bracket linking the 3 channels back to channel
-        ctx.strokeStyle = 'rgba(54, 74, 94, 0.62)';
-        ctx.lineWidth = 1.45;
-        ctx.beginPath();
-        ctx.moveTo(barX2, 46);
-        ctx.lineTo(barX2, 146);
-        ctx.stroke();
-
-        // Coupling ticks from PDE conservation bar toward microchannel
-        ys.forEach(function (yy, idx) {
-          ctx.save();
-          ctx.setLineDash([2.4, 2.4]);
-          ctx.beginPath();
-          ctx.moveTo(barX2 - 2, yy);
-          ctx.lineTo(wr + 6, yy);
-          ctx.strokeStyle = idx === 2 ? 'rgba(140, 21, 21, 0.56)' : 'rgba(66, 86, 108, 0.42)';
-          ctx.lineWidth = idx === 2 ? 1.25 : 1.0;
-          ctx.stroke();
-          ctx.restore();
-        });
-
-        // 3 clean parallel sub-net tracks fanning from right input node
+        var xIn = 186, xMid = 222, xOut = 264;
         var sigPulse = (t * 0.45) % 1;
+
         for (var si2 = 0; si2 < 3; si2++) {
           var ty = ys[si2];
           var isPhi = si2 === 2;
+
+          // Subtle dotted field-probe tap from microchannel -> left entry of each sub-net track
+          ctx.save();
+          ctx.setLineDash([2.4, 2.4]);
           ctx.beginPath();
-          ctx.moveTo(inX, 96);
-          ctx.quadraticCurveTo(246, ty, 234, ty);
-          ctx.lineTo(barX2, ty);
-          ctx.strokeStyle = isPhi ? 'rgba(140, 21, 21, 0.72)' : 'rgba(66, 86, 108, 0.54)';
-          ctx.lineWidth = isPhi ? 1.65 : 1.2;
+          ctx.moveTo(wr + 6, ty);
+          ctx.lineTo(xIn - 6, ty);
+          ctx.strokeStyle = isPhi ? 'rgba(140, 21, 21, 0.60)' : 'rgba(66, 86, 108, 0.45)';
+          ctx.lineWidth = isPhi ? 1.25 : 1.0;
+          ctx.stroke();
+          ctx.restore();
+          drawArrowHead(ctx, wr + 8, ty, xIn - 6, ty, 4.2, 0.42, isPhi ? 'rgba(140, 21, 21, 0.68)' : 'rgba(66, 86, 108, 0.56)');
+
+          // Parallel sub-net track flowing Left -> Right into unified right PDE loss node
+          ctx.beginPath();
+          ctx.moveTo(xIn, ty);
+          ctx.lineTo(xMid, ty);
+          ctx.quadraticCurveTo(244, ty, xOut, 96);
+          ctx.strokeStyle = isPhi ? 'rgba(140, 21, 21, 0.76)' : 'rgba(62, 82, 104, 0.56)';
+          ctx.lineWidth = isPhi ? 1.7 : 1.25;
           ctx.stroke();
 
-          // Calm propagating inference bead along each branch
           var bp = (sigPulse + si2 * 0.25) % 1;
-          var px = lerp(234, barX2 + 4, smoothstep(0.1, 0.9, bp));
+          var px = lerp(xIn + 4, xMid - 4, smoothstep(0.1, 0.9, bp));
           ctx.beginPath();
-          ctx.arc(px, ty, 1.9, 0, Math.PI * 2);
+          ctx.arc(px, ty, 2.0, 0, Math.PI * 2);
           ctx.fillStyle = isPhi ? '#8C1515' : '#4a6076';
           ctx.fill();
 
-          drawSphereSprite(ctx, mats[si2], 234, ty, isPhi ? 4.8 : 4.2, 0);
-          drawSphereSprite(ctx, mats[si2], 212, ty, isPhi ? 5.2 : 4.5, 0);
+          drawSphereSprite(ctx, mats[si2], xIn, ty, isPhi ? 4.9 : 4.3, 0);
+          drawSphereSprite(ctx, mats[si2], xMid, ty, isPhi ? 5.2 : 4.6, 0);
         }
-        drawSphereSprite(ctx, 'steel', inX, 96, 4.6, 0);
+
+        // Unified right-side PDE conservation/loss output node
+        drawSphereSprite(ctx, 'steel', xOut, 96, 5.2, 0);
       }
     };
   }
 
   /* ========================================================================
-     SCENE 7: Bloch Plane-Wave DFT — Open 5-Atom Tetrahedral Basis + Bloch Wave
-     ZERO wireframe cube! Sculptural open 5-atom zincblende/diamond covalent
-     cluster (BAs / Si) wrapped in airy translucent sp3 bond charge-density
-     lobes, threaded across the full 3:2 width by a dashed plane-wave envelope
-     modulating a sweeping crimson Bloch wavefunction.
+     SCENE 7: Bloch Plane-Wave DFT — Non-Eclipsing 5-Atom Tetrahedron + Bloch Wave
+     Round 2 Polish: upright 5-atom tetrahedral geometry (min pairwise distance
+     >= 35px, ZERO atom eclipse!), 140-step smooth full-width periodic Bloch
+     wave inside crisp dashed plane-wave envelope, soft radial sp3 bond charge
+     clouds with delicate dashed iso-contours, grounded above caption.
      ======================================================================== */
   function createDftQe() {
-    var d = 0.64;
+    // Upright exact tetrahedron oriented so NO back leg crosses center at rest
+    var baseY = -0.345;
+    var baseR = 0.96;
+    var angs = [82 * Math.PI / 180, 202 * Math.PI / 180, 322 * Math.PI / 180];
     var atoms = [
-      { pos: [ 0,  0,  0], mat: 'pearl',  r: 0.24 },
-      { pos: [ d,  d,  d], mat: 'steel',  r: 0.195 },
-      { pos: [-d, -d,  d], mat: 'pewter', r: 0.195 },
-      { pos: [-d,  d, -d], mat: 'steel',  r: 0.195 },
-      { pos: [ d, -d, -d], mat: 'pewter', r: 0.195 }
+      { pos: [0, 0, 0], mat: 'pearl', r: 0.23 },
+      { pos: [0, 1.02, 0], mat: 'steel', r: 0.19 },
+      { pos: [baseR * Math.cos(angs[0]), baseY, baseR * Math.sin(angs[0])], mat: 'pewter', r: 0.19 },
+      { pos: [baseR * Math.cos(angs[1]), baseY, baseR * Math.sin(angs[1])], mat: 'steel',  r: 0.19 },
+      { pos: [baseR * Math.cos(angs[2]), baseY, baseR * Math.sin(angs[2])], mat: 'pewter', r: 0.19 }
     ];
 
     return {
@@ -1608,43 +1662,40 @@
       },
       isActive: function (st) { return st.scfPulse > 0.008; },
       render: function (ctx, t, view, st) {
-        var psi = 0.58 + view.orbitYaw + view.ptrX * 0.18 + 0.04 * Math.sin(t * 0.35);
-        var phi = 0.34 + view.orbitPitch - view.ptrY * 0.10;
-        var cam = makeCamera(144, 92, 56.5, 13.0, psi, phi);
+        var psi = view.orbitYaw + view.ptrX * 0.18 + 0.04 * Math.sin(t * 0.35);
+        var phi = 0.28 + view.orbitPitch - view.ptrY * 0.10;
+        var midY = 104;
+        var cam = makeCamera(144, midY, 55.0, 13.0, psi, phi);
 
-        drawContactShadow(ctx, 144, 169, 76, 11, 0.09);
+        drawContactShadow(ctx, 144, 173, 76, 11, 0.09);
 
-        // Full-width plane-wave envelope e^(ikx) behind cluster (smooth fade into parchment)
+        // Smooth 140-step full-width periodic Bloch wave psi_k(x) = e^(ikx) u_k(x)
         var phase = t * 0.72 + st.scfPulse * 2.2;
-        var waveSteps = 64;
+        var waveSteps = 140;
         var envPts = [];
         var blochPts = [];
         for (var wi = 0; wi <= waveSteps; wi++) {
           var f = wi / waveSteps;
           var x = lerp(16, 272, f);
           var dx = (x - 144) / 128;
-          var fade = Math.pow(Math.sin(Math.PI * f), 0.75);
-          var envVal = Math.sin(dx * Math.PI * 2.2 - phase);
-          var envY = 96 - 30 * fade * envVal;
-          // Periodic lattice Bloch modulation u_k(r) peaking sharply at atomic core
-          var uk = 1.0 + 0.46 * Math.cos(dx * Math.PI * 8.0) * Math.exp(-dx * dx * 2.4);
-          var blochY = 96 - 30 * fade * envVal * uk;
-          envPts.push([x, envY, fade]);
-          blochPts.push([x, blochY, fade]);
+          var fade = Math.pow(Math.sin(Math.PI * f), 0.65);
+          var carrier = Math.cos(dx * Math.PI * 1.65 - phase);
+          var uk = 0.64 + 0.36 * Math.cos(dx * Math.PI * 5.6);
+          envPts.push([x, midY - 29 * fade * carrier]);
+          blochPts.push([x, midY - 29 * fade * carrier * uk]);
         }
 
-        // Dashed dark-slate plane-wave envelope
+        // Crisp dashed dark-slate plane-wave carrier envelope
         ctx.save();
-        ctx.setLineDash([4.2, 3.6]);
+        ctx.setLineDash([5.0, 4.0]);
         ctx.beginPath();
         ctx.moveTo(envPts[0][0], envPts[0][1]);
         for (var e1 = 1; e1 <= waveSteps; e1++) ctx.lineTo(envPts[e1][0], envPts[e1][1]);
-        ctx.strokeStyle = 'rgba(54, 72, 92, 0.44)';
+        ctx.strokeStyle = 'rgba(54, 72, 92, 0.52)';
         ctx.lineWidth = 1.25;
         ctx.stroke();
         ctx.restore();
 
-        // Project 5 atoms + 4 covalent bond midpoints for exact 3D painter's order
         var prj = atoms.map(function (a) {
           var p = project3D(a.pos[0], a.pos[1], a.pos[2], cam);
           p.mat = a.mat;
@@ -1652,10 +1703,9 @@
           return p;
         });
 
-        var scfTighten = 1.0 + 0.24 * Math.sin(st.scfPulse * Math.PI) + 0.05 * Math.sin(t * 0.9);
+        var scfTighten = 1.0 + 0.22 * Math.sin(st.scfPulse * Math.PI) + 0.04 * Math.sin(t * 0.9);
         var drawList = [];
 
-        // 4 covalent bond cylinders + translucent sp3 bond charge-density iso-lobes
         for (var bi = 1; bi < 5; bi++) {
           var p0 = prj[0], p1 = prj[bi];
           var zMid = 0.5 * (p0.zc + p1.zc);
@@ -1667,7 +1717,6 @@
         }
         drawList.sort(function (a, b) { return a.zc - b.zc; });
 
-        // Draw back-half of cluster, sweep crimson Bloch wave through core, draw front-half
         var waveDrawn = false;
         function renderBlochWave() {
           ctx.beginPath();
@@ -1680,46 +1729,55 @@
           ctx.stroke();
 
           ctx.beginPath();
-          ctx.moveTo(blochPts[0][0], blochPts[0][1] - 0.6);
-          for (var b2 = 1; b2 <= waveSteps; b2++) ctx.lineTo(blochPts[b2][0], blochPts[b2][1] - 0.6);
-          ctx.strokeStyle = 'rgba(253, 214, 218, 0.50)';
+          ctx.moveTo(blochPts[0][0], blochPts[0][1] - 0.55);
+          for (var b2 = 1; b2 <= waveSteps; b2++) ctx.lineTo(blochPts[b2][0], blochPts[b2][1] - 0.55);
+          ctx.strokeStyle = 'rgba(253, 214, 218, 0.52)';
           ctx.lineWidth = 0.65;
           ctx.stroke();
         }
 
         for (var di = 0; di < drawList.length; di++) {
           var item = drawList[di];
-          if (!waveDrawn && item.zc > 0.04) {
+          if (!waveDrawn && item.zc > 0.02) {
             renderBlochWave();
             waveDrawn = true;
           }
           if (item.type === 'bond') {
-            drawShadedRod(ctx, item.p0, item.p1, 2.7, '#586e84', 'rgba(240, 246, 252, 0.56)');
+            drawShadedRod(ctx, item.p0, item.p1, 2.7, '#546b82', 'rgba(240, 246, 252, 0.58)');
           } else if (item.type === 'lobe') {
-            // Smooth elliptical sp3 bond charge-density iso-contour lobe centered on covalent bond
+            // Soft translucent sp3 bond charge-density glow + delicate inner dashed iso-contour
             var mx = lerp(item.p0.sx, item.p1.sx, 0.48);
             var my = lerp(item.p0.sy, item.p1.sy, 0.48);
             var ang = Math.atan2(item.p1.sy - item.p0.sy, item.p1.sx - item.p0.sx);
             var len = Math.hypot(item.p1.sx - item.p0.sx, item.p1.sy - item.p0.sy);
-            var rx = Math.max(8, len * 0.34 * item.scale);
-            var ry = Math.max(5.5, len * 0.21 * item.scale);
+            var rx = Math.max(9, len * 0.34 * item.scale);
+            var ry = Math.max(6, len * 0.21 * item.scale);
             ctx.save();
             ctx.translate(mx, my);
             ctx.rotate(ang);
-            var lg = ctx.createRadialGradient(-rx * 0.2, -ry * 0.2, 1, 0, 0, rx);
-            lg.addColorStop(0.0, 'rgba(242, 198, 204, 0.34)');
-            lg.addColorStop(0.6, 'rgba(164, 34, 51, 0.18)');
-            lg.addColorStop(1.0, 'rgba(140, 21, 21, 0.05)');
+            ctx.scale(1, ry / rx);
+            var lg = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
+            lg.addColorStop(0.0, 'rgba(164, 34, 51, 0.22)');
+            lg.addColorStop(0.58, 'rgba(164, 34, 51, 0.08)');
+            lg.addColorStop(1.0, 'rgba(164, 34, 51, 0)');
             ctx.beginPath();
-            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.arc(0, 0, rx, 0, Math.PI * 2);
             ctx.fillStyle = lg;
             ctx.fill();
-            ctx.strokeStyle = 'rgba(140, 21, 21, 0.44)';
-            ctx.lineWidth = 0.85;
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(mx, my);
+            ctx.rotate(ang);
+            ctx.setLineDash([2.2, 2.4]);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx * 0.68, ry * 0.68, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(140, 21, 21, 0.34)';
+            ctx.lineWidth = 0.8;
             ctx.stroke();
             ctx.restore();
           } else {
-            var dim = item.p.zc < -0.25 ? 0.12 : 0;
+            var dim = item.p.zc < -0.35 ? 0.10 : 0;
             drawSphereSprite(ctx, item.p.mat, item.p.sx, item.p.sy, item.p.r * item.p.p, dim);
           }
         }
@@ -1775,10 +1833,6 @@
 
   /* ========================================================================
      UNIFIED LIFECYCLE, POINTER/TOUCH & CALM-MOTION COORDINATOR
-     - 14 fps serene idle (slowed to 0.2x on neighbors while one card hovered)
-     - 60 fps fluid motion on active hovered/dragged/tapped card
-     - Desktop-only orbit on opendis & dft-qe; touch-safe tap-to-pulse on all 7
-     - IntersectionObserver + visibilitychange + prefers-reduced-motion
      ======================================================================== */
   function initCodeSchematics() {
     var figures = document.querySelectorAll('.cs-figure[data-cs-scene]');
@@ -2026,7 +2080,6 @@
     }
     if (!instances.length) return;
 
-    // ResizeObserver for crisp HiDPI scaling on layout changes
     if (typeof ResizeObserver === 'function') {
       var ro = new ResizeObserver(function (entries) {
         entries.forEach(function (entry) {
@@ -2042,7 +2095,6 @@
       });
     }
 
-    // IntersectionObserver pauses offscreen canvases completely
     if (typeof IntersectionObserver === 'function') {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
@@ -2077,7 +2129,7 @@
       });
     }
 
-    var IDLE_MS = 1000 / 14; // Serene 14 fps idle across visible desktop cards
+    var IDLE_MS = 1000 / 14;
 
     function tick(now) {
       rafId = null;
@@ -2121,7 +2173,6 @@
       rafId = requestAnimationFrame(tick);
     }
 
-    // Immediate first frame paint + start calm loop
     instances.forEach(function (inst) { inst.draw(); });
     if (!reduceMotion) ensureLoop();
   }
