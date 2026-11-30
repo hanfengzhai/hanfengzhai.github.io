@@ -365,30 +365,44 @@
     return 'general';
   }
 
+  function normPhrase(str) {
+    return String(str || '').toLowerCase().replace(/[-–—]/g, ' ').replace(/[^a-z0-9²³\s]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
   function matchGlossary(paper, query) {
     var list = (paper && paper.glossary) || [];
     if (!list.length) return [];
-    var qLower = String(query || '').toLowerCase();
+    var qNorm = normPhrase(query);
     var qTokens = tokenize(query);
     var scored = [];
 
     list.forEach(function (item) {
       var score = 0;
-      var termLower = String(item.term || '').toLowerCase();
-      if (termLower && qLower.indexOf(termLower) !== -1) score += 20;
+      var termNorm = normPhrase(item.term);
+      var termNoParen = normPhrase(String(item.term || '').replace(/\([^)]*\)/g, ' '));
+      if (termNorm && qNorm.indexOf(termNorm) !== -1) score += 30;
+      else if (termNoParen && termNoParen.length > 4 && qNorm.indexOf(termNoParen) !== -1) score += 26;
+
+      var bestAlias = 0;
       (item.aliases || []).forEach(function (al) {
-        var alLower = String(al || '').toLowerCase();
-        if (alLower && qLower.indexOf(alLower) !== -1) score += 16;
+        var alNorm = normPhrase(al);
+        if (alNorm && qNorm.indexOf(alNorm) !== -1) {
+          bestAlias = Math.max(bestAlias, alNorm.indexOf(' ') !== -1 ? 18 : 12);
+        }
       });
-      var itemTokens = tokenize(item.term + ' ' + (item.aliases || []).join(' ') + ' ' + item.explanation);
+      score += bestAlias;
+
+      var headTokens = tokenize(item.term + ' ' + (item.aliases || []).join(' '));
+      var expTokens = tokenize(item.explanation);
       qTokens.forEach(function (qt) {
-        if (itemTokens.indexOf(qt) !== -1) score += 3;
+        if (headTokens.indexOf(qt) !== -1) score += 6;
+        else if (expTokens.indexOf(qt) !== -1) score += 2;
       });
-      if (score >= 6) scored.push({ item: item, score: score });
+      if (score >= 8) scored.push({ item: item, score: score });
     });
 
     scored.sort(function (a, b) { return b.score - a.score; });
-    return scored.map(function (s) { return s.item; });
+    return scored;
   }
 
   function scoreFindings(paper, query) {
@@ -418,12 +432,14 @@
 
   function buildLocalPaperAnswer(paper, query) {
     var intent = detectIntent(query);
-    var glossMatches = matchGlossary(paper, query);
+    var glossScored = matchGlossary(paper, query);
+    var topGloss = glossScored.length ? glossScored[0].item : null;
+    var topGlossScore = glossScored.length ? glossScored[0].score : 0;
     var findingMatches = scoreFindings(paper, query);
     var blocks = [];
 
-    if (glossMatches.length && (intent === 'general' || glossMatches[0] && /\b(what is|what are|define|meaning|explain)\b/i.test(query))) {
-      blocks.push('<p><strong>' + escapeHtml(glossMatches[0].term) + ':</strong> ' + escapeHtml(glossMatches[0].explanation) + '</p>');
+    if (topGloss && intent !== 'summary' && intent !== 'reading' && (topGlossScore >= 16 || intent === 'general' || /\b(what is|what are|define|meaning|explain)\b/i.test(query))) {
+      blocks.push('<p><strong>' + escapeHtml(topGloss.term) + ':</strong> ' + escapeHtml(topGloss.explanation) + '</p>');
       if (findingMatches.length) {
         blocks.push('<ul>' + findingMatches.slice(0, 2).map(function (f) {
           return '<li>' + escapeHtml(f) + '</li>';
@@ -431,7 +447,7 @@
       } else if (paper.tldr) {
         blocks.push('<p><strong>In this paper:</strong> ' + escapeHtml(paper.tldr) + '</p>');
       }
-      return { html: blocks.join(''), searchTopic: glossMatches[0].term, needWiki: true };
+      return { html: blocks.join(''), searchTopic: topGloss.term, needWiki: true };
     }
 
     if (intent === 'summary') {
@@ -461,10 +477,10 @@
         blocks.push('<ul>' + findingMatches.slice(0, 2).map(function (f) {
           return '<li>' + escapeHtml(f) + '</li>';
         }).join('') + '</ul>');
-      } else if (glossMatches.length) {
-        blocks.push('<p><strong>Key concept (' + escapeHtml(glossMatches[0].term) + '):</strong> ' + escapeHtml(glossMatches[0].explanation) + '</p>');
+      } else if (topGloss) {
+        blocks.push('<p><strong>Key concept (' + escapeHtml(topGloss.term) + '):</strong> ' + escapeHtml(topGloss.explanation) + '</p>');
       }
-      return { html: blocks.join(''), searchTopic: glossMatches.length ? glossMatches[0].term : paper.shortTitle, needWiki: Boolean(glossMatches.length) };
+      return { html: blocks.join(''), searchTopic: topGloss ? topGloss.term : paper.shortTitle, needWiki: Boolean(topGloss) };
     }
 
     if (intent === 'findings') {
@@ -609,10 +625,15 @@
       .catch(function () { return null; });
   }
 
-  function fetchCrossrefRelated(topic, excludeDoi) {
-    var clean = String(topic || '').trim();
-    if (!clean || clean.length < 3) return Promise.resolve([]);
-    var url = 'https://api.crossref.org/works?query=' + encodeURIComponent(clean) + '&rows=4&select=DOI,title,author,published-print,published-online,container-title';
+  function fetchCrossrefRelated(topic, paperTitle, excludeDoi) {
+    var baseTitle = String(paperTitle || '').trim();
+    var cleanTopic = String(topic || '').trim();
+    var queryStr = cleanTopic && baseTitle && cleanTopic.toLowerCase() !== baseTitle.toLowerCase()
+      ? (cleanTopic + ' ' + baseTitle)
+      : (baseTitle || cleanTopic);
+    if (!queryStr || queryStr.length < 3) return Promise.resolve([]);
+    var domainTokens = tokenize(baseTitle + ' ' + cleanTopic).filter(function (w) { return w.length >= 4; });
+    var url = 'https://api.crossref.org/works?query.bibliographic=' + encodeURIComponent(queryStr) + '&rows=6&select=DOI,title,author,published-print,published-online,container-title';
     return fetchWithTimeout(url, { headers: { Accept: 'application/json' } }, 4500)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
@@ -625,6 +646,11 @@
           if (excl && doi.toLowerCase() === excl) continue;
           var t = Array.isArray(it.title) ? it.title[0] : (it.title || '');
           if (!t || !doi) continue;
+          if (domainTokens.length) {
+            var tTokens = tokenize(t);
+            var overlap = domainTokens.filter(function (dt) { return tTokens.indexOf(dt) !== -1; }).length;
+            if (overlap < 1) continue;
+          }
           var yr = (it['published-print'] && it['published-print']['date-parts'] && it['published-print']['date-parts'][0][0]) ||
                    (it['published-online'] && it['published-online']['date-parts'] && it['published-online']['date-parts'][0][0]) || '';
           var journal = Array.isArray(it['container-title']) ? it['container-title'][0] : '';
@@ -1025,7 +1051,7 @@
     var wikiPromise = local.needWiki
       ? fetchWikipediaSummary(local.searchTopic).catch(function () { return null; })
       : Promise.resolve(null);
-    var refPromise = fetchCrossrefRelated(local.searchTopic || paper.title, paper.doi).catch(function () { return []; });
+    var refPromise = fetchCrossrefRelated(local.searchTopic, paper.title, paper.doi).catch(function () { return []; });
 
     wikiPromise.then(function (wiki) {
       if (wiki && wiki.extract && !exchange._llmApplied && wikiEl) {
