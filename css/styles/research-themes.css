@@ -27,7 +27,7 @@
   border-bottom: 0;
 }
 
-/* Theme Header (Schematic + Snug Stage Labels + Centered Bold Title + Italic Subtitle) */
+/* Theme Header (Centered Bold Title + Italic Subtitle + 3D Schematic + Snug Stage Labels) */
 .research-page .article-entry .research-theme-header {
   display: flex;
   flex-direction: column;
@@ -41,7 +41,7 @@
 .research-page .article-entry .rt-figure {
   width: 100%;
   max-width: 450px;
-  margin: 0 auto 18px;
+  margin: 0 auto;
   padding: 0;
   border: 0;
   background: transparent;
@@ -136,7 +136,7 @@
 }
 
 .research-page .article-entry .research-theme-header p.research-theme-subtitle {
-  margin: 0;
+  margin: 0 0 10px;
   padding: 0;
   font-family: 'TeX Gyre Pagella', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
   font-size: 15px;
@@ -245,15 +245,8 @@
     border-bottom: 1px solid #dcd4c4;
   }
 
-  .research-page .article-entry .rt-figure {
-    grid-row: 1;
-    width: 100%;
-    max-width: 450px;
-    margin: 0 auto 18px;
-  }
-
   .research-page .article-entry .research-theme-header h2.research-theme-title {
-    grid-row: 2;
+    grid-row: 1;
     font-size: 17.5px;
     line-height: 23px;
     white-space: nowrap;
@@ -261,10 +254,17 @@
   }
 
   .research-page .article-entry .research-theme-header p.research-theme-subtitle {
-    grid-row: 3;
+    grid-row: 2;
     font-size: 14px;
     line-height: 19px;
-    margin: 0;
+    margin: 0 0 8px;
+  }
+
+  .research-page .article-entry .rt-figure {
+    grid-row: 3;
+    width: 100%;
+    max-width: 450px;
+    margin: 0 auto 2px;
   }
 
   .research-page .article-entry .research-section-block > ul {
@@ -303,7 +303,11 @@
   }
 
   .research-page .article-entry .rt-figure {
-    margin-bottom: 16px;
+    margin-bottom: 0;
+  }
+
+  .research-page .article-entry .research-theme-header p.research-theme-subtitle {
+    margin-bottom: 10px;
   }
 
   .research-page .article-entry .rt-caption {
