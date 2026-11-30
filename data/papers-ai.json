@@ -33,7 +33,7 @@
         },
         {
           "term": "Double-exponential distribution",
-          "aliases": ["single exponential", "long tail", "link statistics", "distribution"],
+          "aliases": ["double exponential", "single exponential", "long tail", "link statistics", "distribution"],
           "explanation": "A probability distribution formed by the sum of two exponential decay components. On active slip systems, the second slower-decaying tail captures long dislocation links bowing out under applied stress."
         },
         {
@@ -48,7 +48,7 @@
         },
         {
           "term": "Schmid factor",
-          "aliases": ["stereographic triangle", "slip system", "active slip"],
+          "aliases": ["schmid", "stereographic triangle", "loading orientation"],
           "explanation": "A geometric factor projecting the macroscopic applied stress onto a specific slip plane and slip direction. Higher Schmid factors activate slip systems more strongly."
         }
       ],

@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var DATA_URL = '/data/papers-ai.json?v=1';
+  var DATA_URL = '/data/papers-ai.json?v=2';
   var STORAGE_KEY = 'slide_ask_ai_prefs_v2';
   var DEFAULT_MODEL_ID = 'google';
 
