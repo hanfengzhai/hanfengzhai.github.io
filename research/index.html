@@ -139,23 +139,48 @@
   .research-page .article-entry .research-paper-title {
     margin: 0 0 5px;
     font-size: 15.5px;
-    font-weight: 700;
-    line-height: 1.42;
+    font-weight: 400;
+    line-height: 1.44;
     color: #1a1815;
   }
 
   .research-page .article-entry .research-paper-title a {
+    font-weight: 400;
     color: #1a1815;
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+    text-decoration-color: rgba(26, 24, 21, 0.34);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  }
+
+  .research-page .article-entry .research-paper-title a::after {
+    content: "\2197";
+    display: inline-block;
+    margin-left: 0.28em;
+    font-size: 0.78em;
+    line-height: 1;
+    vertical-align: 0.08em;
+    color: #6b6357;
     text-decoration: none;
-    transition: color 0.15s ease;
+    transition: color 0.15s ease, transform 0.15s ease;
   }
 
   .research-page .article-entry .research-paper-title a:hover,
   .research-page .article-entry .research-paper-title a:focus-visible {
     color: #8C1515;
-    text-decoration: underline;
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+    text-decoration-color: rgba(140, 21, 21, 0.65);
     text-decoration-thickness: 1px;
-    text-underline-offset: 2px;
+    text-underline-offset: 3px;
+  }
+
+  .research-page .article-entry .research-paper-title a:hover::after,
+  .research-page .article-entry .research-paper-title a:focus-visible::after {
+    color: inherit;
+    transform: translate(1px, -1px);
   }
 
   .research-page .article-entry .research-paper-authors {

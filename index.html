@@ -515,22 +515,48 @@
   #post-index .article-entry .paper-title {
     margin: 0 0 4px;
     font-size: 15.5px;
-    font-weight: 700;
-    line-height: 1.38;
+    font-weight: 400;
+    line-height: 1.42;
     color: #1a1815;
   }
 
   #post-index .article-entry .paper-title a {
+    font-weight: 400;
     color: #1a1815;
-    text-decoration: none;
-    transition: color 0.15s ease;
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+    text-decoration-color: rgba(26, 24, 21, 0.34);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
   }
 
-  #post-index .article-entry .paper-title a:hover {
+  #post-index .article-entry .paper-title a::after {
+    content: "\2197";
+    display: inline-block;
+    margin-left: 0.28em;
+    font-size: 0.78em;
+    line-height: 1;
+    vertical-align: 0.08em;
+    color: #6b6357;
+    text-decoration: none;
+    transition: color 0.15s ease, transform 0.15s ease;
+  }
+
+  #post-index .article-entry .paper-title a:hover,
+  #post-index .article-entry .paper-title a:focus-visible {
     color: #0645ad;
-    text-decoration: underline;
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+    text-decoration-color: rgba(6, 69, 173, 0.65);
     text-decoration-thickness: 1px;
-    text-underline-offset: 2px;
+    text-underline-offset: 3px;
+  }
+
+  #post-index .article-entry .paper-title a:hover::after,
+  #post-index .article-entry .paper-title a:focus-visible::after {
+    color: inherit;
+    transform: translate(1px, -1px);
   }
 
   #post-index .article-entry .paper-authors {
