@@ -54,6 +54,14 @@
     line-height: 1.7;
   }
 
+  .research-page .article-entry .research-overview-band {
+    background-color: #eae2d0;
+    border-bottom: 1px solid #d5ccb8;
+    margin: -34px calc(-1 * var(--site-gutter, clamp(28px, 4.5vw, 84px))) 32px;
+    padding: 32px var(--site-gutter, clamp(28px, 4.5vw, 84px)) 34px;
+    box-sizing: border-box;
+  }
+
   #main.main-full-width .research-page .article-entry .research-intro blockquote {
     max-width: 700px;
     margin: 0 auto 28px;
@@ -98,7 +106,7 @@
 
   .research-page .article-entry p.research-overview-copy {
     max-width: 860px;
-    margin: 0 auto 40px;
+    margin: 0 auto;
     font-size: 16px;
     line-height: 1.75;
     color: #26221d;
@@ -187,6 +195,13 @@
     text-align: right;
   }
 
+  @media (max-width: 767px) {
+    .research-page .article-entry .research-overview-band {
+      margin: -24px calc(-1 * var(--site-gutter, 16px)) 24px;
+      padding: 24px var(--site-gutter, 16px) 26px;
+    }
+  }
+
   @media (max-width: 640px) {
     .research-page .article-header h1,
     .research-page .article-header h1.thumb {
@@ -199,6 +214,12 @@
   }
 </style>
 <link rel="stylesheet" href="/css/styles/research-themes.css?v=3">
+<style type="text/css">
+  .research-page .research-section-blocks {
+    padding-top: 0;
+    border-top: 0;
+  }
+</style>
 <link rel="stylesheet" href="/css/styles/paper-cite.css?v=1">
 <link rel="stylesheet" href="/css/styles/paper-ask-ai.css?v=1">
 </head>
@@ -219,24 +240,26 @@
       <section id="main" class="main-full-width">
         <article id="page-research" class="article article-type-page research-page" itemscope itemprop="blogPost">
           <div id="articleInner" class="article-inner">
-            <header class="article-header">
-              <h1 class="thumb article-title" itemprop="name">Research Overview</h1>
-            </header>
-
             <div class="article-entry" itemprop="articleBody">
-              <div class="research-intro">
-                <blockquote>
-                  <p><em>As we go down in size, there are a number of interesting problems that arise. All things do not simply scale down in proportion.</em></p>
-                  <p><a target="_blank" rel="noopener" href="https://calteches.library.caltech.edu/1976/1/1960Bottom.pdf"><em>There's Plenty of Room at the Bottom</em></a>, <a target="_blank" rel="noopener" href="http://www.feynman.com/">Richard P. Feynman</a>, 1959</p>
-                </blockquote>
-              </div>
+              <section class="research-overview-band" aria-label="Research Overview">
+                <header class="article-header">
+                  <h1 class="thumb article-title" itemprop="name">Research Overview</h1>
+                </header>
 
-              <figure class="research-figure">
-                <img class="research-multiscale-gif" src="/assets/img/research/multiscale_research.gif" width="860" height="252" alt="Animated multiscale materials modeling sequence: atomistic molecular dynamics polycrystal, mesoscale discrete dislocation dynamics, and macroscale continuum polycrystal">
-                <figcaption class="sr-only">Animated multiscale materials modeling sequence: atomistic molecular dynamics polycrystal, mesoscale discrete dislocation dynamics, and macroscale continuum polycrystal.</figcaption>
-              </figure>
+                <div class="research-intro">
+                  <blockquote>
+                    <p><em>As we go down in size, there are a number of interesting problems that arise. All things do not simply scale down in proportion.</em></p>
+                    <p><a target="_blank" rel="noopener" href="https://calteches.library.caltech.edu/1976/1/1960Bottom.pdf"><em>There's Plenty of Room at the Bottom</em></a>, <a target="_blank" rel="noopener" href="http://www.feynman.com/">Richard P. Feynman</a>, 1959</p>
+                  </blockquote>
+                </div>
 
-              <p class="research-overview-copy">A time-honored objective in engineering sciences is the theoretical and computational understanding of multiscale problems. As the world moves towards sustainability, multiscale computational modeling can greatly accelerate scientific research and industrial production, e.g., faster drug discovery, efficient battery design, novel energy sources exploration, and systems and materials design. My research goal is to <strong>develop computational methods</strong> to better model and simulate <strong>multiscale engineering phenomena</strong> that can advance mechanical, materials, and systems design with practical applications in <strong>energy</strong>, <strong>bioengineering</strong>, and <strong>manufacturing</strong>. My research focuses on three core areas, illustrated by selected works below. <span class="bracket-link">[<a href="/research/overview/" target="_blank" rel="noopener">Overview</a>]</span></p>
+                <figure class="research-figure">
+                  <img class="research-multiscale-gif" src="/assets/img/research/multiscale_research.gif" width="860" height="252" alt="Animated multiscale materials modeling sequence: atomistic molecular dynamics polycrystal, mesoscale discrete dislocation dynamics, and macroscale continuum polycrystal">
+                  <figcaption class="sr-only">Animated multiscale materials modeling sequence: atomistic molecular dynamics polycrystal, mesoscale discrete dislocation dynamics, and macroscale continuum polycrystal.</figcaption>
+                </figure>
+
+                <p class="research-overview-copy">A time-honored objective in engineering sciences is the theoretical and computational understanding of multiscale problems. As the world moves towards sustainability, multiscale computational modeling can greatly accelerate scientific research and industrial production, e.g., faster drug discovery, efficient battery design, novel energy sources exploration, and systems and materials design. My research goal is to <strong>develop computational methods</strong> to better model and simulate <strong>multiscale engineering phenomena</strong> that can advance mechanical, materials, and systems design with practical applications in <strong>energy</strong>, <strong>bioengineering</strong>, and <strong>manufacturing</strong>. My research focuses on three core areas, illustrated by selected works below. <span class="bracket-link">[<a href="/research/overview/" target="_blank" rel="noopener">Overview</a>]</span></p>
+              </section>
 
               <div class="research-section-blocks">
                 <section class="research-section-block">
