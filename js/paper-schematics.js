@@ -247,92 +247,106 @@
 
   /* ========================================================================
      SCENE 1: dislocation-links (Akhondzadeh, Zhai et al., JMPS 2026)
-     v6 Rebuild (Red-Team Hardened):
+     v7 Polish (Live-Pixel Red Team Convergence):
      - Left Hero: Enlarged translucent 3D DDD crystal simulation cube
-       (scale=43.5, yaw=-0.42, pitch=0.30, zero external arrows -> avoids
-       Row 2 collision and matches linklen_schematic.png's three-quarter view).
-       19 gently curved steel-slate inactive forest links (4 chunks) + 6
-       well-separated Stanford Crimson bowed active links (9 smooth chunks)
-       meeting cleanly at Frank's-rule trivalent vertices (ZERO ball-bearing
-       junction spheres!). Relax smoothly in State B to steel equilibrium.
-     - Right Lower: 4-decade semi-log plot (w2=0.145, lam1=16.5, lam2=5.9)
-       with 15-bin unified stepped histogram polygon (zero vertical-divider
-       moire, retracting past x=218 in State B), dashed single-exponential
-       baseline clipped at y=162, and bold crimson double-exponential curve.
+       (scale=43.5, yaw=-0.42, pitch=0.30). 16 internal Frank's-rule nodes
+       + 13 exits across ALL 6 cube faces (+/-x,+/-y,+/-z): 29 richer
+       steel-slate curved forest links + 8 strictly acyclic open crisscrossing
+       crimson bowed links (perfect matching -> ZERO closed red loop/pretzel!).
+     - Right Lower: Clipped 4-decade semi-log plot (zero axis bleed, no origin
+       tick nub) with 18-bin unified stepped histogram evaluated at exponential
+       bin centroid, dashed single-exp baseline, and 2.45 vu crimson curve.
      - Right Upper-Right: Exact 66x58 vu spherical stereographic standard
-       triangle [001]-[011]-[111] with curved right arc, whispered corner
-       washes, 9 crisp unstroked orientation dots, and 1 crimson active dot.
+       triangle [001]-[011]-[111] with 15 crisp orientation dots (7 interior!)
+       + 1 highlighted crimson active orientation dot.
      ======================================================================== */
   function createDislocationLinks() {
     var B = 1.0;
 
-    // 11 internal Frank's-rule junctions (every node degree >= 3; ZERO junction spheres!)
+    // 16 well-staggered internal Frank's-rule junctions across all 8 octants (ZERO junction spheres!)
     var N = [
-      [-0.54,  0.54, -0.44], // 0
-      [ 0.50,  0.56, -0.46], // 1
-      [-0.46, -0.48, -0.48], // 2
-      [ 0.52, -0.44, -0.42], // 3
-      [-0.66,  0.02,  0.18], // 4
-      [ 0.04,  0.22, -0.18], // 5
-      [ 0.64,  0.06, -0.06], // 6
-      [-0.48,  0.54,  0.46], // 7
-      [ 0.44,  0.48,  0.46], // 8
-      [-0.14, -0.14,  0.58], // 9
-      [ 0.46, -0.48,  0.50]  // 10
+      [-0.58,  0.58, -0.48], // 0  top-left-back
+      [ 0.08,  0.64, -0.56], // 1  top-mid-back
+      [ 0.62,  0.48, -0.44], // 2  top-right-back
+      [-0.70, -0.52, -0.26], // 3  bot-left-back
+      [ 0.14, -0.56, -0.48], // 4  bot-mid-back
+      [ 0.64, -0.34, -0.46], // 5  bot-right-back
+      [-0.68,  0.14,  0.12], // 6  far-left-mid
+      [-0.08,  0.14, -0.14], // 7  core-upper
+      [ 0.48,  0.10,  0.04], // 8  mid-right
+      [ 0.22, -0.14,  0.12], // 9  core-lower-right
+      [-0.58,  0.54,  0.50], // 10 top-left-front
+      [-0.04,  0.62,  0.54], // 11 top-mid-front
+      [ 0.56,  0.44,  0.46], // 12 top-right-front
+      [-0.56, -0.44,  0.54], // 13 bot-left-front
+      [ 0.04, -0.52,  0.56], // 14 bot-mid-front
+      [ 0.58, -0.50,  0.54]  // 15 bot-right-front
     ];
 
-    // 13 face-flush boundary exit points on +/-0.97
+    // 13 face-flush boundary exits spanning ALL 6 cube faces (+/-x, +/-y, +/-z)
     var F = [
-      [-0.62,  0.97, -0.34], // 0 top
-      [-0.97,  0.48, -0.38], // 1 left
-      [ 0.46,  0.97, -0.40], // 2 top
-      [ 0.97,  0.52, -0.36], // 3 right
-      [-0.48, -0.97, -0.34], // 4 bot
-      [ 0.48, -0.97, -0.28], // 5 bot
-      [ 0.97, -0.46, -0.26], // 6 right
-      [-0.97, -0.02,  0.42], // 7 left
-      [ 0.97,  0.08,  0.34], // 8 right
-      [-0.36,  0.97,  0.42], // 9 top
-      [ 0.48,  0.97,  0.44], // 10 top
-      [-0.56, -0.97,  0.46], // 11 bot
-      [ 0.54, -0.97,  0.44]  // 12 bot
+      [-0.62,  0.97, -0.44], // 0  +y top-back-left
+      [ 0.97,  0.56, -0.44], // 1  +x right-top-back
+      [ 0.97, -0.38, -0.46], // 2  +x right-bot-back
+      [-0.97,  0.22,  0.22], // 3  -x left-mid
+      [-0.97, -0.48,  0.52], // 4  -x left-bot-front
+      [-0.62,  0.97,  0.48], // 5  +y top-front-left
+      [ 0.60,  0.97,  0.44], // 6  +y top-front-right
+      [ 0.56, -0.97,  0.48], // 7  -y bot-front-right
+      [ 0.16, -0.97, -0.48], // 8  -y bot-back-mid
+      [-0.58, -0.48, -0.97], // 9  -z back-bot-left
+      [ 0.18,  0.58, -0.97], // 10 -z back-top-mid
+      [-0.14,  0.56,  0.97], // 11 +z front-top-mid
+      [ 0.16, -0.50,  0.97]  // 12 +z front-bot-mid
     ];
 
-    // 19 gently curved inactive steel-slate forest links (organic DDD curvature, NOT stiff rods)
+    // 29 curved steel-slate inactive forest links (16 volume-spanning internal + 13 all-6-face exits)
     var INACT = [
-      { a: N[0],  b: F[0],  bow: [ 0.04,  0.02, -0.06] },
-      { a: N[0],  b: F[1],  bow: [-0.02,  0.06,  0.05] },
-      { a: N[0],  b: N[4],  bow: [-0.07, -0.02,  0.06] },
-      { a: N[1],  b: F[2],  bow: [ 0.05,  0.02, -0.05] },
-      { a: N[1],  b: F[3],  bow: [ 0.02,  0.06,  0.05] },
-      { a: N[1],  b: N[5],  bow: [-0.05,  0.07, -0.04] },
-      { a: N[2],  b: F[4],  bow: [-0.05, -0.02,  0.05] },
-      { a: N[2],  b: N[4],  bow: [-0.06,  0.04, -0.06] },
-      { a: N[2],  b: N[5],  bow: [ 0.04, -0.06, -0.06] },
-      { a: N[2],  b: N[3],  bow: [ 0.00, -0.08, -0.05] },
-      { a: N[3],  b: F[5],  bow: [ 0.05, -0.02,  0.04] },
-      { a: N[3],  b: F[6],  bow: [ 0.02, -0.06, -0.04] },
-      { a: N[3],  b: N[6],  bow: [ 0.06,  0.03, -0.05] },
-      { a: N[4],  b: F[7],  bow: [-0.03, -0.06,  0.05] },
-      { a: N[6],  b: F[8],  bow: [ 0.03,  0.05,  0.06] },
-      { a: N[7],  b: F[9],  bow: [-0.06,  0.02,  0.05] },
-      { a: N[8],  b: F[10], bow: [ 0.06,  0.02,  0.04] },
-      { a: N[9],  b: F[11], bow: [-0.08, -0.03,  0.05] },
-      { a: N[10], b: F[12], bow: [ 0.07, -0.03,  0.05] }
+      { a: N[0],  b: N[1],  bow: [-0.02,  0.07, -0.05] },
+      { a: N[1],  b: N[2],  bow: [ 0.03,  0.06, -0.05] },
+      { a: N[0],  b: N[6],  bow: [-0.07, -0.03,  0.05] },
+      { a: N[6],  b: N[13], bow: [-0.06,  0.03,  0.06] },
+      { a: N[3],  b: N[4],  bow: [ 0.00, -0.08, -0.05] },
+      { a: N[4],  b: N[5],  bow: [ 0.04, -0.06, -0.05] },
+      { a: N[2],  b: N[8],  bow: [ 0.07,  0.03, -0.04] },
+      { a: N[5],  b: N[8],  bow: [ 0.06, -0.04,  0.04] },
+      { a: N[7],  b: N[1],  bow: [-0.06,  0.05, -0.04] },
+      { a: N[7],  b: N[11], bow: [ 0.05,  0.05,  0.06] },
+      { a: N[7],  b: N[9],  bow: [-0.06, -0.03,  0.05] },
+      { a: N[9],  b: N[4],  bow: [ 0.06, -0.05, -0.05] },
+      { a: N[9],  b: N[15], bow: [ 0.06, -0.05,  0.06] },
+      { a: N[10], b: N[11], bow: [-0.02,  0.07,  0.05] },
+      { a: N[12], b: N[15], bow: [ 0.07,  0.00,  0.05] },
+      { a: N[13], b: N[14], bow: [-0.02, -0.07,  0.05] },
+      { a: N[0],  b: F[0],  bow: [-0.04,  0.02, -0.05] },
+      { a: N[2],  b: F[1],  bow: [ 0.03,  0.05, -0.04] },
+      { a: N[5],  b: F[2],  bow: [ 0.03, -0.05, -0.04] },
+      { a: N[6],  b: F[3],  bow: [-0.02,  0.05,  0.04] },
+      { a: N[13], b: F[4],  bow: [-0.03, -0.05,  0.04] },
+      { a: N[10], b: F[5],  bow: [-0.05,  0.02,  0.04] },
+      { a: N[12], b: F[6],  bow: [ 0.05,  0.02,  0.04] },
+      { a: N[15], b: F[7],  bow: [ 0.05, -0.02,  0.04] },
+      { a: N[4],  b: F[8],  bow: [ 0.04, -0.02, -0.04] },
+      { a: N[3],  b: F[9],  bow: [-0.05, -0.04, -0.03] },
+      { a: N[1],  b: F[10], bow: [ 0.04,  0.04, -0.03] },
+      { a: N[11], b: F[11], bow: [-0.04,  0.04,  0.03] },
+      { a: N[14], b: F[12], bow: [ 0.04, -0.04,  0.03] }
     ];
 
-    // 6 unmistakably distinct active Stanford Crimson bowed links (3 long hero bows + 3 medium bows)
+    // 8 strictly acyclic open crisscrossing crimson bowed links (perfect matching on N[0..15] -> ZERO red cycles!)
     var ACT = [
-      { a: N[7], b: N[8],  bow: [ 0.02,  0.34,  0.18], ph: 0.2 }, // Long upper-front hero arch
-      { a: N[7], b: N[9],  bow: [-0.30, -0.08,  0.16], ph: 1.4 }, // Long left-front sweep
-      { a: N[8], b: N[10], bow: [ 0.28,  0.04,  0.18], ph: 2.6 }, // Long right-front vertical bow
-      { a: N[9], b: N[10], bow: [-0.06, -0.26,  0.18], ph: 3.7 }, // Medium bottom-front bow
-      { a: N[0], b: N[1],  bow: [ 0.00,  0.28, -0.18], ph: 4.9 }, // Medium upper-back depth bow
-      { a: N[5], b: N[6],  bow: [ 0.06,  0.24,  0.14], ph: 5.8 }  // Medium mid-right interior bow
+      { a: N[10], b: N[12], bow: [ 0.00,  0.26,  0.14], ph: 0.2 }, // Upper-front sweeping arch
+      { a: N[6],  b: N[14], bow: [-0.22, -0.12,  0.16], ph: 1.0 }, // Left-mid to bot-center-front oblique
+      { a: N[11], b: N[15], bow: [ 0.18,  0.08,  0.18], ph: 1.9 }, // Upper-mid-front to bot-right-front cross
+      { a: N[13], b: N[8],  bow: [-0.08, -0.22,  0.16], ph: 2.8 }, // Bot-left-front to mid-right sweep
+      { a: N[0],  b: N[2],  bow: [ 0.02,  0.26, -0.16], ph: 3.7 }, // Upper-back long parallax arch
+      { a: N[7],  b: N[5],  bow: [ 0.16,  0.14, -0.16], ph: 4.5 }, // Core to bot-right-back diagonal
+      { a: N[1],  b: N[4],  bow: [-0.24,  0.04, -0.16], ph: 5.3 }, // Top-back to bot-back vertical bow
+      { a: N[3],  b: N[9],  bow: [-0.12,  0.22, -0.10], ph: 6.0 }  // Bot-left-back to core-lower medium bow
     ];
 
-    // Deterministic subtle empirical histogram scatter for 15 clean stepped bins
-    var HIST_JITTER = [0.00, -0.8, 1.4, -1.1, 1.6, -1.5, 1.8, -1.3, 2.0, -1.7, 1.5, -1.2, 1.8, -1.4, 1.3];
+    // Deterministic empirical Poisson histogram scatter across 18 clean stepped bins
+    var HIST_JITTER = [0.00, -0.7, 1.1, -0.9, 1.3, -1.2, 1.5, -1.3, 1.7, -2.0, 2.2, -1.9, 2.1, -2.2, 1.9, -1.8, 2.2, -1.6];
 
     // Exact spherical stereographic projection for FCC standard triangle [001]-[011]-[111]
     // X(h,k,l) = h/(1+l), Y(h,k,l) = k/(1+l) for unit vector (0 <= k <= h <= l)
@@ -352,12 +366,14 @@
       IPF_ARC.push(ipfPt(1, ai / 16, 1));
     }
 
-    // 9 crisp well-spaced orientation dots (3 corner anchors + 6 interior/edge samples, min spacing >= 11 vu)
+    // 15 well-spaced orientation dots (3 corners + 5 symmetry-edge anchors + 7 interior orientations!)
     var IPF_DOTS = [
       ipfPt(0, 0, 1), ipfPt(1, 0, 1), ipfPt(1, 1, 1),
       ipfPt(1, 0, 3), ipfPt(2, 0, 3),
       ipfPt(1, 1, 3), ipfPt(2, 2, 3),
-      ipfPt(3, 1, 3), ipfPt(2, 1, 4)
+      ipfPt(3, 1, 3),
+      ipfPt(3, 1, 8), ipfPt(5, 1, 9), ipfPt(7, 1, 8),
+      ipfPt(3, 2, 6), ipfPt(4, 3, 6), ipfPt(7, 4, 8), ipfPt(6, 5, 7)
     ];
     var IPF_ACTIVE = ipfPt(5, 2, 7); // Open lower-central interior active loading axis
 
@@ -391,9 +407,9 @@
         var c111 = project3D( B,  B,  B, cam), c011 = project3D(-B,  B,  B, cam);
 
         // Whisper back-face translucent crystal fills
-        drawPoly(ctx, [c000, c010, c011, c001], 'rgba(206, 216, 228, 0.18)', null, 0); // x = -1
-        drawPoly(ctx, [c000, c100, c110, c010], 'rgba(218, 226, 236, 0.14)', null, 0); // z = -1
-        drawPoly(ctx, [c000, c100, c101, c001], 'rgba(182, 196, 212, 0.16)', null, 0); // y = -1
+        drawPoly(ctx, [c000, c010, c011, c001], 'rgba(206, 216, 228, 0.20)', null, 0); // x = -1
+        drawPoly(ctx, [c000, c100, c110, c010], 'rgba(218, 226, 236, 0.16)', null, 0); // z = -1
+        drawPoly(ctx, [c000, c100, c101, c001], 'rgba(182, 196, 212, 0.18)', null, 0); // y = -1
 
         // 3 faint dashed back edges from hidden corner (-1, -1, -1)
         ctx.save();
@@ -425,8 +441,8 @@
         for (var ai2 = 0; ai2 < ACT.length; ai2++) {
           var al = ACT[ai2];
           var localBreath = 1 + 0.07 * view.hoverAmp * Math.sin(t * 1.0 + al.ph);
-          // Smooth relaxation in State B preserves gentle 0.16 organic equilibrium curvature
-          var bScale = lerp(0.16, 1.0 * localBreath, tau);
+          // Smooth relaxation in State B preserves gentle 0.18 organic equilibrium curvature
+          var bScale = lerp(0.18, 1.0 * localBreath, tau);
           var nAc = 9;
           for (var ac = 0; ac < nAc; ac++) {
             var g0 = Math.max(0, ac / nAc - 0.012);
@@ -447,8 +463,8 @@
           var df = clamp((ch.zc + 1.45) / 2.90, 0, 1);
           var midP = 0.5 * (ch.p0.p + ch.p1.p);
           if (!ch.act) {
-            var iw = lerp(1.15, 1.65, df) * midP;
-            var iCol = rgbStr(mixRGB([142, 160, 178], [62, 82, 102], df), lerp(0.36, 0.76, df));
+            var iw = lerp(1.15, 1.62, df) * midP;
+            var iCol = rgbStr(mixRGB([112, 132, 152], [44, 62, 82], df), lerp(0.50, 0.88, df));
             ctx.beginPath();
             ctx.moveTo(ch.p0.sx, ch.p0.sy);
             ctx.lineTo(ch.p1.sx, ch.p1.sy);
@@ -456,10 +472,10 @@
             ctx.lineWidth = iw;
             ctx.stroke();
           } else {
-            var aw = lerp(lerp(1.20, 1.70, df), lerp(1.95, 2.55, df), tau) * midP;
-            var sRGB = mixRGB([142, 160, 178], [62, 82, 102], df);
+            var aw = lerp(lerp(1.18, 1.65, df), lerp(1.85, 2.35, df), tau) * midP;
+            var sRGB = mixRGB([112, 132, 152], [44, 62, 82], df);
             var cRGB = mixRGB([164, 58, 66], [140, 21, 21], df);
-            var aCol = rgbStr(mixRGB(sRGB, cRGB, tau), lerp(lerp(0.42, 0.80, df), lerp(0.76, 1.0, df), tau));
+            var aCol = rgbStr(mixRGB(sRGB, cRGB, tau), lerp(lerp(0.50, 0.88, df), lerp(0.76, 1.0, df), tau));
             ctx.beginPath();
             ctx.moveTo(ch.p0.sx, ch.p0.sy);
             ctx.lineTo(ch.p1.sx, ch.p1.sy);
@@ -494,9 +510,9 @@
         ctx.moveTo(c111.sx, c111.sy); ctx.lineTo(c101.sx, c101.sy);
         ctx.stroke();
 
-        // --- ZONE B (RIGHT LOWER): 4-DECADE SEMI-LOG STEPPED HISTOGRAM + DOUBLE-EXPONENTIAL LAW ---
-        var ox = 156, oy = 162, axW = 114, yTop = 40, ySpan = 122;
-        var xSpan = 112; // u in [0, 1] -> x in [156, 268]
+        // --- ZONE B (RIGHT LOWER): CLIPPED 4-DECADE SEMI-LOG 18-BIN HISTOGRAM + DOUBLE-EXPONENTIAL LAW ---
+        var ox = 156, oy = 162, yTop = 40, ySpan = 122;
+        var xSpan = 112, axW = xSpan + 4; // symmetrical 4 vu axis overhang at top and right
         var LN10 = Math.LN10;
         var LAM1 = 16.5, LAM2 = 5.9, W2 = 0.145 * tau;
         var U_SGL_END = (4.0 * LN10) / LAM1; // 0.5582 -> x = 218.5
@@ -510,18 +526,24 @@
           return (1 - W2) * Math.exp(-LAM1 * u) + W2 * Math.exp(-LAM2 * u);
         }
 
-        // 15-bin unified closed stepped histogram polygon (ZERO vertical dividers -> zero moire!)
-        var nBins = 15;
+        // Clip interior curves, histogram, and dashed baseline strictly inside axes (zero below-axis bleed!)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(ox, yTop - 4, xSpan + 2, oy - (yTop - 4));
+        ctx.clip();
+
+        // 18-bin unified closed stepped histogram evaluated at exact exponential-bin centroid (bi + 0.28)/nBins
+        var nBins = 18;
         var binW = xSpan / nBins;
         var stepPts = [];
         for (var bi = 0; bi < nBins; bi++) {
-          var uMid = (bi + 0.5) / nBins;
+          var uEval = (bi + 0.28) / nBins;
           var x0 = ox + bi * binW;
           var x1 = x0 + binW;
-          var pVal = pAct(uMid);
+          var pVal = pAct(uEval);
           var yB = mapY(pVal);
           if (yB < oy - 0.5) {
-            yB = clamp(yB + HIST_JITTER[bi] * (0.35 + 0.65 * uMid), yTop, oy);
+            yB = clamp(yB + HIST_JITTER[bi] * (0.35 + 0.65 * uEval), yTop, oy);
           } else {
             yB = oy;
           }
@@ -538,11 +560,11 @@
         ctx.fillStyle = 'rgba(82, 108, 134, 0.24)';
         ctx.fill();
 
-        // Crisp stepped top skyline stroke only (no noisy internal vertical dividers)
+        // Crisp stepped top skyline only — breaks cleanly at single-exp cutoff in State B (zero x-axis overdraw!)
         ctx.beginPath();
         var started = false;
         for (var st = 0; st < nBins; st++) {
-          if (stepPts[st].y < oy - 0.5 || started) {
+          if (stepPts[st].y < oy - 0.5) {
             if (!started) {
               ctx.moveTo(stepPts[st].x0, stepPts[st].y);
               started = true;
@@ -550,9 +572,12 @@
               ctx.lineTo(stepPts[st].x0, stepPts[st].y);
             }
             ctx.lineTo(stepPts[st].x1, stepPts[st].y);
+          } else if (started) {
+            ctx.lineTo(stepPts[st].x0, oy);
+            break;
           }
         }
-        ctx.strokeStyle = 'rgba(86, 111, 135, 0.68)';
+        ctx.strokeStyle = 'rgba(68, 92, 116, 0.78)';
         ctx.lineWidth = 1.15;
         ctx.lineJoin = 'miter';
         ctx.stroke();
@@ -579,7 +604,35 @@
           ctx.fill();
         }
 
-        // Plain crisp L-axes (no arrowheads) + 5 outward decade y-ticks + 4 x-ticks
+        // Steep dashed single-exponential inactive baseline (strictly clipped above y = 162!)
+        ctx.save();
+        ctx.setLineDash([4.6, 3.0]);
+        ctx.beginPath();
+        ctx.moveTo(ox, yTop);
+        ctx.lineTo(ox + U_SGL_END * xSpan, oy);
+        ctx.strokeStyle = '#2c3e50';
+        ctx.lineWidth = 1.90;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+
+        // Sleek smooth Stanford Crimson active double-exponential curve (preserves discrete steps underneath!)
+        if (tau > 0.04) {
+          ctx.save();
+          ctx.globalAlpha = smoothstep(tau * 1.4);
+          ctx.beginPath();
+          ctx.moveTo(dblPts[0].x, dblPts[0].y);
+          for (var di = 1; di <= nSteps; di++) ctx.lineTo(dblPts[di].x, dblPts[di].y);
+          ctx.strokeStyle = '#8C1515';
+          ctx.lineWidth = 2.45;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore(); // end interior plot clip
+
+        // Plain crisp L-axes stroked AFTER clipped interior + 4 outward decade y-ticks (d=1..4, zero origin nub!) + 4 x-ticks
         ctx.strokeStyle = '#3e4a56';
         ctx.lineWidth = 1.40;
         ctx.lineCap = 'round';
@@ -592,7 +645,7 @@
 
         ctx.strokeStyle = 'rgba(62, 74, 86, 0.72)';
         ctx.lineWidth = 1.10;
-        for (var d = 0; d <= 4; d++) {
+        for (var d = 1; d <= 4; d++) {
           var yTk = oy - d * (ySpan / 4);
           ctx.beginPath();
           ctx.moveTo(ox - 3.2, yTk);
@@ -605,33 +658,6 @@
           ctx.moveTo(xTk, oy);
           ctx.lineTo(xTk, oy + 3.0);
           ctx.stroke();
-        }
-
-        // Steep dashed single-exponential inactive baseline clipped strictly at y = 162 (u = U_SGL_END)
-        ctx.save();
-        ctx.setLineDash([4.6, 3.0]);
-        ctx.beginPath();
-        ctx.moveTo(ox, yTop);
-        ctx.lineTo(ox + U_SGL_END * xSpan, oy);
-        ctx.strokeStyle = '#2c3e50';
-        ctx.lineWidth = 1.90;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-        ctx.restore();
-
-        // Bold smooth Stanford Crimson active double-exponential curve (collapses cleanly in State B)
-        if (tau > 0.04) {
-          ctx.save();
-          ctx.globalAlpha = smoothstep(tau * 1.4);
-          ctx.beginPath();
-          ctx.moveTo(dblPts[0].x, dblPts[0].y);
-          for (var di = 1; di <= nSteps; di++) ctx.lineTo(dblPts[di].x, dblPts[di].y);
-          ctx.strokeStyle = '#8C1515';
-          ctx.lineWidth = 2.75;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.stroke();
-          ctx.restore();
         }
 
         // --- ZONE C (UPPER-RIGHT NEGATIVE SPACE): EXACT [001]-[011]-[111] STEREOGRAPHIC TRIANGLE ---
@@ -672,11 +698,11 @@
         ctx.lineJoin = 'round';
         ctx.stroke();
 
-        // 9 crisp unstroked crystal orientation dots (r = 1.95 vu — survives 138x92 cleanly!)
+        // 15 crisp unstroked crystal orientation dots (7 interior + 5 edge + 3 corners, r = 1.65 vu)
         ctx.fillStyle = '#566d84';
         for (var id = 0; id < IPF_DOTS.length; id++) {
           ctx.beginPath();
-          ctx.arc(IPF_DOTS[id].x, IPF_DOTS[id].y, 1.95, 0, Math.PI * 2);
+          ctx.arc(IPF_DOTS[id].x, IPF_DOTS[id].y, 1.65, 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -689,7 +715,7 @@
           ctx.stroke();
         }
         ctx.beginPath();
-        ctx.arc(IPF_ACTIVE.x, IPF_ACTIVE.y, 3.05, 0, Math.PI * 2);
+        ctx.arc(IPF_ACTIVE.x, IPF_ACTIVE.y, 2.95, 0, Math.PI * 2);
         if (tau > 0.35) {
           ctx.fillStyle = rgbStr(mixRGB([86, 109, 132], [140, 21, 21], tau));
           ctx.fill();
