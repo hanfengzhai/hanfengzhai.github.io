@@ -200,3 +200,80 @@
     margin: 0 auto;
   }
 }
+
+/* Expandable First Bullet (Research Software: Interface/Documentation & Dependencies) */
+.code-page .article-entry .code-content li.code-expand-item {
+  list-style: none;
+}
+
+.code-page .article-entry .code-expand {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.code-page .article-entry .code-expand-summary {
+  position: relative;
+  display: inline-block;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-weight: 700;
+  color: #3d3830;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 150ms ease;
+}
+
+.code-page .article-entry .code-expand-summary::-webkit-details-marker {
+  display: none;
+}
+
+.code-page .article-entry .code-expand-summary::before {
+  content: "\25B8";
+  position: absolute;
+  left: -15px;
+  top: 0;
+  width: 12px;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 22px;
+  color: #8C1515;
+  transition: transform 150ms ease;
+}
+
+.code-page .article-entry .code-expand[open] > .code-expand-summary {
+  color: #8C1515;
+}
+
+.code-page .article-entry .code-expand[open] > .code-expand-summary::before {
+  transform: rotate(90deg);
+}
+
+.code-page .article-entry .code-expand-summary:hover,
+.code-page .article-entry .code-expand-summary:focus-visible {
+  color: #8C1515;
+}
+
+.code-page .article-entry .code-expand-summary:focus-visible {
+  outline: 1.5px solid rgba(140, 21, 21, 0.48);
+  outline-offset: 2px;
+}
+
+.code-page .article-entry .code-expand-body {
+  margin: 4px 0 5px;
+  padding: 1px 0 1px 10px;
+  border-left: 1.5px solid #d5cbb8;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #3d3830;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-page .article-entry .code-expand-summary,
+  .code-page .article-entry .code-expand-summary::before {
+    transition: none;
+  }
+}
