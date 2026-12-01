@@ -9,7 +9,7 @@
   flex-direction: row;
   flex-wrap: wrap;
   align-items: flex-start;
-  column-gap: 18px;
+  column-gap: 16px;
   row-gap: 0;
 }
 
@@ -19,7 +19,7 @@
 }
 
 #post-index .article-entry .paper-item > .paper-cite-note {
-  margin: 12px 0 2px;
+  margin: 10px 0 2px;
 }
 
 #post-index .article-entry .paper-schematic-stage {
@@ -27,12 +27,12 @@
   display: block;
   appearance: none;
   -webkit-appearance: none;
-  flex: 0 0 180px;
-  width: 180px;
-  height: 120px;
+  flex: 0 0 150px;
+  width: 150px;
+  height: 100px;
   aspect-ratio: 3 / 2;
   align-self: flex-start;
-  margin: 2px 0 0;
+  margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -87,39 +87,39 @@
 /* Standard Desktop: 1160px to 1359px */
 @media (max-width: 1359px) and (min-width: 1160px) {
   #post-index .article-entry .paper-item {
-    column-gap: 16px;
-  }
-
-  #post-index .article-entry .paper-schematic-stage {
-    flex: 0 0 clamp(150px, 12.2vw, 174px);
-    width: clamp(150px, 12.2vw, 174px);
-    height: clamp(100px, 8.1333vw, 116px);
-  }
-}
-
-/* Compact Desktop: 961px to 1159px (floor 138x92px -> >= 0.48x virtual) */
-@media (max-width: 1159px) and (min-width: 961px) {
-  #post-index .article-entry .paper-item {
     column-gap: 14px;
   }
 
   #post-index .article-entry .paper-schematic-stage {
-    flex: 0 0 clamp(138px, 13.5vw, 150px);
-    width: clamp(138px, 13.5vw, 150px);
-    height: clamp(92px, 9vw, 100px);
+    flex: 0 0 clamp(132px, 10.8vw, 147px);
+    width: clamp(132px, 10.8vw, 147px);
+    height: clamp(88px, 7.2vw, 98px);
+  }
+}
+
+/* Compact Desktop: 961px to 1159px */
+@media (max-width: 1159px) and (min-width: 961px) {
+  #post-index .article-entry .paper-item {
+    column-gap: 12px;
+  }
+
+  #post-index .article-entry .paper-schematic-stage {
+    flex: 0 0 clamp(120px, 12vw, 132px);
+    width: clamp(120px, 12vw, 132px);
+    height: clamp(80px, 8vw, 88px);
   }
 }
 
 /* Tablet (1-column home-split stack): 768px to 960px */
 @media (max-width: 960px) and (min-width: 768px) {
   #post-index .article-entry .paper-item {
-    column-gap: 18px;
+    column-gap: 16px;
   }
 
   #post-index .article-entry .paper-schematic-stage {
-    flex: 0 0 180px;
-    width: 180px;
-    height: 120px;
+    flex: 0 0 150px;
+    width: 150px;
+    height: 100px;
   }
 }
 
@@ -129,19 +129,19 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: flex-start;
-    column-gap: 14px;
+    column-gap: 12px;
     row-gap: 0;
   }
 
   #post-index .article-entry .paper-schematic-stage {
-    flex: 0 0 156px;
-    width: 156px;
-    height: 104px;
-    margin-top: 2px;
+    flex: 0 0 132px;
+    width: 132px;
+    height: 88px;
+    margin-top: 0;
   }
 }
 
-/* Mobile (<= 520px, including 390x844 iPhone & 320px): Centered 216x144px stack */
+/* Mobile (<= 520px, including 390x844 iPhone & 320px): Centered 186x124px stack */
 @media (max-width: 520px) {
   #post-index .article-entry .paper-item {
     flex-direction: column;
@@ -149,16 +149,16 @@
     align-items: stretch;
     column-gap: 0;
     row-gap: 0;
-    padding: 12px 0 18px;
+    padding: 10px 0 14px;
   }
 
   #post-index .article-entry .paper-schematic-stage {
     flex: 0 0 auto;
-    width: min(216px, 100%);
+    width: min(186px, 100%);
     height: auto;
     aspect-ratio: 3 / 2;
     align-self: center;
-    margin: 0 auto 6px;
+    margin: 0 auto 4px;
   }
 
   #post-index .article-entry .paper-item .paper-content {
