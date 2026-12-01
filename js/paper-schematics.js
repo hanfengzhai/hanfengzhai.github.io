@@ -2001,38 +2001,30 @@
 
   /* ========================================================================
      SCENE 5: biofilm-porous (Zhai & Yeo, JMBBM 2023)
-     v8 Pure 3D Porous Microstructure Rebuild (Dual Red-Team Converged):
-     - Zero biofilm spheres, zero glass box, zero text — 100% pure sculptural
-       3D periodic porous metamaterial microstructure floating over parchment
-       with grounded shadow, bookending Row 2 (solid Voronoi polycrystal cube).
-     - State A (Default Rest, stateMix = 0): 2x2x2 solid-beam open-cell
-       periodic cubic strut-truss decomposed into 81 strictly disjoint convex
-       boxes across a 5x5x5 grid with perspective-exact monotonic traversal,
-       edge-only coplanar seam sealing, interior cavity AO, luminous brushed
-       silver-steel matching Row 2, and ONE complete 3D 1x1x1 top-right
-       periodic unit cell (12 beams + 8 corner nodes) in brushed Stanford
-       Crimson (~16% visible ink).
-     - State B (Click Toggle, stateMix = 1): 3x3 deeply fluted cylindrical-
-       pore honeycomb monolith with outward semi-cylindrical arcade lobes
-       (sin(pi*u) profile, 15 shaded strips per wall), scalloped 4-sided top
-       plateau, 9 deep cylindrical through-bores with concave inner-wall
-       lighting crescents, and ONE flush co-located back-right periodic unit
-       cell (2,0) in brushed Stanford Crimson (~12.7% visible ink).
+     v10 Pure 3-Specimen Metallic Porous Metamaterial Triad (Zero Red):
+     - Showcases ALL THREE canonical periodic porous metamaterial families
+       from Zhai & Yeo (JMBBM 2023) simultaneously in an upright architectural
+       triad over #f5f0e4 parchment (ZERO red parts, ZERO biofilm, ZERO glass
+       box, ZERO text), unified under shared camera yaw0=-0.60, pitch0=0.53:
+       1. Bottom-Left (Cool Brushed Titanium): 3x3 deeply fluted cylindrical-
+          pore honeycomb monolith with outward semi-cylindrical arcade lobes
+          and 9 deep concave-lit cylindrical through-bores.
+       2. Top-Center (Bright Machined Stainless Steel): 2x2x2 open-cell
+          orthogonal cubic strut-truss lattice (81 disjoint boxes, exact
+          monotonic traversal, edge-only coplanar seam sealing, interior AO).
+       3. Bottom-Right (Satin Pewter-Nickel + Lathe-Turned Cut Discs): 2x2x2
+          periodic truncated-sphere granular porous lattice with exact
+          analytical cut-plane half-space clipping (zero phantom bulge!).
+     - Click Toggle (State A <-> State B): Smooth continuous parametric
+       porosity morph (D_bar) across ALL THREE architectures simultaneously
+       (open high-porosity <-> dense low-porosity), zero double-exposure.
      ======================================================================== */
   function createBiofilmPorous() {
-    var H_TRUSS = 0.94;
-    var W_BEAM_BASE = 0.220;
-
-    // Luminous brushed silver-steel (calibrated to Row 2 CompMech) + Stanford Crimson
-    var STEEL_FACE = {
-      y: [200, 212, 224],
-      z: [204, 216, 228],
-      x: [210, 220, 232]
-    };
-    var CRIMSON_FACE = {
-      y: [182, 42, 48],
-      z: [194, 42, 50],
-      x: [222, 48, 56]
+    var H_TRUSS = 1.00;
+    var STEEL_TRUSS = {
+      y: [212, 220, 230],
+      z: [210, 219, 229],
+      x: [214, 222, 232]
     };
 
     function isSolidCell(ix, iy, iz) {
@@ -2041,18 +2033,11 @@
       return ev >= 2;
     }
 
-    // Complete 3D 1x1x1 periodic unit cell at top-right octant (ix in 2..4, iy in 2..4, iz in 0..2)
-    function isCrimsonCell(ix, iy, iz) {
-      return ix >= 2 && ix <= 4 && iy >= 2 && iy <= 4 && iz >= 0 && iz <= 2;
-    }
-
-    // State A: 2x2x2 solid-beam open-cell periodic cubic strut-truss (81 disjoint boxes)
-    function renderStrutTruss(ctx, cam, wBeam, alpha) {
-      if (alpha <= 0.015) return;
+    /* ---- Specimen 2 (Top-Center): 2x2x2 Open-Cell Cubic Strut-Truss (81 disjoint boxes) ---- */
+    function renderStrutTruss(ctx, cam, wBeam) {
       var hw = wBeam * 0.5;
       var B = [-H_TRUSS, -H_TRUSS + wBeam, -hw, hw, H_TRUSS - wBeam, H_TRUSS];
 
-      // Pre-project all 6x6x6 = 216 grid vertices once per frame
       var P = new Array(216);
       for (var vx = 0; vx < 6; vx++) {
         for (var vy = 0; vy < 6; vy++) {
@@ -2063,50 +2048,30 @@
       }
       function gp(i, j, k) { return P[(i * 6 + j) * 6 + k]; }
 
-      function drawTrussFace(ix, iy, iz, axis, crim, fDepth) {
+      function drawTrussFace(ix, iy, iz, axis, fDepth) {
         var isExt = (axis === 'x' && ix === 4) || (axis === 'y' && iy === 4) || (axis === 'z' && iz === 4);
-        // Keep interior +y pore floor ledges bright while deepening interior vertical cavity walls for clean pore read
         var ao = isExt
-          ? (0.91 + 0.09 * fDepth)
-          : (axis === 'y' ? (0.92 + 0.08 * fDepth) : (crim ? (0.68 + 0.24 * fDepth) : (0.72 + 0.24 * fDepth)));
-        var base = crim ? CRIMSON_FACE[axis] : STEEL_FACE[axis];
+          ? (0.93 + 0.07 * fDepth)
+          : (axis === 'y' ? (0.93 + 0.07 * fDepth) : (0.72 + 0.20 * fDepth));
+        var base = STEEL_TRUSS[axis];
         var q, edgeChecks, topHighlightEdge = -1;
 
         if (axis === 'y') {
-          // +y top face (y = B[iy+1]): corners [0:(-x,-z), 1:(+x,-z), 2:(+x,+z), 3:(-x,+z)]
           q = [gp(ix, iy + 1, iz), gp(ix + 1, iy + 1, iz), gp(ix + 1, iy + 1, iz + 1), gp(ix, iy + 1, iz + 1)];
-          edgeChecks = [
-            [0, 0, -1], // edge 0->1: -z neighbor
-            [1, 0,  0], // edge 1->2: +x neighbor
-            [0, 0,  1], // edge 2->3: +z neighbor
-            [-1, 0, 0]  // edge 3->0: -x neighbor
-          ];
-          if (iy === 4) topHighlightEdge = 2; // front +z & +x lips catch studio sheen
+          edgeChecks = [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0]];
+          if (iy === 4) topHighlightEdge = 2;
         } else if (axis === 'z') {
-          // +z front-left face (z = B[iz+1]): corners [0:(-x,+y), 1:(+x,+y), 2:(+x,-y), 3:(-x,-y)]
           q = [gp(ix, iy + 1, iz + 1), gp(ix + 1, iy + 1, iz + 1), gp(ix + 1, iy, iz + 1), gp(ix, iy, iz + 1)];
-          edgeChecks = [
-            [0,  1, 0], // edge 0->1: +y neighbor
-            [1,  0, 0], // edge 1->2: +x neighbor
-            [0, -1, 0], // edge 2->3: -y neighbor
-            [-1, 0, 0]  // edge 3->0: -x neighbor
-          ];
+          edgeChecks = [[0, 1, 0], [1, 0, 0], [0, -1, 0], [-1, 0, 0]];
         } else {
-          // +x front-right face (x = B[ix+1]): corners [0:(+z,+y), 1:(-z,+y), 2:(-z,-y), 3:(+z,-y)]
           q = [gp(ix + 1, iy + 1, iz + 1), gp(ix + 1, iy + 1, iz), gp(ix + 1, iy, iz), gp(ix + 1, iy, iz + 1)];
-          edgeChecks = [
-            [0,  1,  0], // edge 0->1: +y neighbor
-            [0,  0, -1], // edge 1->2: -z neighbor
-            [0, -1,  0], // edge 2->3: -y neighbor
-            [0,  0,  1]  // edge 3->0: +z neighbor
-          ];
+          edgeChecks = [[0, 1, 0], [0, 0, -1], [0, -1, 0], [0, 0, 1]];
         }
 
-        var shaded = shadeFacetRGB(q[0], q[1], q[2], base, true, crim ? 20 : 16);
+        var shaded = shadeFacetRGB(q[0], q[1], q[2], base, true, 16);
         var col = [shaded[0] * ao, shaded[1] * ao, shaded[2] * ao];
         var fillStr = rgbStr(col);
 
-        // Fill face quad
         ctx.beginPath();
         ctx.moveTo(q[0].sx, q[0].sy);
         ctx.lineTo(q[1].sx, q[1].sy);
@@ -2116,39 +2081,35 @@
         ctx.fillStyle = fillStr;
         ctx.fill();
 
-        // Classify each of the 4 edges: internal coplanar same-material seam vs true crease
         var dir = axis === 'x' ? [1, 0, 0] : (axis === 'y' ? [0, 1, 0] : [0, 0, 1]);
-        var creaseW = isExt ? 0.94 : lerp(0.66, 0.86, fDepth);
-        var creaseCol = crim
-          ? (isExt ? 'rgba(68, 16, 22, 0.84)' : 'rgba(68, 16, 22, 0.56)')
-          : (isExt ? 'rgba(36, 50, 66, 0.78)' : ('rgba(36, 50, 66, ' + lerp(0.36, 0.64, fDepth).toFixed(2) + ')'));
+        var creaseW = isExt ? 0.82 : lerp(0.56, 0.70, fDepth);
+        var creaseCol = isExt
+          ? 'rgba(42, 50, 60, 0.80)'
+          : ('rgba(42, 50, 60, ' + lerp(0.42, 0.68, fDepth).toFixed(2) + ')');
 
         for (var ei = 0; ei < 4; ei++) {
           var nb = edgeChecks[ei];
           var nx = ix + nb[0], ny = iy + nb[1], nz = iz + nb[2];
           var nSolid = isSolidCell(nx, ny, nz);
           var nStep = isSolidCell(nx + dir[0], ny + dir[1], nz + dir[2]);
-          var sameMat = nSolid && (isCrimsonCell(nx, ny, nz) === crim);
-          var isCoplanarMerge = nSolid && !nStep && sameMat;
+          var isCoplanarMerge = nSolid && !nStep;
 
           var a = q[ei], b = q[(ei + 1) & 3];
           if (isCoplanarMerge) {
-            // Edge-only same-fill anti-aliasing seal (zero silhouette inflation, zero material bleed!)
             ctx.beginPath();
             ctx.moveTo(a.sx, a.sy);
             ctx.lineTo(b.sx, b.sy);
             ctx.strokeStyle = fillStr;
-            ctx.lineWidth = 0.62;
+            ctx.lineWidth = 0.55;
             ctx.lineCap = 'butt';
             ctx.stroke();
           } else {
-            // Crisp specular top-front chamfer lip before dark crease
             if ((ei === topHighlightEdge || (iy === 4 && axis === 'y' && ei === 1)) && !nSolid) {
               ctx.beginPath();
-              ctx.moveTo(a.sx, a.sy - 0.35);
-              ctx.lineTo(b.sx, b.sy - 0.35);
-              ctx.strokeStyle = crim ? 'rgba(246, 178, 182, 0.48)' : 'rgba(255, 253, 248, 0.50)';
-              ctx.lineWidth = 0.72;
+              ctx.moveTo(a.sx, a.sy - 0.30);
+              ctx.lineTo(b.sx, b.sy - 0.30);
+              ctx.strokeStyle = 'rgba(255, 253, 248, 0.52)';
+              ctx.lineWidth = 0.58;
               ctx.lineCap = 'round';
               ctx.stroke();
             }
@@ -2163,33 +2124,26 @@
         }
       }
 
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      // Camera eye is strictly in (+x, +y, +z) octant > 4.2 units outside [-0.94, +0.94]^3:
-      // monotonic ix:0->4, iy:0->4, iz:0->4 is 100% perspective-exact back-to-front!
+      // Camera eye is strictly in (+x,+y,+z) octant > 5 units outside [-1,+1]^3 -> exact monotonic traversal
       for (var ix = 0; ix < 5; ix++) {
         for (var iy = 0; iy < 5; iy++) {
           for (var iz = 0; iz < 5; iz++) {
             if (!isSolidCell(ix, iy, iz)) continue;
-            var crim = isCrimsonCell(ix, iy, iz);
             var fDepth = (ix + iy + iz) / 12;
-            if (!isSolidCell(ix, iy + 1, iz)) drawTrussFace(ix, iy, iz, 'y', crim, fDepth);
-            if (!isSolidCell(ix, iy, iz + 1)) drawTrussFace(ix, iy, iz, 'z', crim, fDepth);
-            if (!isSolidCell(ix + 1, iy, iz)) drawTrussFace(ix, iy, iz, 'x', crim, fDepth);
+            if (!isSolidCell(ix, iy + 1, iz)) drawTrussFace(ix, iy, iz, 'y', fDepth);
+            if (!isSolidCell(ix, iy, iz + 1)) drawTrussFace(ix, iy, iz, 'z', fDepth);
+            if (!isSolidCell(ix + 1, iy, iz)) drawTrussFace(ix, iy, iz, 'x', fDepth);
           }
         }
       }
-      ctx.restore();
     }
 
-    // State B: 3x3 deeply fluted cylindrical-pore honeycomb monolith with flush back-right crimson cell (2,0)
-    var H_HONEY = 1.03;
+    /* ---- Specimen 1 (Bottom-Left): 3x3 Deeply Fluted Cylindrical-Pore Honeycomb (Pure Titanium) ---- */
+    var H_HONEY = 0.94;
     var A_CELL = (2 * H_HONEY) / 3;
-    var S1 = -H_HONEY + A_CELL; // -0.3433
-    var S2 =  H_HONEY - A_CELL; // +0.3433
-    var Y_TOP = 0.58;
-    var Y_BOT = -0.58;
-    var LOBE_AMP = 0.075;
+    var Y_TOP = 0.74;
+    var Y_BOT = -0.74;
+    var LOBE_AMP = 0.068;
     var SUB_PER_CELL = 5;
     var BORE_CENTERS = [-A_CELL, 0.0, A_CELL];
 
@@ -2197,7 +2151,7 @@
       return LOBE_AMP * Math.sin(Math.PI * uLoc);
     }
 
-    function projectCircle(cx, y, cz, rad, segs, cam) {
+    function projectCircleY(cx, y, cz, rad, segs, cam) {
       var pts = [];
       for (var s = 0; s < segs; s++) {
         var ang = (s / segs) * Math.PI * 2;
@@ -2206,12 +2160,8 @@
       return pts;
     }
 
-    function renderHoneycomb(ctx, cam, rPore, alpha) {
-      if (alpha <= 0.015) return;
-      ctx.save();
-      ctx.globalAlpha = alpha;
-
-      // 1. Fluted +z front-left vertical wall (all 3 cells in luminous brushed silver-steel, 15 strips)
+    function renderHoneycomb(ctx, cam, rPore) {
+      // 1. Fluted +z front-left vertical wall (15 shaded vertical strips)
       var zTopPts = [];
       var zBotPts = [];
       for (var ci = 0; ci < 3; ci++) {
@@ -2228,21 +2178,20 @@
       var nZ = zTopPts.length - 1;
       for (var zi = 0; zi < nZ; zi++) {
         var quadZ = [zTopPts[zi], zTopPts[zi + 1], zBotPts[zi + 1], zBotPts[zi]];
-        var colZ = rgbStr(shadeFacetRGB(quadZ[0], quadZ[1], quadZ[2], [202, 214, 226], true, 16));
+        var colZ = rgbStr(shadeFacetRGB(quadZ[0], quadZ[1], quadZ[2], [194, 206, 218], true, 16));
         drawPoly(ctx, quadZ, colZ, null, 0);
-        // Edge-only same-fill internal strip seal on shared vertical seam
         if (zi > 0 && (zi % SUB_PER_CELL) !== 0) {
           ctx.beginPath();
           ctx.moveTo(zTopPts[zi].sx, zTopPts[zi].sy);
           ctx.lineTo(zBotPts[zi].sx, zBotPts[zi].sy);
           ctx.strokeStyle = colZ;
-          ctx.lineWidth = 0.65;
+          ctx.lineWidth = 0.58;
           ctx.lineCap = 'butt';
           ctx.stroke();
         }
       }
 
-      // 2. Fluted +x front-right vertical wall (iz=0 back-right cell in brushed crimson, iz=1,2 in silver-steel)
+      // 2. Fluted +x front-right vertical wall (15 shaded vertical strips)
       var xTopPts = [];
       var xBotPts = [];
       for (var cj = 0; cj < 3; cj++) {
@@ -2258,14 +2207,10 @@
       }
       var nX = xTopPts.length - 1;
       for (var xi = 0; xi < nX; xi++) {
-        var cellIdx = Math.floor(xi / SUB_PER_CELL);
-        var isCrimWall = (cellIdx === 0);
         var uMid = ((xi % SUB_PER_CELL) + 0.5) / SUB_PER_CELL;
-        // Subtle cylindrical studio bounce across shaded +x flutes so all 3 lobes read crisply
-        var fluteMod = 1.0 + 0.085 * Math.cos(Math.PI * uMid);
-        var baseX = isCrimWall ? [196, 42, 50] : [206, 218, 228];
+        var fluteMod = 1.0 + 0.088 * Math.cos(Math.PI * uMid);
         var quadX = [xTopPts[xi + 1], xTopPts[xi], xBotPts[xi], xBotPts[xi + 1]];
-        var shX = shadeFacetRGB(quadX[0], quadX[1], quadX[2], baseX, true, isCrimWall ? 18 : 14);
+        var shX = shadeFacetRGB(quadX[0], quadX[1], quadX[2], [198, 210, 222], true, 14);
         var colX = rgbStr([shX[0] * fluteMod, shX[1] * fluteMod, shX[2] * fluteMod]);
         drawPoly(ctx, quadX, colX, null, 0);
         if (xi > 0 && (xi % SUB_PER_CELL) !== 0) {
@@ -2273,142 +2218,95 @@
           ctx.moveTo(xTopPts[xi].sx, xTopPts[xi].sy);
           ctx.lineTo(xBotPts[xi].sx, xBotPts[xi].sy);
           ctx.strokeStyle = colX;
-          ctx.lineWidth = 0.65;
+          ctx.lineWidth = 0.58;
           ctx.lineCap = 'butt';
           ctx.stroke();
         }
       }
 
-      // Vertical architectural flute valley creases + crisp parting groove between crimson (2,0) & steel (2,1)
+      // Delicate vertical flute valley creases
       ctx.lineCap = 'round';
       for (var vg = 1; vg <= 2; vg++) {
         var idx = vg * SUB_PER_CELL;
         ctx.beginPath();
         ctx.moveTo(zTopPts[idx].sx, zTopPts[idx].sy);
         ctx.lineTo(zBotPts[idx].sx, zBotPts[idx].sy);
-        ctx.strokeStyle = 'rgba(38, 54, 70, 0.42)';
-        ctx.lineWidth = 0.85;
+        ctx.strokeStyle = 'rgba(42, 54, 68, 0.44)';
+        ctx.lineWidth = 0.54;
         ctx.stroke();
 
         ctx.beginPath();
         ctx.moveTo(xTopPts[idx].sx, xTopPts[idx].sy);
         ctx.lineTo(xBotPts[idx].sx, xBotPts[idx].sy);
-        ctx.strokeStyle = (vg === 1) ? 'rgba(64, 16, 22, 0.72)' : 'rgba(34, 48, 62, 0.46)';
-        ctx.lineWidth = (vg === 1) ? 1.05 : 0.85;
+        ctx.strokeStyle = 'rgba(38, 50, 64, 0.48)';
+        ctx.lineWidth = 0.54;
         ctx.stroke();
       }
 
-      // Outer vertical silhouette + scalloped bottom edge strokes
+      // Outer vertical silhouette + scalloped bottom edge
       ctx.beginPath();
       ctx.moveTo(zTopPts[0].sx, zTopPts[0].sy);
       ctx.lineTo(zBotPts[0].sx, zBotPts[0].sy);
       for (var bz = 1; bz <= nZ; bz++) ctx.lineTo(zBotPts[bz].sx, zBotPts[bz].sy);
-      for (var bx = nX - 1; bx >= SUB_PER_CELL; bx--) ctx.lineTo(xBotPts[bx].sx, xBotPts[bx].sy);
-      ctx.strokeStyle = 'rgba(36, 50, 66, 0.82)';
-      ctx.lineWidth = 1.20;
-      ctx.lineJoin = 'round';
-      ctx.stroke();
-
-      // Crimson right-back outer silhouette + bottom edge of cell (2,0)
-      ctx.beginPath();
-      ctx.moveTo(xBotPts[SUB_PER_CELL].sx, xBotPts[SUB_PER_CELL].sy);
-      for (var bxc = SUB_PER_CELL - 1; bxc >= 0; bxc--) ctx.lineTo(xBotPts[bxc].sx, xBotPts[bxc].sy);
+      for (var bx = nX - 1; bx >= 0; bx--) ctx.lineTo(xBotPts[bx].sx, xBotPts[bx].sy);
       ctx.lineTo(xTopPts[0].sx, xTopPts[0].sy);
-      ctx.strokeStyle = 'rgba(68, 16, 22, 0.86)';
-      ctx.lineWidth = 1.20;
+      ctx.strokeStyle = 'rgba(42, 50, 60, 0.84)';
+      ctx.lineWidth = 0.86;
       ctx.lineJoin = 'round';
       ctx.stroke();
 
-      // Front-center vertical corner edge (+H, y, +H)
+      // Front-center vertical corner spine
       ctx.beginPath();
       ctx.moveTo(zTopPts[nZ].sx, zTopPts[nZ].sy);
       ctx.lineTo(zBotPts[nZ].sx, zBotPts[nZ].sy);
-      ctx.strokeStyle = 'rgba(36, 50, 66, 0.78)';
-      ctx.lineWidth = 1.10;
+      ctx.strokeStyle = 'rgba(42, 50, 60, 0.72)';
+      ctx.lineWidth = 0.78;
       ctx.stroke();
 
-      // 3. Watertight 4-sided scalloped top plateau split cleanly into 8-cell Steel + 1-cell Flush Crimson (2,0)
-      var steelTop = [];
-      // Back edge (-z) for cells 0 & 1 (x: -H -> S2)
-      for (var bci = 0; bci < 2; bci++) {
+      // 3. Unified 4-sided scalloped top plateau (100% pure cool brushed titanium)
+      var topPoly = [];
+      for (var bci = 0; bci < 3; bci++) {
         var bx0 = -H_HONEY + bci * A_CELL;
         for (var bsi = 0; bsi <= SUB_PER_CELL; bsi++) {
           if (bci > 0 && bsi === 0) continue;
           var bu = bsi / SUB_PER_CELL;
-          steelTop.push(project3D(bx0 + bu * A_CELL, Y_TOP, -H_HONEY - lobeOut(bu), cam));
+          topPoly.push(project3D(bx0 + bu * A_CELL, Y_TOP, -H_HONEY - lobeOut(bu), cam));
         }
       }
-      // Interior parting corner around crimson cell (2,0)
-      var pSeamMid = project3D(S2, Y_TOP, S1, cam);
-      steelTop.push(pSeamMid);
-      // Right edge (+x) for cells 1 & 2 (z: S1 -> +H)
-      for (var rci = SUB_PER_CELL; rci <= nX; rci++) steelTop.push(xTopPts[rci]);
-      // Front edge (+z) for cells 2,1,0 (x: +H -> -H)
-      for (var fci = nZ - 1; fci >= 0; fci--) steelTop.push(zTopPts[fci]);
-      // Left edge (-x) for cells 2,1,0 (z: +H -> -H)
+      for (var rci = 1; rci <= nX; rci++) topPoly.push(xTopPts[rci]);
+      for (var fci = nZ - 1; fci >= 0; fci--) topPoly.push(zTopPts[fci]);
       for (var lci = 2; lci >= 0; lci--) {
         var lz0 = -H_HONEY + lci * A_CELL;
         for (var lsi = SUB_PER_CELL - 1; lsi >= 0; lsi--) {
           if (lci === 0 && lsi === 0) continue;
           var lu = lsi / SUB_PER_CELL;
-          steelTop.push(project3D(-H_HONEY - lobeOut(lu), Y_TOP, lz0 + lu * A_CELL, cam));
+          topPoly.push(project3D(-H_HONEY - lobeOut(lu), Y_TOP, lz0 + lu * A_CELL, cam));
         }
       }
 
       var topL = project3D(-H_HONEY, Y_TOP, -H_HONEY, cam);
       var topR = project3D( H_HONEY, Y_TOP,  H_HONEY, cam);
       var stGrad = ctx.createLinearGradient(topL.sx, topL.sy, topR.sx, topR.sy);
-      stGrad.addColorStop(0.0, '#dde6ef');
-      stGrad.addColorStop(0.55, '#cad6e3');
-      stGrad.addColorStop(1.0, '#b9c8d8');
-      drawPoly(ctx, steelTop, stGrad, 'rgba(36, 50, 66, 0.80)', 1.15);
+      stGrad.addColorStop(0.0, '#e5ecf3');
+      stGrad.addColorStop(0.55, '#d0dce8');
+      stGrad.addColorStop(1.0, '#becdd9');
+      drawPoly(ctx, topPoly, stGrad, 'rgba(42, 50, 60, 0.84)', 0.85);
 
-      // Flush Crimson top tile for periodic unit cell (2,0): x in [S2, +H], z in [-H, S1]
-      var crimTop = [];
-      for (var csi = 0; csi <= SUB_PER_CELL; csi++) {
-        var cu = csi / SUB_PER_CELL;
-        crimTop.push(project3D(S2 + cu * A_CELL, Y_TOP, -H_HONEY - lobeOut(cu), cam));
-      }
-      for (var cxi = 1; cxi <= SUB_PER_CELL; cxi++) crimTop.push(xTopPts[cxi]);
-      crimTop.push(pSeamMid);
-
-      var cr0 = project3D(S2, Y_TOP, -H_HONEY, cam);
-      var cr1 = project3D(H_HONEY, Y_TOP, S1, cam);
-      var crGrad = ctx.createLinearGradient(cr0.sx, cr0.sy, cr1.sx, cr1.sy);
-      crGrad.addColorStop(0.0, '#c8424d');
-      crGrad.addColorStop(1.0, '#9c1e2a');
-      drawPoly(ctx, crimTop, crGrad, 'rgba(68, 16, 22, 0.86)', 1.18);
-
-      // Subtle 3x3 periodic tiling hairlines on steel plateau
-      ctx.strokeStyle = 'rgba(44, 62, 80, 0.22)';
-      ctx.lineWidth = 0.78;
-      var sA = project3D(S1, Y_TOP, -H_HONEY, cam), sB = project3D(S1, Y_TOP, H_HONEY, cam);
-      var sC = project3D(S2, Y_TOP, S1, cam),       sD = project3D(S2, Y_TOP, H_HONEY, cam);
-      var sE = project3D(-H_HONEY, Y_TOP, S1, cam), sF = project3D(S2, Y_TOP, S1, cam);
-      var sG = project3D(-H_HONEY, Y_TOP, S2, cam), sH = project3D(H_HONEY, Y_TOP, S2, cam);
+      // Subtle warm-white studio bevel along front-left and front-right top scalloped lips
       ctx.beginPath();
-      ctx.moveTo(sA.sx, sA.sy); ctx.lineTo(sB.sx, sB.sy);
-      ctx.moveTo(sC.sx, sC.sy); ctx.lineTo(sD.sx, sD.sy);
-      ctx.moveTo(sE.sx, sE.sy); ctx.lineTo(sF.sx, sF.sy);
-      ctx.moveTo(sG.sx, sG.sy); ctx.lineTo(sH.sx, sH.sy);
+      ctx.moveTo(zTopPts[0].sx, zTopPts[0].sy - 0.35);
+      for (var hz = 1; hz <= nZ; hz++) ctx.lineTo(zTopPts[hz].sx, zTopPts[hz].sy - 0.35);
+      for (var hx = nX - 1; hx >= 0; hx--) ctx.lineTo(xTopPts[hx].sx, xTopPts[hx].sy - 0.35);
+      ctx.strokeStyle = 'rgba(255, 253, 248, 0.54)';
+      ctx.lineWidth = 0.60;
       ctx.stroke();
 
-      // Subtle warm-white top-front chamfer sheen along scalloped +z and +x plateau lips
-      ctx.beginPath();
-      ctx.moveTo(zTopPts[0].sx, zTopPts[0].sy - 0.45);
-      for (var hz = 1; hz <= nZ; hz++) ctx.lineTo(zTopPts[hz].sx, zTopPts[hz].sy - 0.45);
-      for (var hx = nX - 1; hx >= SUB_PER_CELL; hx--) ctx.lineTo(xTopPts[hx].sx, xTopPts[hx].sy - 0.45);
-      ctx.strokeStyle = 'rgba(255, 253, 248, 0.52)';
-      ctx.lineWidth = 0.80;
-      ctx.stroke();
-
-      // 4. All 9 Deep 3D Cylindrical Through-Bores (concave inner lighting: left-dark -> back-right-bright + deep void)
+      // 4. All 9 Deep 3D Cylindrical Through-Bores (inverted concave inner lighting + deep abyss)
       for (var gx = 0; gx < 3; gx++) {
         for (var gz = 0; gz < 3; gz++) {
           var cxB = BORE_CENTERS[gx], czB = BORE_CENTERS[gz];
-          var isCrimBore = (gx === 2 && gz === 0);
-          var rimPts = projectCircle(cxB, Y_TOP, czB, rPore, 26, cam);
-          var deepPts = projectCircle(cxB + 0.020, Y_TOP - 0.135, czB - 0.015, rPore * 0.99, 26, cam);
+          var rimPts = projectCircleY(cxB, Y_TOP, czB, rPore, 24, cam);
+          var deepPts = projectCircleY(cxB + 0.018, Y_TOP - 0.125, czB - 0.014, rPore * 0.99, 24, cam);
           var cP = project3D(cxB, Y_TOP, czB, cam);
 
           ctx.save();
@@ -2418,76 +2316,231 @@
           ctx.closePath();
           ctx.clip();
 
-          // Exposed concave back-inner cylindrical wall (left shadowed -> back-right lit by top-left key light!)
-          var bGrad = ctx.createLinearGradient(cP.sx - 11, cP.sy + 2, cP.sx + 11, cP.sy - 3);
-          if (isCrimBore) {
-            bGrad.addColorStop(0.0, '#5a141a');
-            bGrad.addColorStop(0.55, '#962832');
-            bGrad.addColorStop(1.0, '#cf5c64');
-          } else {
-            bGrad.addColorStop(0.0, '#36495c');
-            bGrad.addColorStop(0.55, '#687f96');
-            bGrad.addColorStop(1.0, '#a6bacd');
-          }
+          var bGrad = ctx.createLinearGradient(cP.sx - 7.5, cP.sy + 1.5, cP.sx + 7.5, cP.sy - 2.0);
+          bGrad.addColorStop(0.0, '#364758');
+          bGrad.addColorStop(0.55, '#687e94');
+          bGrad.addColorStop(1.0, '#aabdd0');
           ctx.fillStyle = bGrad;
           ctx.fill();
 
-          // Deep vertical through-bore abyss (exact shifted circle -> ~47% lit concave crescent + ~53% deep void)
           ctx.beginPath();
           ctx.moveTo(deepPts[0].sx, deepPts[0].sy);
           for (var d1 = 1; d1 < deepPts.length; d1++) ctx.lineTo(deepPts[d1].sx, deepPts[d1].sy);
           ctx.closePath();
-          ctx.fillStyle = isCrimBore ? '#380b10' : '#162433';
+          ctx.fillStyle = '#1b2735';
           ctx.fill();
           ctx.restore();
 
-          // Delicate bright catch-light along front-lower lip of bore chamfer + crisp bevel rim
+          // Delicate bright catch-light along front-lower chamfer lip + jewel-scale rim outline
           ctx.beginPath();
-          for (var al = 0; al <= 10; al++) {
+          for (var al = 0; al <= 9; al++) {
             var rp = rimPts[al];
-            if (al === 0) ctx.moveTo(rp.sx, rp.sy + 0.45);
-            else ctx.lineTo(rp.sx, rp.sy + 0.45);
+            if (al === 0) ctx.moveTo(rp.sx, rp.sy + 0.35);
+            else ctx.lineTo(rp.sx, rp.sy + 0.35);
           }
-          ctx.strokeStyle = isCrimBore ? 'rgba(246, 178, 184, 0.45)' : 'rgba(255, 253, 248, 0.50)';
-          ctx.lineWidth = 0.72;
+          ctx.strokeStyle = 'rgba(255, 253, 248, 0.46)';
+          ctx.lineWidth = 0.50;
           ctx.stroke();
 
-          drawPoly(ctx, rimPts, null, isCrimBore ? 'rgba(66, 15, 20, 0.84)' : 'rgba(34, 48, 62, 0.78)', 0.95);
+          drawPoly(ctx, rimPts, null, 'rgba(38, 48, 60, 0.80)', 0.68);
         }
       }
+    }
 
-      ctx.restore();
+    /* ---- Specimen 3 (Bottom-Right): 2x2x2 Periodic Truncated-Sphere Metamaterial ---- */
+    var SPHERE_OFFSETS = [];
+    for (var sxI = -1; sxI <= 1; sxI += 2) {
+      for (var syI = -1; syI <= 1; syI += 2) {
+        for (var szI = -1; szI <= 1; szI += 2) {
+          SPHERE_OFFSETS.push([sxI, syI, szI]);
+        }
+      }
+    }
+    var D_CUT = 0.435; // Fixed periodic RVE boundary cut-plane distance (x,z = +0.935)
+
+    function renderTruncatedSpheres(ctx, cam, R, stateM) {
+      var rc = Math.sqrt(Math.max(0.001, R * R - D_CUT * D_CUT));
+      // Exact world-space camera eye for project3D (x1=0, y2=0, z2=+D)
+      var eyeX = -cam.D * cam.cp * cam.syaw;
+      var eyeY =  cam.D * cam.sp;
+      var eyeZ =  cam.D * cam.cp * cam.cyaw;
+
+      // Project & sort all 8 spheres strictly back-to-front by camera depth zc
+      var items = [];
+      for (var i = 0; i < SPHERE_OFFSETS.length; i++) {
+        var o = SPHERE_OFFSETS[i];
+        var px = o[0] * 0.50, py = o[1] * 0.50, pz = o[2] * 0.50;
+        var cp = project3D(px, py, pz, cam);
+        items.push({
+          ix: o[0], iy: o[1], iz: o[2],
+          px: px, py: py, pz: pz,
+          p: cp, zc: cp.zc,
+          ao: 0.78 + 0.22 * ((o[0] + o[1] + o[2] + 3) / 6)
+        });
+      }
+      items.sort(function (a, b) { return a.zc - b.zc; });
+
+      function projectCutDisc(px, py, pz, axis, rad, segs) {
+        var pts = [];
+        for (var k = 0; k < segs; k++) {
+          var ang = (k / segs) * Math.PI * 2;
+          var ca = Math.cos(ang), sa = Math.sin(ang);
+          if (axis === 'z') {
+            pts.push(project3D(px + rad * ca, py + rad * sa, pz + D_CUT, cam));
+          } else {
+            pts.push(project3D(px + D_CUT, py + rad * sa, pz + rad * ca, cam));
+          }
+        }
+        return pts;
+      }
+
+      var drewCavity = false;
+      var cenP = project3D(0, 0, 0, cam);
+
+      for (var si = 0; si < items.length; si++) {
+        var sp = items[si];
+
+        // Paint subtle deep recessed central cavity shadow right before the foreground half
+        if (!drewCavity && sp.zc >= cenP.zc) {
+          drewCavity = true;
+          var cavR = 13.5 * (1 - 0.22 * stateM);
+          var cg = ctx.createRadialGradient(cenP.sx, cenP.sy, 1, cenP.sx, cenP.sy, cavR);
+          cg.addColorStop(0.0, 'rgba(34, 44, 56, ' + lerp(0.26, 0.12, stateM).toFixed(3) + ')');
+          cg.addColorStop(1.0, 'rgba(34, 44, 56, 0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(cenP.sx, cenP.sy, cavR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        var rs = R * cam.k * sp.p.p;
+        var vLoc = norm3(eyeX - sp.px, eyeY - sp.py, eyeZ - sp.pz);
+
+        // Exact analytical half-space clipping for +x and/or +z cut-planes (zero phantom cap bulge!)
+        ctx.save();
+        var activeCuts = [];
+        if (sp.ix > 0) activeCuts.push({ axis: 'x', n: [1, 0, 0] });
+        if (sp.iz > 0) activeCuts.push({ axis: 'z', n: [0, 0, 1] });
+
+        for (var ci = 0; ci < activeCuts.length; ci++) {
+          var cut = activeCuts[ci];
+          var cosA = vLoc[0] * cut.n[0] + vLoc[1] * cut.n[1] + vLoc[2] * cut.n[2];
+          var sinA = Math.sqrt(Math.max(1e-6, 1 - cosA * cosA));
+          if (cosA < rc / R) {
+            var cDisc = project3D(
+              sp.px + D_CUT * cut.n[0],
+              sp.py + D_CUT * cut.n[1],
+              sp.pz + D_CUT * cut.n[2],
+              cam
+            );
+            var dx = cDisc.sx - sp.p.sx;
+            var dy = cDisc.sy - sp.p.sy;
+            var L = Math.hypot(dx, dy) || 1;
+            var ex = dx / L, ey = dy / L;
+            var uClip = rs * (D_CUT / R) / sinA;
+            var big = rs * 2.2;
+            // Half-plane clip: (q - center) . e_perp <= uClip
+            var tx = -ey, ty = ex;
+            ctx.beginPath();
+            ctx.moveTo(sp.p.sx + ex * uClip - tx * big, sp.p.sy + ey * uClip - ty * big);
+            ctx.lineTo(sp.p.sx + ex * uClip + tx * big, sp.p.sy + ey * uClip + ty * big);
+            ctx.lineTo(sp.p.sx - ex * big + tx * big,   sp.p.sy - ey * big + ty * big);
+            ctx.lineTo(sp.p.sx - ex * big - tx * big,   sp.p.sy - ey * big - ty * big);
+            ctx.closePath();
+            ctx.clip();
+          }
+        }
+
+        // Sculpted Satin Pewter-Nickel metallic sphere body scaled cleanly by layer AO
+        var ao = sp.ao;
+        var s0 = rgbStr([236 * ao + 14 * (1 - ao), 241 * ao + 14 * (1 - ao), 247 * ao + 14 * (1 - ao)]);
+        var s1 = rgbStr([184 * ao, 194 * ao, 206 * ao]);
+        var s2 = rgbStr([118 * ao, 130 * ao, 145 * ao]);
+        var s3 = rgbStr([78 * ao, 88 * ao, 102 * ao]);
+        var s4 = rgbStr([96 * ao, 106 * ao, 118 * ao]);
+        var sg = ctx.createRadialGradient(
+          sp.p.sx - rs * 0.34, sp.p.sy - rs * 0.38, rs * 0.06,
+          sp.p.sx, sp.p.sy, rs * 1.04
+        );
+        sg.addColorStop(0.00, s0);
+        sg.addColorStop(0.32, s1);
+        sg.addColorStop(0.72, s2);
+        sg.addColorStop(0.92, s3);
+        sg.addColorStop(1.00, s4);
+
+        ctx.beginPath();
+        ctx.arc(sp.p.sx, sp.p.sy, rs, 0, Math.PI * 2);
+        ctx.fillStyle = sg;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(42, 48, 56, ' + (0.64 + 0.18 * ao).toFixed(2) + ')';
+        ctx.lineWidth = 0.82;
+        ctx.stroke();
+        ctx.restore();
+
+        // Stamp opaque lathe-turned flat circular RVE cross-section cut-disc(s) cleanly over clipped chord
+        for (var dj = 0; dj < activeCuts.length; dj++) {
+          var dAxis = activeCuts[dj].axis;
+          var dPts = projectCutDisc(sp.px, sp.py, sp.pz, dAxis, rc, 24);
+          var dc = project3D(
+            sp.px + (dAxis === 'x' ? D_CUT : 0),
+            sp.py,
+            sp.pz + (dAxis === 'z' ? D_CUT : 0),
+            cam
+          );
+          var dg = ctx.createLinearGradient(dc.sx - 6, dc.sy - 6, dc.sx + 6, dc.sy + 6);
+          if (dAxis === 'z') {
+            dg.addColorStop(0.0, '#edf1f6');
+            dg.addColorStop(1.0, '#cdd6e0');
+          } else {
+            dg.addColorStop(0.0, '#bec7d3');
+            dg.addColorStop(1.0, '#96a2b1');
+          }
+          drawPoly(ctx, dPts, dg, 'rgba(42, 48, 56, 0.82)', 0.70);
+
+          // Crisp upper-left / upper-front specular bevel catch-light along machined disc rim
+          var ba0 = (dAxis === 'z') ? 4 : 1;
+          var ba1 = (dAxis === 'z') ? 13 : 9;
+          ctx.beginPath();
+          for (var ba = ba0; ba <= ba1; ba++) {
+            var bp = dPts[ba % dPts.length];
+            if (ba === ba0) ctx.moveTo(bp.sx, bp.sy);
+            else ctx.lineTo(bp.sx, bp.sy);
+          }
+          ctx.strokeStyle = dAxis === 'z' ? 'rgba(255, 253, 248, 0.72)' : 'rgba(242, 246, 252, 0.48)';
+          ctx.lineWidth = 0.44;
+          ctx.stroke();
+        }
+      }
     }
 
     return {
       render: function (ctx, t, view, stateMix) {
         var m = smoothstep(stateMix);
-        var sway = view.hoverAmp * 0.038 * Math.sin(t * 0.65);
-        var breath = view.hoverAmp * Math.sin(t * 1.45);
+        var sway = view.hoverAmp * 0.022 * Math.sin(t * 0.55);
+        var yaw = -0.60 + view.px * 0.08 + sway;
+        var pitch = 0.53 - view.py * 0.04;
 
-        // Shared grounded contact shadow cleanly clear of drawStateTick (y = 187.5)
-        drawContactShadow(ctx, 144, 165.0, 56, 8.5, 0.115);
+        // Calm phase-staggered buoyancy strictly during hover (0 at rest!)
+        var bob1 = view.hoverAmp * 0.70 * Math.sin(t * 0.70);
+        var bob2 = view.hoverAmp * 0.70 * Math.sin(t * 0.70 + 2.1);
+        var bob3 = view.hoverAmp * 0.70 * Math.sin(t * 0.70 + 4.2);
 
-        // Clean midpoint turntable swap (zero translucent double-exposure ghosting!)
-        if (m < 0.5) {
-          var uA = m * 2;
-          var alphaA = clamp(1 - uA, 0, 1);
-          var yawA = -0.68 + view.px * 0.09 + sway + 0.07 * uA;
-          var pitchA = 0.42 - view.py * 0.055;
-          var scaleA = 44.5 * (1 - 0.03 * uA);
-          var camA = makeCamera(144, 94.0, scaleA, 13.5, yawA, pitchA);
-          var wBeam = W_BEAM_BASE * (1 - 0.055 * breath);
-          renderStrutTruss(ctx, camA, wBeam, alphaA);
-        } else {
-          var uB = (m - 0.5) * 2;
-          var alphaB = clamp(uB, 0, 1);
-          var yawB = -0.58 + view.px * 0.09 + sway - 0.07 * (1 - uB);
-          var pitchB = 0.54 - view.py * 0.055;
-          var scaleB = 46.2 * (0.97 + 0.03 * uB);
-          var camB = makeCamera(144, 97.5, scaleB, 13.5, yawB, pitchB);
-          var rPore = 0.240 * (1 + 0.048 * breath);
-          renderHoneycomb(ctx, camB, rPore, alphaB);
-        }
+        // Tight grounded contact shadows clear of drawStateTick (y = 187.5)
+        drawContactShadow(ctx, 144, 104.5, 27, 5.5, 0.055);
+        drawContactShadow(ctx,  64, 169.5, 31, 6.2, 0.105);
+        drawContactShadow(ctx, 223, 170.0, 29, 6.0, 0.105);
+
+        // 1. Top-Center (Specimen 2): 2x2x2 Open-Cell Cubic Strut-Truss (Bright Stainless Steel)
+        var cam2 = makeCamera(144, 57.0 + bob2, 29.5, 14.0, yaw, pitch);
+        renderStrutTruss(ctx, cam2, lerp(0.205, 0.330, m));
+
+        // 2. Bottom-Left (Specimen 1): 3x3 Deeply Fluted Cylindrical-Pore Honeycomb (Cool Titanium)
+        var cam1 = makeCamera(64, 123.0 + bob1, 30.0, 14.0, yaw, pitch);
+        renderHoneycomb(ctx, cam1, lerp(0.215, 0.152, m));
+
+        // 3. Bottom-Right (Specimen 3): 2x2x2 Periodic Truncated-Sphere Lattice (Satin Pewter-Nickel)
+        var cam3 = makeCamera(223, 123.0 + bob3, 31.0, 14.0, yaw, pitch);
+        renderTruncatedSpheres(ctx, cam3, lerp(0.510, 0.585, m), m);
 
         drawStateTick(ctx, stateMix);
       }
