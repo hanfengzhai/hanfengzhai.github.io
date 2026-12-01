@@ -18,6 +18,16 @@
       "tldr": "Over 100 Discrete Dislocation Dynamics simulations in fcc Cu reveal that inactive slip systems follow single-exponential link length distributions, while active slip systems develop stress-driven double-exponential tails explained by a generalized Poisson process.",
       "problem": "Dislocations self-organize into complex 3D networks during metal strain hardening, yet a quantitative bridge between individual dislocation dynamics and macroscopic crystal plasticity has remained elusive. Understanding the statistical distribution of dislocation link lengths on individual slip systems is key to coarse-graining microstructure evolution into physics-based constitutive laws.",
       "methods": "The authors analyze data from over 100 Discrete Dislocation Dynamics (DDD) simulations of face-centered cubic (fcc) copper across 118 loading orientations in the stereographic triangle, comparing loaded and stress-relaxed states. They formulate a generalized 1D Poisson process with both link splitting and length-dependent growth rates to derive the analytical origin of single- and double-exponential distributions.",
+      "equations": [
+        {
+          "label": "Single-exponential link distribution (inactive slip)",
+          "latex": "P(l) = \\frac{1}{\\bar{l}}\\,e^{-l/\\bar{l}}"
+        },
+        {
+          "label": "Double-exponential link distribution (active slip)",
+          "latex": "P(l) = \\frac{f_1}{\\bar{l}_1}\\,e^{-l/\\bar{l}_1} + \\frac{1 - f_1}{\\bar{l}_2}\\,e^{-l/\\bar{l}_2}"
+        }
+      ],
       "findings": [
         "Active slip systems under applied load follow a double-exponential link length distribution, while inactive slip systems conform to a single-exponential distribution.",
         "The distinctive long tail on active slip systems originates from stress-induced bowing out of longer links, and it disappears when the applied stress is relaxed.",
@@ -74,13 +84,19 @@
       "pdfPath": "/file/publications/Jian_2026_IJP.pdf",
       "tldr": "Atomistic simulations, machine learning feature analysis, and a thermally activated dislocation model reveal how composition, elastic anisotropy, and lattice distortion control local slip resistances and macroscopic yield strength across 12 BCC refractory multi-principal element alloys.",
       "problem": "Refractory multi-principal element alloys (RMPEAs) offer outstanding high-temperature strength, yet their chemical complexity makes it hard to predict how composition alters local dislocation glide resistance across multiple slip planes and macroscopic yield stress.",
-      "methods": "The study performs atomistic simulations to compute local slip resistances (LSRs) for both edge and screw dislocations on the {110}, {112}, and {123} slip planes across 12 equal-molar BCC RMPEAs. Machine learning (including autoencoder and tree-based feature analysis) links LSRs to fundamental elastic and stacking-fault properties, feeding a thermally activated, dislocation-based analytical model for macroscopic yield strength.",
+      "methods": "The study performs atomistic simulations to compute local slip resistances (LSRs) for both edge and screw dislocations on the $\\{110\\}$, $\\{112\\}$, and $\\{123\\}$ slip planes across 12 equal-molar BCC RMPEAs. Machine learning (including autoencoder and tree-based feature analysis) links LSRs to fundamental elastic and stacking-fault properties, feeding a thermally activated, dislocation-based analytical model for macroscopic yield strength.",
+      "equations": [
+        {
+          "label": "Zener cubic elastic anisotropy ratio",
+          "latex": "A = \\frac{2 C_{44}}{C_{11} - C_{12}}"
+        }
+      ],
       "findings": [
         "Exceeding 50% HCP elements (such as Hf, Ti, or Zr) substantially lowers unstable stacking fault energy (USFE), ideal shear strength (ISS), and screw dislocation LSRs on all three slip planes.",
         "Higher elastic anisotropy (larger Zener ratio) reduces USFE, ISS, and local slip resistances.",
-        "Severe lattice distortion (delta > 0.03) decreases the screw-to-edge LSR ratio while increasing the {110}-to-{112} and {110}-to-{123} LSR ratios, reshaping plastic anisotropy.",
-        "Hf strongly affects edge and screw LSRs across all three slip planes, while the elastic constant C44, lattice distortion, and lattice parameter a0 consistently govern LSR.",
-        "The thermally activated dislocation model accounting for both edge and screw dislocations on {110}, {112}, and {123} planes accurately predicts experimental yield strengths across grain sizes, temperatures, and strain rates."
+        "Severe lattice distortion ($\\delta > 0.03$) decreases the screw-to-edge LSR ratio while increasing the $\\{110\\}$-to-$\\{112\\}$ and $\\{110\\}$-to-$\\{123\\}$ LSR ratios, reshaping plastic anisotropy.",
+        "Hf strongly affects edge and screw LSRs across all three slip planes, while the elastic constant $C_{44}$, lattice distortion $\\delta$, and lattice parameter $a_0$ consistently govern LSR.",
+        "The thermally activated dislocation model accounting for both edge and screw dislocations on $\\{110\\}$, $\\{112\\}$, and $\\{123\\}$ planes accurately predicts experimental yield strengths across grain sizes, temperatures, and strain rates."
       ],
       "glossary": [
         {
@@ -127,6 +143,12 @@
       "tldr": "Non-equilibrium molecular dynamics comparing empirical and machine-learning interatomic potentials shows how transverse bond load-sharing, crack blunting, and interatomic attraction govern graphene fracture under thermal gradients.",
       "problem": "Predicting graphene fracture under coupled mechanical strain and non-equilibrium thermal gradients is challenging because atomistic bond breaking, kinetic energy transport, and continuum fracture mechanics interact strongly and depend sensitively on the interatomic potential.",
       "methods": "The authors run non-equilibrium molecular dynamics (NEMD) in LAMMPS on pre-cracked single-layer graphene under fixed strain rate and imposed thermal gradients, benchmarking empirical potentials (AIREBO, AIREBO-M, REBO, optimized Tersoff) against ab initio machine learning interatomic potentials (MLIPs) and validating fracture stresses with Quantized Fracture Mechanics (QFM).",
+      "equations": [
+        {
+          "label": "Quantized Fracture Mechanics (QFM) critical stress (fracture quantum $q$)",
+          "latex": "\\sigma_{\\mathrm{QFM}} = \\frac{K_{Ic}}{\\sqrt{\\pi (a + q/2)}}"
+        }
+      ],
       "findings": [
         "Under AIREBO and AIREBO-M potentials, fracture stress does not strictly decrease monotonically with initial crack length; transverse carbon bonds share load and drive nonlinear strengthening for short cracks.",
         "REBO-based potentials exhibit apparent strain-hardening for small initial defects (analogous to crack-tip blunting) and anomalous kinetic energy transport along crack tips.",
@@ -170,12 +192,18 @@
       "doiUrl": "https://doi.org/10.1007/s00466-025-02604-6",
       "arxivUrl": "https://arxiv.org/abs/2409.05169",
       "pdfPath": "/file/publications/zhai_compmech_2025.pdf",
-      "tldr": "A message-passing Graph Neural Network trained on sampled FEM subgraphs predicts full-field stress tensors in complex 3D polycrystal plasticity with R² > 0.99 and over 150× speedup compared to finite element simulations.",
-      "problem": "Crystal plasticity Finite Element Method (CPFEM) simulations of 3D polycrystals with ~10⁵ mesh elements are computationally expensive and memory-heavy, limiting large-scale microstructure analysis and materials design.",
-      "methods": "Each FEM mesh is converted into a graph whose nodes represent mesh cells (encoding nodal strain tensors) and edges connect adjacent cells (encoding spatial distances). A message-passing Graph Neural Network (GNN) aggregates local neighborhood embeddings and combines decoded embeddings with nodal strains to predict stress tensors. Random subgraph sampling trains efficiently on large ~10⁵-node polycrystal meshes.",
+      "tldr": "A message-passing Graph Neural Network trained on sampled FEM subgraphs predicts full-field stress tensors in complex 3D polycrystal plasticity with $R^2 > 0.99$ and over $150\\times$ speedup compared to finite element simulations.",
+      "problem": "Crystal plasticity Finite Element Method (CPFEM) simulations of 3D polycrystals with $\\sim 10^5$ mesh elements are computationally expensive and memory-heavy, limiting large-scale microstructure analysis and materials design.",
+      "methods": "Each FEM mesh is converted into a graph whose nodes represent mesh cells (encoding nodal strain tensors) and edges connect adjacent cells (encoding spatial distances). A message-passing Graph Neural Network (GNN) aggregates local neighborhood embeddings and combines decoded embeddings with nodal strains to predict stress tensors. Random subgraph sampling trains efficiently on large $\\sim 10^5$-node polycrystal meshes.",
+      "equations": [
+        {
+          "label": "von Mises equivalent stress (deviatoric stress $\\mathbf{s}$)",
+          "latex": "\\sigma_{\\mathrm{vM}} = \\sqrt{\\frac{3}{2}\\,\\mathbf{s}:\\mathbf{s}}"
+        }
+      ],
       "findings": [
-        "Achieves R² > 0.99 on both training and testing datasets, and generalizes to unseen polycrystal validation simulations with overall R² = 0.992.",
-        "Accelerates plastic-regime stress field predictions by more than 150× relative to benchmark CPFEM simulations.",
+        "Achieves $R^2 > 0.99$ on both training and testing datasets, and generalizes to unseen polycrystal validation simulations with overall $R^2 = 0.992$.",
+        "Accelerates plastic-regime stress field predictions by more than $150\\times$ relative to benchmark CPFEM simulations.",
         "Random subgraph training drastically cuts GPU memory requirements while handling varying mesh node counts across distinct polycrystal geometries.",
         "Accurately reproduces full-field von Mises stress distributions and exhibits consistent MAE error distributions across training, test, and validation sets (with minor error only in uncoupled stress components)."
       ],
@@ -188,7 +216,7 @@
         {
           "term": "Subgraph training",
           "aliases": ["subgraph", "subgraph sampling", "memory"],
-          "explanation": "Training on randomly sampled connected local patches from a huge ~10⁵-node FEM mesh instead of loading the entire mesh at once, keeping memory tractable while preserving spatial locality."
+          "explanation": "Training on randomly sampled connected local patches from a huge $\\sim 10^5$-node FEM mesh instead of loading the entire mesh at once, keeping memory tractable while preserving spatial locality."
         },
         {
           "term": "Polycrystal plasticity & von Mises stress",
@@ -218,7 +246,17 @@
       "pdfPath": "/file/publications/zhai_aipadv_2021.pdf",
       "tldr": "BubbleNet pairs separate field sub-networks, a Time Discretized Normalizer, and lightweight continuity/pressure-Poisson physics constraints to predict single- and multi-bubble microchannel flows far more accurately than standard DNNs.",
       "problem": "Full physics-informed neural networks (PINNs) struggle on two-phase bubbly flows because sharp density and velocity gradients across liquid-gas interfaces make high-order automatic differentiation of full Navier-Stokes equations expensive and hard to optimize.",
-      "methods": "The authors propose BubbleNet, an engineering-oriented semi-PINN architecture containing three separate sub-networks predicting stream function (psi), pressure (p), and phase volume fraction (phi). It uses a Time Discretized Normalizer (TDN) to rescale physical variables per time step and encodes selective physical supervision (continuity condition and optionally the pressure Poisson equation) trained on coarsened 2D CFD datasets.",
+      "methods": "The authors propose BubbleNet, an engineering-oriented semi-PINN architecture containing three separate sub-networks predicting stream function ($\\psi$), pressure ($p$), and phase volume fraction ($\\phi$). It uses a Time Discretized Normalizer (TDN) to rescale physical variables per time step and encodes selective physical supervision (continuity condition and optionally the pressure Poisson equation) trained on coarsened 2D CFD datasets.",
+      "equations": [
+        {
+          "label": "2D incompressible continuity and stream function $\\psi$",
+          "latex": "\\nabla \\cdot \\mathbf{u} = \\frac{\\partial u}{\\partial x} + \\frac{\\partial v}{\\partial y} = 0, \\qquad u = \\frac{\\partial \\psi}{\\partial y},\\quad v = -\\frac{\\partial \\psi}{\\partial x}"
+        },
+        {
+          "label": "Incompressible pressure Poisson equation",
+          "latex": "\\nabla^2 p = -\\rho\\,\\nabla \\cdot \\bigl((\\mathbf{u} \\cdot \\nabla)\\mathbf{u}\\bigr)"
+        }
+      ],
       "findings": [
         "BubbleNet reduces absolute prediction errors profoundly compared to conventional DNNs across both single-bubble and multiple-bubble microchannel flows.",
         "Encoding the fluid continuity condition drives the primary accuracy gain while avoiding unstable high-order derivatives at liquid-gas interfaces.",
@@ -264,11 +302,17 @@
       "pdfPath": "/file/publications/zhai_math_2022.pdf",
       "tldr": "Physics-Informed Deep Operator Control (PIDOC) encodes desired control trajectories and initial conditions directly into a PINN loss to steer nonlinear van der Pol oscillators without linearizing the dynamics.",
       "problem": "Classical nonlinear control methods typically linearize dynamics around an operating point, preventing them from learning rich nonlinear features directly from chaotic time-series data.",
-      "methods": "The authors introduce Physics-Informed Deep Operator Control (PIDOC), which embeds desired trajectory commands, initial state conditions, and van der Pol governing dynamics into a PINN loss function weighted by a Lagrange-like multiplier, outputting the continuous control signal directly. Numerical experiments systematically sweep desired amplitudes, initial positions, nonlinearity parameter mu, network depth/width, and control-weight scaling.",
+      "methods": "The authors introduce Physics-Informed Deep Operator Control (PIDOC), which embeds desired trajectory commands, initial state conditions, and van der Pol governing dynamics into a PINN loss function weighted by a Lagrange-like multiplier, outputting the continuous control signal directly. Numerical experiments systematically sweep desired amplitudes, initial positions, nonlinearity parameter $\\mu$, network depth/width, and control-weight scaling.",
+      "equations": [
+        {
+          "label": "Controlled van der Pol oscillator dynamics",
+          "latex": "\\ddot{x} - \\mu(1 - x^2)\\dot{x} + x = u(t)"
+        }
+      ],
       "findings": [
-        "PIDOC successfully steers benchmark van der Pol dynamics (mu = 1) onto varying target trajectories without linearizing the nonlinear system.",
+        "PIDOC successfully steers benchmark van der Pol dynamics ($\\mu = 1$) onto varying target trajectories without linearizing the nonlinear system.",
         "Distant initial positions induce slightly larger early transients but do not degrade overall converged control accuracy.",
-        "Under strong nonlinearity (mu = 5), phase portraits develop two vortex-linked structures and control loss rises; merely enlarging neural network depth/width does not eliminate this regime gap.",
+        "Under strong nonlinearity ($\\mu = 5$), phase portraits develop two vortex-linked structures and control loss rises; merely enlarging neural network depth/width does not eliminate this regime gap.",
         "Compact networks (even single hidden layer) remain effective at moderate nonlinearity, while simply enlarging the control signal weight does not improve tracking quality."
       ],
       "glossary": [
@@ -280,7 +324,7 @@
         {
           "term": "Van der Pol oscillator",
           "aliases": ["van der pol", "nonlinearity", "mu", "chaos", "phase portrait"],
-          "explanation": "A classic nonlinear dynamical system with nonlinear damping parameter mu that exhibits self-sustained limit cycles and chaotic trajectories under forcing."
+          "explanation": "A classic nonlinear dynamical system with nonlinear damping parameter $\\mu$ that exhibits self-sustained limit cycles and chaotic trajectories under forcing."
         },
         {
           "term": "Lagrange weight factor",
@@ -291,7 +335,7 @@
       "suggestedQuestions": [
         "Summarize this paper simply",
         "How does PIDOC differ from traditional linearized control?",
-        "What happens when nonlinearity mu becomes large?",
+        "What happens when nonlinearity $\\mu$ becomes large?",
         "Does making the neural network deeper improve control?"
       ]
     },
@@ -310,7 +354,13 @@
       "pdfPath": "/file/publications/zhai_aplmat_2024.pdf",
       "tldr": "A comprehensive benchmark of 11 inverse optimization algorithms on single- and multi-element crystal design reveals key exploration-vs-exploitation trade-offs between Bayesian Optimization, Runge-Kutta optimization (RUN), and metaheuristics.",
       "problem": "While machine-learning-based inverse materials discovery has surged, practitioners lack systematic head-to-head benchmarks comparing Bayesian optimization against metaheuristic and derivative-free optimizers under identical evaluation budgets.",
-      "methods": "The authors build a unified crystal composition optimization framework that perturbs parameterized elemental graph representations to maximize bulk modulus (K) and minimize Fermi energy (E_Fermi) for single- and multi-element crystals. Eleven optimization algorithms (including BO, RUN, GA, GWO, BWO, and related metaheuristics) are compared under fixed evaluation budgets across unique material count, objective-space density scan, mean objective, and run-to-run variance.",
+      "methods": "The authors build a unified crystal composition optimization framework that perturbs parameterized elemental graph representations to maximize bulk modulus ($K$) and minimize Fermi energy ($E_{\\mathrm{Fermi}}$) for single- and multi-element crystals. Eleven optimization algorithms (including BO, RUN, GA, GWO, BWO, and related metaheuristics) are compared under fixed evaluation budgets across unique material count, objective-space density scan, mean objective, and run-to-run variance.",
+      "equations": [
+        {
+          "label": "Inverse crystal optimization objectives",
+          "latex": "\\max_{\\mathbf{x}}\\,K(\\mathbf{x}), \\qquad \\min_{\\mathbf{x}}\\,E_{\\mathrm{Fermi}}(\\mathbf{x})"
+        }
+      ],
       "findings": [
         "Runge-Kutta optimization (RUN) achieves the highest mean objective values and low variance by exploiting high-value regions repeatedly without hyperparameter tuning.",
         "Bayesian Optimization (BO) exhibits lower variance and samples a broader set of unique elemental compositions to construct a globally accurate surrogate, resulting in lower average objectives across all samples.",
@@ -321,7 +371,7 @@
         {
           "term": "Inverse materials design",
           "aliases": ["inverse optimization", "bulk modulus", "fermi energy"],
-          "explanation": "Working backward from desired target properties (here high bulk modulus K and low Fermi energy) to discover optimal atomic compositions or crystal structures."
+          "explanation": "Working backward from desired target properties (here high bulk modulus $K$ and low Fermi energy $E_{\\mathrm{Fermi}}$) to discover optimal atomic compositions or crystal structures."
         },
         {
           "term": "Runge-Kutta optimization (RUN)",
@@ -357,6 +407,16 @@
       "tldr": "Coupling Bayesian optimization with individual-based biofilm simulations designs 2D porous membranes, lattice metamaterials, and 3D porous media up to 223% more efficiently than grid search, boosting target-region biomass by 128% over unconfined growth.",
       "problem": "Engineered living materials for pollution remediation, bioenergy, and self-healing require porous substrates that guide bacterial biofilm growth and upward transport, yet brute-force simulation over geometric design spaces is prohibitively slow.",
       "methods": "The study couples Gaussian-process Bayesian Optimization (comparing Expected Improvement and Upper Confidence Bound acquisition functions) with individual-based biofilm modeling (PyLAMDO) to optimize three porous architectures: 2D porous membranes, lattice metamaterials (LM), and 3D porous media (3DPM).",
+      "equations": [
+        {
+          "label": "Expected Improvement (EI) acquisition function",
+          "latex": "\\alpha_{\\mathrm{EI}}(\\mathbf{x}) = \\mathbb{E}\\!\\left[\\max\\!\\bigl(0,\\, f(\\mathbf{x}) - f^*\\bigr)\\right]"
+        },
+        {
+          "label": "Upper Confidence Bound (UCB) acquisition function",
+          "latex": "\\alpha_{\\mathrm{UCB}}(\\mathbf{x}) = \\mu(\\mathbf{x}) + \\kappa\\,\\sigma(\\mathbf{x})"
+        }
+      ],
       "findings": [
         "Expected Improvement (EI) outperforms Upper Confidence Bound (UCB) on 2D porous membranes with 32.08% lower sample variance, 1.49% higher mean objective, and 2.35% higher target-region efficiency.",
         "Bayesian optimization is 92.89% more sampling-efficient than uniform grid search for lattice metamaterials and 223.04% more efficient for 3D porous media.",
@@ -403,6 +463,12 @@
       "tldr": "Automated Bayesian optimization coupled with individual-based modeling designs environment-specific antimicrobial surface micro-topographies from 100 simulations, lifting shear-flow biofilm removal from 88.5% to 99.77%.",
       "problem": "Biofilms cause severe medical device infections and marine biofouling, while overusing chemical antimicrobials drives antimicrobial resistance. Environmentally benign surface topographies can detach biofilms mechanically, yet optimal shapes vary sharply by physical flow or vibration environment.",
       "methods": "The authors couple automated Bayesian optimization with individual-based discrete-element biofilm simulations, training surrogate metamodels from 100 simulations across four regimes: passive growth resistance, fluidic shear flow removal, vertical vibration detachment, and lateral vibration detachment.",
+      "equations": [
+        {
+          "label": "Gaussian Process surrogate metamodel",
+          "latex": "f(\\mathbf{x}) \\sim \\mathcal{GP}\\!\\bigl(m(\\mathbf{x}),\\, k(\\mathbf{x}, \\mathbf{x}')\\bigr)"
+        }
+      ],
       "findings": [
         "Under pure growth resistance, dense short thin pillars are optimal and reduce biofilm bacteria by 6.82% relative to a flat surface.",
         "Under fluidic shear flow, sparse tall slim pillars are optimal and boost biofilm removal from 88.50% (flat surface) to 99.77% (an 11.27% improvement).",

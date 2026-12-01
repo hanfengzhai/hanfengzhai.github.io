@@ -7,9 +7,37 @@
 (function () {
   'use strict';
 
-  var DATA_URL = '/data/papers-ai.json?v=2';
+  var DATA_URL = '/data/papers-ai.json?v=3';
   var STORAGE_KEY = 'slide_ask_ai_prefs_v2';
   var DEFAULT_MODEL_ID = 'google';
+  var KATEX_CDNS = [
+    'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/',
+    'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/'
+  ];
+  var KATEX_RENDER_OPTIONS = {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '\\[', right: '\\]', display: true },
+      { left: '$', right: '$', display: false },
+      { left: '\\(', right: '\\)', display: false }
+    ],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoredClasses: ['katex', 'katex-display', 'katex-mathml', 'katex-html'],
+    throwOnError: false,
+    strict: 'ignore',
+    output: 'htmlAndMathml'
+  };
+  var LATEX_PLAIN_MAP = {
+    alpha: 'alpha', beta: 'beta', gamma: 'gamma', delta: 'delta',
+    epsilon: 'epsilon', varepsilon: 'epsilon', zeta: 'zeta', eta: 'eta',
+    theta: 'theta', vartheta: 'theta', iota: 'iota', kappa: 'kappa',
+    lambda: 'lambda', mu: 'mu', nu: 'nu', xi: 'xi', pi: 'pi', rho: 'rho',
+    sigma: 'sigma', tau: 'tau', upsilon: 'upsilon', phi: 'phi', varphi: 'phi',
+    chi: 'chi', psi: 'psi', omega: 'omega', Gamma: 'Gamma', Delta: 'Delta',
+    Theta: 'Theta', Lambda: 'Lambda', Xi: 'Xi', Pi: 'Pi', Sigma: 'Sigma',
+    Phi: 'Phi', Psi: 'Psi', Omega: 'Omega', nabla: 'nabla', partial: 'partial',
+    infty: 'infinity', times: 'x', cdot: 'dot', sim: '', approx: 'approx'
+  };
 
   var MODEL_CATALOG = [
     {
@@ -102,6 +130,7 @@
     settingsOpen: false,
     catalog: null,
     catalogPromise: null,
+    katexPromise: null,
     siteOrigin: 'https://hanfengzhai.com',
     activePaper: null,
     triggerBtn: null,
@@ -167,8 +196,109 @@
     });
   }
 
+  function latexToPlain(str) {
+    var s = String(str || '');
+    s = s.replace(/\$\$?/g, ' ').replace(/\\\[|\\\]|\\\(|\\\)/g, ' ');
+    s = s.replace(/\\(?:mathbf|boldsymbol|mathrm|mathcal|mathbb|text|operatorname|hat|bar|tilde|dot|vec|overline|underline)\{([^}]*)\}/g, ' $1 ');
+    s = s.replace(/\\([A-Za-z]+)/g, function (_, cmd) {
+      return ' ' + (LATEX_PLAIN_MAP.hasOwnProperty(cmd) ? LATEX_PLAIN_MAP[cmd] : cmd) + ' ';
+    });
+    s = s.replace(/[{}_^\\]/g, ' ');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  function loadStylesheetOnce(href) {
+    if (!href || !document.head) return;
+    if (document.querySelector('link[rel="stylesheet"][href="' + href + '"]')) return;
+    if (document.querySelector('link[rel="stylesheet"][href*="katex"][data-loaded="1"]')) return;
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.crossOrigin = 'anonymous';
+    link.onload = function () { link.setAttribute('data-loaded', '1'); };
+    link.onerror = function () { if (link.parentNode) link.parentNode.removeChild(link); };
+    document.head.appendChild(link);
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise(function (resolve, reject) {
+      var existing = document.querySelector('script[src="' + src + '"]');
+      if (existing) {
+        if (existing.getAttribute('data-loaded') === '1') {
+          resolve();
+          return;
+        }
+        existing.addEventListener('load', function () { resolve(); }, { once: true });
+        existing.addEventListener('error', function () { reject(new Error('Failed to load ' + src)); }, { once: true });
+        return;
+      }
+      var script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.onload = function () {
+        script.setAttribute('data-loaded', '1');
+        resolve();
+      };
+      script.onerror = function () {
+        reject(new Error('Failed to load ' + src));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  function loadKatexFromBase(baseUrl) {
+    loadStylesheetOnce(baseUrl + 'katex.min.css');
+    var coreReady = (typeof window.katex !== 'undefined')
+      ? Promise.resolve()
+      : loadScriptOnce(baseUrl + 'katex.min.js');
+    return coreReady.then(function () {
+      if (typeof window.renderMathInElement === 'function') return true;
+      return loadScriptOnce(baseUrl + 'contrib/auto-render.min.js').then(function () {
+        return typeof window.renderMathInElement === 'function';
+      });
+    });
+  }
+
+  function ensureKatexLoaded() {
+    if (typeof window.katex !== 'undefined' && typeof window.renderMathInElement === 'function') {
+      loadStylesheetOnce(KATEX_CDNS[0] + 'katex.min.css');
+      return Promise.resolve(true);
+    }
+    if (state.katexPromise) return state.katexPromise;
+    state.katexPromise = loadKatexFromBase(KATEX_CDNS[0])
+      .catch(function () {
+        return loadKatexFromBase(KATEX_CDNS[1]);
+      })
+      .catch(function () {
+        state.katexPromise = null;
+        return false;
+      });
+    return state.katexPromise;
+  }
+
+  function renderMathNow(el) {
+    if (!el || typeof window.renderMathInElement !== 'function') return;
+    try {
+      window.renderMathInElement(el, KATEX_RENDER_OPTIONS);
+    } catch (e) {}
+  }
+
+  function renderMath(el) {
+    if (!el) return;
+    if (typeof window.renderMathInElement === 'function') {
+      renderMathNow(el);
+      return;
+    }
+    ensureKatexLoaded().then(function (ok) {
+      if (ok && el && el.isConnected) {
+        renderMathNow(el);
+      }
+    });
+  }
+
   function tokenize(str) {
-    return String(str || '')
+    return latexToPlain(str)
       .toLowerCase()
       .replace(/[^a-z0-9²³]+/g, ' ')
       .split(/\s+/)
@@ -356,17 +486,18 @@
   }
 
   function detectIntent(query) {
-    var q = String(query || '').toLowerCase();
+    var q = latexToPlain(query).toLowerCase();
+    if (/\b(equation|equations|formula|formulas|latex|math|mathematical|symbol|symbols|governing|ode|pde|derivation|expression)\b/.test(q)) return 'equations';
     if (/\b(summar|overview|tldr|tl;dr|about|simply|plain english|takeaway|gist)\b/.test(q)) return 'summary';
     if (/\b(problem|motivat|why|gap|challenge|goal)\b/.test(q) && !/\bwhy do\b/.test(q)) return 'problem';
-    if (/\b(method|approach|how does|how do|model|algorithm|simulat|framework|train|architect|comput|equation)\b/.test(q)) return 'methods';
+    if (/\b(method|approach|how does|how do|model|algorithm|simulat|framework|train|architect|comput)\b/.test(q)) return 'methods';
     if (/\b(finding|result|conclus|discover|accuracy|speedup|improv|quantit|how much|compare|versus|vs\.?|limit|weakness)\b/.test(q)) return 'findings';
     if (/\b(read|reference|cite|related|literature|further|follow[- ]?up)\b/.test(q)) return 'reading';
     return 'general';
   }
 
   function normPhrase(str) {
-    return String(str || '').toLowerCase().replace(/[-–—]/g, ' ').replace(/[^a-z0-9²³\s]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return latexToPlain(str).toLowerCase().replace(/[-–—]/g, ' ').replace(/[^a-z0-9²³\s]+/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
   function matchGlossary(paper, query) {
@@ -430,6 +561,24 @@
     }).slice(0, 2);
   }
 
+  function buildEquationsHtml(paper, limit) {
+    var eqs = (paper && paper.equations) || [];
+    if (!eqs.length) return '';
+    var maxItems = limit ? Math.min(limit, eqs.length) : eqs.length;
+    var out = [];
+    for (var i = 0; i < maxItems; i++) {
+      var eq = eqs[i];
+      if (!eq || !eq.latex) continue;
+      out.push(
+        '<div class="paper-ai-eq-block">' +
+          (eq.label ? '<div class="paper-ai-eq-label">' + escapeHtml(eq.label) + '</div>' : '') +
+          '<div class="paper-ai-eq-math">$$' + escapeHtml(eq.latex) + '$$</div>' +
+        '</div>'
+      );
+    }
+    return out.join('');
+  }
+
   function buildLocalPaperAnswer(paper, query) {
     var intent = detectIntent(query);
     var glossScored = matchGlossary(paper, query);
@@ -438,8 +587,30 @@
     var findingMatches = scoreFindings(paper, query);
     var blocks = [];
 
+    if (intent === 'equations') {
+      var eqHtml = buildEquationsHtml(paper);
+      if (eqHtml) {
+        blocks.push('<p><strong>Key mathematical formulation:</strong></p>');
+        blocks.push(eqHtml);
+      }
+      if (topGloss) {
+        blocks.push('<p><strong>' + escapeHtml(topGloss.term) + ':</strong> ' + escapeHtml(topGloss.explanation) + '</p>');
+      } else if (paper.methods) {
+        blocks.push('<p><strong>Methodology:</strong> ' + escapeHtml(paper.methods) + '</p>');
+      } else if (paper.tldr) {
+        blocks.push('<p><strong>Summary:</strong> ' + escapeHtml(paper.tldr) + '</p>');
+      }
+      return {
+        html: blocks.join(''),
+        searchTopic: topGloss ? latexToPlain(topGloss.term) : (paper.shortTitle || paper.title),
+        needWiki: Boolean(topGloss)
+      };
+    }
+
     if (topGloss && intent !== 'summary' && intent !== 'reading' && (topGlossScore >= 16 || intent === 'general' || /\b(what is|what are|define|meaning|explain)\b/i.test(query))) {
       blocks.push('<p><strong>' + escapeHtml(topGloss.term) + ':</strong> ' + escapeHtml(topGloss.explanation) + '</p>');
+      var glossEq = buildEquationsHtml(paper, 1);
+      if (glossEq) blocks.push(glossEq);
       if (findingMatches.length) {
         blocks.push('<ul>' + findingMatches.slice(0, 2).map(function (f) {
           return '<li>' + escapeHtml(f) + '</li>';
@@ -447,7 +618,7 @@
       } else if (paper.tldr) {
         blocks.push('<p><strong>In this paper:</strong> ' + escapeHtml(paper.tldr) + '</p>');
       }
-      return { html: blocks.join(''), searchTopic: topGloss.term, needWiki: true };
+      return { html: blocks.join(''), searchTopic: latexToPlain(topGloss.term), needWiki: true };
     }
 
     if (intent === 'summary') {
@@ -473,6 +644,8 @@
 
     if (intent === 'methods') {
       if (paper.methods) blocks.push('<p><strong>Methodology:</strong> ' + escapeHtml(paper.methods) + '</p>');
+      var methEq = buildEquationsHtml(paper, 2);
+      if (methEq) blocks.push(methEq);
       if (findingMatches.length) {
         blocks.push('<ul>' + findingMatches.slice(0, 2).map(function (f) {
           return '<li>' + escapeHtml(f) + '</li>';
@@ -480,7 +653,7 @@
       } else if (topGloss) {
         blocks.push('<p><strong>Key concept (' + escapeHtml(topGloss.term) + '):</strong> ' + escapeHtml(topGloss.explanation) + '</p>');
       }
-      return { html: blocks.join(''), searchTopic: topGloss ? topGloss.term : paper.shortTitle, needWiki: Boolean(topGloss) };
+      return { html: blocks.join(''), searchTopic: topGloss ? latexToPlain(topGloss.term) : paper.shortTitle, needWiki: Boolean(topGloss) };
     }
 
     if (intent === 'findings') {
@@ -602,7 +775,7 @@
   }
 
   function fetchWikipediaSummary(topic) {
-    var clean = String(topic || '').trim();
+    var clean = latexToPlain(topic).trim();
     if (!clean || clean.length < 2) return Promise.resolve(null);
     var searchUrl = 'https://en.wikipedia.org/w/api.php?action=opensearch&search=' + encodeURIComponent(clean) + '&limit=1&format=json&origin=*';
     return fetchWithTimeout(searchUrl, { headers: { Accept: 'application/json' } }, 4500)
@@ -693,32 +866,215 @@
     );
   }
 
+  function extractMathAndCode(src) {
+    var text = String(src || '');
+    var tokens = [];
+    var out = '';
+    var i = 0;
+    var n = text.length;
+
+    function pushToken(kind, raw, content) {
+      var id = tokens.length;
+      tokens.push({ kind: kind, raw: raw, content: content != null ? content : raw });
+      return '%%AITOK' + id + '%%';
+    }
+
+    while (i < n) {
+      // Escaped dollar stays literal and never opens math
+      if (text[i] === '\\' && text[i + 1] === '$') {
+        out += text.slice(i, i + 2);
+        i += 2;
+        continue;
+      }
+
+      // Fenced code block ```...```
+      if (text.slice(i, i + 3) === '```') {
+        var fenceEnd = text.indexOf('```', i + 3);
+        if (fenceEnd !== -1) {
+          var innerCode = text.slice(i + 3, fenceEnd).replace(/^[A-Za-z0-9_+-]*\r?\n/, '').replace(/\r?\n$/, '');
+          out += '\n' + pushToken('codeblock', text.slice(i, fenceEnd + 3), innerCode) + '\n';
+          i = fenceEnd + 3;
+          continue;
+        }
+      }
+
+      // Inline code `...`
+      if (text[i] === '`') {
+        var tickEnd = text.indexOf('`', i + 1);
+        if (tickEnd !== -1 && text.slice(i + 1, tickEnd).indexOf('\n') === -1) {
+          out += pushToken('inlinecode', text.slice(i, tickEnd + 1), text.slice(i + 1, tickEnd));
+          i = tickEnd + 1;
+          continue;
+        }
+      }
+
+      // Display math $$...$$
+      if (text[i] === '$' && text[i + 1] === '$') {
+        var j = i + 2;
+        var foundDouble = -1;
+        while (j < n - 1) {
+          if (text[j] === '\\') { j += 2; continue; }
+          if (text[j] === '$' && text[j + 1] === '$') { foundDouble = j; break; }
+          j++;
+        }
+        if (foundDouble !== -1) {
+          out += '\n' + pushToken('displaymath', text.slice(i, foundDouble + 2)) + '\n';
+          i = foundDouble + 2;
+          continue;
+        }
+      }
+
+      // Display math \[...\]
+      if (text[i] === '\\' && text[i + 1] === '[') {
+        var closeBr = text.indexOf('\\]', i + 2);
+        if (closeBr !== -1) {
+          out += '\n' + pushToken('displaymath', text.slice(i, closeBr + 2)) + '\n';
+          i = closeBr + 2;
+          continue;
+        }
+      }
+
+      // Inline math \(...\)
+      if (text[i] === '\\' && text[i + 1] === '(') {
+        var closePar = text.indexOf('\\)', i + 2);
+        if (closePar !== -1) {
+          out += pushToken('inlinemath', text.slice(i, closePar + 2));
+          i = closePar + 2;
+          continue;
+        }
+      }
+
+      // Bare LaTeX display environments \begin{equation|align|gather}...\end{...}
+      if (text[i] === '\\' && text.slice(i, i + 7) === '\\begin{') {
+        var envMatch = text.slice(i).match(/^\\begin\{(equation\*?|align\*?|gather\*?)\}/);
+        if (envMatch) {
+          var endTag = '\\end{' + envMatch[1] + '}';
+          var endPos = text.indexOf(endTag, i + envMatch[0].length);
+          if (endPos !== -1) {
+            var rawEnv = text.slice(i, endPos + endTag.length);
+            out += '\n' + pushToken('displaymath', '$$\n' + rawEnv + '\n$$') + '\n';
+            i = endPos + endTag.length;
+            continue;
+          }
+        }
+      }
+
+      // Inline math $...$ (single-line, guards against currency like $5 and $10)
+      if (text[i] === '$' && text[i + 1] !== '$' && text[i + 1] && !/\s/.test(text[i + 1])) {
+        var k = i + 1;
+        var foundSingle = -1;
+        while (k < n && text[k] !== '\n' && text[k] !== '\r') {
+          if (text[k] === '\\') { k += 2; continue; }
+          if (text[k] === '$') {
+            var prevCh = text[k - 1];
+            var nextCh = text[k + 1] || '';
+            if (k > i + 1 && !/\s/.test(prevCh) && nextCh !== '$' && !/\d/.test(nextCh)) {
+              foundSingle = k;
+              break;
+            }
+          }
+          k++;
+        }
+        if (foundSingle !== -1) {
+          out += pushToken('inlinemath', text.slice(i, foundSingle + 1));
+          i = foundSingle + 1;
+          continue;
+        }
+      }
+
+      out += text[i];
+      i++;
+    }
+
+    return { text: out, tokens: tokens };
+  }
+
   function renderMarkdownLite(md) {
-    var lines = String(md || '').split(/\r?\n/);
+    var extracted = extractMathAndCode(md);
+    var tokens = extracted.tokens;
+    var lines = extracted.text.split(/\r?\n/);
     var out = [];
-    var inList = false;
+    var listTag = '';
+
+    function closeList() {
+      if (listTag) {
+        out.push('</' + listTag + '>');
+        listTag = '';
+      }
+    }
+
+    function restoreTokens(html) {
+      return html.replace(/%%AITOK(\d+)%%/g, function (_, idx) {
+        var tok = tokens[Number(idx)];
+        if (!tok) return '';
+        if (tok.kind === 'inlinecode') return '<code>' + escapeHtml(tok.content) + '</code>';
+        if (tok.kind === 'codeblock') return '<pre class="paper-ai-code-block"><code>' + escapeHtml(tok.content) + '</code></pre>';
+        return escapeHtml(tok.raw);
+      });
+    }
+
     function inlineFmt(s) {
-      return escapeHtml(s)
-        .replace(/`([^`]+)`/g, '<code>$1</code>')
+      var formatted = escapeHtml(s)
         .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
         .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      return restoreTokens(formatted);
     }
+
     lines.forEach(function (raw) {
       var line = raw.trim();
       if (!line) {
-        if (inList) { out.push('</ul>'); inList = false; }
+        closeList();
         return;
       }
-      var m = line.match(/^[-*•]\s+(.*)$/);
-      if (m) {
-        if (!inList) { out.push('<ul>'); inList = true; }
-        out.push('<li>' + inlineFmt(m[1]) + '</li>');
-      } else {
-        if (inList) { out.push('</ul>'); inList = false; }
-        out.push('<p>' + inlineFmt(line) + '</p>');
+
+      var standaloneTok = line.match(/^%%AITOK(\d+)%%$/);
+      if (standaloneTok) {
+        var tok = tokens[Number(standaloneTok[1])];
+        if (tok && tok.kind === 'displaymath') {
+          closeList();
+          out.push('<div class="paper-ai-eq-block">' + escapeHtml(tok.raw) + '</div>');
+          return;
+        }
+        if (tok && tok.kind === 'codeblock') {
+          closeList();
+          out.push('<pre class="paper-ai-code-block"><code>' + escapeHtml(tok.content) + '</code></pre>');
+          return;
+        }
       }
+
+      var headingMatch = line.match(/^#{1,4}\s+(.*)$/);
+      if (headingMatch) {
+        closeList();
+        out.push('<p class="paper-ai-md-heading"><strong>' + inlineFmt(headingMatch[1]) + '</strong></p>');
+        return;
+      }
+
+      var ulMatch = line.match(/^[-*•]\s+(.*)$/);
+      if (ulMatch) {
+        if (listTag !== 'ul') {
+          closeList();
+          out.push('<ul>');
+          listTag = 'ul';
+        }
+        out.push('<li>' + inlineFmt(ulMatch[1]) + '</li>');
+        return;
+      }
+
+      var olMatch = line.match(/^\d+[.)]\s+(.*)$/);
+      if (olMatch) {
+        if (listTag !== 'ol') {
+          closeList();
+          out.push('<ol>');
+          listTag = 'ol';
+        }
+        out.push('<li>' + inlineFmt(olMatch[1]) + '</li>');
+        return;
+      }
+
+      closeList();
+      out.push('<p>' + inlineFmt(line) + '</p>');
     });
-    if (inList) out.push('</ul>');
+    closeList();
     return out.join('');
   }
 
@@ -726,6 +1082,7 @@
     var parts = [
       'You are a concise, accurate scientific research paper assistant.',
       'Answer clearly in plain language grounded strictly in the provided paper context. Use short paragraphs or 2-4 concise bullet points.',
+      'Use LaTeX with $...$ for inline math symbols and $$...$$ for display equations whenever equations or mathematical notation are helpful.',
       'Paper Title: ' + paper.title
     ];
     if (paper.authors) parts.push('Authors: ' + paper.authors);
@@ -733,6 +1090,11 @@
     if (paper.tldr) parts.push('Summary: ' + paper.tldr);
     if (paper.problem) parts.push('Problem: ' + paper.problem);
     if (paper.methods) parts.push('Methods: ' + paper.methods);
+    if (paper.equations && paper.equations.length) {
+      parts.push('Key equations:\n' + paper.equations.map(function (eq) {
+        return '- ' + (eq.label ? eq.label + ': ' : '') + '$$' + eq.latex + '$$';
+      }).join('\n'));
+    }
     if (paper.findings && paper.findings.length) parts.push('Findings:\n- ' + paper.findings.join('\n- '));
     if (paper.glossary && paper.glossary.length) {
       parts.push('Key terms:\n' + paper.glossary.map(function (g) { return '- ' + g.term + ': ' + g.explanation; }).join('\n'));
@@ -759,7 +1121,7 @@
 
   function queryByokLlm(provider, apiKey, sysPrompt, question) {
     if (provider === 'gemini') {
-      var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(apiKey);
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
       return fetchWithTimeout(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -957,7 +1319,7 @@
           '<div class="paper-ai-section-label">Suggested questions</div>' +
           '<div class="paper-ai-chip-list">' +
             chips.map(function (c) {
-              return '<button type="button" class="paper-ai-chip" data-paper-prompt="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+              return '<button type="button" class="paper-ai-chip" data-paper-prompt="' + escapeHtml(c) + '"><span class="paper-ai-chip-label">' + escapeHtml(c) + '</span></button>';
             }).join('') +
           '</div>' +
         '</div>' +
@@ -969,6 +1331,7 @@
       host._handoffCtx = quickCtx;
       host._handoffPrefix = 'Open in';
     }
+    renderMath(stream);
     stream.scrollTop = 0;
   }
 
@@ -1040,6 +1403,7 @@
       '</div>';
 
     stream.appendChild(exchange);
+    renderMath(exchange);
     stream.scrollTop = stream.scrollHeight;
 
     var bodyEl = exchange.querySelector('[data-role="body"]');
@@ -1063,6 +1427,7 @@
             '</div>' +
             '<p>' + escapeHtml(wiki.extract) + '</p>' +
           '</div>';
+        renderMath(wikiEl);
       }
     });
 
@@ -1083,6 +1448,7 @@
         if (llmText && bodyEl) {
           exchange._llmApplied = true;
           bodyEl.innerHTML = renderMarkdownLite(llmText);
+          renderMath(bodyEl);
           if (wikiEl) wikiEl.innerHTML = '';
         } else if (modeEl) {
           modeEl.textContent = 'Paper · ' + activeModel.label;
@@ -1148,6 +1514,7 @@
 
   function openPaperAssistant(paperId, triggerBtn) {
     injectDrawerDom();
+    ensureKatexLoaded();
     state.triggerBtn = triggerBtn || state.triggerBtn;
     setActiveTriggerHighlight(triggerBtn);
 
@@ -1361,4 +1728,13 @@
   } else {
     init();
   }
+
+  window.PaperAskAI = {
+    open: openPaperAssistant,
+    close: function () { setDrawerOpen(false); },
+    ask: handleAsk,
+    renderMath: renderMath,
+    renderMarkdownLite: renderMarkdownLite,
+    ensureKatexLoaded: ensureKatexLoaded
+  };
 })();

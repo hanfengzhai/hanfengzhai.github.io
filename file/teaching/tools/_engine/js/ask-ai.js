@@ -868,42 +868,186 @@
     return (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || null;
   }
 
-  function renderMarkdownLite(text) {
-    // Protect math segments before escaping HTML
-    const mathTokens = [];
-    let safe = String(text || '').replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g, function (m) {
-      const id = '@@MATH' + mathTokens.length + '@@';
-      mathTokens.push(m);
-      return id;
-    });
-    safe = escapeHtml(safe);
-    safe = safe.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
-    safe = safe.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  function extractMathAndCode(src) {
+    const text = String(src || '');
+    const tokens = [];
+    let out = '';
+    let i = 0;
+    const n = text.length;
 
-    const lines = safe.split(/\r?\n/);
+    function pushToken(kind, raw, content) {
+      const id = tokens.length;
+      tokens.push({ kind: kind, raw: raw, content: content != null ? content : raw });
+      return '%%AITOK' + id + '%%';
+    }
+
+    while (i < n) {
+      if (text[i] === '\\' && text[i + 1] === '$') {
+        out += text.slice(i, i + 2);
+        i += 2;
+        continue;
+      }
+      if (text.slice(i, i + 3) === '```') {
+        const fenceEnd = text.indexOf('```', i + 3);
+        if (fenceEnd !== -1) {
+          const innerCode = text.slice(i + 3, fenceEnd).replace(/^[A-Za-z0-9_+-]*\r?\n/, '').replace(/\r?\n$/, '');
+          out += '\n' + pushToken('codeblock', text.slice(i, fenceEnd + 3), innerCode) + '\n';
+          i = fenceEnd + 3;
+          continue;
+        }
+      }
+      if (text[i] === '`') {
+        const tickEnd = text.indexOf('`', i + 1);
+        if (tickEnd !== -1 && text.slice(i + 1, tickEnd).indexOf('\n') === -1) {
+          out += pushToken('inlinecode', text.slice(i, tickEnd + 1), text.slice(i + 1, tickEnd));
+          i = tickEnd + 1;
+          continue;
+        }
+      }
+      if (text[i] === '$' && text[i + 1] === '$') {
+        let j = i + 2;
+        let foundDouble = -1;
+        while (j < n - 1) {
+          if (text[j] === '\\') { j += 2; continue; }
+          if (text[j] === '$' && text[j + 1] === '$') { foundDouble = j; break; }
+          j++;
+        }
+        if (foundDouble !== -1) {
+          out += '\n' + pushToken('displaymath', text.slice(i, foundDouble + 2)) + '\n';
+          i = foundDouble + 2;
+          continue;
+        }
+      }
+      if (text[i] === '\\' && text[i + 1] === '[') {
+        const closeBr = text.indexOf('\\]', i + 2);
+        if (closeBr !== -1) {
+          out += '\n' + pushToken('displaymath', text.slice(i, closeBr + 2)) + '\n';
+          i = closeBr + 2;
+          continue;
+        }
+      }
+      if (text[i] === '\\' && text[i + 1] === '(') {
+        const closePar = text.indexOf('\\)', i + 2);
+        if (closePar !== -1) {
+          out += pushToken('inlinemath', text.slice(i, closePar + 2));
+          i = closePar + 2;
+          continue;
+        }
+      }
+      if (text[i] === '\\' && text.slice(i, i + 7) === '\\begin{') {
+        const envMatch = text.slice(i).match(/^\\begin\{(equation\*?|align\*?|gather\*?)\}/);
+        if (envMatch) {
+          const endTag = '\\end{' + envMatch[1] + '}';
+          const endPos = text.indexOf(endTag, i + envMatch[0].length);
+          if (endPos !== -1) {
+            const rawEnv = text.slice(i, endPos + endTag.length);
+            out += '\n' + pushToken('displaymath', '$$\n' + rawEnv + '\n$$') + '\n';
+            i = endPos + endTag.length;
+            continue;
+          }
+        }
+      }
+      if (text[i] === '$' && text[i + 1] !== '$' && text[i + 1] && !/\s/.test(text[i + 1])) {
+        let k = i + 1;
+        let foundSingle = -1;
+        while (k < n && text[k] !== '\n' && text[k] !== '\r') {
+          if (text[k] === '\\') { k += 2; continue; }
+          if (text[k] === '$') {
+            const prevCh = text[k - 1];
+            const nextCh = text[k + 1] || '';
+            if (k > i + 1 && !/\s/.test(prevCh) && nextCh !== '$' && !/\d/.test(nextCh)) {
+              foundSingle = k;
+              break;
+            }
+          }
+          k++;
+        }
+        if (foundSingle !== -1) {
+          out += pushToken('inlinemath', text.slice(i, foundSingle + 1));
+          i = foundSingle + 1;
+          continue;
+        }
+      }
+      out += text[i];
+      i++;
+    }
+    return { text: out, tokens: tokens };
+  }
+
+  function renderMarkdownLite(text) {
+    const extracted = extractMathAndCode(text);
+    const tokens = extracted.tokens;
+    const lines = extracted.text.split(/\r?\n/);
     const out = [];
-    let inList = false;
+    let listTag = '';
+
+    function closeList() {
+      if (listTag) {
+        out.push('</' + listTag + '>');
+        listTag = '';
+      }
+    }
+
+    function restoreTokens(html) {
+      return html.replace(/%%AITOK(\d+)%%/g, function (_, idx) {
+        const tok = tokens[Number(idx)];
+        if (!tok) return '';
+        if (tok.kind === 'inlinecode') return '<code>' + escapeHtml(tok.content) + '</code>';
+        if (tok.kind === 'codeblock') return '<pre><code>' + escapeHtml(tok.content) + '</code></pre>';
+        return escapeHtml(tok.raw);
+      });
+    }
+
+    function inlineFmt(s) {
+      const formatted = escapeHtml(s)
+        .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+      return restoreTokens(formatted);
+    }
+
     lines.forEach(function (ln) {
       const trimmed = ln.trim();
       if (!trimmed) {
-        if (inList) { out.push('</ul>'); inList = false; }
+        closeList();
         return;
       }
-      if (/^[-*•]\s+/.test(trimmed)) {
-        if (!inList) { out.push('<ul>'); inList = true; }
-        out.push('<li>' + trimmed.replace(/^[-*•]\s+/, '') + '</li>');
-      } else {
-        if (inList) { out.push('</ul>'); inList = false; }
-        out.push('<p>' + trimmed + '</p>');
+      const standaloneTok = trimmed.match(/^%%AITOK(\d+)%%$/);
+      if (standaloneTok) {
+        const tok = tokens[Number(standaloneTok[1])];
+        if (tok && tok.kind === 'displaymath') {
+          closeList();
+          out.push('<div class="ai-eq-box">' + escapeHtml(tok.raw) + '</div>');
+          return;
+        }
+        if (tok && tok.kind === 'codeblock') {
+          closeList();
+          out.push('<pre><code>' + escapeHtml(tok.content) + '</code></pre>');
+          return;
+        }
       }
+      const headingMatch = trimmed.match(/^#{1,4}\s+(.*)$/);
+      if (headingMatch) {
+        closeList();
+        out.push('<p><strong>' + inlineFmt(headingMatch[1]) + '</strong></p>');
+        return;
+      }
+      const ulMatch = trimmed.match(/^[-*•]\s+(.*)$/);
+      if (ulMatch) {
+        if (listTag !== 'ul') { closeList(); out.push('<ul>'); listTag = 'ul'; }
+        out.push('<li>' + inlineFmt(ulMatch[1]) + '</li>');
+        return;
+      }
+      const olMatch = trimmed.match(/^\d+[.)]\s+(.*)$/);
+      if (olMatch) {
+        if (listTag !== 'ol') { closeList(); out.push('<ol>'); listTag = 'ol'; }
+        out.push('<li>' + inlineFmt(olMatch[1]) + '</li>');
+        return;
+      }
+      closeList();
+      out.push('<p>' + inlineFmt(trimmed) + '</p>');
     });
-    if (inList) out.push('</ul>');
-
-    let html = out.join('');
-    html = html.replace(/@@MATH(\d+)@@/g, function (_, idx) {
-      return mathTokens[Number(idx)] || '';
-    });
-    return html;
+    closeList();
+    return out.join('');
   }
 
   function buildLocalAnswerHtml(index, currentIdx, query, intent, retrieval) {
@@ -1458,6 +1602,7 @@
             '</div>' +
             '<p>' + escapeHtml(wiki.extract) + '</p>' +
           '</div>';
+        renderMath(wikiEl);
       }
     });
 

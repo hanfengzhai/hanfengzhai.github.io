@@ -408,8 +408,7 @@
 }
 
 .paper-ai-chip {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
   text-align: left;
   padding: 7px 11px;
   border-radius: 0;
@@ -421,6 +420,10 @@
   line-height: 1.35;
   cursor: pointer;
   transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.paper-ai-chip-label {
+  display: inline;
 }
 
 .paper-ai-chip:hover,
@@ -510,8 +513,23 @@
   gap: 6px;
 }
 
+.paper-ai-answer-body ol {
+  margin: 0;
+  padding-left: 20px;
+  list-style: decimal;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .paper-ai-answer-body li {
   line-height: 1.5;
+}
+
+.paper-ai-md-heading {
+  color: #1a1815;
+  font-size: 14px;
+  margin-top: 2px;
 }
 
 .paper-ai-answer-body code {
@@ -521,6 +539,84 @@
   color: #1a1815;
   padding: 1px 4px;
   border-radius: 0;
+}
+
+.paper-ai-code-block {
+  margin: 0;
+  padding: 9px 11px;
+  background: #faf6ec;
+  border: 1px solid #dcd4c4;
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.48;
+  color: #1a1815;
+  overflow-x: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.paper-ai-code-block code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* KaTeX Equations & Inline Math (explicit px/em only; Bootstrap sets 10px root) */
+.paper-ai-eq-block {
+  padding: 10px 12px;
+  background: #faf6ec;
+  border: 1px solid #cfc6b4;
+  border-left: 2px solid #8C1515;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+}
+
+.paper-ai-eq-label {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: #6b6357;
+  line-height: 1.4;
+  margin-bottom: 4px;
+}
+
+.paper-ai-eq-math {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+
+.paper-ai-eq-block .katex-display {
+  margin: 2px 0;
+}
+
+.paper-ai-drawer .katex {
+  font-size: 1.05em;
+  font-weight: 400;
+  color: #1a1815;
+}
+
+.paper-ai-chip .katex {
+  font-size: 1.02em;
+  color: inherit;
+}
+
+.paper-ai-drawer .katex-display {
+  margin: 6px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 2px 0;
+}
+
+.paper-ai-drawer .katex-display > .katex {
+  white-space: nowrap;
+}
+
+.paper-ai-user-q .katex-display {
+  margin: 8px 0 2px;
 }
 
 .paper-ai-wiki-block {
