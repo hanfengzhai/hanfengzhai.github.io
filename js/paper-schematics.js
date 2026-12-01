@@ -2356,7 +2356,31 @@
         }
       }
     }
-    var D_CUT = 0.435; // Fixed periodic RVE boundary cut-plane distance (x,z = +0.935)
+    var D_CUT = 0.420; // Fixed RVE boundary cut-planes (x,z = +0.920): R_B=0.580 < sqrt(2)*0.420=0.594
+
+    // Andrew's monotone-chain 2D convex hull for exact truncated-sphere silhouettes
+    function convexHull2D(pts) {
+      if (pts.length <= 3) return pts;
+      var s = pts.slice().sort(function (a, b) {
+        return a.sx !== b.sx ? a.sx - b.sx : a.sy - b.sy;
+      });
+      function cross(o, a, b) {
+        return (a.sx - o.sx) * (b.sy - o.sy) - (a.sy - o.sy) * (b.sx - o.sx);
+      }
+      var lower = [];
+      for (var i = 0; i < s.length; i++) {
+        while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], s[i]) <= 0) lower.pop();
+        lower.push(s[i]);
+      }
+      var upper = [];
+      for (var j = s.length - 1; j >= 0; j--) {
+        while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], s[j]) <= 0) upper.pop();
+        upper.push(s[j]);
+      }
+      lower.pop();
+      upper.pop();
+      return lower.concat(upper);
+    }
 
     function renderTruncatedSpheres(ctx, cam, R, stateM) {
       var rc = Math.sqrt(Math.max(0.001, R * R - D_CUT * D_CUT));
@@ -2396,11 +2420,12 @@
 
       var drewCavity = false;
       var cenP = project3D(0, 0, 0, cam);
+      var cutDiscQueue = [];
 
+      // PASS 1: Exact convex-hull truncated sphere silhouettes (back-to-front, zero phantom cap bulge!)
       for (var si = 0; si < items.length; si++) {
         var sp = items[si];
 
-        // Paint subtle deep recessed central cavity shadow right before the foreground half
         if (!drewCavity && sp.zc >= cenP.zc) {
           drewCavity = true;
           var cavR = 13.5 * (1 - 0.22 * stateM);
@@ -2413,45 +2438,43 @@
           ctx.fill();
         }
 
-        var rs = R * cam.k * sp.p.p;
-        var vLoc = norm3(eyeX - sp.px, eyeY - sp.py, eyeZ - sp.pz);
+        var vx = eyeX - sp.px, vy = eyeY - sp.py, vz = eyeZ - sp.pz;
+        var dist = Math.hypot(vx, vy, vz) || 1;
+        var ux = vx / dist, uy = vy / dist, uz = vz / dist;
+        // Orthonormal basis (eu, ev) for exact perspective 3D horizon circle on sphere
+        var eu = norm3(uz, 0, -ux);
+        var ev = norm3(uy * eu[2] - uz * eu[1], uz * eu[0] - ux * eu[2], ux * eu[1] - uy * eu[0]);
+        var shift = (R * R) / dist;
+        var rLimb = R * Math.sqrt(Math.max(0.01, 1 - (R * R) / (dist * dist)));
+        var xMax = sp.px + D_CUT + 1e-5;
+        var zMax = sp.pz + D_CUT + 1e-5;
 
-        // Exact analytical half-space clipping for +x and/or +z cut-planes (zero phantom cap bulge!)
-        ctx.save();
-        var activeCuts = [];
-        if (sp.ix > 0) activeCuts.push({ axis: 'x', n: [1, 0, 0] });
-        if (sp.iz > 0) activeCuts.push({ axis: 'z', n: [0, 0, 1] });
-
-        for (var ci = 0; ci < activeCuts.length; ci++) {
-          var cut = activeCuts[ci];
-          var cosA = vLoc[0] * cut.n[0] + vLoc[1] * cut.n[1] + vLoc[2] * cut.n[2];
-          var sinA = Math.sqrt(Math.max(1e-6, 1 - cosA * cosA));
-          if (cosA < rc / R) {
-            var cDisc = project3D(
-              sp.px + D_CUT * cut.n[0],
-              sp.py + D_CUT * cut.n[1],
-              sp.pz + D_CUT * cut.n[2],
-              cam
-            );
-            var dx = cDisc.sx - sp.p.sx;
-            var dy = cDisc.sy - sp.p.sy;
-            var L = Math.hypot(dx, dy) || 1;
-            var ex = dx / L, ey = dy / L;
-            var uClip = rs * (D_CUT / R) / sinA;
-            var big = rs * 2.2;
-            // Half-plane clip: (q - center) . e_perp <= uClip
-            var tx = -ey, ty = ex;
-            ctx.beginPath();
-            ctx.moveTo(sp.p.sx + ex * uClip - tx * big, sp.p.sy + ey * uClip - ty * big);
-            ctx.lineTo(sp.p.sx + ex * uClip + tx * big, sp.p.sy + ey * uClip + ty * big);
-            ctx.lineTo(sp.p.sx - ex * big + tx * big,   sp.p.sy - ey * big + ty * big);
-            ctx.lineTo(sp.p.sx - ex * big - tx * big,   sp.p.sy - ey * big - ty * big);
-            ctx.closePath();
-            ctx.clip();
-          }
+        var hullPts = [];
+        var nLimb = 48;
+        for (var li = 0; li < nLimb; li++) {
+          var phi = (li / nLimb) * Math.PI * 2;
+          var cph = Math.cos(phi), sph = Math.sin(phi);
+          var qx = sp.px + shift * ux + rLimb * (cph * eu[0] + sph * ev[0]);
+          var qy = sp.py + shift * uy + rLimb * (cph * eu[1] + sph * ev[1]);
+          var qz = sp.pz + shift * uz + rLimb * (cph * eu[2] + sph * ev[2]);
+          if (sp.ix > 0 && qx > xMax) continue;
+          if (sp.iz > 0 && qz > zMax) continue;
+          hullPts.push(project3D(qx, qy, qz, cam));
         }
 
-        // Sculpted Satin Pewter-Nickel metallic sphere body scaled cleanly by layer AO
+        if (sp.iz > 0) {
+          var discZ = projectCutDisc(sp.px, sp.py, sp.pz, 'z', rc, 28);
+          for (var dz = 0; dz < discZ.length; dz++) hullPts.push(discZ[dz]);
+          cutDiscQueue.push({ axis: 'z', px: sp.px, py: sp.py, pz: sp.pz, pts: discZ });
+        }
+        if (sp.ix > 0) {
+          var discX = projectCutDisc(sp.px, sp.py, sp.pz, 'x', rc, 28);
+          for (var dx = 0; dx < discX.length; dx++) hullPts.push(discX[dx]);
+          cutDiscQueue.push({ axis: 'x', px: sp.px, py: sp.py, pz: sp.pz, pts: discX });
+        }
+
+        var sil = convexHull2D(hullPts);
+        var rs = R * cam.k * sp.p.p;
         var ao = sp.ao;
         var s0 = rgbStr([236 * ao + 14 * (1 - ao), 241 * ao + 14 * (1 - ao), 247 * ao + 14 * (1 - ao)]);
         var s1 = rgbStr([184 * ao, 194 * ao, 206 * ao]);
@@ -2468,48 +2491,42 @@
         sg.addColorStop(0.92, s3);
         sg.addColorStop(1.00, s4);
 
-        ctx.beginPath();
-        ctx.arc(sp.p.sx, sp.p.sy, rs, 0, Math.PI * 2);
-        ctx.fillStyle = sg;
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(42, 48, 56, ' + (0.64 + 0.18 * ao).toFixed(2) + ')';
-        ctx.lineWidth = 0.82;
-        ctx.stroke();
-        ctx.restore();
+        drawPoly(ctx, sil, sg, 'rgba(42, 48, 56, ' + (0.64 + 0.18 * ao).toFixed(2) + ')', 0.82);
+      }
 
-        // Stamp opaque lathe-turned flat circular RVE cross-section cut-disc(s) cleanly over clipped chord
-        for (var dj = 0; dj < activeCuts.length; dj++) {
-          var dAxis = activeCuts[dj].axis;
-          var dPts = projectCutDisc(sp.px, sp.py, sp.pz, dAxis, rc, 24);
-          var dc = project3D(
-            sp.px + (dAxis === 'x' ? D_CUT : 0),
-            sp.py,
-            sp.pz + (dAxis === 'z' ? D_CUT : 0),
-            cam
-          );
-          var dg = ctx.createLinearGradient(dc.sx - 6, dc.sy - 6, dc.sx + 6, dc.sy + 6);
-          if (dAxis === 'z') {
-            dg.addColorStop(0.0, '#edf1f6');
-            dg.addColorStop(1.0, '#cdd6e0');
-          } else {
-            dg.addColorStop(0.0, '#bec7d3');
-            dg.addColorStop(1.0, '#96a2b1');
-          }
-          drawPoly(ctx, dPts, dg, 'rgba(42, 48, 56, 0.82)', 0.70);
-
-          // Crisp upper-left / upper-front specular bevel catch-light along machined disc rim
-          var ba0 = (dAxis === 'z') ? 4 : 1;
-          var ba1 = (dAxis === 'z') ? 13 : 9;
-          ctx.beginPath();
-          for (var ba = ba0; ba <= ba1; ba++) {
-            var bp = dPts[ba % dPts.length];
-            if (ba === ba0) ctx.moveTo(bp.sx, bp.sy);
-            else ctx.lineTo(bp.sx, bp.sy);
-          }
-          ctx.strokeStyle = dAxis === 'z' ? 'rgba(255, 253, 248, 0.72)' : 'rgba(242, 246, 252, 0.48)';
-          ctx.lineWidth = 0.44;
-          ctx.stroke();
+      // PASS 2: Dedicated coplanar RVE cut-disc pass AFTER all 8 spheres (Euclidean-exact 100% unoccluded!)
+      for (var qi = 0; qi < cutDiscQueue.length; qi++) {
+        var cd = cutDiscQueue[qi];
+        var dAxis = cd.axis;
+        var dPts = cd.pts;
+        var dc = project3D(
+          cd.px + (dAxis === 'x' ? D_CUT : 0),
+          cd.py,
+          cd.pz + (dAxis === 'z' ? D_CUT : 0),
+          cam
+        );
+        var dg = ctx.createLinearGradient(dc.sx - 6, dc.sy - 6, dc.sx + 6, dc.sy + 6);
+        if (dAxis === 'z') {
+          dg.addColorStop(0.0, '#dfe5ec');
+          dg.addColorStop(1.0, '#c2ccd8');
+        } else {
+          dg.addColorStop(0.0, '#adb7c4');
+          dg.addColorStop(1.0, '#8d98a8');
         }
+        drawPoly(ctx, dPts, dg, 'rgba(42, 48, 56, 0.82)', 0.70);
+
+        // Crisp upper-left / upper-front specular bevel catch-light along machined disc rim
+        var ba0 = (dAxis === 'z') ? 5 : 1;
+        var ba1 = (dAxis === 'z') ? 15 : 10;
+        ctx.beginPath();
+        for (var ba = ba0; ba <= ba1; ba++) {
+          var bp = dPts[ba % dPts.length];
+          if (ba === ba0) ctx.moveTo(bp.sx, bp.sy);
+          else ctx.lineTo(bp.sx, bp.sy);
+        }
+        ctx.strokeStyle = dAxis === 'z' ? 'rgba(255, 253, 248, 0.68)' : 'rgba(238, 243, 249, 0.44)';
+        ctx.lineWidth = 0.44;
+        ctx.stroke();
       }
     }
 
@@ -2540,7 +2557,7 @@
 
         // 3. Bottom-Right (Specimen 3): 2x2x2 Periodic Truncated-Sphere Lattice (Satin Pewter-Nickel)
         var cam3 = makeCamera(223, 123.0 + bob3, 31.0, 14.0, yaw, pitch);
-        renderTruncatedSpheres(ctx, cam3, lerp(0.510, 0.585, m), m);
+        renderTruncatedSpheres(ctx, cam3, lerp(0.500, 0.580, m), m);
 
         drawStateTick(ctx, stateMix);
       }
