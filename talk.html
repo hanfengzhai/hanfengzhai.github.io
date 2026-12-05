@@ -48,21 +48,138 @@
     border-bottom: 1px solid #dcd4c4;
   }
 
-  .talk-page .article-entry .talk-highlights-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 64px;
-    max-width: 968px;
-    margin: 0 auto 52px;
+  .talk-page .article-entry .talk-highlights-panel {
+    position: relative;
+    margin: 0 0 52px;
+    background: #faf7f0;
+    border: 1px solid #dcd4c4;
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  .talk-page .article-entry .talk-highlights-panel::before,
+  .talk-page .article-entry .talk-highlights-panel::after {
+    content: "";
+    position: absolute;
+    top: 44px;
+    bottom: 10px;
+    width: 48px;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+    z-index: 2;
+  }
+
+  .talk-page .article-entry .talk-highlights-panel::before {
+    left: 0;
+    background: linear-gradient(to left, rgba(250, 247, 240, 0), rgba(250, 247, 240, 0.94));
+    opacity: 0;
+  }
+
+  .talk-page .article-entry .talk-highlights-panel.is-scrolled::before {
+    opacity: 1;
+  }
+
+  .talk-page .article-entry .talk-highlights-panel::after {
+    right: 0;
+    background: linear-gradient(to right, rgba(250, 247, 240, 0), rgba(250, 247, 240, 0.94));
+    opacity: 1;
+  }
+
+  .talk-page .article-entry .talk-highlights-panel.is-at-end::after {
+    opacity: 0;
+  }
+
+  .talk-page .article-entry .talk-highlights-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 12px 24px 0;
+  }
+
+  .talk-page .article-entry .talk-highlights-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .talk-page .article-entry .talk-highlights-nav-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    background: #faf7f0;
+    border: 1px solid #cfc6b4;
+    border-radius: 0;
+    cursor: pointer;
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    line-height: 1;
+    color: #26221d;
+    transition: border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .talk-page .article-entry .talk-highlights-nav-btn:hover:not(:disabled),
+  .talk-page .article-entry .talk-highlights-nav-btn:focus-visible:not(:disabled) {
+    border-color: #8C1515;
+    color: #8C1515;
+    outline: none;
+  }
+
+  .talk-page .article-entry .talk-highlights-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .talk-page .article-entry .talk-highlights-scroll {
+    display: flex;
+    align-items: stretch;
+    gap: 36px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 14px 24px 20px;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 24px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #cfc6b4 transparent;
+  }
+
+  .talk-page .article-entry .talk-highlights-scroll:focus-visible {
+    outline: 2px solid #0645ad;
+    outline-offset: -2px;
+  }
+
+  .talk-page .article-entry .talk-highlights-scroll::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .talk-page .article-entry .talk-highlights-scroll::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .talk-page .article-entry .talk-highlights-scroll::-webkit-scrollbar-thumb {
+    background: #cfc6b4;
+    border-radius: 0;
+  }
+
+  .talk-page .article-entry .talk-highlights-scroll::-webkit-scrollbar-thumb:hover {
+    background: #b5aa95;
   }
 
   .talk-page .article-entry .talk-highlight-card {
+    flex: 0 0 440px;
+    width: 440px;
     margin: 0;
     padding: 0;
     border: 0;
     border-radius: 0;
     background: transparent;
     box-shadow: none;
+    scroll-snap-align: start;
     display: flex;
     flex-direction: column;
   }
@@ -81,11 +198,13 @@
 
   .talk-page .article-entry .talk-highlight-frame:hover,
   .talk-page .article-entry .talk-highlight-frame:focus-visible {
-    border-color: #a89e8c;
+    border-color: #8C1515;
+    outline: none;
   }
 
   .talk-page .article-entry .talk-highlight-frame img {
     width: 100%;
+    max-width: 100%;
     height: auto;
     aspect-ratio: 16 / 11;
     object-fit: contain;
@@ -240,10 +359,41 @@
     }
   }
 
-  @media (max-width: 767px) {
-    .talk-page .article-entry .talk-highlights-grid {
-      grid-template-columns: 1fr;
-      gap: 32px;
+  @media (prefers-reduced-motion: reduce) {
+    .talk-page .article-entry .talk-highlights-panel::before,
+    .talk-page .article-entry .talk-highlights-panel::after,
+    .talk-page .article-entry .talk-highlights-nav-btn,
+    .talk-page .article-entry .talk-highlight-frame {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 959px) {
+    .talk-page .article-entry .talk-highlights-scroll {
+      gap: 24px;
+    }
+
+    .talk-page .article-entry .talk-highlight-card {
+      flex: 0 0 380px;
+      width: 380px;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .talk-page .article-entry .talk-highlights-panel-head {
+      padding: 10px 14px 0;
+    }
+
+    .talk-page .article-entry .talk-highlights-scroll {
+      gap: 16px;
+      padding: 10px 14px 16px;
+      scroll-padding-inline: 14px;
+    }
+
+    .talk-page .article-entry .talk-highlight-card {
+      flex: 0 0 calc(100% - 28px);
+      width: calc(100% - 28px);
+      max-width: 340px;
     }
 
     .talk-page .article-entry .talk-highlight-title {
@@ -270,32 +420,66 @@
           <div id="articleInner" class="article-inner">
             <div class="article-entry" itemprop="articleBody">
               <h1 id="Highlights">Highlights</h1>
-              <div class="talk-highlights-grid">
-                <figure class="talk-highlight-card">
-                  <a class="talk-highlight-frame" target="_blank" rel="noopener" href="/file/posters/AESCAPE2026_Poster.pdf" aria-label="Open AESCAPE 2026 poster PDF">
-                    <img src="/file/posters/AESCAPE2026_Poster.png" alt="AESCAPE 2026 Best Poster Award poster">
-                  </a>
-                  <figcaption class="talk-highlight-caption">
-                    <p class="talk-highlight-title">Scalable and generalizable dynamics predictions of dislocation Nye tensor fields</p>
-                    <div class="talk-highlight-footer">
-                      <span class="talk-highlight-venue"><em><a target="_blank" rel="noopener" href="https://aescape2026.usacm.org/home">AESCAPE 2026</a></em> (Sep. 2026), <span class="talk-highlight-award">Best Poster Award</span></span>
-                      <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/posters/AESCAPE2026_Poster.pdf">PDF</a>]</span>
-                    </div>
-                  </figcaption>
-                </figure>
+              <div class="talk-highlights-panel" id="talk-highlights-panel">
+                <div class="talk-highlights-panel-head">
+                  <div class="talk-highlights-nav" aria-label="Scroll highlighted posters">
+                    <button type="button" class="talk-highlights-nav-btn" id="talk-highlights-prev" aria-label="Scroll highlights left" title="Scroll left">&larr;</button>
+                    <button type="button" class="talk-highlights-nav-btn" id="talk-highlights-next" aria-label="Scroll highlights right" title="Scroll right">&rarr;</button>
+                  </div>
+                </div>
+                <div class="talk-highlights-scroll" id="talk-highlights-scroll" tabindex="0" aria-label="Horizontally scrollable gallery of highlighted posters">
+                  <figure class="talk-highlight-card">
+                    <a class="talk-highlight-frame" target="_blank" rel="noopener" href="/file/posters/MRSFall2026_MLNye_Poster.pdf" aria-label="Open MRS Fall 2026 Nye tensor dislocation dynamics poster PDF">
+                      <img src="/file/posters/MRSFall2026_MLNye_Poster.png" alt="MRS Fall 2026 Overall Best Poster Award poster: Learning dislocation dynamics in Nye tensor space">
+                    </a>
+                    <figcaption class="talk-highlight-caption">
+                      <p class="talk-highlight-title">Learning dislocation dynamics in Nye tensor space</p>
+                      <div class="talk-highlight-footer">
+                        <span class="talk-highlight-venue"><em><a target="_blank" rel="noopener" href="https://www.mrs.org/meetings-events/annual-meetings/2026-mrs-fall-meeting">MRS Fall 2026</a></em> (Dec. 2026), <span class="talk-highlight-award">Overall Best Poster Award</span></span>
+                        <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/posters/MRSFall2026_MLNye_Poster.pdf">PDF</a>]</span>
+                      </div>
+                    </figcaption>
+                  </figure>
 
-                <figure class="talk-highlight-card">
-                  <a class="talk-highlight-frame" target="_blank" rel="noopener" href="/file/posters/dislocation2025.pdf" aria-label="Open Dislocations 2025 poster PDF">
-                    <img src="/file/posters/dislocation2025.png" alt="Dislocations 2025 Best Poster Award poster">
-                  </a>
-                  <figcaption class="talk-highlight-caption">
-                    <p class="talk-highlight-title">Link Statistics of Dislocation Network during Strain Hardening</p>
-                    <div class="talk-highlight-footer">
-                      <span class="talk-highlight-venue"><em><a target="_blank" rel="noopener" href="https://www.coe.miami.edu/events/dislocations-conference/index.html">Dislocations 2025</a></em> (Nov. 2025), <span class="talk-highlight-award">Best Poster Award</span></span>
-                      <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/posters/dislocation2025.pdf">PDF</a>]</span>
-                    </div>
-                  </figcaption>
-                </figure>
+                  <figure class="talk-highlight-card">
+                    <a class="talk-highlight-frame" target="_blank" rel="noopener" href="/file/posters/MRSFall2026_FlowRule_Poster.pdf" aria-label="Open MRS Fall 2026 plastic flow rule poster PDF">
+                      <img src="/file/posters/MRSFall2026_FlowRule_Poster.png" alt="MRS Fall 2026 Symposium Best Poster Award poster: Plastic Flow Rule Based on Dislocation Link Velocity">
+                    </a>
+                    <figcaption class="talk-highlight-caption">
+                      <p class="talk-highlight-title">Plastic Flow Rule Based on Dislocation Link Velocity</p>
+                      <div class="talk-highlight-footer">
+                        <span class="talk-highlight-venue"><em><a target="_blank" rel="noopener" href="https://www.mrs.org/meetings-events/annual-meetings/2026-mrs-fall-meeting">MRS Fall 2026</a></em> (Dec. 2026), <span class="talk-highlight-award">Symposium Best Poster Award</span></span>
+                        <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/posters/MRSFall2026_FlowRule_Poster.pdf">PDF</a>]</span>
+                      </div>
+                    </figcaption>
+                  </figure>
+
+                  <figure class="talk-highlight-card">
+                    <a class="talk-highlight-frame" target="_blank" rel="noopener" href="/file/posters/AESCAPE2026_Poster.pdf" aria-label="Open AESCAPE 2026 poster PDF">
+                      <img src="/file/posters/AESCAPE2026_Poster.png" alt="AESCAPE 2026 Best Poster Award poster" loading="lazy">
+                    </a>
+                    <figcaption class="talk-highlight-caption">
+                      <p class="talk-highlight-title">Scalable and generalizable dynamics predictions of dislocation Nye tensor fields</p>
+                      <div class="talk-highlight-footer">
+                        <span class="talk-highlight-venue"><em><a target="_blank" rel="noopener" href="https://aescape2026.usacm.org/home">AESCAPE 2026</a></em> (Sep. 2026), <span class="talk-highlight-award">Best Poster Award</span></span>
+                        <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/posters/AESCAPE2026_Poster.pdf">PDF</a>]</span>
+                      </div>
+                    </figcaption>
+                  </figure>
+
+                  <figure class="talk-highlight-card">
+                    <a class="talk-highlight-frame" target="_blank" rel="noopener" href="/file/posters/dislocation2025.pdf" aria-label="Open Dislocations 2025 poster PDF">
+                      <img src="/file/posters/dislocation2025.png" alt="Dislocations 2025 Best Poster Award poster" loading="lazy">
+                    </a>
+                    <figcaption class="talk-highlight-caption">
+                      <p class="talk-highlight-title">Link Statistics of Dislocation Network during Strain Hardening</p>
+                      <div class="talk-highlight-footer">
+                        <span class="talk-highlight-venue"><em><a target="_blank" rel="noopener" href="https://www.coe.miami.edu/events/dislocations-conference/index.html">Dislocations 2025</a></em> (Nov. 2025), <span class="talk-highlight-award">Best Poster Award</span></span>
+                        <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/posters/dislocation2025.pdf">PDF</a>]</span>
+                      </div>
+                    </figcaption>
+                  </figure>
+                </div>
               </div>
 
               <div class="talk-blocks">
@@ -317,6 +501,8 @@
                 <section class="talk-block">
                   <h1 id="Posters">Posters</h1>
                   <ul>
+                    <li><p>Learning dislocation dynamics in Nye tensor space. <em><a target="_blank" rel="noopener" href="https://www.mrs.org/meetings-events/annual-meetings/2026-mrs-fall-meeting">MRS Fall Meeting</a></em>, Dec. 2026. <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/posters/MRSFall2026_MLNye_Poster.pdf">PDF</a>]</span></p></li>
+                    <li><p>Plastic Flow Rule Based on Dislocation Link Velocity. <em><a target="_blank" rel="noopener" href="https://www.mrs.org/meetings-events/annual-meetings/2026-mrs-fall-meeting">MRS Fall Meeting</a></em>, Dec. 2026. <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/posters/MRSFall2026_FlowRule_Poster.pdf">PDF</a>]</span></p></li>
                     <li><p>Scalable and generalizable dynamics predictions of dislocation Nye tensor fields. <em><a target="_blank" rel="noopener" href="https://aescape2026.usacm.org/home">AESCAPE 2026</a></em>, Sep. 2026. <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/posters/AESCAPE2026_Poster.pdf">PDF</a>]</span></p></li>
                     <li><p>Link Statistics of Dislocation Network during Strain Hardening. <em><a target="_blank" rel="noopener" href="https://www.coe.miami.edu/events/dislocations-conference/index.html">Dislocations 2025</a></em>, Nov. 2025. <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/posters/dislocation2025.pdf">PDF</a>]</span></p></li>
                     <li><p>Bayesian Optimization Designs Metamaterials for Biofilm Control. <em><a target="_blank" rel="noopener" href="https://elmi.cornell.edu/">Engineered Living Materials Institute Research Symposium</a></em>, May 2023. <span class="bracket-link">[<a target="_blank" rel="noopener" href="/file/posters/biofilm_poster_ELMI-compressed.pdf">PDF</a>]</span></p></li>
@@ -353,8 +539,53 @@
     </footer>
   </div>
 </div>
-<script src="/js/scripts.js"></script>
+<script src="/js/scripts.js?v=4"></script>
 <script src="/js/intro-nav.js?v=5"></script>
+<script>
+(function () {
+  var panel = document.getElementById('talk-highlights-panel');
+  var scroller = document.getElementById('talk-highlights-scroll');
+  var prevBtn = document.getElementById('talk-highlights-prev');
+  var nextBtn = document.getElementById('talk-highlights-next');
+  if (!panel || !scroller) return;
+
+  function syncScrollState() {
+    var maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    var atStart = scroller.scrollLeft <= 4;
+    var atEnd = maxScroll - scroller.scrollLeft <= 4;
+    panel.classList.toggle('is-scrolled', !atStart);
+    panel.classList.toggle('is-at-end', atEnd);
+    if (prevBtn) prevBtn.disabled = atStart;
+    if (nextBtn) nextBtn.disabled = atEnd;
+  }
+
+  function stepScroll(dir) {
+    var card = scroller.querySelector('.talk-highlight-card');
+    var styles = window.getComputedStyle ? window.getComputedStyle(scroller) : null;
+    var gap = styles ? (parseFloat(styles.columnGap || styles.gap) || 36) : 36;
+    var step = card ? (card.getBoundingClientRect().width + gap) : 476;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scroller.scrollBy({ left: dir * step, behavior: reduced ? 'auto' : 'smooth' });
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', function () { stepScroll(-1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { stepScroll(1); });
+
+  scroller.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepScroll(1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stepScroll(-1);
+    }
+  });
+
+  scroller.addEventListener('scroll', syncScrollState, { passive: true });
+  window.addEventListener('resize', syncScrollState);
+  syncScrollState();
+})();
+</script>
 <a id="rocket" href="#top" class=""></a>
 <script type="text/javascript" src="/js/totop.js?v=1.0.0" async=""></script>
 </body>
