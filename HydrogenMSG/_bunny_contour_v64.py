@@ -138,6 +138,27 @@ def vertex_gradient_mag(V: np.ndarray, F: np.ndarray, s: np.ndarray) -> np.ndarr
     return acc / np.maximum(cnt, 1.0)
 
 
+@lru_cache(maxsize=1)
+def _cached_bunny_kappa() -> np.ndarray:
+    V0, F0 = load_bunny()
+    return curvature_proxy(V0, F0)
+
+
+@lru_cache(maxsize=8)
+def _cached_bunny_pattern_base(pattern: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    V0, F0 = load_bunny()
+    N = 0.2
+    kappa = _cached_bunny_kappa()
+    pat = pattern_field(V0, pattern)
+    eps = np.abs(pat)
+    f2 = eps ** (2.0 * N)
+    eta_grad = vertex_gradient_mag(V0, F0, eps)
+    eta_grad = eta_grad / max(float(np.percentile(eta_grad, 98)), 1e-12)
+    eta_grad = np.clip(eta_grad, 0.0, 1.5)
+    eta = 0.82 * eta_grad + 0.18 * kappa
+    return pat, f2, eta
+
+
 def compute_fields(
     V: np.ndarray,
     F: np.ndarray,
@@ -163,16 +184,20 @@ def compute_fields(
     Visualization proxies only — not a FEM solve.
     """
     N = 0.2  # paper hardening exponent
-    kappa = curvature_proxy(V, F)
-    pat = pattern_field(V, pattern)
+    V0, F0 = load_bunny()
+    if V is V0 and F is F0:
+        pat, f2, eta = _cached_bunny_pattern_base(pattern)
+    else:
+        kappa = curvature_proxy(V, F)
+        pat = pattern_field(V, pattern)
+        eps = np.abs(pat)
+        f2 = eps ** (2.0 * N)  # ∝ f²(ε_e) = (E ε_e / σ_Y)^{2N}
+        eta_grad = vertex_gradient_mag(V, F, eps)
+        eta_grad = eta_grad / max(float(np.percentile(eta_grad, 98)), 1e-12)
+        eta_grad = np.clip(eta_grad, 0.0, 1.5)
+        # One η proxy for display and for the GND term in ρ_T.
+        eta = 0.82 * eta_grad + 0.18 * kappa
     sig_m = stress_amp * pat  # /σ_Y
-    eps = np.abs(pat)
-    f2 = eps ** (2.0 * N)  # ∝ f²(ε_e) = (E ε_e / σ_Y)^{2N}
-    eta_grad = vertex_gradient_mag(V, F, eps)
-    eta_grad = eta_grad / max(float(np.percentile(eta_grad, 98)), 1e-12)
-    eta_grad = np.clip(eta_grad, 0.0, 1.5)
-    # One η proxy for display and for the GND term in ρ_T.
-    eta = 0.82 * eta_grad + 0.18 * kappa
     # SSD floor + outer-fiber f²; gnd_weight scales only the η piece.
     rho_T = ssd_level + 0.75 * f2 + gnd_weight * 0.55 * eta
     N_T = rho_T  # spatial proxy; N_T ∝ ρ_T

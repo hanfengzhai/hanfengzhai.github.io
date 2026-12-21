@@ -12,17 +12,12 @@
 <link rel="icon" href="/css/images/site/favicon.jpg">
 <link rel="apple-touch-icon" href="/css/images/site/favicon.jpg">
 <link rel="stylesheet" href="/css/styles/style.css?v=sticky2">
-<script defer src="/js/jquery-3.1.1.min.js"></script>
-<script defer src="/js/bootstrap.js"></script>
 <link rel="stylesheet" href="/css/vendor/bootstrap.css?v=2">
 <link rel="stylesheet" href="/css/styles/dialog.css">
 <link rel="stylesheet" href="/css/styles/header-post.css?v=2">
-<link rel="stylesheet" href="/css/styles/archive.css?v=4">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/styles/archive.css?v=5">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/tex-gyre-pagella/texgyrepagella-regular.woff2" crossorigin>
-<link rel="stylesheet" href="/css/styles/site-fonts.css?v=8">
+<link rel="stylesheet" href="/css/styles/site-fonts.css?v=9">
 <link rel="stylesheet" href="/css/styles/intro-nav.css?v=9">
 <style type="text/css">
   .site-pill-nav + section#main .research-page.article,
@@ -94,7 +89,8 @@
     overflow: hidden;
   }
 
-  .research-page .research-figure img.research-multiscale-gif {
+  .research-page .research-figure img.research-multiscale-gif,
+  .research-page .research-figure video.research-multiscale-gif {
     display: block;
     width: 100%;
     height: auto;
@@ -279,7 +275,7 @@
                 </div>
 
                 <figure class="research-figure">
-                  <img class="research-multiscale-gif" src="/assets/img/research/multiscale_research.webp?v=2" width="860" height="252" alt="Animated multiscale materials modeling sequence: atomistic molecular dynamics polycrystal, mesoscale discrete dislocation dynamics, and macroscale continuum polycrystal" decoding="async" fetchpriority="high">
+                  <video class="research-multiscale-gif" src="/assets/img/research/multiscale_research.mp4" poster="/assets/img/research/multiscale_research-poster.webp" width="860" height="252" autoplay loop muted playsinline preload="auto" data-autoplay-video aria-label="Animated multiscale materials modeling sequence: atomistic molecular dynamics polycrystal, mesoscale discrete dislocation dynamics, and macroscale continuum polycrystal"></video>
                   <figcaption class="sr-only">Animated multiscale materials modeling sequence: atomistic molecular dynamics polycrystal, mesoscale discrete dislocation dynamics, and macroscale continuum polycrystal.</figcaption>
                 </figure>
 
@@ -667,12 +663,15 @@
     </footer>
   </div>
 </div>
-<script defer src="/js/scripts.js"></script>
 <script defer src="/js/intro-nav.js?v=5"></script>
 <script defer src="/js/paper-cite.js?v=1"></script>
 <script defer src="/js/paper-ask-ai.js?v=5"></script>
 <script defer src="/js/research-themes.js?v=5"></script>
 <a id="rocket" href="#top" class=""></a>
-<script defer src="/js/totop.js?v=1.0.0"></script>
+<script defer src="/js/totop.js?v=2.0.0"></script>
+  <script defer src="/js/video-autoplay.js?v=1"></script>
+<script type="speculationrules">
+{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/HydrogenMSG*","/file/coursework/*","/file/posters/*","/file/cv/*","*.pdf"]}}]},"eagerness":"moderate"}]}
+</script>
 </body>
 </html>

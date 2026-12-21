@@ -2,11 +2,6 @@
 
 from __future__ import annotations
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-
 FONT_SIZE = 15
 COLORS = ["#000000", "blue", "tab:red", "tab:green", "#CC79A7"]
 COLORS_THREE = ["blue", "tab:red", "tab:green"]
@@ -38,6 +33,11 @@ _RC = {
 
 
 def apply_style(**extra):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     cfg = dict(_RC)
     cfg.update(extra)
     plt.rcParams.update(cfg)

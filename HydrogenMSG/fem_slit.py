@@ -315,7 +315,7 @@ def _top_traction(mesh, S, sigY):
 
 
 def hydrogen_fields(sol):
-    """Trap and lattice hydrogen from the mechanical fields (Oriani).
+    r"""Trap and lattice hydrogen from the mechanical fields (Oriani).
 
     Formulation~C: $N_T$ uses the hydrogen-free Taylor density
     $\rho_T=[f^2+l\eta]/(l b)$, not the softened flow stress.

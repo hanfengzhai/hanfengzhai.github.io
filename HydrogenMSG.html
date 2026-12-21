@@ -4,22 +4,22 @@
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-  <!-- HydrogenMSG deploy v71 -->
+  <!-- HydrogenMSG deploy v72 -->
   <title>Size-dependent hydrogen trapping in MSG plasticity | Hanfeng Zhai</title>
   <meta name="description" content="Interactive examples of size-dependent hydrogen trapping in mechanism-based strain gradient plasticity (Streamlit via stlite)." />
   <link rel="icon" href="/css/images/site/favicon.jpg" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@stlite/browser@0.85.1/build/stlite.js" crossorigin />
-  <link rel="preload" as="fetch" href="./HydrogenMSG/streamlit_app.py?v=71" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/streamlit_app.py?v=72" crossorigin />
   <link rel="preload" as="fetch" href="./HydrogenMSG/msg_hydrogen.py?v=70" crossorigin />
   <link rel="preload" as="fetch" href="./HydrogenMSG/fem_msg.py?v=70" crossorigin />
-  <link rel="preload" as="fetch" href="./HydrogenMSG/fem_slit.py?v=70" crossorigin />
-  <link rel="preload" as="fetch" href="./HydrogenMSG/_style.py" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/fem_slit.py?v=72" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/_style.py?v=72" crossorigin />
   <link rel="preload" as="fetch" href="./HydrogenMSG/_fem_plots.py?v=70" crossorigin />
   <link rel="preload" as="fetch" href="./HydrogenMSG/_fem.py?v=70" crossorigin />
   <link rel="preload" as="fetch" href="./HydrogenMSG/_app_schematics_v70.py?v=70" crossorigin />
-  <link rel="preload" as="fetch" href="./HydrogenMSG/_bunny_contour_v64.py?v=70" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/_bunny_contour_v64.py?v=72" crossorigin />
   <link rel="preload" as="fetch" href="./HydrogenMSG/bunny.npz?v=70" crossorigin />
   <link rel="preload" as="fetch" href="./HydrogenMSG/.streamlit/config.toml" crossorigin />
   <link
@@ -219,7 +219,7 @@
       stepEl.textContent = "6 / 6";
       detail.textContent = "Ready";
       retryBtn.classList.remove("visible");
-      window.setTimeout(() => boot.classList.add("hidden"), 250);
+      boot.classList.add("hidden");
     };
 
     retryBtn.addEventListener("click", () => {
@@ -243,18 +243,26 @@
       setProgress(current + 0.25);
     }, 650);
 
-    const readyPoll = window.setInterval(() => {
-      if (!appIsReady()) return;
+    let readyObs = null;
+    const checkReady = () => {
+      if (finished || !appIsReady()) return;
       window.clearInterval(creep);
       window.clearInterval(readyPoll);
+      if (readyObs) readyObs.disconnect();
       finish();
-    }, 400);
+    };
+    const readyPoll = window.setInterval(checkReady, 200);
+    if ("MutationObserver" in window) {
+      readyObs = new MutationObserver(checkReady);
+      readyObs.observe(root, { childList: true, subtree: true });
+    }
 
     // Safety: never leave the user on the loader forever.
     // Do not treat bare DOM insertion as readiness.
     window.setTimeout(() => {
       window.clearInterval(creep);
       window.clearInterval(readyPoll);
+      if (readyObs) readyObs.disconnect();
       if (!finished) {
         if (appIsReady()) finish();
         else fail(
@@ -269,15 +277,15 @@
           requirements: ["numpy", "matplotlib", "pillow", "plotly"],
           entrypoint: "streamlit_app.py",
           files: {
-            "streamlit_app.py": { url: "./HydrogenMSG/streamlit_app.py?v=71" },
+            "streamlit_app.py": { url: "./HydrogenMSG/streamlit_app.py?v=72" },
             "msg_hydrogen.py": { url: "./HydrogenMSG/msg_hydrogen.py?v=70" },
             "fem_msg.py": { url: "./HydrogenMSG/fem_msg.py?v=70" },
-            "fem_slit.py": { url: "./HydrogenMSG/fem_slit.py?v=70" },
-            "_style.py": { url: "./HydrogenMSG/_style.py" },
+            "fem_slit.py": { url: "./HydrogenMSG/fem_slit.py?v=72" },
+            "_style.py": { url: "./HydrogenMSG/_style.py?v=72" },
             "_fem_plots.py": { url: "./HydrogenMSG/_fem_plots.py?v=70" },
             "_fem.py": { url: "./HydrogenMSG/_fem.py?v=70" },
             "_app_schematics.py": { url: "./HydrogenMSG/_app_schematics_v70.py?v=70" },
-            "_bunny_contour.py": { url: "./HydrogenMSG/_bunny_contour_v64.py?v=70" },
+            "_bunny_contour.py": { url: "./HydrogenMSG/_bunny_contour_v64.py?v=72" },
             "bunny.npz": { url: "./HydrogenMSG/bunny.npz?v=70" },
             ".streamlit/config.toml": { url: "./HydrogenMSG/.streamlit/config.toml" },
           },

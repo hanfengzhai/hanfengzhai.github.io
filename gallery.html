@@ -15,17 +15,12 @@
 <link rel="icon" href="/css/images/site/favicon.jpg">
 <link rel="apple-touch-icon" href="/css/images/site/favicon.jpg">
 <link rel="stylesheet" href="/css/styles/style.css?v=sticky2">
-<script defer src="/js/jquery-3.1.1.min.js"></script>
-<script defer src="/js/bootstrap.js"></script>
 <link rel="stylesheet" href="/css/vendor/bootstrap.css?v=2">
 <link rel="stylesheet" href="/css/styles/dialog.css">
 <link rel="stylesheet" href="/css/styles/header-post.css?v=2">
-<link rel="stylesheet" href="/css/styles/archive.css?v=4">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/styles/archive.css?v=5">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/tex-gyre-pagella/texgyrepagella-regular.woff2" crossorigin>
-<link rel="stylesheet" href="/css/styles/site-fonts.css?v=8">
+<link rel="stylesheet" href="/css/styles/site-fonts.css?v=9">
 <link rel="stylesheet" href="/css/styles/intro-nav.css?v=9">
 <style type="text/css">
   .site-pill-nav + section#main .gallery-page.article,
@@ -64,7 +59,8 @@
     flex: 0 0 320px;
   }
 
-  .gallery-page .viz-gallery .viz-card img {
+  .gallery-page .viz-gallery .viz-card img,
+  .gallery-page .viz-gallery .viz-card video {
     height: 260px;
     object-fit: contain;
     background: #fff;
@@ -176,7 +172,8 @@
       flex-basis: 272px;
     }
 
-    .gallery-page .viz-gallery .viz-card img {
+    .gallery-page .viz-gallery .viz-card img,
+  .gallery-page .viz-gallery .viz-card video {
       height: 210px;
     }
   }
@@ -206,37 +203,37 @@
   <div class="scrolling-track">
     <article class="scrolling-card viz-card">
       <figure>
-        <img src="/assets/img/gallery/simulations/ddd.webp" alt="" loading="lazy" width="600" height="600" decoding="async">
+        <video data-src="/assets/img/gallery/simulations/ddd.mp4" poster="/assets/img/gallery/simulations/ddd-poster.webp" width="480" height="480" autoplay loop muted playsinline preload="none" data-autoplay-video></video>
         <figcaption class="scrolling-caption">Discrete dislocation dynamics simulation of single crystal copper.</figcaption>
       </figure>
     </article>
     <article class="scrolling-card viz-card">
       <figure>
-        <img src="/assets/img/gallery/simulations/biofilm.webp" alt="" loading="lazy" width="600" height="450" decoding="async">
+        <video data-src="/assets/img/gallery/simulations/biofilm.mp4" poster="/assets/img/gallery/simulations/biofilm-poster.webp" width="600" height="450" autoplay loop muted playsinline preload="none" data-autoplay-video></video>
         <figcaption class="scrolling-caption">Discrete element simulation of bacteria cluster flow on adhesive substrate.</figcaption>
       </figure>
     </article>
     <article class="scrolling-card viz-card">
       <figure>
-        <img src="/assets/img/gallery/simulations/flowphysics.webp" alt="" loading="lazy" width="640" height="480" decoding="async">
+        <video data-src="/assets/img/gallery/simulations/flowphysics.mp4" poster="/assets/img/gallery/simulations/flowphysics-poster.webp" width="640" height="480" autoplay loop muted playsinline preload="none" data-autoplay-video></video>
         <figcaption class="scrolling-caption">Computational fluid dynamics simulation of the velocity field over two square obstacles.</figcaption>
       </figure>
     </article>
     <article class="scrolling-card viz-card">
       <figure>
-        <img src="/assets/img/gallery/simulations/graphenecrack.webp" alt="" loading="lazy" width="600" height="450" decoding="async">
+        <video data-src="/assets/img/gallery/simulations/graphenecrack.mp4" poster="/assets/img/gallery/simulations/graphenecrack-poster.webp" width="480" height="360" autoplay loop muted playsinline preload="none" data-autoplay-video></video>
         <figcaption class="scrolling-caption">Molecular dynamics simulation of crack propagation of single-layer graphene.</figcaption>
       </figure>
     </article>
     <article class="scrolling-card viz-card">
       <figure>
-        <img src="/assets/img/gallery/simulations/dentein.webp" alt="" loading="lazy" width="600" height="280" decoding="async">
+        <video data-src="/assets/img/gallery/simulations/dentein.mp4" poster="/assets/img/gallery/simulations/dentein-poster.webp" width="600" height="280" autoplay loop muted playsinline preload="none" data-autoplay-video></video>
         <figcaption class="scrolling-caption">Finite element simulation of fracture propagation on dentin microstructure.</figcaption>
       </figure>
     </article>
     <article class="scrolling-card viz-card">
       <figure>
-        <img src="/assets/img/gallery/simulations/PoissonProcess.webp" alt="" loading="lazy" width="800" height="800" decoding="async">
+        <video data-src="/assets/img/gallery/simulations/PoissonProcess.mp4" poster="/assets/img/gallery/simulations/PoissonProcess-poster.webp" width="600" height="600" autoplay loop muted playsinline preload="none" data-autoplay-video></video>
         <figcaption class="scrolling-caption">Numerical simulation of the point Poisson process with bistep link growth.</figcaption>
       </figure>
     </article>
@@ -248,13 +245,13 @@
     </article>
     <article class="scrolling-card viz-card">
       <figure>
-        <img src="/assets/img/gallery/simulations/singlebubble.webp" alt="" loading="lazy" width="600" height="338" decoding="async">
+        <video data-src="/assets/img/gallery/simulations/singlebubble.mp4" poster="/assets/img/gallery/simulations/singlebubble-poster.webp" width="600" height="338" autoplay loop muted playsinline preload="none" data-autoplay-video></video>
         <figcaption class="scrolling-caption">Level-set simulation of single-bubble flow in a microchannel.</figcaption>
       </figure>
     </article>
     <article class="scrolling-card viz-card">
       <figure>
-        <img src="/assets/img/gallery/simulations/multibubble.webp" alt="" loading="lazy" width="600" height="338" decoding="async">
+        <video data-src="/assets/img/gallery/simulations/multibubble.mp4" poster="/assets/img/gallery/simulations/multibubble-poster.webp" width="600" height="338" autoplay loop muted playsinline preload="none" data-autoplay-video></video>
         <figcaption class="scrolling-caption">Level-set simulation of multi-bubble flow in a microchannel.</figcaption>
       </figure>
     </article>
@@ -350,10 +347,10 @@
       <img src="/assets/img/gallery/outreach/outreach-1.webp" alt="Outreach session teaching kids about physics and mechanics" loading="lazy" width="1600" height="900" decoding="async">
     </div>
     <div class="outreach-photo">
-      <img src="/assets/img/gallery/outreach/outreach-2.webp" alt="Outreach session teaching kids about physics and mechanics" loading="lazy" width="1600" height="1200" decoding="async">
+      <img src="/assets/img/gallery/outreach/outreach-2.webp" alt="Outreach session teaching kids about physics and mechanics" loading="lazy" width="1200" height="900" decoding="async">
     </div>
     <div class="outreach-photo">
-      <img src="/assets/img/gallery/outreach/outreach-3.webp" alt="Outreach session teaching kids about physics and mechanics" loading="lazy" width="1600" height="1200" decoding="async">
+      <img src="/assets/img/gallery/outreach/outreach-3.webp" alt="Outreach session teaching kids about physics and mechanics" loading="lazy" width="1200" height="900" decoding="async">
     </div>
   </div>
 </div>
@@ -491,9 +488,12 @@
 </footer>
 </div>
 </div>
-<script defer src="/js/scripts.js"></script>
 <script defer src="/js/intro-nav.js?v=5"></script>
 <a id="rocket" href="#top" class=""></a>
-<script defer src="/js/totop.js?v=1.0.0"></script>
+<script defer src="/js/totop.js?v=2.0.0"></script>
+  <script defer src="/js/video-autoplay.js?v=1"></script>
+<script type="speculationrules">
+{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/HydrogenMSG*","/file/coursework/*","/file/posters/*","/file/cv/*","*.pdf"]}}]},"eagerness":"moderate"}]}
+</script>
 </body>
 </html>

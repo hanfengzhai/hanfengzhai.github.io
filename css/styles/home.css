@@ -198,7 +198,8 @@ body, html {
         box-shadow: 0 16px 30px rgba(0, 0, 0, 0.12);
 }
 
-.timeline-image img {
+.timeline-image img,
+.timeline-image video {
         width: 100%;
         height: 175px;
         object-fit: cover;
@@ -228,7 +229,8 @@ body, html {
                 flex-basis: 260px;
         }
 
-        .timeline-image img {
+        .timeline-image img,
+.timeline-image video {
                 height: 150px;
         }
 }

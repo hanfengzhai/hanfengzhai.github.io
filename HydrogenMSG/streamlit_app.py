@@ -15,10 +15,6 @@ import importlib
 import sys
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import streamlit as st
 
@@ -43,10 +39,7 @@ from _style import (  # noqa: E402
     LINE_LW,
     apply_style,
 )
-import _app_schematics as _schematics  # noqa: E402
 import _bunny_contour as _bunny  # noqa: E402
-
-schematic_gif_bytes = _schematics.schematic_gif_bytes
 
 PAGES = [
     "Explore",
@@ -65,18 +58,38 @@ TITLE_FS = 11
 PANEL = 3.15
 FIG_DPI = 160
 
-apply_style()
-# App panels: denser raster and slightly larger type than the paper defaults.
-plt.rcParams.update({
-    "figure.dpi": FIG_DPI,
-    "savefig.dpi": FIG_DPI,
-    "font.size": 11,
-    "axes.titlesize": 12,
-    "axes.labelsize": 11,
-    "xtick.labelsize": 10,
-    "ytick.labelsize": 10,
-    "legend.fontsize": LEGEND_FS,
-})
+_PLT_READY = False
+
+
+def _ensure_plt():
+    global _PLT_READY
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    if not _PLT_READY:
+        apply_style()
+        # App panels: denser raster and slightly larger type than the paper defaults.
+        plt.rcParams.update({
+            "figure.dpi": FIG_DPI,
+            "savefig.dpi": FIG_DPI,
+            "font.size": 11,
+            "axes.titlesize": 12,
+            "axes.labelsize": 11,
+            "xtick.labelsize": 10,
+            "ytick.labelsize": 10,
+            "legend.fontsize": LEGEND_FS,
+        })
+        _PLT_READY = True
+    return plt
+
+
+def _get_schematics():
+    _ensure_plt()
+    import _app_schematics as mod
+
+    return mod
 
 # Cold, shallow tech-gray UI (works for local Streamlit and stlite).
 _UI_CSS = """
@@ -353,18 +366,18 @@ def show(fig):
     fig.patch.set_facecolor("#ffffff")
     # Fill the Streamlit column; CSS keeps a near-square display box.
     st.pyplot(fig, clear_figure=True, use_container_width=True)
-    plt.close(fig)
+    _ensure_plt().close(fig)
 
 
 def _new_panel(schematic=False):
-    fig, ax = plt.subplots(figsize=(PANEL, PANEL))
+    fig, ax = _ensure_plt().subplots(figsize=(PANEL, PANEL))
     return fig, ax
 
 
 @st.cache_data(show_spinner=False)
 def _schematic_gif(kind: str, version: int = 14) -> bytes:
     # ``version`` busts stale GIF caches when schematics change.
-    return schematic_gif_bytes(kind, figsize=(PANEL, PANEL), dpi=FIG_DPI)
+    return _get_schematics().schematic_gif_bytes(kind, figsize=(PANEL, PANEL), dpi=FIG_DPI)
 
 
 def show_schematic(kind: str):
@@ -377,7 +390,7 @@ def show_schematic(kind: str):
             st.image(gif, use_column_width=True)
     except ImportError:
         # Pillow missing: fall back to a static After frame.
-        show(_schematics.schematic_figure(kind, figsize=(PANEL, PANEL), t=1.0))
+        show(_get_schematics().schematic_figure(kind, figsize=(PANEL, PANEL), t=1.0))
 
 
 def _placeholder_fig(message="Press Solve to compute"):
@@ -640,7 +653,7 @@ _EXPLORER = {
             "equation": r"c_{\mathrm{T}}=N_{\mathrm{T}}\,\theta_{\mathrm{T}}",
             "body": (
                 "Trapped concentration is the product of trap-site density and trap occupancy. "
-                "Spatial structure can come from $N_{\mathrm{T}}$, from $\\theta_{\mathrm{T}}$, or from both."
+                "Spatial structure can come from $N_{\\mathrm{T}}$, from $\\theta_{\\mathrm{T}}$, or from both."
             ),
         },
     ],
@@ -670,7 +683,7 @@ _EXPLORER = {
             ),
             "body": (
                 "This identity is the bridge from MSG plasticity to hydrogen storage. "
-                "At fixed characteristic strain the GND piece of $N_{\mathrm{T}}$ scales as $1/L$."
+                "At fixed characteristic strain the GND piece of $N_{\\mathrm{T}}$ scales as $1/L$."
             ),
         },
         {
