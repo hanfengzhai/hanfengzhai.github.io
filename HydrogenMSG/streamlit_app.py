@@ -46,8 +46,6 @@ from _style import (  # noqa: E402
 import _app_schematics as _schematics  # noqa: E402
 import _bunny_contour as _bunny  # noqa: E402
 
-_schematics = importlib.reload(_schematics)
-_bunny = importlib.reload(_bunny)
 schematic_gif_bytes = _schematics.schematic_gif_bytes
 
 PAGES = [
@@ -834,7 +832,7 @@ def _import_fem_plots():
         import _fem as mod
     except ModuleNotFoundError:
         import _fem_plots as mod
-    return importlib.reload(mod)
+    return mod
 
 
 def _explorer_detail(item: dict):
@@ -871,6 +869,31 @@ def _explorer_panel(items, state_key: str):
         _explorer_detail(chosen)
 
 
+@st.cache_resource(show_spinner=False, max_entries=16)
+def _cached_bunny_contour(
+    prop: str,
+    pattern: str,
+    stress_amp: float,
+    gnd_weight: float,
+    ssd_level: float,
+    theta0: float,
+    KT: float,
+    varsigma: float,
+    height: int = 640,
+):
+    return _bunny.plotly_property_contour(
+        prop,
+        pattern=pattern,
+        stress_amp=stress_amp,
+        gnd_weight=gnd_weight,
+        ssd_level=ssd_level,
+        theta0=theta0,
+        KT=KT,
+        varsigma=varsigma,
+        height=height,
+    )
+
+
 def page_property_contour(p: Params):
     """Interactive Stanford-bunny contours of MSG–hydrogen property fields."""
     st.markdown(
@@ -898,7 +921,7 @@ def page_property_contour(p: Params):
             format_func=lambda x: f"{x:.0e}",
         )
     with c2:
-        fig = _bunny.plotly_property_contour(
+        fig = _cached_bunny_contour(
             prop,
             pattern=pattern,
             stress_amp=float(stress_amp),

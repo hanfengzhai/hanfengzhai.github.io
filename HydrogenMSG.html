@@ -4,10 +4,24 @@
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-  <!-- HydrogenMSG deploy v70 -->
+  <!-- HydrogenMSG deploy v71 -->
   <title>Size-dependent hydrogen trapping in MSG plasticity | Hanfeng Zhai</title>
   <meta name="description" content="Interactive examples of size-dependent hydrogen trapping in mechanism-based strain gradient plasticity (Streamlit via stlite)." />
   <link rel="icon" href="/css/images/site/favicon.jpg" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@stlite/browser@0.85.1/build/stlite.js" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/streamlit_app.py?v=71" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/msg_hydrogen.py?v=70" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/fem_msg.py?v=70" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/fem_slit.py?v=70" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/_style.py" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/_fem_plots.py?v=70" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/_fem.py?v=70" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/_app_schematics_v70.py?v=70" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/_bunny_contour_v64.py?v=70" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/bunny.npz?v=70" crossorigin />
+  <link rel="preload" as="fetch" href="./HydrogenMSG/.streamlit/config.toml" crossorigin />
   <link
     rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/@stlite/browser@0.85.1/build/stlite.css"
@@ -255,7 +269,7 @@
           requirements: ["numpy", "matplotlib", "pillow", "plotly"],
           entrypoint: "streamlit_app.py",
           files: {
-            "streamlit_app.py": { url: "./HydrogenMSG/streamlit_app.py?v=70" },
+            "streamlit_app.py": { url: "./HydrogenMSG/streamlit_app.py?v=71" },
             "msg_hydrogen.py": { url: "./HydrogenMSG/msg_hydrogen.py?v=70" },
             "fem_msg.py": { url: "./HydrogenMSG/fem_msg.py?v=70" },
             "fem_slit.py": { url: "./HydrogenMSG/fem_slit.py?v=70" },

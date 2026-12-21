@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Goal-Oriented PROM: Functional Analysis</title>
   <meta name="description" content="Goal-oriented projection-based model order reduction (Zahm et al. 2017) via 2D steady heat.">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" id="theme">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -51,7 +52,7 @@
   <div class="title-slide-banner"><h1 class="textsc">Goal-Oriented Projection-Based Model Order Reduction</h1></div>
   <div class="title-slide-body slide-content">
     <p class="title-slide-meta">Zahm et al. (2017) &middot; 2D Steady Heat Example</p>
-    <div class="title-slide-logo"><img src="/css/images/site/stanford_logo.png" alt="Stanford University" loading="lazy"></div>
+    <div class="title-slide-logo"><img src="/css/images/site/stanford_logo.webp" alt="Stanford University" loading="lazy" decoding="async"></div>
     <p class="author"><strong>Hanfeng Zhai</strong></p>
     <p class="institute">Department of Mechanical Engineering, Stanford University</p>
     <p class="date">June 2026</p>
@@ -66,7 +67,7 @@
       <li><strong>Idea:</strong> build a tiny reduced model so we skip rerunning full FEM each time.</li>
     </ul>
   </div>
-  <div><div class="diagram-wrap"><img class="slide-fig" src="figures/AI_metal3D.png" alt="Metal AM application" loading="lazy"></div></div>
+  <div><div class="diagram-wrap"><img class="slide-fig" src="figures/AI_metal3D.webp" alt="Metal AM application" loading="lazy" decoding="async"></div></div>
 </div></div></div></section>
 <section><div class="slide-title">Outline</div><div class="slide-body"><div class="slide-content">
 <div class="toc-grid">
@@ -110,7 +111,7 @@
       <li>Probe output \(s\) averages temperature smoothly over a small target disk \(\omega\).</li>
     </ul>
   </div>
-  <div><div class="diagram-wrap"><img class="slide-fig" src="demo/Output/heat2d_schematic.png" alt="Heat 2D schematic" loading="lazy"></div></div>
+  <div><div class="diagram-wrap"><img class="slide-fig" src="demo/Output/heat2d_schematic.webp" alt="Heat 2D schematic" loading="lazy" decoding="async"></div></div>
 </div>
 <div class="gb-footer"><span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;7, §5.1</span> [continuous elliptic]</span>;&nbsp;<span class="gb-badge"><span class="textsc">GB&nbsp;Part&nbsp;4, Def.&nbsp;1.68</span> [bounded \(L\)]</span></div></div></div></section>
 <section><div class="slide-title">Weak form</div><div class="slide-body"><div class="slide-content">
@@ -313,7 +314,7 @@
       <li>The reduced model predicts \(s(\xi)\) across \(\xi\in[0.5,2]\) without re-solving the mesh.</li>
     </ul>
   </div>
-  <div><div class="diagram-wrap"><img class="slide-fig" src="demo/Output/fenics_field.png" alt="FEM temperature field" loading="lazy"></div></div>
+  <div><div class="diagram-wrap"><img class="slide-fig" src="demo/Output/fenics_field.webp" alt="FEM temperature field" loading="lazy" decoding="async"></div></div>
 </div></div></div></section>
 <section><div class="slide-title">PROM vs FEM: online speedup</div><div class="slide-body"><div class="slide-content">
 <div class="metric-strip">
@@ -330,10 +331,10 @@
     <span class="metric-value is-accent">\(\approx 222\times\) (14.95 → 0.07 ms) &middot; err \(\sim 10^{-13}\)</span>
   </div>
 </div>
-<div class="diagram-wrap"><img class="slide-fig-wide" src="demo/Output/compare_results.png" alt="PROM vs FEM comparison" loading="lazy"></div></div></div></section>
+<div class="diagram-wrap"><img class="slide-fig-wide" src="demo/Output/compare_results.png" alt="PROM vs FEM comparison" loading="lazy" decoding="async"></div></div></div></section>
 <section><div class="slide-title">Demo scope</div><div class="slide-body"><div class="slide-content">
 <div class="cols cols-wide-left">
-  <div><div class="diagram-wrap"><img class="slide-fig" src="demo/Output/fenics_convergence.png" alt="FEM mesh convergence" loading="lazy"></div></div>
+  <div><div class="diagram-wrap"><img class="slide-fig" src="demo/Output/fenics_convergence.webp" alt="FEM mesh convergence" loading="lazy" decoding="async"></div></div>
   <div>
     <ul>
       <li><strong>This demo:</strong> fast parameter-split matrix plus primal–dual correction.</li>

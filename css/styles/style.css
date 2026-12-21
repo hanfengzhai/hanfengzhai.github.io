@@ -117,7 +117,8 @@ button::-moz-focus-inner {
   font-family: 'TeX Gyre Pagella';
   font-style: normal;
   font-weight: 400;
-  src: url('../../assets/fonts/tex-gyre-pagella/texgyrepagella-regular.otf') format('opentype');
+  src: url('../../assets/fonts/tex-gyre-pagella/texgyrepagella-regular.woff2') format('woff2'),
+       url('../../assets/fonts/tex-gyre-pagella/texgyrepagella-regular.otf') format('opentype');
   font-display: swap;
 }
 
@@ -125,7 +126,8 @@ button::-moz-focus-inner {
   font-family: 'TeX Gyre Pagella';
   font-style: italic;
   font-weight: 400;
-  src: url('../../assets/fonts/tex-gyre-pagella/texgyrepagella-italic.otf') format('opentype');
+  src: url('../../assets/fonts/tex-gyre-pagella/texgyrepagella-italic.woff2') format('woff2'),
+       url('../../assets/fonts/tex-gyre-pagella/texgyrepagella-italic.otf') format('opentype');
   font-display: swap;
 }
 
@@ -133,7 +135,8 @@ button::-moz-focus-inner {
   font-family: 'TeX Gyre Pagella';
   font-style: normal;
   font-weight: 700;
-  src: url('../../assets/fonts/tex-gyre-pagella/texgyrepagella-bold.otf') format('opentype');
+  src: url('../../assets/fonts/tex-gyre-pagella/texgyrepagella-bold.woff2') format('woff2'),
+       url('../../assets/fonts/tex-gyre-pagella/texgyrepagella-bold.otf') format('opentype');
   font-display: swap;
 }
 
@@ -141,7 +144,8 @@ button::-moz-focus-inner {
   font-family: 'TeX Gyre Pagella';
   font-style: italic;
   font-weight: 700;
-  src: url('../../assets/fonts/tex-gyre-pagella/texgyrepagella-bolditalic.otf') format('opentype');
+  src: url('../../assets/fonts/tex-gyre-pagella/texgyrepagella-bolditalic.woff2') format('woff2'),
+       url('../../assets/fonts/tex-gyre-pagella/texgyrepagella-bolditalic.otf') format('opentype');
   font-display: swap;
 }
 
