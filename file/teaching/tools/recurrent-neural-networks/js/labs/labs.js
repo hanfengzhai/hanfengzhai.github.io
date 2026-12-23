@@ -204,7 +204,7 @@
       const h = fit.h;
       if (!ctx || w < 40 || h < 40) return;
 
-      /* Clear with hero page background so text scrim blends seamlessly */
+      /* Clear with hero page background so text scrim blends cleanly */
       ctx.save();
       ctx.fillStyle = pal.bg;
       ctx.fillRect(0, 0, w, h);
@@ -545,10 +545,10 @@
       K.clearCanvas(ctx, w, h, pal);
 
       const narrow = w < 440;
-      const padL = 62;
+      const padL = 66;
       const padR = 18;
-      const splitGap = 24;
-      const errH = Math.max(54, Math.round(h * 0.22));
+      const splitGap = 14;
+      const errH = Math.max(54, Math.round(h * 0.23));
 
       /* Top legend (wraps cleanly onto 2 rows on narrow phones) */
       const leg = drawLegendRow(ctx, narrow ? 14 : padL, narrow ? 14 : 18, [
@@ -557,10 +557,10 @@
         { label: 'Memoryless MLP', color: pal.cardinal, lw: 2.2, dash: [6, 4] }
       ], pal, w - 10);
 
-      const topY = Math.max(42, leg.bottomY + 8);
-      const mainH = Math.max(88, h - topY - errH - splitGap - 46);
+      const topY = Math.max(40, leg.bottomY + 8);
+      const mainH = Math.max(82, h - topY - errH - splitGap - 46);
 
-      /* Main trajectory plot */
+      /* Main trajectory plot (shares x-axis with error panel below) */
       const mainRect = { x: padL, y: topY, w: w - padL - padR, h: mainH };
       const ax1 = K.drawAxesFrame(ctx, mainRect, pal, {
         xMin: 0,
@@ -568,9 +568,9 @@
         yMin: -1.25,
         yMax: 1.25,
         yTicks: [-1, 0, 1],
-        xInt: true,
+        xTicks: [],
         yLabel: 'Next value',
-        yLabelOffset: 44
+        yLabelOffset: 48
       });
 
       const ts = new Array(N);
@@ -641,7 +641,7 @@
         xInt: true,
         xLabel: 'Time step t',
         yLabel: '|Error|',
-        yLabelOffset: 44
+        yLabelOffset: 48
       });
 
       ctx.save();
@@ -782,11 +782,11 @@
       }
 
       /* Top mini Elman cell schematic strip */
-      const stripH = 66;
+      const stripH = 76;
       const cx = w * 0.5;
-      const cy = 38;
+      const cy = 50;
       const boxW = Math.min(220, Math.max(182, w * 0.44));
-      const boxH = 38;
+      const boxH = 36;
 
       /* Self-loop arc labeled W_h */
       ctx.save();
@@ -794,8 +794,14 @@
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(cx + boxW * 0.34, cy - boxH * 0.5);
-      ctx.bezierCurveTo(cx + boxW * 0.45, cy - boxH * 1.15, cx - boxW * 0.45, cy - boxH * 1.15, cx - boxW * 0.34, cy - boxH * 0.5);
+      ctx.bezierCurveTo(cx + boxW * 0.42, cy - boxH * 0.96, cx - boxW * 0.42, cy - boxH * 0.96, cx - boxW * 0.34, cy - boxH * 0.5);
       ctx.stroke();
+
+      ctx.font = K.FONTS.monoBold;
+      ctx.fillStyle = pal.cardinal;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('W_h', cx, 4);
 
       /* Input arrow W_x */
       const leftStart = Math.max(42, cx - boxW * 0.5 - 58);
@@ -828,7 +834,7 @@
 
       /* Trajectory chart below schematic */
       const narrow = w < 440;
-      const padL = 62;
+      const padL = 74;
       const padR = 18;
 
       const leg = drawLegendRow(ctx, narrow ? 14 : padL, stripH + 14, [
@@ -837,7 +843,7 @@
       ], pal, w - 10);
 
       const plotY = Math.max(stripH + 34, leg.bottomY + 8);
-      const plotH = Math.max(100, h - plotY - 48);
+      const plotH = Math.max(94, h - plotY - 48);
 
       const rect = { x: padL, y: plotY, w: w - padL - padR, h: plotH };
       const ax = K.drawAxesFrame(ctx, rect, pal, {
@@ -849,7 +855,7 @@
         xInt: true,
         xLabel: 'Time step t',
         yLabel: 'State / Input',
-        yLabelOffset: 44
+        yLabelOffset: 54
       });
 
       ctx.save();
@@ -995,9 +1001,9 @@
 
         ctx.font = K.FONTS.monoBold;
         ctx.fillStyle = pal.cardinal;
-        ctx.textAlign = 'left';
+        ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('W_h', fx + fSize * 0.65, midY - fSize * 0.65);
+        ctx.fillText('W_h', fx + fSize * 0.50, midY - fSize * 0.85);
 
         /* Folded box */
         drawRoundedRect(ctx, fx - fSize * 0.5, midY - fSize * 0.5, fSize, fSize, 6);
@@ -1026,23 +1032,23 @@
         ctx.fillText('y', fx, topY + 10);
 
         /* Divider arrow into unrolled panel */
-        const divX = Math.max(132, w * 0.27);
+        const divX = Math.max(144, w * 0.28);
         ctx.strokeStyle = pal.border;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
-        ctx.moveTo(divX - 18, 28);
-        ctx.lineTo(divX - 18, h - 22);
+        ctx.moveTo(divX - 16, 28);
+        ctx.lineTo(divX - 16, h - 22);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        K.drawArrow(ctx, divX - 30, midY, divX - 6, midY, pal.inkMuted, 2.0, 7);
+        K.drawArrow(ctx, divX - 28, midY, divX - 4, midY, pal.inkMuted, 2.0, 7);
         ctx.restore();
 
-        unrollLeft = divX + 18;
+        unrollLeft = divX + 16;
       }
 
       /* Right unrolled T-step computational graph */
-      const unrollRight = w - 26;
+      const unrollRight = w - 22;
       const availW = Math.max(120, unrollRight - unrollLeft);
       const spacing = availW / Math.max(1, stepsT);
       const cellW = Math.min(54, Math.max(30, spacing * 0.54));
@@ -1053,7 +1059,13 @@
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Unrolled ' + stepsT + ' steps (shared W_h in red)', unrollLeft, 14);
+      K.drawFittedText(
+        ctx,
+        'Unrolled ' + stepsT + ' steps (shared W_h)',
+        unrollLeft,
+        14,
+        Math.max(100, w - unrollLeft - 14)
+      );
       ctx.restore();
 
       for (let t = 0; t < stepsT; t++) {
@@ -1124,13 +1136,14 @@
 
       const dH = 64;
       const dX = 32;
-      const uniqueParams = dH * dH + dH * dX + dH * dX + 2 * dH;
+      const dY = 32;
+      const uniqueParams = dH * dH + dH * dX + dY * dH + dH + dY;
 
       ui.setReadout([
         { key: 'Horizon T', val: String(stepsT) },
         { key: 'Active step', val: 't = ' + activeStep },
         { key: 'h_t value', val: K.fmt(hs[activeStep - 1], 2) },
-        { key: 'Shared params (d=64)', val: K.fmtInt(uniqueParams) + ' (fixed)' }
+        { key: 'Shared params (64,32)', val: K.fmtInt(uniqueParams) + ' (fixed)' }
       ]);
     }
 
@@ -1173,7 +1186,7 @@
       options: [
         { value: 'tanh', label: 'tanh' },
         { value: 'linear', label: 'Linear' },
-        { value: 'relu', label: 'ReLU' }
+        { value: 'leaky', label: 'LeakyReLU' }
       ],
       value: actKind,
       onChange: function (v) { actKind = v; draw(); }
@@ -1222,9 +1235,9 @@
             const th = Math.tanh(z);
             nextH[i] = th;
             dAct[i] = 1 - th * th;
-          } else if (actKind === 'relu') {
-            nextH[i] = z > 0 ? Math.min(z, 6) : 0;
-            dAct[i] = z > 0 ? 1 : 0.15;
+          } else if (actKind === 'leaky') {
+            nextH[i] = z > 0 ? Math.min(z, 50) : Math.max(0.1 * z, -50);
+            dAct[i] = z > 0 ? 1 : 0.1;
           } else {
             nextH[i] = K.clamp(z, -50, 50);
             dAct[i] = 1;
@@ -1272,9 +1285,10 @@
       K.clearCanvas(ctx, w, h, pal);
 
       const res = computeBptt();
+      const actLabel = actKind === 'leaky' ? 'LeakyReLU' : actKind;
       const series = [
         {
-          label: 'RNN (' + actKind + ', ρ=' + K.fmt(rho, 2) + ')',
+          label: 'RNN (' + actLabel + ', ρ=' + K.fmt(rho, 2) + ')',
           xs: res.lags,
           values: res.rnnNorms,
           color: pal.cardinal,
@@ -1486,12 +1500,16 @@
       ctx.setLineDash([]);
 
       ctx.font = K.FONTS.sansBold;
+      const cliffLbl = 'Steep cliff →';
+      const cliffW = ctx.measureText(cliffLbl).width;
+      ctx.fillStyle = K.withAlpha(pal.canvasBg, 0.82);
+      ctx.fillRect(cliffX - 11 - cliffW, rect.y + 6, cliffW + 6, 19);
       ctx.fillStyle = pal.cardinal;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'top';
-      ctx.fillText('Steep cliff →', cliffX - 8, rect.y + 8);
+      ctx.fillText(cliffLbl, cliffX - 8, rect.y + 8);
 
-      /* Minimum star at (-0.62, 0.05) */
+      /* Minimum dot at (-0.62, 0.05) */
       const mx = ax.toX(-0.62);
       const my = ax.toY(0.05);
       ctx.fillStyle = pal.teal;
@@ -1499,6 +1517,9 @@
       ctx.arc(mx, my, 6, 0, Math.PI * 2);
       ctx.fill();
       ctx.font = K.FONTS.sansBold;
+      const minW = ctx.measureText('min').width;
+      ctx.fillStyle = K.withAlpha(pal.canvasBg, 0.82);
+      ctx.fillRect(mx - minW * 0.5 - 3, my + 7, minW + 6, 18);
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
@@ -1544,14 +1565,18 @@
         ctx.fill();
       }
 
-      /* Start label placed below start marker so it stays clear of Steep cliff label */
+      /* Start label placed below start marker with crisp halo clear of cliff label */
       const sx = ax.toX(0.94);
       const sy = ax.toY(0.76);
       ctx.font = K.FONTS.monoBold;
+      const startX = Math.min(rect.x + rect.w - 6, sx + 14);
+      const startW = ctx.measureText('start').width;
+      ctx.fillStyle = K.withAlpha(pal.canvasBg, 0.84);
+      ctx.fillRect(startX - startW - 3, sy + 9, startW + 6, 18);
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'top';
-      ctx.fillText('start', Math.min(rect.x + rect.w - 6, sx + 14), sy + 10);
+      ctx.fillText('start', startX, sy + 11);
 
       ctx.restore();
 
@@ -1666,7 +1691,7 @@
         /* Top highway schematic strip */
         const narrow = w < 440;
         const hy = narrow ? 26 : 30;
-        const padL = 62;
+        const padL = 66;
         const padR = 18;
 
         ctx.save();
@@ -1709,7 +1734,7 @@
           xInt: true,
           xLabel: narrow ? 'Time step t (pulse at t = 2)' : 'Time step t (initial memory pulse at t = 2)',
           yLabel: 'Stored state',
-          yLabelOffset: 44
+          yLabelOffset: 48
         });
 
         ctx.save();
@@ -1841,21 +1866,21 @@
       ctx.fill();
       ctx.stroke();
 
-      const highY = cellY + cellH * 0.22;
-      const busY = cellY + cellH * 0.84;
-      const barTop = cellY + cellH * 0.42;
-      const barH = Math.max(52, cellH * 0.34);
+      const highY = cellY + cellH * 0.23;
+      const busY = cellY + cellH * 0.87;
+      const barTop = cellY + cellH * 0.39;
+      const barH = Math.min(68, Math.max(40, cellH * 0.27));
 
-      const xF = cellX + cellW * 0.16;
-      const xI = cellX + cellW * 0.37;
-      const xC = cellX + cellW * 0.53;
-      const xO = cellX + cellW * 0.72;
+      const xF = cellX + cellW * 0.15;
+      const xI = cellX + cellW * 0.34;
+      const xC = cellX + cellW * 0.49;
+      const xO = cellX + cellW * 0.66;
 
       /* Top cell-state carry highway */
       K.drawArrow(ctx, 14, highY, w - 14, highY, pal.teal, 3.0, 9);
 
       /* Bottom hidden-state bus */
-      K.drawArrow(ctx, 14, busY, cellX + cellW * 0.78, busY, pal.blue, 2.2, 8);
+      K.drawArrow(ctx, 14, busY, cellX + cellW * 0.72, busY, pal.blue, 2.2, 8);
 
       /* Gate vertical connectors */
       ctx.strokeStyle = pal.cardinal;
@@ -1887,8 +1912,9 @@
       ctx.lineTo(xO, barTop);
       ctx.stroke();
 
-      const outY = cellY + cellH * 0.55;
-      K.drawArrow(ctx, xO + 18, outY, w - 14, outY, pal.blue, 2.6, 8);
+      const barW = Math.min(34, Math.max(22, cellW * 0.08));
+      const outY = barTop + barH * 0.55;
+      K.drawArrow(ctx, xO + barW * 0.5 + 3, outY, w - 14, outY, pal.blue, 2.6, 8);
 
       /* Highway operators: (x) forget, (+) add */
       function drawOpNode(cx, cy, sym, col) {
@@ -1915,7 +1941,6 @@
         { x: xC, val: cCand, abs: Math.abs(cCand), lbl: 'c̃_t', col: pal.amber },
         { x: xO, val: oGate, abs: oGate, lbl: 'o_t', col: pal.blue }
       ];
-      const barW = Math.min(34, Math.max(24, cellW * 0.08));
 
       gates.forEach(function (g) {
         drawRoundedRect(ctx, g.x - barW * 0.5, barTop, barW, barH, 3);
@@ -1933,23 +1958,30 @@
         ctx.fillStyle = pal.inkStrong;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText(g.lbl, g.x, barTop + barH + 5);
+        ctx.fillText(g.lbl, g.x, barTop + barH + 4);
       });
 
-      /* Left / Right state badges */
+      /* Left / Right state badges clearly above highway circles and clear of o_t bar */
       ctx.font = K.FONTS.monoBold;
       ctx.fillStyle = pal.teal;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('c_{t-1}=' + K.fmt(cPrev, 2), cellX + 8, highY - 12);
+      K.drawFittedText(ctx, 'c_{t-1}=' + K.fmt(cPrev, 2), cellX + 8, highY - 17, Math.max(60, cellW * 0.48));
 
       ctx.textAlign = 'right';
-      ctx.fillText('c_t=' + K.fmt(cNext, 2), cellX + cellW - 8, highY - 12);
+      K.drawFittedText(ctx, 'c_t=' + K.fmt(cNext, 2), cellX + cellW - 8, highY - 17, Math.max(60, cellW * 0.44));
 
       ctx.fillStyle = pal.blue;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('h_t=' + K.fmt(hNext, 2), w - 16, outY - 8);
+      const hLblMaxW = Math.max(48, (w - 14) - (xO + barW * 0.5 + 8));
+      K.drawFittedText(ctx, 'h_t=' + K.fmt(hNext, 2), w - 14, outY - 8, hLblMaxW);
+
+      ctx.font = K.FONTS.mono;
+      ctx.fillStyle = pal.blue;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('[h_{t-1}, x_t]', cellX + 8, busY + 5);
 
       let behavior = 'Blend update';
       if (fGate > 0.85 && iGate < 0.2) behavior = 'Hold memory';
@@ -2050,15 +2082,16 @@
       const narrow = w < 440;
       const padL = 60;
       const padR = 18;
-      const barPanelH = 82;
+      const barPanelH = 74;
 
       const leg = drawLegendRow(ctx, narrow ? 14 : padL, narrow ? 14 : 18, [
         { label: 'GRU h_t (3 gates)', color: pal.teal, lw: 2.6 },
         { label: 'Matched LSTM h_t (4 gates)', color: pal.blue, lw: 2.2, dash: [6, 4] }
       ], pal, w - 10);
 
+      const barY0 = h - barPanelH + 4;
       const topPlotY = Math.max(38, leg.bottomY + 8);
-      const topPlotH = Math.max(90, h - topPlotY - barPanelH - 48);
+      const topPlotH = Math.max(66, barY0 - topPlotY - 46);
 
       const rect = { x: padL, y: topPlotY, w: w - padL - padR, h: topPlotH };
       const ax = K.drawAxesFrame(ctx, rect, pal, {
@@ -2081,14 +2114,13 @@
       drawPolyline(ctx, ts, hGru, ax.toX, ax.toY, pal.teal, 2.7);
       ctx.restore();
 
-      /* Bottom panel: Exact parameter count comparison bars (LSTM vs GRU vs Vanilla) */
+      /* Bottom panel: Exact parameter count comparison bars (LSTM vs GRU vs Vanilla, d_x = d_h = d) */
       const pLstm = 4 * dimH * (2 * dimH + 1);
       const pGru = 3 * dimH * (2 * dimH + 1);
       const pRnn = 1 * dimH * (2 * dimH + 1);
 
-      const barY0 = h - barPanelH + 6;
-      const barLeft = padL + 68;
-      const barMaxW = Math.max(80, w - barLeft - 108);
+      const barLeft = narrow ? 74 : padL + 56;
+      const barMaxW = Math.max(80, w - barLeft - 104);
 
       const rows = [
         { lbl: 'LSTM', val: pLstm, col: pal.blue, tag: '100%' },
@@ -2098,7 +2130,7 @@
 
       ctx.save();
       rows.forEach(function (row, idx) {
-        const ry = barY0 + idx * 24;
+        const ry = barY0 + idx * 22;
         const bw = (row.val / pLstm) * barMaxW;
 
         ctx.font = K.FONTS.sansBold;
@@ -2108,9 +2140,9 @@
         ctx.fillText(row.lbl, barLeft - 10, ry + 8);
 
         ctx.fillStyle = pal.surface2;
-        ctx.fillRect(barLeft, ry + 1, barMaxW, 14);
+        ctx.fillRect(barLeft, ry + 1, barMaxW, 13);
         ctx.fillStyle = row.col;
-        ctx.fillRect(barLeft, ry + 1, bw, 14);
+        ctx.fillRect(barLeft, ry + 1, bw, 13);
 
         ctx.font = K.FONTS.mono;
         ctx.fillStyle = pal.textMuted;
@@ -2211,6 +2243,8 @@
 
       const xPos = function (s) { return padL + (s + 0.5) * colSpan; };
       const yPos = function (l) { return botY - l * rowStep; }; /* l=0 tokens, l=1..L layers */
+      const nw = Math.min(28, Math.max(20, colSpan * 0.56));
+      const nh = 24;
 
       /* Draw horizontal layer arrows */
       for (let l = 1; l <= layers; l++) {
@@ -2224,8 +2258,8 @@
         ctx.fillText('L' + l, padL - 12, y);
 
         for (let s = 0; s < S - 1; s++) {
-          const x1 = xPos(s) + 15;
-          const x2 = xPos(s + 1) - 15;
+          const x1 = xPos(s) + nw * 0.5 + 2;
+          const x2 = xPos(s + 1) - nw * 0.5 - 2;
           const fwdActive = s < queryIdx;
           K.drawArrow(ctx, x1, y - (biMode ? 4 : 0), x2, y - (biMode ? 4 : 0),
             fwdActive ? pal.teal : K.withAlpha(pal.teal, 0.25),
@@ -2260,8 +2294,6 @@
           const x = xPos(s);
           const isTarget = (l === layers && s === queryIdx);
           const inField = biMode ? true : s <= queryIdx;
-          const nw = 28;
-          const nh = 24;
           drawRoundedRect(ctx, x - nw * 0.5, y - nh * 0.5, nw, nh, 4);
           ctx.fillStyle = isTarget ? pal.cardinal : (inField ? pal.surface : pal.surface2);
           ctx.strokeStyle = isTarget ? pal.cardinal : (inField ? pal.teal : pal.border);
@@ -2293,7 +2325,7 @@
         ctx.fillStyle = isQuery ? pal.cardinal : (visible ? pal.inkStrong : pal.textMuted);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(tokens[s], x, y + 6);
+        K.drawFittedText(ctx, tokens[s], x, y + 6, Math.max(24, colSpan - 4));
 
         /* Small dot indicator under visible tokens */
         ctx.fillStyle = isQuery ? pal.cardinal : (visible ? pal.teal : pal.border);
@@ -2381,19 +2413,21 @@
 
       /* Top compact Encoder -> Bottleneck c -> Decoder schematic */
       const narrow = w < 440;
-      const diagY = narrow ? 36 : 40;
+      const diagY = narrow ? 28 : 30;
       const midX = w * 0.5;
-      const nEnc = Math.min(5, Math.max(3, Math.round(seqLen / 8)));
-      const encLeft = 30;
-      const encRight = midX - 46;
-      const decLeft = midX + 46;
-      const decRight = w - 30;
+      const encLeft = narrow ? 16 : 28;
+      const encRight = midX - 42;
+      const decLeft = midX + 42;
+      const decRight = w - (narrow ? 16 : 28);
+      const maxEncFit = Math.max(2, Math.floor((encRight - encLeft) / 34));
+      const nEnc = Math.min(maxEncFit, Math.min(5, Math.max(2, Math.round(seqLen / 8))));
+      const encBox = Math.min(24, Math.max(16, (encRight - encLeft) / nEnc - 10));
 
       ctx.save();
       /* Encoder cells */
       for (let i = 0; i < nEnc; i++) {
         const cx = encLeft + (i + 0.5) * ((encRight - encLeft) / nEnc);
-        drawRoundedRect(ctx, cx - 13, diagY - 13, 26, 26, 4);
+        drawRoundedRect(ctx, cx - encBox * 0.5, diagY - encBox * 0.5, encBox, encBox, 4);
         ctx.fillStyle = pal.blueSoft;
         ctx.strokeStyle = pal.blue;
         ctx.lineWidth = 1.6;
@@ -2401,15 +2435,15 @@
         ctx.stroke();
         if (i < nEnc - 1) {
           const nx = encLeft + (i + 1.5) * ((encRight - encLeft) / nEnc);
-          K.drawArrow(ctx, cx + 14, diagY, nx - 14, diagY, pal.blue, 1.8, 6);
+          K.drawArrow(ctx, cx + encBox * 0.5 + 1, diagY, nx - encBox * 0.5 - 1, diagY, pal.blue, 1.8, 5);
         }
       }
 
       /* Bottleneck vector c */
       const ratio = seqLen / Math.max(1, bottleDim);
       const stressed = ratio > 0.55;
-      K.drawArrow(ctx, encRight - 4, diagY, midX - 24, diagY, pal.cardinal, 2.4, 7);
-      drawRoundedRect(ctx, midX - 22, diagY - 18, 44, 36, 5);
+      K.drawArrow(ctx, encRight - 2, diagY, midX - 24, diagY, pal.cardinal, 2.4, 7);
+      drawRoundedRect(ctx, midX - 22, diagY - 17, 44, 34, 5);
       ctx.fillStyle = stressed ? pal.cardinalSoft : pal.tealSoft;
       ctx.strokeStyle = stressed ? pal.cardinal : pal.teal;
       ctx.lineWidth = 2.2;
@@ -2422,13 +2456,14 @@
       ctx.textBaseline = 'middle';
       ctx.fillText('c', midX, diagY);
 
-      K.drawArrow(ctx, midX + 24, diagY, decLeft + 4, diagY, pal.teal, 2.4, 7);
+      K.drawArrow(ctx, midX + 24, diagY, decLeft + 2, diagY, pal.teal, 2.4, 7);
 
       /* Decoder cells */
-      const nDec = 3;
+      const nDec = Math.min(3, Math.max(2, Math.floor((decRight - decLeft) / 34)));
+      const decBox = Math.min(24, Math.max(16, (decRight - decLeft) / nDec - 10));
       for (let i = 0; i < nDec; i++) {
         const cx = decLeft + (i + 0.5) * ((decRight - decLeft) / nDec);
-        drawRoundedRect(ctx, cx - 13, diagY - 13, 26, 26, 4);
+        drawRoundedRect(ctx, cx - decBox * 0.5, diagY - decBox * 0.5, decBox, decBox, 4);
         ctx.fillStyle = pal.tealSoft;
         ctx.strokeStyle = pal.teal;
         ctx.lineWidth = 1.6;
@@ -2436,7 +2471,7 @@
         ctx.stroke();
         if (i < nDec - 1) {
           const nx = decLeft + (i + 1.5) * ((decRight - decLeft) / nDec);
-          K.drawArrow(ctx, cx + 14, diagY, nx - 14, diagY, pal.teal, 1.8, 6);
+          K.drawArrow(ctx, cx + decBox * 0.5 + 1, diagY, nx - decBox * 0.5 - 1, diagY, pal.teal, 1.8, 5);
         }
       }
 
@@ -2444,21 +2479,21 @@
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('Encoder (S=' + seqLen + ')', (encLeft + encRight) * 0.5, diagY + 18);
-      ctx.fillText('Decoder', (decLeft + decRight) * 0.5, diagY + 18);
+      K.drawFittedText(ctx, 'Encoder (S=' + seqLen + ')', (encLeft + encRight) * 0.5, diagY + 18, Math.max(60, encRight - encLeft + 16));
+      K.drawFittedText(ctx, 'Decoder', (decLeft + decRight) * 0.5, diagY + 18, Math.max(60, decRight - decLeft + 16));
       ctx.restore();
 
       /* Bottom accuracy vs length curve */
-      const padL = 62;
+      const padL = 66;
       const padR = 18;
 
-      const leg = drawLegendRow(ctx, narrow ? 14 : padL, 84, [
+      const leg = drawLegendRow(ctx, narrow ? 14 : padL, 76, [
         { label: 'Fixed bottleneck c', color: pal.cardinal, lw: 2.6 },
         { label: 'With Attention', color: pal.teal, lw: 2.1, dash: [5, 4] }
       ], pal, w - 10);
 
-      const plotY = Math.max(104, leg.bottomY + 8);
-      const plotH = Math.max(96, h - plotY - 48);
+      const plotY = Math.max(96, leg.bottomY + 8);
+      const plotH = Math.max(94, h - plotY - 48);
 
       const rect = { x: padL, y: plotY, w: w - padL - padR, h: plotH };
       const ax = K.drawAxesFrame(ctx, rect, pal, {
@@ -2470,7 +2505,7 @@
         xInt: true,
         xLabel: 'Input sequence length S',
         yLabel: 'Recall %',
-        yLabelOffset: 44
+        yLabelOffset: 48
       });
 
       const ss = [];
@@ -2524,7 +2559,7 @@
     const ui = K.createLabShell(mountEl, {
       toolbar: true,
       readout: true,
-      stageMinHeight: 310,
+      stageMinHeight: 320,
       ariaLabel: 'Interactive attention alignment matrix connecting decoder steps to encoder states'
     });
 
@@ -2537,7 +2572,7 @@
       translate: {
         src: ['The', 'fast', 'blue', 'wave', 'runs', 'far'],
         tgt: ['La', 'vive', 'onde', 'bleue', 'file', 'loin'],
-        /* Raw compatibility logits e_{t,s} showing noun/adjective swap (blue/wave -> vague/bleue) */
+        /* Raw compatibility logits e_{t,s} showing noun/adjective swap (blue/wave -> onde/bleue) */
         logits: [
           [2.4, 0.3, -0.4, -0.5, -0.8, -0.9],
           [0.2, 2.5, 0.4, 0.1, -0.7, -0.6],
@@ -2613,7 +2648,7 @@
     }
 
     function draw() {
-      const fit = K.fitCanvas(ui.canvas, 300, { minH: 300, mobileMinH: 250 });
+      const fit = K.fitCanvas(ui.canvas, 320, { minH: 320, mobileMinH: 260 });
       const ctx = fit.ctx;
       const w = fit.w;
       const h = fit.h;
@@ -2626,8 +2661,8 @@
       const rIdx = decStep - 1;
       const weights = M[rIdx];
 
-      const wide = w >= 520;
-      const matW = wide ? Math.round(w * 0.66) : w - 16;
+      const wide = w >= 560;
+      const matW = wide ? Math.round(w * 0.65) : w - 16;
 
       K.drawMatrixHeatmap(ctx, { x: 8, y: 8, w: matW, h: h - 16 }, M, pal, {
         title: 'Attention Weights α_{t,s}',
@@ -2637,19 +2672,19 @@
         maxAbs: 1.0,
         digits: 2,
         highlightRow: rIdx,
-        square: true
+        square: false
       });
 
       /* Right side: Dynamic weighted focus bar readout for active decoder step */
       if (wide) {
         const rx = matW + 18;
-        const rw = w - rx - 16;
+        const rw = w - rx - 14;
         ctx.save();
         ctx.font = K.FONTS.title;
         ctx.fillStyle = pal.inkStrong;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText('Focus for "' + spec.tgt[rIdx] + '"', rx, 14);
+        K.drawFittedText(ctx, 'Focus for "' + spec.tgt[rIdx] + '"', rx, 14, Math.max(60, rw));
 
         const rowTop = 52;
         const rowStep = Math.min(38, (h - rowTop - 20) / 6);
@@ -2846,7 +2881,7 @@
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(title, box.x + box.s * 0.5, box.y - 8);
+      K.drawFittedText(ctx, title, box.x + box.s * 0.5, box.y - 8, box.s + 16);
 
       const cell = box.s / G;
       let peakR = 0;
@@ -3015,8 +3050,8 @@
       K.clearCanvas(ctx, w, h, pal);
 
       const T = 4;
-      const padL = 62;
-      const padR = 24;
+      const padL = 46;
+      const padR = 16;
 
       /* Legend strip */
       const legItems = arch === 'predrnn'
@@ -3032,16 +3067,15 @@
           ]);
       const leg = drawLegendRow(ctx, w < 440 ? 12 : 18, 16, legItems, pal, w - 10);
 
-      const topY = Math.max(48, leg.bottomY + 14);
-      const botY = h - 42;
       const colStep = (w - padL - padR) / T;
+      const bw = Math.min(62, Math.max(42, colStep * 0.44));
+      const bh = Math.min(34, Math.max(26, (h - (leg.bottomY + 14) - 34) / (depthL + 0.65)));
+      const topY = leg.bottomY + 12 + bh * 0.5;
+      const botY = h - 32 - bh * 0.5;
       const rowStep = (botY - topY) / Math.max(1, depthL - 1);
 
       const cellX = function (t) { return padL + (t + 0.5) * colStep; };
       const cellY = function (l) { return botY - l * rowStep; }; /* l=0 bottom, l=depthL-1 top */
-
-      const bw = Math.min(62, Math.max(42, colStep * 0.44));
-      const bh = Math.min(38, Math.max(28, (botY - topY) / (depthL + 0.5)));
 
       /* Horizontal & vertical links */
       for (let l = 0; l < depthL; l++) {
@@ -3050,7 +3084,7 @@
         ctx.fillStyle = pal.textMuted;
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        ctx.fillText('L' + (l + 1), padL - 14, y);
+        ctx.fillText('L' + (l + 1), padL - 10, y);
 
         for (let t = 0; t < T; t++) {
           const x = cellX(t);
@@ -3501,7 +3535,7 @@
       let noiseEnergy = 0;
       for (let t = 0; t < T; t++) {
         const aBarL = Math.exp(baseDelta * A);
-        const bBarL = baseDelta * B;
+        const bBarL = (1 - aBarL) / Math.max(1e-6, -A) * B;
         sL = aBarL * sL + bBarL * xTok[t];
         hLti[t] = sL;
 
@@ -3523,13 +3557,13 @@
 
       if (viewMode === 'parallel') {
         /* Top: Discrete convolution impulse kernel K_k = C A_bar^k B_bar */
-        const padL = 60;
+        const padL = 66;
         const padR = 18;
-        const topH = Math.max(88, Math.round(h * 0.35));
-        const rect = { x: padL, y: 34, w: w - padL - padR, h: topH };
+        const topH = Math.max(82, Math.round(h * 0.34));
+        const rect = { x: padL, y: 32, w: w - padL - padR, h: topH };
         const Klen = 20;
         const aBar = Math.exp(baseDelta * A);
-        const bBar = baseDelta * B;
+        const bBar = (1 - aBar) / Math.max(1e-6, -A) * B;
 
         const ax = K.drawAxesFrame(ctx, rect, pal, {
           xMin: 0,
@@ -3539,7 +3573,7 @@
           xInt: true,
           title: 'Global LTI Convolution Kernel K_k = C Ā^k B̄',
           yLabel: 'K_k',
-          yLabelOffset: 42
+          yLabelOffset: 48
         });
 
         for (let k = 0; k < Klen; k++) {
@@ -3559,9 +3593,9 @@
           ctx.fill();
         }
 
-        /* Bottom: O(log T) Associative Parallel Prefix Scan Tree */
-        const treeTop = 34 + topH + 54;
-        const treeBot = h - 18;
+        /* Bottom: O(log T) Associative Parallel Prefix Scan Tree (8 leaves -> 3 merge levels -> 1 root) */
+        const treeTop = 32 + topH + 46;
+        const treeBot = h - 14;
         const leaves = 8;
         const span = (w - 48) / leaves;
 
@@ -3578,8 +3612,16 @@
           Math.max(120, w - 28)
         );
 
-        const lvlY = [treeBot - 6, (treeTop + treeBot) * 0.52, treeTop + 14];
-        for (let lv = 0; lv < 3; lv++) {
+        const yBot = treeBot - 6;
+        const yTop = treeTop + 8;
+        const lvlY = [
+          yBot,
+          yBot - (yBot - yTop) * (1 / 3),
+          yBot - (yBot - yTop) * (2 / 3),
+          yTop
+        ];
+        const nodeR = h < 270 ? 4.4 : 5.0;
+        for (let lv = 0; lv < 4; lv++) {
           const stride = 1 << lv;
           for (let i = 0; i < leaves; i += stride) {
             const x = 24 + (i + stride * 0.5) * span;
@@ -3588,18 +3630,18 @@
               const half = stride >> 1;
               const xl = 24 + (i + half * 0.5) * span;
               const xr = 24 + (i + half + half * 0.5) * span;
-              ctx.strokeStyle = lv === 2 ? pal.cardinal : pal.blue;
-              ctx.lineWidth = 1.8;
+              ctx.strokeStyle = lv === 3 ? pal.cardinal : (lv === 2 ? pal.teal : pal.blue);
+              ctx.lineWidth = 1.7;
               ctx.beginPath();
-              ctx.moveTo(xl, lvlY[lv - 1] - 6);
-              ctx.lineTo(x, y + 6);
-              ctx.moveTo(xr, lvlY[lv - 1] - 6);
-              ctx.lineTo(x, y + 6);
+              ctx.moveTo(xl, lvlY[lv - 1] - nodeR);
+              ctx.lineTo(x, y + nodeR);
+              ctx.moveTo(xr, lvlY[lv - 1] - nodeR);
+              ctx.lineTo(x, y + nodeR);
               ctx.stroke();
             }
-            ctx.fillStyle = lv === 2 ? pal.cardinal : (lv === 1 ? pal.teal : pal.blue);
+            ctx.fillStyle = lv === 3 ? pal.cardinal : (lv >= 1 ? pal.teal : pal.blue);
             ctx.beginPath();
-            ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+            ctx.arc(x, y, nodeR, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -3627,7 +3669,7 @@
           yMax: 1.2,
           yTicks: [-1, 0, 1],
           xInt: true,
-          xLabel: 'Token step t (signal at t=4, 22; noise between)',
+          xLabel: 'Token step t (signal at t = 4, 22, noise between)',
           yLabel: 'State h_t',
           yLabelOffset: 42
         });
@@ -3737,8 +3779,8 @@
 
       if (viewMode === 'radar') {
         const cx = w * 0.5;
-        const cy = h * 0.54;
-        const R = narrow ? Math.min(w * 0.18, h * 0.27) : Math.min(w * 0.25, h * 0.32);
+        const cy = h * 0.55;
+        const R = narrow ? Math.min(w * 0.18, h * 0.25) : Math.min(w * 0.24, h * 0.30);
 
         const axes = [
           { lbl: narrow ? 'Memory' : 'Memory Horizon', key: 'mem', ang: -Math.PI * 0.5 },
@@ -3823,7 +3865,7 @@
         /* 8-row clean architectural score matrix across 4 dimensions */
         const nameW = narrow ? 116 : 122;
         const padR = narrow ? 10 : 16;
-        const headY = 24;
+        const headY = 18;
         const cols = [
           { key: 'mem', label: narrow ? 'Mem' : 'Memory', col: pal.teal },
           { key: 'spatial', label: narrow ? '2D' : '2D Grid', col: pal.blue },
@@ -3831,8 +3873,8 @@
           { key: 'infer', label: narrow ? 'O(1)' : 'O(1) Step', col: pal.cardinal }
         ];
         const colW = (w - nameW - padR) / cols.length;
-        const rowTop = 44;
-        const rowH = Math.max(26, (h - rowTop - 12) / MODELS.length);
+        const rowTop = 34;
+        const rowH = Math.max(24, (h - rowTop - 8) / MODELS.length);
 
         ctx.save();
         /* Column headers fitted strictly within each column */

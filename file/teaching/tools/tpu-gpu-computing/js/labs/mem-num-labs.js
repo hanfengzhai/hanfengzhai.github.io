@@ -1396,7 +1396,7 @@
       });
       drawClampedText(
         ctx,
-        'Running Softmax (m, l, O)',
+        'Softmax (m, l, O)',
         rx + subW * 0.5,
         subY + subH * 0.5,
         { x: rx, y: subY, w: subW, h: subH },

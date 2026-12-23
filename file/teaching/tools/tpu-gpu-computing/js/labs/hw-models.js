@@ -2375,7 +2375,7 @@
       primaryHardware: 'H100 / A100 SXM',
       summary: 'Native IEEE FP64 ALUs and hardware caches for sparse indirect gathers dominate PDE solvers.',
       whyGpu: 'Native 67 TFLOP/s FP64 Tensor/CUDA cores, 3.35 TB/s HBM3, dynamic warp scheduling for unstructured meshes.',
-      whyTpu: 'No native FP64 hardware (emulated on VPU); static VLIW MXU stalls on CSR indirect indexing.',
+      whyTpu: 'No native FP64 hardware (emulated on VPU), and static VLIW MXU pipelines stall on CSR indirect indexing.',
       keyMetrics: { precision: 'FP64', arithmeticIntensity: '0.2 - 1.5 FLOP/B', regime: 'HBM & FP64 Bound' }
     },
     llm_pretrain: {
@@ -2393,7 +2393,7 @@
       tpuScore: 94,
       recommended: 'TPU Pod / GPU Cluster',
       primaryHardware: 'TPU v5p Pod / H100-B200',
-      summary: 'Large regular BF16/FP8 matmuls saturate systolic MXUs and scale seamlessly across 3D Torus ICI pods.',
+      summary: 'Large regular BF16/FP8 matmuls saturate systolic MXUs and scale cleanly across 3D Torus ICI pods.',
       whyGpu: 'High per-chip FP8/BF16 Tensor Core peak and flexible PyTorch/CUDA ecosystem with NVLink domains.',
       whyTpu: 'Optical 3D Torus ICI scales to thousands of chips with high MFU and strong performance per watt.',
       keyMetrics: { precision: 'BF16 / FP8', arithmeticIntensity: '200 - 1000+ FLOP/B', regime: 'Compute & ICI Bound' }
@@ -2434,7 +2434,7 @@
       recommended: 'GPU',
       primaryHardware: 'B200 NVL72 / H100 NVLink',
       summary: 'Dynamic token-to-expert routing requires ragged GEMMs and heavy All-to-All over non-blocking fabrics.',
-      whyGpu: 'Dynamic SIMT kernels handle variable token counts without static padding; NVSwitch provides full bisection All-to-All.',
+      whyGpu: 'Dynamic SIMT kernels handle variable token counts without static padding, and NVSwitch provides full bisection All-to-All.',
       whyTpu: 'Static XLA shapes force fixed capacity-factor padding and token dropping when expert loads skew.',
       keyMetrics: { precision: 'BF16 / FP8', arithmeticIntensity: '30 - 250 FLOP/B', regime: 'All-to-All & Irregularity' }
     },
@@ -2454,7 +2454,7 @@
       recommended: 'Balanced (GPU / TPU)',
       primaryHardware: 'H100 / TPU v5p',
       summary: 'Regular 3D FFTs plus dense spectral mode contractions map cleanly to BF16/FP32 matrix accelerators.',
-      whyGpu: 'Strong cuFFT library and seamless online coupling with native FP64 PDE solvers on the same node.',
+      whyGpu: 'Strong cuFFT library and direct online coupling with native FP64 PDE solvers on the same node.',
       whyTpu: 'Large on-chip VMEM SRAM and XLA fusion accelerate pure BF16/FP32 operator training at scale.',
       keyMetrics: { precision: 'FP32 / BF16', arithmeticIntensity: '20 - 120 FLOP/B', regime: 'Mixed HBM & Compute' }
     }
@@ -3023,8 +3023,8 @@
       scores: [
         { id: 'cpu', label: 'CPU', score: 56, note: 'Good FP64, limited memory bandwidth' },
         { id: 'gpu', label: 'GPU', score: 96, note: 'Native FP64 + 3-8 TB/s HBM + sparse' },
-        { id: 'tpu', label: 'TPU', score: 24, note: 'No native FP64; sparse gathers stall MXU' },
-        { id: 'quantum', label: 'Quantum', score: 16, note: 'Research-stage; data loading limits PDEs' }
+        { id: 'tpu', label: 'TPU', score: 24, note: 'No native FP64 and sparse gathers stall MXU' },
+        { id: 'quantum', label: 'Quantum', score: 16, note: 'Research-stage with data loading limits on PDEs' }
       ]
     },
     llm_train: {

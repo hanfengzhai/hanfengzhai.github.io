@@ -275,37 +275,63 @@
   }
 
   function drawInlineLegend(ctx, items, x, y, pal, rightLimit) {
+    if (!items || !items.length) return;
     ctx.save();
     ctx.font = K.FONTS.sans;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
+    const maxX = rightLimit || 9999;
+
+    /* First pass: compute layout positions so we can draw a clean non-occluding pill backdrop */
+    const placed = [];
     let cx = x;
     let cy = y;
-    const maxX = rightLimit || 9999;
+    let minX = x;
+    let maxRight = x;
+    let maxY = y;
     items.forEach(function (it) {
       const labelW = ctx.measureText(it.label).width;
       const drawW = 24 + labelW;
-      const itemW = drawW + 16;
+      const itemW = drawW + 14;
       if (cx > x && cx + drawW > maxX) {
         cx = x;
         cy += 20;
       }
+      const actualRight = Math.min(maxX, cx + drawW);
+      placed.push({ it: it, cx: cx, cy: cy, availW: Math.max(24, maxX - (cx + 24)) });
+      if (actualRight > maxRight) maxRight = actualRight;
+      if (cy > maxY) maxY = cy;
+      cx += itemW;
+    });
+
+    const padX = 6;
+    const padY = 9;
+    const boxX = minX - padX;
+    const boxY = y - padY;
+    const boxW = Math.min(Math.max(20, maxRight - minX + padX * 2), Math.max(20, maxX - boxX + 2));
+    const boxH = (maxY - y) + padY * 2;
+    ctx.fillStyle = K.withAlpha(pal.canvasBg || pal.bg || '#111110', 0.90);
+    ctx.strokeStyle = K.withAlpha(pal.border || 'rgba(128,128,128,0.2)', 0.75);
+    ctx.lineWidth = 1;
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+    ctx.strokeRect(boxX + 0.5, boxY + 0.5, boxW - 1, boxH - 1);
+
+    placed.forEach(function (p) {
       ctx.save();
-      ctx.strokeStyle = it.color;
-      ctx.lineWidth = it.lw || 2.4;
-      if (it.dash) ctx.setLineDash(it.dash);
+      ctx.strokeStyle = p.it.color;
+      ctx.lineWidth = p.it.lw || 2.4;
+      if (p.it.dash) ctx.setLineDash(p.it.dash);
       ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + 18, cy);
+      ctx.moveTo(p.cx, p.cy);
+      ctx.lineTo(p.cx + 18, p.cy);
       ctx.stroke();
       ctx.restore();
       ctx.fillStyle = pal.text;
       if (maxX < 9000) {
-        K.drawFittedText(ctx, it.label, cx + 24, cy, Math.max(24, maxX - (cx + 24)));
+        K.drawFittedText(ctx, p.it.label, p.cx + 24, p.cy, p.availW);
       } else {
-        ctx.fillText(it.label, cx + 24, cy);
+        ctx.fillText(p.it.label, p.cx + 24, p.cy);
       }
-      cx += itemW;
     });
     ctx.restore();
   }
@@ -635,9 +661,10 @@
 
       /* Panel 2: Output u(x) */
       const rectU = { x: rectA.x + rectA.w + gap + padL, y: padT, w: Math.max(80, w - (rectA.x + rectA.w + gap + padL) - padR), h: rectA.h };
-      const bU = arrayBounds([res.uExact, res.uNO], 0.22);
+      const bU = arrayBounds([res.uExact, res.uNO], 0.16);
+      const spanU = Math.max(1e-4, bU.max - bU.min);
       const axU = K.drawAxesFrame(ctx, rectU, pal, {
-        xMin: 0, xMax: 1, yMin: bU.min, yMax: bU.max,
+        xMin: 0, xMax: 1, yMin: bU.min, yMax: bU.max + spanU * 0.28,
         title: 'Solution u(x)',
         xTicks: [0, 0.5, 1]
       });
@@ -646,7 +673,7 @@
       drawInlineLegend(ctx, [
         { label: 'Exact', color: pal.inkStrong, dash: [6, 4] },
         { label: 'Operator', color: pal.teal }
-      ], rectU.x + 8, rectU.y + 15, pal, rectU.x + rectU.w - 6);
+      ], rectU.x + 10, rectU.y + 14, pal, rectU.x + rectU.w - 6);
 
       /* Bottom Panel: Amortized Wall-Clock Cost over M Queries */
       const costClassic = queries * 0.045; /* 45 ms per classical solve */
@@ -833,7 +860,7 @@
       const topH = Math.round(h * 0.41);
 
       /* Top panel: Physical Kernel Support at current N */
-      const rectK = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(66, topH - 54) };
+      const rectK = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(66, topH - 58) };
       const axK = K.drawAxesFrame(ctx, rectK, pal, {
         xMin: 0, xMax: 1, yMin: 0, yMax: 1.15,
         title: 'Physical Kernel Support at x = 0.5 (N = ' + gridN + ')',
@@ -874,9 +901,9 @@
       }
 
       /* Bottom panel: Output function predictions */
-      const rectU = { x: padL, y: topH + 34, w: rectK.w, h: Math.max(86, h - topH - 82) };
+      const rectU = { x: padL, y: topH + 36, w: rectK.w, h: Math.max(84, h - topH - 84) };
       const axU = K.drawAxesFrame(ctx, rectU, pal, {
-        xMin: 0, xMax: 1, yMin: -1.65, yMax: 1.65,
+        xMin: 0, xMax: 1, yMin: -1.75, yMax: 2.25,
         title: 'Predicted Output u(x)',
         xLabel: 'Spatial coordinate x',
         xTicks: [0, 0.25, 0.5, 0.75, 1],
@@ -1033,14 +1060,14 @@
       const pred = predictAtEpoch(sampleIdx, epoch);
       const sampleErr = relL2(pred, pair.u);
 
-      const topH = Math.round(h * 0.50);
+      const topH = Math.round(h * 0.46);
       const padL = 60;
       const padR = 16;
       const gap = 18;
       const halfW = Math.floor((w - padL * 2 - padR - gap) / 2);
 
       /* Top-Left: Input a^(j)(x) */
-      const rectA = { x: padL, y: 34, w: Math.max(75, halfW), h: Math.max(76, topH - 64) };
+      const rectA = { x: padL, y: 34, w: Math.max(75, halfW), h: Math.max(72, topH - 60) };
       const bA = arrayBounds([pair.a], 0.16);
       const axA = K.drawAxesFrame(ctx, rectA, pal, {
         xMin: 0, xMax: 1, yMin: bA.min, yMax: bA.max,
@@ -1051,17 +1078,22 @@
 
       /* Top-Right: Target u^(j) vs G_theta */
       const rectU = { x: rectA.x + rectA.w + gap + padL, y: 34, w: Math.max(75, w - (rectA.x + rectA.w + gap + padL) - padR), h: rectA.h };
-      const bU = arrayBounds([pair.u, pred], 0.18);
+      const bU = arrayBounds([pair.u, pred], 0.14);
+      const spanU = Math.max(1e-4, bU.max - bU.min);
       const axU = K.drawAxesFrame(ctx, rectU, pal, {
-        xMin: 0, xMax: 1, yMin: Math.min(0, bU.min), yMax: bU.max,
+        xMin: 0, xMax: 1, yMin: Math.min(0, bU.min), yMax: bU.max + spanU * 0.30,
         title: 'Target u vs. G_θ(a)',
         xTicks: [0, 0.5, 1]
       });
       drawCurve(ctx, xs, pair.u, axU.toX, axU.toY, pal.inkStrong, 2.4, [6, 4], rectU);
       drawCurve(ctx, xs, pred, axU.toX, axU.toY, pal.cardinal, 2.5, null, rectU);
+      drawInlineLegend(ctx, [
+        { label: 'Target', color: pal.inkStrong, dash: [6, 4] },
+        { label: 'G_θ(a)', color: pal.cardinal }
+      ], rectU.x + 10, rectU.y + 14, pal, rectU.x + rectU.w - 6);
 
       /* Bottom: Semi-log relative L2 loss curve */
-      const logRect = { x: 8, y: topH + 6, w: w - 16, h: Math.max(110, h - topH - 12) };
+      const logRect = { x: 8, y: topH + 6, w: w - 16, h: Math.max(120, h - topH - 10) };
       const activeIdx = Math.round(epoch / 5);
       K.drawLogPlot(ctx, logRect, [
         { label: 'Train L2', xs: epGrid, values: trainLoss, color: pal.teal, activeIndex: activeIdx },
@@ -1073,7 +1105,7 @@
         xMax: 100,
         yMinExp: -3,
         yMaxExp: 0,
-        legendPos: 'top-right'
+        legendPos: 'top'
       });
 
       ui.setReadout([
@@ -1204,14 +1236,15 @@
       const activeIdx = grids.indexOf(testN);
       const cur = allRes[activeIdx >= 0 ? activeIdx : 2];
 
-      const topH = Math.round(h * 0.50);
+      const topH = Math.round(h * 0.45);
       const padL = 62;
       const padR = 18;
-      const rectTop = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(80, topH - 58) };
-      const b = arrayBounds([cur.uTrue, cur.uNO, cur.uCNN], 0.20);
+      const rectTop = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(72, topH - 58) };
+      const b = arrayBounds([cur.uTrue, cur.uNO, cur.uCNN], 0.16);
+      const spanB = Math.max(1e-4, b.max - b.min);
 
       const ax = K.drawAxesFrame(ctx, rectTop, pal, {
-        xMin: 0, xMax: 1, yMin: b.min, yMax: b.max,
+        xMin: 0, xMax: 1, yMin: b.min, yMax: b.max + spanB * 0.28,
         title: 'Zero-Shot Evaluation at N = ' + testN + ' (Trained at N = 16)',
         xTicks: [0, 0.25, 0.5, 0.75, 1]
       });
@@ -1235,9 +1268,9 @@
         { label: 'Exact', color: pal.inkStrong, dash: [6, 4] },
         { label: 'Neural Op', color: pal.teal },
         { label: 'CNN', color: pal.cardinal }
-      ], rectTop.x + 10, rectTop.y + 16, pal, rectTop.x + rectTop.w - 8);
+      ], rectTop.x + 10, rectTop.y + 14, pal, rectTop.x + rectTop.w - 8);
 
-      const logRect = { x: 8, y: topH + 6, w: w - 16, h: Math.max(115, h - topH - 12) };
+      const logRect = { x: 8, y: topH + 6, w: w - 16, h: Math.max(125, h - topH - 10) };
       K.drawLogPlot(ctx, logRect, [
         { label: 'Neural Op Error', xs: [1, 2, 3, 4], values: allRes.map(function (r) { return r.errNO; }), color: pal.teal, marker: true, activeIndex: activeIdx },
         { label: 'CNN Error', xs: [1, 2, 3, 4], values: allRes.map(function (r) { return r.errCNN; }), color: pal.cardinal, marker: true, activeIndex: activeIdx }
@@ -1252,7 +1285,7 @@
         },
         yMinExp: -3,
         yMaxExp: 0,
-        legendPos: 'top-left'
+        legendPos: 'top'
       });
 
       ui.setReadout([
@@ -1384,11 +1417,12 @@
       const padR = 20;
       const midY = Math.round(h * 0.52);
 
-      const rectTop = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(80, midY - 58) };
+      const rectTop = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(76, midY - 62) };
       lastRect = rectTop;
-      const bTop = arrayBounds([res.vArr, res.kSlice, res.prod], 0.16);
+      const bTop = arrayBounds([res.vArr, res.kSlice, res.prod], 0.14);
+      const spanTop = Math.max(1e-4, bTop.max - bTop.min);
       const axT = K.drawAxesFrame(ctx, rectTop, pal, {
-        xMin: 0, xMax: 1, yMin: Math.min(-0.2, bTop.min), yMax: bTop.max,
+        xMin: 0, xMax: 1, yMin: Math.min(-0.2, bTop.min), yMax: bTop.max + spanTop * 0.28,
         title: 'Integrand at x = ' + K.fmt(queryX, 2) + ' (drag to scrub)',
         xTicks: [0, 0.25, 0.5, 0.75, 1]
       });
@@ -1415,12 +1449,12 @@
 
       drawInlineLegend(ctx, [
         { label: 'v(y)', color: pal.blue },
-        { label: 'κ(x, y)', color: pal.cardinal },
+        { label: kernelType === 'green' ? '4·G(x, y)' : 'κ(x, y)', color: pal.cardinal },
         { label: 'κ·v Area', color: pal.amber }
-      ], rectTop.x + 10, rectTop.y + 16, pal, rectTop.x + rectTop.w - 8);
+      ], rectTop.x + 10, rectTop.y + 14, pal, rectTop.x + rectTop.w - 8);
 
       /* Bottom panel: Resulting integral output (Kv)(x) */
-      const rectBot = { x: padL, y: midY + 26, w: rectTop.w, h: Math.max(80, h - midY - 62) };
+      const rectBot = { x: padL, y: midY + 30, w: rectTop.w, h: Math.max(76, h - midY - 72) };
       const bBot = arrayBounds([res.out], 0.22);
       const axB = K.drawAxesFrame(ctx, rectBot, pal, {
         xMin: 0, xMax: 1, yMin: bBot.min, yMax: bBot.max,
@@ -1454,7 +1488,7 @@
       ctx.fill();
       ctx.restore();
 
-      const kNames = { green: 'Dirichlet Green', gauss: 'Gaussian', helm: 'Helmholtz' };
+      const kNames = { green: '4·G(x,y) Green', gauss: 'Gaussian', helm: 'Helmholtz' };
       ui.setReadout([
         { key: 'Query x', val: K.fmt(queryX, 2) },
         { key: 'Kernel', val: kNames[kernelType] },
@@ -1625,7 +1659,7 @@
       const halfW = Math.floor((w - padL * 2 - padR - gap) / 2);
 
       /* Top-Left: Branch Input a(x) with m Sensor Dots */
-      const rectB = { x: padL, y: 34, w: Math.max(75, halfW), h: Math.max(72, topH - 58) };
+      const rectB = { x: padL, y: 34, w: Math.max(75, halfW), h: Math.max(70, topH - 62) };
       const bA = arrayBounds([res.aFine], 0.22);
       const axB = K.drawAxesFrame(ctx, rectB, pal, {
         xMin: 0, xMax: 1, yMin: bA.min, yMax: bA.max,
@@ -1675,10 +1709,11 @@
       ctx.restore();
 
       /* Bottom: Dot-Product Output u(y) = sum b_k t_k(y) */
-      const rectO = { x: padL, y: topH + 26, w: Math.max(80, w - padL - padR), h: Math.max(82, h - topH - 74) };
-      const bU = arrayBounds([res.uTrue, res.uPred], 0.22);
+      const rectO = { x: padL, y: topH + 30, w: Math.max(80, w - padL - padR), h: Math.max(78, h - topH - 76) };
+      const bU = arrayBounds([res.uTrue, res.uPred], 0.16);
+      const spanO = Math.max(1e-4, bU.max - bU.min);
       const axO = K.drawAxesFrame(ctx, rectO, pal, {
-        xMin: 0, xMax: 1, yMin: bU.min, yMax: bU.max,
+        xMin: 0, xMax: 1, yMin: bU.min, yMax: bU.max + spanO * 0.28,
         title: 'Dot Product Output u(y) = Σ b_k(a) t_k(y)',
         xLabel: 'Continuous query coordinate y',
         xTicks: [0, 0.25, 0.5, 0.75, 1]
@@ -1707,7 +1742,7 @@
       drawInlineLegend(ctx, [
         { label: 'Exact u(y)', color: pal.inkStrong, dash: [6, 4] },
         { label: 'DeepONet', color: pal.teal }
-      ], rectO.x + 10, rectO.y + 16, pal, rectO.x + rectO.w - 8);
+      ], rectO.x + 10, rectO.y + 14, pal, rectO.x + rectO.w - 8);
 
       ui.setReadout([
         { key: 'Sensors m', val: String(sensors) },
@@ -1889,13 +1924,14 @@
       const res = evalFamily(opType);
 
       const narrow = w < 440;
-      const topH = Math.round(h * 0.45);
+      const topH = Math.round(h * 0.43);
       const padL = 62;
       const padR = 18;
-      const rectTop = { x: padL, y: 32, w: Math.max(80, w - padL - padR), h: Math.max(70, topH - 54) };
-      const b = arrayBounds([res.sampleTrue, res.sampleApprox], 0.20);
+      const rectTop = { x: padL, y: 32, w: Math.max(80, w - padL - padR), h: Math.max(66, topH - 54) };
+      const b = arrayBounds([res.sampleTrue, res.sampleApprox], 0.16);
+      const spanB = Math.max(1e-4, b.max - b.min);
       const ax = K.drawAxesFrame(ctx, rectTop, pal, {
-        xMin: 0, xMax: 1, yMin: b.min, yMax: b.max,
+        xMin: 0, xMax: 1, yMin: b.min, yMax: b.max + spanB * 0.28,
         title: 'Nonlinear Operator Sample (p = ' + widthP + ' Terms)',
         xTicks: [0, 0.25, 0.5, 0.75, 1]
       });
@@ -1905,98 +1941,26 @@
       drawInlineLegend(ctx, [
         { label: 'Exact G(a)', color: pal.inkStrong, dash: [6, 4] },
         { label: 'p-Term Approx', color: pal.cardinal }
-      ], rectTop.x + 10, rectTop.y + 16, pal, rectTop.x + rectTop.w - 8);
+      ], rectTop.x + 10, rectTop.y + 14, pal, rectTop.x + rectTop.w - 8);
 
-      const botY = rectTop.y + rectTop.h + 52;
-      const rectBot = { x: padL, y: botY, w: rectTop.w, h: Math.max(84, h - botY - 46) };
-      const axB = K.drawAxesFrame(ctx, rectBot, pal, {
-        xMin: 1,
-        xMax: 20,
-        yMin: -5,
-        yMax: 0,
+      const logRect = { x: 8, y: topH + 6, w: w - 16, h: Math.max(132, h - topH - 10) };
+      K.drawLogPlot(ctx, logRect, [
+        { label: 'Sup Error (K)', xs: res.ps, values: res.maxErrs, color: pal.cardinal, marker: true, activeIndex: widthP - 1 },
+        { label: 'Mean Error', xs: res.ps, values: res.meanErrs, color: pal.teal, dash: [5, 3], activeIndex: widthP - 1 }
+      ], pal, {
         title: narrow ? 'Uniform Error vs. Basis Width p' : 'Uniform Approximation Error vs. Basis Width p',
         xLabel: 'Latent Basis Width p',
+        xMin: 1,
+        xMax: 20,
         xInt: true,
-        xTicks: [1, 5, 10, 15, 20],
-        yTicks: rectBot.h < 130 ? [-4, -2, 0] : [-5, -4, -3, -2, -1, 0],
-        yFormat: function (v) { return '1e' + Math.round(v); }
+        yMinExp: -5,
+        yMaxExp: 0,
+        tol: 0.01,
+        tolLabel: '1% target',
+        tolLabelPos: 'below',
+        tolLabelAlign: 'left',
+        legendPos: 'top'
       });
-
-      const logMax = res.maxErrs.map(function (v) { return K.clamp(Math.log10(Math.max(1e-5, v)), -5, 0); });
-      const logMean = res.meanErrs.map(function (v) { return K.clamp(Math.log10(Math.max(1e-5, v)), -5, 0); });
-
-      /* 1% target threshold line with label placed bottom-left below line, clear of top-right legend */
-      const yTol = axB.toY(-2);
-      ctx.save();
-      ctx.strokeStyle = K.withAlpha(pal.amber, 0.85);
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      ctx.moveTo(rectBot.x, yTol);
-      ctx.lineTo(rectBot.x + rectBot.w, yTol);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.font = K.FONTS.sans;
-      ctx.fillStyle = pal.amber;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      K.drawFittedText(ctx, '1% target', rectBot.x + 8, yTol + 5, Math.max(60, rectBot.w * 0.42));
-      ctx.restore();
-
-      drawCurve(ctx, res.ps, logMean, axB.toX, axB.toY, pal.teal, 2.2, [5, 3], rectBot);
-      drawCurve(ctx, res.ps, logMax, axB.toX, axB.toY, pal.cardinal, 2.4, null, rectBot);
-
-      /* Markers on Sup Error curve + active highlights at widthP */
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(rectBot.x, rectBot.y, rectBot.w, rectBot.h);
-      ctx.clip();
-      for (let i = 0; i < res.ps.length; i++) {
-        const px = axB.toX(res.ps[i]);
-        const pyM = axB.toY(logMax[i]);
-        ctx.fillStyle = pal.cardinal;
-        ctx.beginPath();
-        ctx.arc(px, pyM, i === widthP - 1 ? 5.2 : 2.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      const actX = axB.toX(res.ps[widthP - 1]);
-      ctx.fillStyle = pal.teal;
-      ctx.beginPath();
-      ctx.arc(actX, axB.toY(logMean[widthP - 1]), 4.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      /* Top-right stacked legend strictly clear of bottom-left 1% target label */
-      ctx.save();
-      ctx.font = K.FONTS.sans;
-      const legEntries = [
-        { label: 'Sup Error (K)', color: pal.cardinal, dash: null },
-        { label: 'Mean Error', color: pal.teal, dash: [5, 3] }
-      ];
-      let maxLblW = 0;
-      legEntries.forEach(function (e) {
-        const mw = ctx.measureText(e.label).width;
-        if (mw > maxLblW) maxLblW = mw;
-      });
-      const legX = Math.max(rectBot.x + rectBot.w * 0.5, rectBot.x + rectBot.w - (24 + maxLblW) - 8);
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      legEntries.forEach(function (e, idx) {
-        const ly = rectBot.y + 13 + idx * 19;
-        ctx.save();
-        ctx.strokeStyle = e.color;
-        ctx.lineWidth = 2.4;
-        if (e.dash) ctx.setLineDash(e.dash);
-        ctx.beginPath();
-        ctx.moveTo(legX, ly);
-        ctx.lineTo(legX + 18, ly);
-        ctx.stroke();
-        ctx.restore();
-        ctx.fillStyle = pal.text;
-        K.drawFittedText(ctx, e.label, legX + 24, ly, Math.max(40, rectBot.x + rectBot.w - (legX + 24) - 6));
-      });
-      ctx.restore();
 
       const curMax = res.maxErrs[widthP - 1];
       const curMean = res.meanErrs[widthP - 1];
@@ -2141,7 +2105,7 @@
       const halfW = Math.floor((w - padL * 2 - padR - gap) / 2);
 
       /* Stage 1 (Top-Left): Physical input v(x) */
-      const rect1 = { x: padL, y: 34, w: Math.max(75, halfW), h: Math.max(72, topH - 58) };
+      const rect1 = { x: padL, y: 34, w: Math.max(75, halfW), h: Math.max(70, topH - 62) };
       const b1 = arrayBounds([res.v], 0.20);
       const ax1 = K.drawAxesFrame(ctx, rect1, pal, {
         xMin: 0, xMax: 1, yMin: b1.min, yMax: b1.max,
@@ -2154,19 +2118,22 @@
       const rect2 = { x: rect1.x + rect1.w + gap + padL, y: 34, w: Math.max(75, w - (rect1.x + rect1.w + gap + padL) - padR), h: rect1.h };
       const maxSpec = Math.max(1.0, Math.max.apply(null, res.magIn), Math.max.apply(null, res.magR));
       const ax2 = K.drawAxesFrame(ctx, rect2, pal, {
-        xMin: 0, xMax: 20, yMin: 0, yMax: maxSpec * 1.15,
+        xMin: -0.6, xMax: 20.6, yMin: 0, yMax: maxSpec * 1.18,
         title: '2. Spectrum & Filter R_k',
         xInt: true,
         xTicks: [0, 5, 10, 15, 20]
       });
 
-      /* Highlight retained frequency band k <= kMax */
+      /* Highlight retained frequency band k <= kMax (clipped strictly inside rect2) */
       ctx.save();
+      ctx.beginPath();
+      ctx.rect(rect2.x, rect2.y, rect2.w, rect2.h);
+      ctx.clip();
       ctx.fillStyle = pal.cardinalSoft;
-      const cutX = ax2.toX(kMax + 0.4);
+      const cutX = ax2.toX(kMax + 0.45);
       ctx.fillRect(rect2.x, rect2.y, Math.max(0, cutX - rect2.x), rect2.h);
 
-      const barW = Math.max(3, (rect2.w / 21) * 0.62);
+      const barW = Math.max(3, (rect2.w / 22) * 0.62);
       for (let k = 0; k <= 20; k++) {
         const bx = ax2.toX(k) - barW * 0.5;
         const by = ax2.toY(res.magIn[k]);
@@ -2189,10 +2156,11 @@
       ctx.restore();
 
       /* Stage 3 (Bottom): Output via Inverse FFT */
-      const rect3 = { x: padL, y: topH + 26, w: Math.max(80, w - padL - padR), h: Math.max(82, h - topH - 60) };
-      const b3 = arrayBounds([res.v, res.wOut], 0.22);
+      const rect3 = { x: padL, y: topH + 30, w: Math.max(80, w - padL - padR), h: Math.max(78, h - topH - 72) };
+      const b3 = arrayBounds([res.v, res.wOut], 0.16);
+      const span3 = Math.max(1e-4, b3.max - b3.min);
       const ax3 = K.drawAxesFrame(ctx, rect3, pal, {
-        xMin: 0, xMax: 1, yMin: b3.min, yMax: b3.max,
+        xMin: 0, xMax: 1, yMin: b3.min, yMax: b3.max + span3 * 0.28,
         title: '3. Inverse FFT Output F^(-1)(R · F(v))',
         xLabel: 'Spatial coordinate x',
         xTicks: [0, 0.25, 0.5, 0.75, 1]
@@ -2203,7 +2171,7 @@
       drawInlineLegend(ctx, [
         { label: 'Input v(x)', color: K.withAlpha(pal.blue, 0.65), dash: [5, 4] },
         { label: 'Fourier Layer Output', color: pal.teal }
-      ], rect3.x + 10, rect3.y + 16, pal, rect3.x + rect3.w - 8);
+      ], rect3.x + 10, rect3.y + 14, pal, rect3.x + rect3.w - 8);
 
       ui.setReadout([
         { key: 'FFT Grid', val: 'N = 128' },
@@ -2340,10 +2308,11 @@
       const midY = Math.round(h * 0.52);
 
       /* Top: Exact vs Truncated */
-      const rectTop = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(80, midY - 58) };
-      const b = arrayBounds([data.arr, recon], 0.22);
+      const rectTop = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(76, midY - 62) };
+      const b = arrayBounds([data.arr, recon], 0.16);
+      const spanM = Math.max(1e-4, b.max - b.min);
       const axT = K.drawAxesFrame(ctx, rectTop, pal, {
-        xMin: 0, xMax: 1, yMin: b.min, yMax: b.max,
+        xMin: 0, xMax: 1, yMin: b.min, yMax: b.max + spanM * 0.28,
         title: 'Reconstruction with k_max = ' + kMax + ' Fourier Modes',
         xTicks: [0, 0.25, 0.5, 0.75, 1]
       });
@@ -2353,12 +2322,12 @@
       drawInlineLegend(ctx, [
         { label: 'Exact Field', color: pal.inkStrong, dash: [6, 4] },
         { label: 'Truncated (k <= ' + kMax + ')', color: pal.cardinal }
-      ], rectTop.x + 10, rectTop.y + 16, pal, rectTop.x + rectTop.w - 8);
+      ], rectTop.x + 10, rectTop.y + 14, pal, rectTop.x + rectTop.w - 8);
 
       /* Bottom: Log-magnitude spectrum with cutoff gate */
-      const rectBot = { x: padL, y: midY + 26, w: rectTop.w, h: Math.max(80, h - midY - 60) };
+      const rectBot = { x: padL, y: midY + 30, w: rectTop.w, h: Math.max(76, h - midY - 72) };
       const axB = K.drawAxesFrame(ctx, rectBot, pal, {
-        xMin: 0, xMax: 36, yMin: -4, yMax: 0,
+        xMin: -0.8, xMax: 36.8, yMin: -4, yMax: 0,
         title: 'Log10 Fourier Magnitude Spectrum |û_k|',
         xLabel: 'Wave number k',
         xInt: true,
@@ -2368,11 +2337,14 @@
       });
 
       ctx.save();
+      ctx.beginPath();
+      ctx.rect(rectBot.x, rectBot.y, rectBot.w, rectBot.h);
+      ctx.clip();
       const cutX = axB.toX(kMax + 0.5);
       ctx.fillStyle = pal.tealSoft;
       ctx.fillRect(rectBot.x, rectBot.y, Math.max(0, cutX - rectBot.x), rectBot.h);
 
-      const barW = Math.max(3, (rectBot.w / 37) * 0.68);
+      const barW = Math.max(3, (rectBot.w / 38) * 0.68);
       for (let k = 0; k <= 36; k++) {
         const logM = K.clamp(Math.log10(mags[k]), -4, 0);
         const bx = axB.toX(k) - barW * 0.5;
@@ -2566,9 +2538,9 @@
       /* Top Band: Interactive Architecture Block Diagram */
       const diagH = 88;
       const boxNames = ['a, x', 'P', 'F1+W', 'F2+W', 'F3+W', 'Q → u'];
-      const marginX = 20;
+      const marginX = w < 440 ? 10 : 20;
       const availW = Math.max(200, w - marginX * 2);
-      const gapX = Math.max(10, Math.min(20, availW * 0.03));
+      const gapX = Math.max(8, Math.min(20, availW * 0.03));
       const boxW = (availW - gapX * (boxNames.length - 1)) / boxNames.length;
       const boxH = 40;
       const boxY = 22;
@@ -2588,7 +2560,7 @@
         ctx.fillStyle = active ? pal.cardinal : pal.text;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(boxNames[i], bx + boxW * 0.5, boxY + boxH * 0.5);
+        K.drawFittedText(ctx, boxNames[i], bx + boxW * 0.5, boxY + boxH * 0.5, Math.max(20, boxW - 6));
 
         if (i < boxNames.length - 1) {
           K.drawArrow(ctx, bx + boxW + 2, boxY + boxH * 0.5, bx + boxW + gapX - 2, boxY + boxH * 0.5, pal.textMuted, 1.5, 6);
@@ -2626,9 +2598,10 @@
         });
         drawCurve(ctx, res.xs, res.a, ax.toX, ax.toY, pal.blue, 2.6, null, plotRect);
       } else if (stageIdx === 5) {
-        const b = arrayBounds([res.uTrue, res.uProj], 0.20);
+        const b = arrayBounds([res.uTrue, res.uProj], 0.16);
+        const spanP = Math.max(1e-4, b.max - b.min);
         const ax = K.drawAxesFrame(ctx, plotRect, pal, {
-          xMin: 0, xMax: 1, yMin: Math.min(0, b.min), yMax: b.max,
+          xMin: 0, xMax: 1, yMin: Math.min(0, b.min), yMax: b.max + spanP * 0.26,
           title: 'Stage 5: Projected Output Q(v_3) vs. Exact PDE',
           xLabel: 'Spatial coordinate x',
           xTicks: [0, 0.25, 0.5, 0.75, 1]
@@ -2638,12 +2611,13 @@
         drawInlineLegend(ctx, [
           { label: 'Exact u(x)', color: pal.inkStrong, dash: [6, 4] },
           { label: useSkip ? 'FNO (FFT + W)' : 'FNO (No W Skip)', color: useSkip ? pal.teal : pal.cardinal }
-        ], plotRect.x + 10, plotRect.y + 16, pal, plotRect.x + plotRect.w - 8);
+        ], plotRect.x + 10, plotRect.y + 14, pal, plotRect.x + plotRect.w - 8);
       } else {
         const chans = res.stagesData[stageIdx];
-        const b = arrayBounds(chans, 0.22);
+        const b = arrayBounds(chans, 0.16);
+        const spanC = Math.max(1e-4, b.max - b.min);
         const ax = K.drawAxesFrame(ctx, plotRect, pal, {
-          xMin: 0, xMax: 1, yMin: b.min, yMax: b.max,
+          xMin: 0, xMax: 1, yMin: b.min, yMax: b.max + spanC * 0.28,
           title: stages[stageIdx] + ': Latent Feature Channels (d_v = 4)',
           xLabel: 'Spatial coordinate x',
           xTicks: [0, 0.25, 0.5, 0.75, 1]
@@ -2657,7 +2631,7 @@
           { label: 'ch 2', color: cols[1] },
           { label: 'ch 3', color: cols[2] },
           { label: 'ch 4', color: cols[3] }
-        ], plotRect.x + 10, plotRect.y + 16, pal, plotRect.x + plotRect.w - 8);
+        ], plotRect.x + 10, plotRect.y + 14, pal, plotRect.x + plotRect.w - 8);
       }
 
       ui.setReadout([
@@ -2866,6 +2840,12 @@
         const gnoTitle = narrow ? 'GNO: Ball B_r(x*) (tap node)' : 'GNO: Local Ball B_r(x*) (click node)';
         K.drawFittedText(ctx, gnoTitle, titleX, 12, maxTitleW);
 
+        /* Clip geometry strictly below the top title so B_r(x*) never overlaps text */
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(4, topPad - 4, w - 8, h - topPad);
+        ctx.clip();
+
         /* Draw airfoil boundary silhouette */
         ctx.fillStyle = pal.surface2;
         ctx.strokeStyle = pal.inkStrong;
@@ -2918,6 +2898,7 @@
           ctx.arc(toX(pt.x), toY(pt.y), k === qIdx ? 6.2 : (inside ? 4.0 : 2.8), 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
 
         ui.setReadout([
           { key: 'Method', val: 'Graph GNO' },
@@ -3105,13 +3086,14 @@
       }
       const activeIdx = Math.round(lam / 0.25);
 
-      const topH = Math.round(h * 0.49);
+      const topH = Math.round(h * 0.45);
       const padL = 62;
       const padR = 18;
-      const rectTop = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(76, topH - 56) };
-      const b = arrayBounds([cur.uTrue, cur.uData, cur.uPINO], 0.22);
+      const rectTop = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(72, topH - 58) };
+      const b = arrayBounds([cur.uTrue, cur.uData, cur.uPINO], 0.16);
+      const spanP = Math.max(1e-4, b.max - b.min);
       const ax = K.drawAxesFrame(ctx, rectTop, pal, {
-        xMin: 0, xMax: 1, yMin: b.min, yMax: b.max,
+        xMin: 0, xMax: 1, yMin: b.min, yMax: b.max + spanP * 0.28,
         title: (regime === 'ood' ? 'OOD Test Input' : 'In-Distribution Test') + ': Data FNO vs. PINO',
         xTicks: [0, 0.25, 0.5, 0.75, 1]
       });
@@ -3123,9 +3105,9 @@
         { label: 'Exact', color: pal.inkStrong, dash: [6, 4] },
         { label: 'Data-Only (λ=0)', color: pal.amber },
         { label: 'PINO', color: pal.teal }
-      ], rectTop.x + 10, rectTop.y + 16, pal, rectTop.x + rectTop.w - 8);
+      ], rectTop.x + 10, rectTop.y + 14, pal, rectTop.x + rectTop.w - 8);
 
-      const logRect = { x: 8, y: topH + 6, w: w - 16, h: Math.max(115, h - topH - 12) };
+      const logRect = { x: 8, y: topH + 6, w: w - 16, h: Math.max(125, h - topH - 10) };
       K.drawLogPlot(ctx, logRect, [
         { label: 'Solution L2 Err', xs: lamGrid, values: l2Curve, color: pal.teal, activeIndex: activeIdx },
         { label: 'PDE Residual', xs: lamGrid, values: resCurve, color: pal.cardinal, dash: [5, 3], activeIndex: activeIdx }
@@ -3137,7 +3119,7 @@
         xInt: false,
         yMinExp: -4,
         yMaxExp: 0,
-        legendPos: 'top-right'
+        legendPos: 'top'
       });
 
       ui.setReadout([
@@ -3280,10 +3262,11 @@
       const padR = 18;
       const midY = Math.round(h * 0.54);
 
-      const rectTop = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(82, midY - 58) };
-      const b = arrayBounds([res.u, res.uFour, res.uLoc], 0.22);
+      const rectTop = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(78, midY - 62) };
+      const b = arrayBounds([res.u, res.uFour, res.uLoc], 0.16);
+      const spanW = Math.max(1e-4, b.max - b.min);
       const axT = K.drawAxesFrame(ctx, rectTop, pal, {
-        xMin: 0, xMax: 1, yMin: b.min, yMax: b.max,
+        xMin: 0, xMax: 1, yMin: b.min, yMax: b.max + spanW * 0.30,
         title: 'K = ' + budgetK + ' Coeffs: Fourier vs. ' + res.locLabel,
         xTicks: [0, 0.25, 0.5, 0.75, 1]
       });
@@ -3295,9 +3278,9 @@
         { label: 'Exact', color: pal.inkStrong, dash: [6, 4] },
         { label: 'Fourier', color: pal.cardinal },
         { label: res.locLabel, color: pal.teal }
-      ], rectTop.x + 10, rectTop.y + 16, pal, rectTop.x + rectTop.w - 8);
+      ], rectTop.x + 10, rectTop.y + 14, pal, rectTop.x + rectTop.w - 8);
 
-      const rectBot = { x: padL, y: midY + 26, w: rectTop.w, h: Math.max(76, h - midY - 74) };
+      const rectBot = { x: padL, y: midY + 30, w: rectTop.w, h: Math.max(74, h - midY - 76) };
       const maxE = Math.max(0.1, res.maxFour, res.maxLoc) * 1.15;
       const axB = K.drawAxesFrame(ctx, rectBot, pal, {
         xMin: 0, xMax: 1, yMin: 0, yMax: maxE,
@@ -3356,7 +3339,7 @@
     K.addSlider(ui.toolbar, {
       label: 'Mode k0',
       min: 2,
-      max: 8,
+      max: 7,
       step: 1,
       value: modeK0,
       width: 120,
@@ -3484,10 +3467,11 @@
       const midY = Math.round(h * 0.52);
       const activeCol = antiAlias ? pal.teal : pal.cardinal;
 
-      const rectTop = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(80, midY - 58) };
-      const b = arrayBounds([res.yTrueBand, res.yRecon], 0.22);
+      const rectTop = { x: padL, y: 34, w: Math.max(80, w - padL - padR), h: Math.max(76, midY - 62) };
+      const b = arrayBounds([res.yTrueBand, res.yRecon], 0.16);
+      const spanA = Math.max(1e-4, b.max - b.min);
       const axT = K.drawAxesFrame(ctx, rectTop, pal, {
-        xMin: 0, xMax: 1, yMin: b.min, yMax: b.max,
+        xMin: 0, xMax: 1, yMin: b.min, yMax: b.max + spanA * 0.28,
         title: antiAlias ? 'CNO 2x Anti-Aliased Activation' : 'Naive 1x Activation (Harmonics > N/2 Alias)',
         xTicks: [0, 0.25, 0.5, 0.75, 1]
       });
@@ -3509,11 +3493,11 @@
       drawInlineLegend(ctx, [
         { label: 'True Bandlimited', color: pal.inkStrong, dash: [6, 4] },
         { label: antiAlias ? 'CNO 2x' : 'Aliased 1x', color: activeCol }
-      ], rectTop.x + 10, rectTop.y + 16, pal, rectTop.x + rectTop.w - 8);
+      ], rectTop.x + 10, rectTop.y + 14, pal, rectTop.x + rectTop.w - 8);
 
       /* Bottom: Spectrum k = 0..nyq comparing true vs computed */
-      const rectBot = { x: padL, y: midY + 26, w: rectTop.w, h: Math.max(80, h - midY - 60) };
-      const maxS = Math.max(0.25, Math.max.apply(null, res.magTrue), Math.max.apply(null, res.magComp)) * 1.18;
+      const rectBot = { x: padL, y: midY + 30, w: rectTop.w, h: Math.max(76, h - midY - 72) };
+      const maxS = Math.max(0.25, Math.max.apply(null, res.magTrue), Math.max.apply(null, res.magComp)) * 1.46;
       const axB = K.drawAxesFrame(ctx, rectBot, pal, {
         xMin: -0.5, xMax: res.nyq + 0.5, yMin: 0, yMax: maxS,
         title: 'Spectrum Below Nyquist (k_Nyq = ' + res.nyq + ')',
@@ -3521,6 +3505,10 @@
         xInt: true
       });
 
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(rectBot.x, rectBot.y, rectBot.w, rectBot.h);
+      ctx.clip();
       const slotW = rectBot.w / (res.nyq + 1);
       const bw = Math.max(3, Math.min(12, slotW * 0.36));
       for (let k = 0; k <= res.nyq; k++) {
@@ -3534,12 +3522,13 @@
         ctx.fillStyle = hasAlias ? pal.cardinal : pal.teal;
         ctx.fillRect(cx + 1, yC, bw, Math.max(1, y0 - yC));
       }
+      ctx.restore();
 
       drawInlineLegend(ctx, [
         { label: 'True Mode', color: pal.blue },
         { label: 'Aliased Spike', color: pal.cardinal },
         { label: 'Clean Mode', color: pal.teal }
-      ], rectBot.x + 10, rectBot.y + 16, pal, rectBot.x + rectBot.w - 8);
+      ], rectBot.x + 10, rectBot.y + 14, pal, rectBot.x + rectBot.w - 8);
 
       ui.setReadout([
         { key: 'Nyquist N/2', val: String(res.nyq) },
@@ -3639,14 +3628,14 @@
       const activeId = focus === 'best' ? topPick.model.id : focus;
       const activeEntry = ranked.find(function (r) { return r.model.id === activeId; }) || topPick;
 
-      const stacked = w < 480;
+      const stacked = w < 520;
       const splitX = stacked ? w : Math.round(w * 0.56);
       const radarH = stacked ? Math.round(h * 0.50) : h;
       const cx = stacked ? Math.round(w * 0.5) : Math.round(splitX * 0.5);
-      const cy = stacked ? Math.round(28 + (radarH - 28) * 0.52) : Math.round(h * 0.55);
+      const cy = stacked ? Math.round(28 + (radarH - 28) * 0.52) : Math.round(h * 0.58);
       const rad = stacked
         ? Math.max(30, Math.min(w * 0.5 - 94, (radarH - 54) * 0.42))
-        : Math.max(36, Math.min(splitX * 0.5 - 92, (h - 90) * 0.40));
+        : Math.max(36, Math.min(splitX * 0.5 - 92, (h - 110) * 0.39));
       const lblOffset = stacked ? 8 : 10;
 
       ctx.save();
@@ -3655,6 +3644,13 @@
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       K.drawFittedText(ctx, 'Profile: ' + activeEntry.model.id, stacked ? 12 : 18, stacked ? 8 : 12, Math.max(100, splitX - 24));
+      if (!stacked) {
+        const activeLegCol = activeEntry.model.id === topPick.model.id ? pal.teal : pal.cardinal;
+        drawInlineLegend(ctx, [
+          { label: activeEntry.model.id, color: activeLegCol },
+          { label: 'Target', color: K.withAlpha(pal.blue, 0.85), dash: [4, 3] }
+        ], 24, 44, pal, splitX - 10);
+      }
 
       /* Radar concentric rings */
       for (let ring = 1; ring <= 5; ring++) {

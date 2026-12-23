@@ -151,7 +151,7 @@
       const { ctx, w, h } = K.fitCanvas(canvas, 420);
       if (!ctx || w < 40 || h < 40) return;
 
-      /* Match hero surface background seamlessly */
+      /* Match hero surface background */
       ctx.save();
       ctx.fillStyle = pal.bg;
       ctx.fillRect(0, 0, w, h);
@@ -400,9 +400,14 @@
       const padR = 24;
       const rodY = 34;
       const rodH = 26;
-      const plotTop = rodY + rodH + 38;
-      const padB = 54;
       const plotW = Math.max(60, w - padL - padR);
+      const legendItems = [
+        { label: 'Exact continuous u(x)', color: pal.blue, dash: [6, 4], lw: 2.2 },
+        { label: 'FDM grid values u_i', color: pal.cardinal, lw: 2.4, dot: true }
+      ];
+      const legH = measureLegendHeight(ctx, legendItems, plotW);
+      const plotTop = rodY + rodH + 14 + legH + 10;
+      const padB = 54;
       const plotH = Math.max(80, h - plotTop - padB);
 
       /* Physical metal rod temperature bar at top */
@@ -442,10 +447,7 @@
       ctx.restore();
 
       /* Legend strip above plot */
-      drawLegendRow(ctx, padL, plotTop - 16, [
-        { label: 'Exact continuous u(x)', color: pal.blue, dash: [6, 4], lw: 2.2 },
-        { label: 'FDM grid values u_i', color: pal.cardinal, lw: 2.4, dot: true }
-      ], pal, plotW);
+      drawLegendRow(ctx, padL, rodY + rodH + 18, legendItems, pal, plotW);
 
       const rect = { x: padL, y: plotTop, w: plotW, h: plotH };
       const axes = K.drawAxesFrame(ctx, rect, pal, {
@@ -593,7 +595,7 @@
       const yMin = fnKey === 'sin' ? -1.4 : 0.0;
       const yMax = fnKey === 'sin' ? 2.2 : 4.2;
 
-      const padL = 68;
+      const padL = 74;
       const padR = 24;
       const padB = 54;
       const plotW = Math.max(60, w - padL - padR);
@@ -614,7 +616,7 @@
         yMax: yMax,
         xLabel: 'Coordinate x',
         yLabel: 'u(x)',
-        yLabelOffset: 52,
+        yLabelOffset: 56,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -672,10 +674,15 @@
       ctx.stroke();
 
       ctx.font = K.FONTS.monoBold;
+      const hLbl = 'h = ' + K.fmt(stepH, 2);
+      const hLblW = ctx.measureText(hLbl).width;
+      const hMidX = K.clamp((px0 + pxP) * 0.5, rect.x + hLblW * 0.5 + 8, rect.x + rect.w - hLblW * 0.5 - 8);
+      ctx.fillStyle = K.withAlpha(pal.canvasBg, 0.88);
+      ctx.fillRect(hMidX - hLblW * 0.5 - 4, brY - 21, hLblW + 8, 17);
       ctx.fillStyle = pal.cardinal;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('h = ' + K.fmt(stepH, 2), (px0 + pxP) * 0.5, brY - 5);
+      ctx.fillText(hLbl, hMidX, brY - 5);
 
       /* Dots at x0 and x0 + h */
       const exactP = evalFn(xProbe);
@@ -977,22 +984,24 @@
         : { x: leftBox.w + gap, y: 0, w: w - leftBox.w - gap, h: h };
 
       /* Left panel: Curve + Forward vs Central secant */
-      const padL = 62;
+      const padL = 68;
       const padR = 14;
-      const padT = 48;
       const padB = 50;
+      const lPlotW = Math.max(50, leftBox.w - padL - padR);
+      const lLegend = [
+        { label: 'Tangent', color: pal.inkStrong, dash: [5, 4], lw: 2 },
+        { label: 'D+ O(h)', color: pal.amber, lw: 2.3 },
+        { label: 'D0 O(h²)', color: pal.cardinal, lw: 2.6 }
+      ];
+      const padT = 14 + measureLegendHeight(ctx, lLegend, lPlotW) + 10;
       const lRect = {
         x: leftBox.x + padL,
         y: leftBox.y + padT,
-        w: Math.max(50, leftBox.w - padL - padR),
+        w: lPlotW,
         h: Math.max(60, leftBox.h - padT - padB)
       };
 
-      drawLegendRow(ctx, lRect.x, leftBox.y + 18, [
-        { label: "Tangent", color: pal.inkStrong, dash: [5, 4], lw: 2 },
-        { label: 'D+ O(h)', color: pal.amber, lw: 2.3 },
-        { label: 'D0 O(h²)', color: pal.cardinal, lw: 2.6 }
-      ], pal, lRect.w);
+      drawLegendRow(ctx, lRect.x, leftBox.y + 16, lLegend, pal, lRect.w);
 
       const xMin = 0.05;
       const xMax = 1.75;
@@ -1006,7 +1015,7 @@
         yMax: yMax,
         xLabel: 'x',
         yLabel: 'u(x)',
-        yLabelOffset: 48,
+        yLabelOffset: 52,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -1161,7 +1170,7 @@
 
       const xMin = 0.0;
       const xMax = 3.2;
-      const padL = 68;
+      const padL = 74;
       const padR = 22;
       const plotW = Math.max(60, w - padL - padR);
       const topLegend = [
@@ -1169,8 +1178,12 @@
         { label: 'Chord', color: pal.teal, dash: [5, 3], lw: 2.0 },
         { label: 'Sag (h²/2)D²u', color: pal.cardinal, lw: 2.6 }
       ];
+      const botLegend = [
+        { label: "Exact u''(x)", color: pal.inkStrong, dash: [6, 4], lw: 2.0 },
+        { label: '3-pt D²u(x)', color: pal.teal, lw: 2.4 }
+      ];
       const topPadT = 14 + measureLegendHeight(ctx, topLegend, plotW) + 10;
-      const midGap = 38;
+      const midGap = 14 + measureLegendHeight(ctx, botLegend, plotW) + 10;
       const botPadB = 54;
       const availH = Math.max(150, h - topPadT - midGap - botPadB);
       const topH = Math.floor(availH * 0.54);
@@ -1188,7 +1201,7 @@
         yMin: -1.45,
         yMax: 1.45,
         yLabel: 'u(x)',
-        yLabelOffset: 52,
+        yLabelOffset: 56,
         xFormat: function () { return ''; },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -1259,10 +1272,7 @@
       ctx.restore();
 
       /* Bottom panel: Curvature u''(x) exact vs D²u(x) */
-      drawLegendRow(ctx, padL, botRect.y - 16, [
-        { label: "Exact u''(x)", color: pal.inkStrong, dash: [6, 4], lw: 2.0 },
-        { label: '3-pt D²u(x)', color: pal.teal, lw: 2.4 }
-      ], pal, botRect.w);
+      drawLegendRow(ctx, padL, topRect.y + topRect.h + 16, botLegend, pal, botRect.w);
 
       const bAxes = K.drawAxesFrame(ctx, botRect, pal, {
         xMin: xMin,
@@ -1271,7 +1281,7 @@
         yMax: 6.2,
         xLabel: 'x',
         yLabel: "u''(x)",
-        yLabelOffset: 52,
+        yLabelOffset: 56,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return String(Math.round(v)); }
       });
@@ -1416,7 +1426,7 @@
           title: 'Measured Float64 Error for sin(x) at x = 1',
           xMin: -15,
           xMax: -1,
-          yMinExp: -13,
+          yMinExp: -14,
           yMaxExp: 2,
           xInt: true,
           xLabel: 'Step size h',
@@ -1426,7 +1436,7 @@
         }
       );
 
-      /* Draw probe line and subtle regime labels inside plot frame */
+      /* Draw probe line and collision-free regime labels inside plot frame */
       const pr = plot.plotRect;
       ctx.save();
       ctx.beginPath();
@@ -1443,14 +1453,23 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      /* Regime tags in bottom corners */
+      /* Regime tags in bottom corners with halo and width guard */
       ctx.font = K.FONTS.sans;
-      ctx.fillStyle = pal.textMuted;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText('Roundoff wall', pr.x + 10, pr.y + pr.h - 8);
-      ctx.textAlign = 'right';
-      ctx.fillText('Truncation zone', pr.x + pr.w - 10, pr.y + pr.h - 8);
+      const leftTag = '← Roundoff';
+      const rightTag = 'Truncation →';
+      const lwTag = ctx.measureText(leftTag).width;
+      const rwTag = ctx.measureText(rightTag).width;
+      if (pr.w >= lwTag + rwTag + 36) {
+        ctx.fillStyle = K.withAlpha(pal.canvasBg, 0.86);
+        ctx.fillRect(pr.x + 6, pr.y + pr.h - 24, lwTag + 8, 18);
+        ctx.fillRect(pr.x + pr.w - rwTag - 14, pr.y + pr.h - 24, rwTag + 8, 18);
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(leftTag, pr.x + 10, pr.y + pr.h - 7);
+        ctx.textAlign = 'right';
+        ctx.fillText(rightTag, pr.x + pr.w - 10, pr.y + pr.h - 7);
+      }
       ctx.restore();
 
       const curH = Math.pow(10, logHs[probeIdx]);
@@ -1583,12 +1602,12 @@
       }
 
       K.drawMatrixHeatmap(ctx, leftBox, M, pal, {
-        title: 'Tridiagonal h²A (' + N + '×' + N + ')',
+        title: 'h²A (' + N + '×' + N + ')',
         mode: 'diverging',
         maxAbs: 2.2,
         zeroBlank: true,
         digits: 0,
-        showNumbers: N <= 8
+        showNumbers: N <= 8 && (leftBox.w - 10) / N >= 26
       });
 
       /* Right panel: Thomas solution vs Exact */
@@ -1619,21 +1638,23 @@
         if (e > maxErr) maxErr = e;
       }
 
-      const padL = 62;
+      const padL = 68;
       const padR = 14;
-      const padT = 48;
       const padB = 50;
+      const rPlotW = Math.max(50, rightBox.w - padL - padR);
+      const rLegend = [
+        { label: 'Exact u(x)', color: pal.blue, dash: [6, 4], lw: 2.2 },
+        { label: 'Thomas u_i', color: pal.cardinal, lw: 2.4, dot: true }
+      ];
+      const padT = 14 + measureLegendHeight(ctx, rLegend, rPlotW) + 10;
       const rRect = {
         x: rightBox.x + padL,
         y: rightBox.y + padT,
-        w: Math.max(50, rightBox.w - padL - padR),
+        w: rPlotW,
         h: Math.max(60, rightBox.h - padT - padB)
       };
 
-      drawLegendRow(ctx, rRect.x, rightBox.y + 18, [
-        { label: 'Exact u(x)', color: pal.blue, dash: [6, 4], lw: 2.2 },
-        { label: 'Thomas u_i', color: pal.cardinal, lw: 2.4, dot: true }
-      ], pal, rRect.w);
+      drawLegendRow(ctx, rRect.x, rightBox.y + 16, rLegend, pal, rRect.w);
 
       const axes = K.drawAxesFrame(ctx, rRect, pal, {
         xMin: 0,
@@ -1642,7 +1663,7 @@
         yMax: Math.ceil(maxY * 5) / 5,
         xLabel: 'x',
         yLabel: 'u(x)',
-        yLabelOffset: 48,
+        yLabelOffset: 52,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -1836,18 +1857,19 @@
 
       const xMin = -Math.max(0.22, sol.h * 1.25);
       const xMax = 1.05;
-      const padL = 68;
+      const padL = 74;
       const padR = 22;
-      const padT = 46;
       const padB = 54;
-      const rect = { x: padL, y: padT, w: Math.max(60, w - padL - padR), h: Math.max(80, h - padT - padB) };
+      const plotW = Math.max(60, w - padL - padR);
 
       const legendItems = [
         { label: 'Exact u(x)', color: pal.blue, dash: [6, 4], lw: 2.2 },
         { label: 'FDM nodes', color: pal.cardinal, lw: 2.4, dot: true }
       ];
       if (sol.uGhost !== null) legendItems.push({ label: 'Ghost node u(-1)', color: pal.amber, dash: [4, 3], lw: 2.2, dot: true });
-      drawLegendRow(ctx, padL, 20, legendItems, pal, rect.w);
+      const padT = 14 + measureLegendHeight(ctx, legendItems, plotW) + 10;
+      const rect = { x: padL, y: padT, w: plotW, h: Math.max(80, h - padT - padB) };
+      drawLegendRow(ctx, padL, 16, legendItems, pal, rect.w);
 
       const axes = K.drawAxesFrame(ctx, rect, pal, {
         xMin: xMin,
@@ -1856,7 +1878,7 @@
         yMax: yMax,
         xLabel: 'x (exterior ghost zone x < 0)',
         yLabel: 'u(x)',
-        yLabelOffset: 52,
+        yLabelOffset: 56,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -1880,11 +1902,17 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
+      const wallLbl = 'Wall x = 0';
       ctx.font = K.FONTS.sans;
+      const wallLblW = ctx.measureText(wallLbl).width;
+      const wallNearTop = axes.toY(sol.us[0]) < rect.y + rect.h * 0.45;
+      const wallLblY = wallNearTop ? rect.y + rect.h - 24 : rect.y + 8;
+      ctx.fillStyle = K.withAlpha(pal.canvasBg, 0.86);
+      ctx.fillRect(x0Px + 5, wallLblY - 1, wallLblW + 8, 18);
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Wall x = 0', x0Px + 8, rect.y + 8);
+      ctx.fillText(wallLbl, x0Px + 9, wallLblY);
       ctx.restore();
 
       drawClippedCurve(ctx, rect, exX, exU, axes.toX, axes.toY, pal.blue, 2.4, [6, 4]);
@@ -2138,7 +2166,7 @@
         mode: 'magnitude',
         maxAbs: 1.45,
         showNumbers: false,
-        title: '2D Field u(x,y) & 5-pt Stencil'
+        title: 'u(x,y) & 5-pt Stencil'
       });
 
       if (hm) {
@@ -2316,22 +2344,24 @@
         : { x: leftBox.w + gap, y: 0, w: w - leftBox.w - gap, h: h };
 
       /* Left panel: Normalized u''(x) / k² comparison */
-      const padL = 62;
+      const padL = 74;
       const padR = 14;
-      const padT = 48;
       const padB = 50;
+      const lPlotW = Math.max(50, leftBox.w - padL - padR);
+      const lLegend = [
+        { label: 'Exact', color: pal.inkStrong, dash: [5, 4], lw: 2 },
+        { label: '3-pt O(h²)', color: pal.amber, lw: 2.3 },
+        { label: '5-pt O(h⁴)', color: pal.teal, lw: 2.5 }
+      ];
+      const padT = 14 + measureLegendHeight(ctx, lLegend, lPlotW) + 10;
       const lRect = {
         x: leftBox.x + padL,
         y: leftBox.y + padT,
-        w: Math.max(50, leftBox.w - padL - padR),
+        w: lPlotW,
         h: Math.max(60, leftBox.h - padT - padB)
       };
 
-      drawLegendRow(ctx, lRect.x, leftBox.y + 18, [
-        { label: "Exact", color: pal.inkStrong, dash: [5, 4], lw: 2 },
-        { label: '3-pt O(h²)', color: pal.amber, lw: 2.3 },
-        { label: '5-pt O(h⁴)', color: pal.teal, lw: 2.5 }
-      ], pal, lRect.w);
+      drawLegendRow(ctx, lRect.x, leftBox.y + 16, lLegend, pal, lRect.w);
 
       const axes = K.drawAxesFrame(ctx, lRect, pal, {
         xMin: 0,
@@ -2340,7 +2370,7 @@
         yMax: 1.25,
         xLabel: 'x',
         yLabel: "u'' / k²",
-        yLabelOffset: 48,
+        yLabelOffset: 56,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -2535,17 +2565,19 @@
       if (!ctx || w < 40 || h < 40) return;
       K.clearCanvas(ctx, w, h, pal);
 
-      const padL = 68;
+      const padL = 74;
       const padR = 24;
-      const padT = 48;
       const padB = 54;
-      const rect = { x: padL, y: padT, w: Math.max(60, w - padL - padR), h: Math.max(80, h - padT - padB) };
+      const plotW = Math.max(60, w - padL - padR);
 
       const unstable = rParam > 0.5001;
-      drawLegendRow(ctx, padL, 20, [
+      const legendItems = [
         { label: 'Exact heat u(x,t)', color: pal.teal, dash: [6, 4], lw: 2.2 },
         { label: unstable ? 'FTCS (r > 0.5 unstable)' : 'FTCS (r ≤ 0.5 stable)', color: unstable ? pal.cardinal : pal.blue, lw: 2.5, dot: true }
-      ], pal, rect.w);
+      ];
+      const padT = 14 + measureLegendHeight(ctx, legendItems, plotW) + 10;
+      const rect = { x: padL, y: padT, w: plotW, h: Math.max(80, h - padT - padB) };
+      drawLegendRow(ctx, padL, 16, legendItems, pal, rect.w);
 
       const axes = K.drawAxesFrame(ctx, rect, pal, {
         xMin: 0,
@@ -2554,7 +2586,7 @@
         yMax: 1.8,
         xLabel: 'Position x',
         yLabel: 'u(x, t)',
-        yLabelOffset: 52,
+        yLabelOffset: 56,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -2721,21 +2753,23 @@
       const stable = maxMag <= 1.0005;
 
       /* Left panel: |G(theta)| vs theta */
-      const padL = 62;
+      const padL = 68;
       const padR = 14;
-      const padT = 46;
       const padB = 52;
+      const lPlotW = Math.max(50, leftBox.w - padL - padR);
+      const lLegend = [
+        { label: '|G(θ)|', color: stable ? pal.teal : pal.cardinal, lw: 2.6 },
+        { label: 'Limit |G| = 1', color: pal.inkStrong, dash: [6, 4], lw: 1.8 }
+      ];
+      const padT = 14 + measureLegendHeight(ctx, lLegend, lPlotW) + 10;
       const lRect = {
         x: leftBox.x + padL,
         y: leftBox.y + padT,
-        w: Math.max(50, leftBox.w - padL - padR),
+        w: lPlotW,
         h: Math.max(60, leftBox.h - padT - padB)
       };
 
-      drawLegendRow(ctx, lRect.x, leftBox.y + 18, [
-        { label: '|G(θ)|', color: stable ? pal.teal : pal.cardinal, lw: 2.6 },
-        { label: 'Limit |G| = 1', color: pal.inkStrong, dash: [6, 4], lw: 1.8 }
-      ], pal, lRect.w);
+      drawLegendRow(ctx, lRect.x, leftBox.y + 16, lLegend, pal, lRect.w);
 
       const yMax = Math.max(1.5, Math.min(4.2, Math.ceil((maxMag + 0.2) * 2) / 2));
       const axes = K.drawAxesFrame(ctx, lRect, pal, {
@@ -2752,7 +2786,7 @@
         yFormat: function (v) { return K.fmt(v, 1); },
         xLabel: 'Phase angle θ = kΔx',
         yLabel: '|G(θ)|',
-        yLabelOffset: 48
+        yLabelOffset: 52
       });
 
       /* Shade unstable zone |G| > 1 */
@@ -2777,21 +2811,24 @@
       /* Right panel: Complex plane (Re G, Im G) & Unit Circle */
       const rPadT = 36;
       const rPadB = 34;
-      const rPadX = 20;
+      const rPadX = 16;
       const availW = Math.max(80, rightBox.w - 2 * rPadX);
       const availH = Math.max(80, rightBox.h - rPadT - rPadB);
       const side = Math.min(availW, availH);
       const cx = rightBox.x + rightBox.w * 0.5;
       const cy = rightBox.y + rPadT + availH * 0.5;
-      const bound = Math.max(1.35, Math.min(3.5, maxMag * 1.12));
+      const bound = Math.max(1.35, maxMag * 1.15);
       const scale = (side * 0.46) / bound;
 
       ctx.save();
+      ctx.beginPath();
+      ctx.rect(rightBox.x, rightBox.y, rightBox.w, rightBox.h);
+      ctx.clip();
       ctx.font = K.FONTS.title;
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('Complex G-plane', cx, rightBox.y + 8);
+      K.drawFittedText(ctx, 'Complex G-plane', cx, rightBox.y + 8, Math.max(80, rightBox.w - 16));
 
       /* Axes */
       ctx.strokeStyle = pal.borderStrong;
@@ -2857,7 +2894,7 @@
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('Re(G)  [dot: θ = π]', cx, rightBox.y + rightBox.h - 24);
+      K.drawFittedText(ctx, 'Re(G) · dot: θ = π', cx, rightBox.y + rightBox.h - 24, Math.max(80, rightBox.w - 16));
       ctx.restore();
 
       const pName = (scheme === 'upwind' || scheme === 'lw') ? 'CFL ν' : 'Diff r';
@@ -3028,17 +3065,19 @@
       if (!ctx || w < 40 || h < 40) return;
       K.clearCanvas(ctx, w, h, pal);
 
-      const padL = 68;
+      const padL = 74;
       const padR = 24;
-      const padT = 48;
       const padB = 54;
-      const rect = { x: padL, y: padT, w: Math.max(60, w - padL - padR), h: Math.max(80, h - padT - padB) };
+      const plotW = Math.max(60, w - padL - padR);
 
-      drawLegendRow(ctx, padL, 20, [
+      const legendItems = [
         { label: 'Exact', color: pal.inkStrong, dash: [6, 4], lw: 2.1 },
         { label: 'Backward Euler', color: pal.blue, lw: 2.4 },
         { label: 'Crank-Nicolson', color: pal.teal, lw: 2.6 }
-      ], pal, rect.w);
+      ];
+      const padT = 14 + measureLegendHeight(ctx, legendItems, plotW) + 10;
+      const rect = { x: padL, y: padT, w: plotW, h: Math.max(80, h - padT - padB) };
+      drawLegendRow(ctx, padL, 16, legendItems, pal, rect.w);
 
       const axes = K.drawAxesFrame(ctx, rect, pal, {
         xMin: 0,
@@ -3047,7 +3086,7 @@
         yMax: 1.45,
         xLabel: 'Position x',
         yLabel: 'u(x, t)',
-        yLabelOffset: 52,
+        yLabelOffset: 56,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -3232,7 +3271,7 @@
       if (!ctx || w < 40 || h < 40) return;
       K.clearCanvas(ctx, w, h, pal);
 
-      const padL = 68;
+      const padL = 74;
       const padR = 24;
       const padB = 54;
       const plotW = Math.max(60, w - padL - padR);
@@ -3255,7 +3294,7 @@
         yMax: 1.45,
         xLabel: 'Periodic domain x',
         yLabel: 'u(x, t)',
-        yLabelOffset: 52,
+        yLabelOffset: 56,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -3408,7 +3447,7 @@
       const probeM = evalMetrics(probeTh);
 
       /* Left & Right panel shared top margin so both plots stay horizontally aligned */
-      const padL = 62;
+      const padL = 68;
       const padR = 14;
       const padB = 52;
       const lPlotW = Math.max(50, leftBox.w - padL - padR);
@@ -3451,7 +3490,7 @@
         yFormat: function (v) { return K.fmt(v, 1); },
         xLabel: 'Wavenumber kΔx',
         yLabel: 'Speed c_num / c',
-        yLabelOffset: 48
+        yLabelOffset: 52
       });
 
       /* Exact speed 1.0 reference */
@@ -3509,7 +3548,7 @@
         yFormat: function (v) { return K.fmt(v, 1); },
         xLabel: 'Wavenumber kΔx',
         yLabel: 'Damping |G|',
-        yLabelOffset: 48
+        yLabelOffset: 52
       });
 
       drawClippedCurve(ctx, rRect, [0, Math.PI], [1, 1], rAxes.toX, rAxes.toY, pal.inkStrong, 1.6, [5, 4]);

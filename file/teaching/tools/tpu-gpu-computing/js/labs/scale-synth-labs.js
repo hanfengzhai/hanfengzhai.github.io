@@ -644,15 +644,16 @@
       const N = 8;
       const cx = w * 0.5;
       const availH = Math.max(150, h - headerBottom - 16);
-      const R = Math.max(58, Math.min(w * 0.33, availH * 0.36));
+      const Rx = Math.max(88, Math.min(w * 0.38, availH * 0.56));
+      const Ry = Math.max(66, Math.min(availH * 0.39, 108));
       const cy = headerBottom + availH * 0.5;
 
       const pts = [];
       for (let i = 0; i < N; i++) {
         const ang = (2 * Math.PI * i) / N - Math.PI * 0.5;
         pts.push({
-          x: cx + R * Math.cos(ang),
-          y: cy + R * Math.sin(ang),
+          x: cx + Rx * Math.cos(ang),
+          y: cy + Ry * Math.sin(ang),
           ang: ang
         });
       }
@@ -666,7 +667,7 @@
       ctx.strokeStyle = pal.border;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, Rx, Ry, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
@@ -704,11 +705,9 @@
             ? pal.teal
             : isSecondHalf ? pal.teal : pal.amber;
 
-        // Ring edges + moving packets along circumference
+        // Ring edges + moving packets along ellipse circumference
         for (let i = 0; i < N; i++) {
-          const next = (i + 1) % N;
           const a = pts[i];
-          const b = pts[next];
           const tEdge = (subP * 2) % 1;
 
           // Subtle directional arc stroke
@@ -716,13 +715,13 @@
           ctx.strokeStyle = U.withAlpha(pktColor, 0.48);
           ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.arc(cx, cy, R, a.ang + 0.14, a.ang + (2 * Math.PI) / N - 0.14);
+          ctx.ellipse(cx, cy, Rx, Ry, 0, a.ang + 0.14, a.ang + (2 * Math.PI) / N - 0.14);
           ctx.stroke();
           ctx.restore();
 
           const pktAng = a.ang + ((2 * Math.PI) / N) * tEdge;
-          const px = cx + R * Math.cos(pktAng);
-          const py = cy + R * Math.sin(pktAng);
+          const px = cx + Rx * Math.cos(pktAng);
+          const py = cy + Ry * Math.sin(pktAng);
           U.drawRect(ctx, px - 6, py - 6, 12, 12, {
             fill: pktColor,
             stroke: pal.bg,
@@ -770,14 +769,14 @@
         }
       }
 
-      // Center stage label pill
+      // Center stage label pill (compact so it never overlaps chip nodes)
       const centerMsg = state.opId === 'allreduce'
-        ? (isSecondHalf ? 'Step 2: Copy to All' : 'Step 1: Sum & Split')
+        ? (isSecondHalf ? '2: Copy to All' : '1: Sum & Split')
         : state.opId === 'reducescatter'
-          ? 'Sum & Keep 1/P Slice'
+          ? 'Sum & Split'
           : state.opId === 'allgather'
-            ? 'Copy to Full Tensor'
-            : 'All Chips Swap Slices';
+            ? 'Copy to All'
+            : 'Swap Slices';
 
       const pillAccent = state.opId === 'reducescatter' || (state.opId === 'allreduce' && !isSecondHalf)
         ? pal.amber
@@ -788,8 +787,8 @@
         border: pillAccent,
         color: pal.text,
         bg: pal.surface,
-        padX: 12,
-        boxH: 28
+        padX: 10,
+        boxH: 26
       });
     }
 
@@ -848,7 +847,7 @@
           format: function (v) { return fmtBytesMB(Math.pow(2, v)); }
         }
       ],
-      caption: 'Startup delay slows small messages (Tree wins); link speed governs large messages (Ring wins).'
+      caption: 'Startup delay slows small messages where Tree wins, while link speed governs large messages where Ring wins.'
     });
 
     function draw() {
@@ -876,7 +875,7 @@
 
       const headerBottom = drawHeaderBar(
         ctx,
-        'Ring vs. Tree Sync Time',
+        'Ring vs. Tree Time (ms)',
         [
           { label: 'Ring', color: pal.cardinal },
           { label: 'Tree', color: pal.teal },
@@ -1031,9 +1030,6 @@
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
       ctx.fillText('Message Size', plot.x + plot.w, h - 4);
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText('ms', 14, plot.y);
     }
 
     dom.sliders.chips.input.addEventListener('input', function () {
@@ -1385,7 +1381,8 @@
       ctx.textAlign = 'center';
       ctx.fillText(Math.round(visSpan * 0.5) + ' t', plot.x + plot.w * 0.5, plot.y + plot.h + 12);
       ctx.textAlign = 'right';
-      ctx.fillText(visSpan + ' steps (Fwd=1, Bwd=2)', plot.x + plot.w, plot.y + plot.h + 12);
+      const rightAxisLbl = plot.w >= 460 ? (visSpan + ' steps (F=1, B=2)') : (visSpan + ' steps');
+      ctx.fillText(rightAxisLbl, plot.x + plot.w, plot.y + plot.h + 12);
     }
 
     dom.sliders.stages.input.addEventListener('input', function () {
@@ -1572,14 +1569,16 @@
       const compX = xOf(computeMs);
       U.drawDashed(ctx, compX, plot.y, compX, plot.y + plot.h, U.withAlpha(pal.teal, 0.7), [4, 4], 1.4);
 
-      // X ticks
+      // X ticks (append unit only on rightmost tick to avoid crowding on narrow widths)
       ctx.font = U.FONT_MONO;
       ctx.fillStyle = pal.textMuted;
       ctx.textBaseline = 'top';
-      for (let k = 0; k <= 4; k++) {
-        const v = (maxMs * k) / 4;
-        ctx.textAlign = k === 0 ? 'left' : k === 4 ? 'right' : 'center';
-        ctx.fillText(U.fmt(v, 1) + ' ms', plot.x + (plot.w * k) / 4, plot.y + plot.h + 8);
+      const nTicks = plot.w < 240 ? 2 : 4;
+      for (let k = 0; k <= nTicks; k++) {
+        const v = (maxMs * k) / nTicks;
+        ctx.textAlign = k === 0 ? 'left' : k === nTicks ? 'right' : 'center';
+        const lbl = k === nTicks ? U.fmt(v, 1) + ' ms' : U.fmt(v, 1);
+        ctx.fillText(lbl, plot.x + (plot.w * k) / nTicks, plot.y + plot.h + 8);
       }
     }
 
@@ -2160,7 +2159,7 @@
     window.addEventListener('tpugpu:workflow-step', onWorkflowEvent);
 
     function draw() {
-      const fit = U.resizeCanvas(dom.canvas, 330, { breakpoint: 460, minH: 365 });
+      const fit = U.resizeCanvas(dom.canvas, 355, { breakpoint: 460, minH: 385 });
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -2219,10 +2218,10 @@
         ctx.fillText(STEPS[i].num, cx, ladderY + 0.5);
       }
 
-      // Snug diagnostic card (eliminates empty vertical void)
+      // Snug diagnostic card sized to keep Issue and Fix lines cleanly inside borders
       const cardY = ladderY + nodeSize * 0.5 + 14;
-      const chartMinH = 128;
-      const cardH = U.clamp(h - cardY - chartMinH - 30, 128, 160);
+      const chartMinH = 122;
+      const cardH = U.clamp(h - cardY - chartMinH - 28, 148, 174);
 
       U.drawRect(ctx, padX, cardY, availW, cardH, {
         fill: pal.surface,
@@ -2307,7 +2306,7 @@
       const baseLineY = plotY + plotH;
       const tgtY = baseLineY - (55 / maxPct) * plotH;
       U.drawDivider(ctx, padX, baseLineY, padX + availW, baseLineY, pal);
-      U.drawDashed(ctx, padX, tgtY, padX + availW, tgtY, U.withAlpha(pal.amber, 0.72), [5, 4], 1.4);
+      U.drawDashed(ctx, padX, tgtY, padX + availW, tgtY, U.withAlpha(pal.amber, 0.42), [5, 4], 1.2);
 
       state.barHits = [];
       for (let i = 0; i < STEPS.length; i++) {
@@ -2395,8 +2394,8 @@
         scores: [
           { id: 'cpu', label: 'CPU', score: 56, note: 'Good 64-bit math, limited memory bandwidth' },
           { id: 'gpu', label: 'GPU', score: 96, note: 'Native FP64 + multi-TB/s HBM + sparse' },
-          { id: 'tpu', label: 'TPU', score: 24, note: 'No native FP64; sparse gathers stall MXU' },
-          { id: 'quantum', label: 'Quantum', score: 16, note: 'Research-stage; data loading limits PDEs' }
+          { id: 'tpu', label: 'TPU', score: 24, note: 'No native FP64 and sparse gathers stall MXU' },
+          { id: 'quantum', label: 'Quantum', score: 16, note: 'Research-stage with data loading limits on PDEs' }
         ]
       },
       llm_train: {
@@ -2539,7 +2538,7 @@
     );
 
     function draw() {
-      const fit = U.resizeCanvas(dom.canvas, 330, { breakpoint: 460, minH: 365 });
+      const fit = U.resizeCanvas(dom.canvas, 355, { breakpoint: 460, minH: 385 });
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;

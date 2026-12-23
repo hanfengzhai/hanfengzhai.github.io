@@ -127,16 +127,17 @@
           <div class="eq-card">
             <div class="eq-card-label">Chip Power</div>
             <div>$$P \propto C V^2 f$$</div>
+            <p>Dynamic power $P$ scales with switching capacitance $C$, squared voltage $V^2$, and clock frequency $f$.</p>
           </div>
-          <p class="slide-takeaway">Single-core clocks hit a power limit while AI and physics workloads exploded, forcing specialized parallel chips.</p>
+          <p class="slide-takeaway">Single-core clocks reached a thermal ceiling as AI and physics workloads grew, shifting chip design toward parallelism.</p>
           <ul class="point-list">
-            <li><strong>Heat wall:</strong> pushing clock speed $f$ and voltage $V$ spikes heat fast.</li>
+            <li><strong>Heat wall:</strong> raising clock speed $f$ and voltage $V$ causes heat dissipation to surge, forcing architects to reallocate silicon area.</li>
           </ul>
         `,
         symbols: [
           { sym: R`$P$`, short: 'Dynamic power', desc: R`Heat and electrical power burned per second as transistors switch on and off.` },
           { sym: R`$f$`, short: 'Clock frequency', desc: R`How many billion ticks (GHz) per second a processor core runs.` },
-          { sym: R`$V, C$`, short: 'Voltage & capacitance', desc: R`Operating voltage $V$ and circuit switching capacitance $C$; power rises as $V^2$.` }
+          { sym: R`$V, C$`, short: 'Voltage & capacitance', desc: R`Operating voltage $V$ and circuit switching capacitance $C$, where power rises as $V^2$.` }
         ]
       },
 
@@ -150,9 +151,10 @@
         plainTitle: 'Specializing chip area',
         overviewHint: 'CPU vs. GPU vs. TPU Silicon',
         contentHtml: R`
+          <p class="slide-takeaway">With single-core clocks capped by heat, chip designers divide silicon differently for fast control flow versus parallel math.</p>
           <ul class="point-list">
-            <li><strong>CPUs:</strong> big caches and control circuits finish one task fast.</li>
-            <li><strong>GPUs &amp; TPUs:</strong> thousands of math units crunch huge arrays together.</li>
+            <li><strong>CPUs:</strong> large caches and control circuits finish one complex task with low latency.</li>
+            <li><strong>GPUs &amp; TPUs:</strong> thousands of math units process dense arrays together at high throughput.</li>
           </ul>
         `,
         symbols: [
@@ -234,16 +236,17 @@
         overviewHint: '5-Stage CPU Pipeline',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Pipeline Rate</div>
+            <div class="eq-card-label">Single-Issue Pipeline Rate</div>
             <div>$$\text{IPC} \le 1$$</div>
+            <p>A classic scalar pipeline retires at most one instruction per clock cycle ($\text{IPC} \le 1$).</p>
           </div>
-          <p class="slide-takeaway">CPUs overlap fetch, decode, and execute like a factory assembly line.</p>
+          <p class="slide-takeaway">CPUs overlap fetch, decode, and execute like an assembly line to keep single-thread latency low.</p>
           <ul class="point-list">
-            <li><strong>Hazards:</strong> wrong branch guesses flush stages and pause the line.</li>
+            <li><strong>Hazards:</strong> mispredicted branches flush in-flight stages and leave idle bubbles.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$\text{IPC}$`, short: 'Instructions per cycle', desc: R`Average number of instructions a pipeline finishes on each clock tick.` },
+          { sym: R`$\text{IPC}$`, short: 'Instructions per cycle', desc: R`Average number of instructions a single-issue pipeline retires on each clock tick.` },
           { sym: R`$\text{Hazard}$`, short: 'Pipeline stall', desc: R`A data dependency or branch misprediction that inserts idle bubbles into a CPU pipeline.` }
         ]
       },
@@ -261,16 +264,17 @@
           <div class="eq-card">
             <div class="eq-card-label">Average Access Time</div>
             <div>$$T_{\text{avg}} = t_{\text{hit}} + m \cdot t_{\text{miss}}$$</div>
+            <p>Average wait $T_{\text{avg}}$ sums cache hit time $t_{\text{hit}}$ and miss rate $m$ times miss penalty $t_{\text{miss}}$.</p>
           </div>
-          <p class="slide-takeaway">Tiny nearby caches keep frequent data close so cores avoid slow RAM.</p>
+          <p class="slide-takeaway">Keeping pipelines fed requires tiny nearby caches so cores avoid slow main RAM fetches.</p>
           <ul class="point-list">
-            <li><strong>Locality:</strong> reusing nearby addresses keeps cache miss rate $m$ tiny.</li>
+            <li><strong>Locality:</strong> reusing nearby addresses keeps cache miss rate $m$ small.</li>
           </ul>
         `,
         symbols: [
           { sym: R`$T_{\text{avg}}$`, short: 'Average memory time', desc: R`Expected wait cycles per read combining fast cache hits and slow RAM misses.` },
           { sym: R`$m$`, short: 'Cache miss rate', desc: R`Fraction of memory lookups absent from fast cache that must fetch slower memory.` },
-          { sym: R`$t_{\text{hit}}, t_{\text{miss}}$`, short: 'Hit & miss times', desc: R`Latency of a fast cache hit versus the penalty of fetching from slower memory.` }
+          { sym: R`$t_{\text{hit}}, t_{\text{miss}}$`, short: 'Hit time & miss penalty', desc: R`Latency of a fast cache hit ($t_{\text{hit}}$) and extra cycles spent fetching slower memory on a miss ($t_{\text{miss}}$).` }
         ]
       },
 
@@ -287,10 +291,11 @@
           <div class="eq-card">
             <div class="eq-card-label">Amdahl's Law</div>
             <div>$$S(P) = \frac{1}{(1 - f) + f / P}$$</div>
+            <p>Speedup $S(P)$ across $P$ cores depends on the parallel work fraction $f$ and the serial share $1 - f$.</p>
           </div>
-          <p class="slide-takeaway">Any unparallelizable step caps total speedup, even with thousands of cores.</p>
+          <p class="slide-takeaway">Even after optimizing one core, any serial step caps multi-core speedup regardless of core count.</p>
           <ul class="point-list">
-            <li><strong>Serial bottleneck:</strong> even $10\%$ sequential work caps speedup at $10\times$.</li>
+            <li><strong>Serial bottleneck:</strong> a $10\%$ sequential share ($1 - f = 0.1$) limits speedup to $10\times$.</li>
           </ul>
         `,
         symbols: [
@@ -313,10 +318,11 @@
           <div class="eq-card">
             <div class="eq-card-label">Math-to-Memory Balance</div>
             <div>$$I^* = \frac{P_{\text{peak}}}{B_{\text{mem}}}$$</div>
+            <p>Balance point $I^*$ divides peak math speed $P_{\text{peak}}$ (TFLOP/s) by memory bandwidth $B_{\text{mem}}$ (TB/s).</p>
           </div>
-          <p class="slide-takeaway">Math speed grew far faster than memory speed across modern chips.</p>
+          <p class="slide-takeaway">For highly parallel workloads ($f \approx 1$), specialized chips expanded math speed far faster than memory bandwidth.</p>
           <ul class="point-list">
-            <li><strong>Data reuse:</strong> modern chips need many math ops per byte fetched.</li>
+            <li><strong>Data reuse:</strong> saturating modern GPUs and TPUs requires many operations per byte fetched.</li>
           </ul>
         `,
         symbols: [
@@ -343,16 +349,17 @@
           <div class="eq-card">
             <div class="eq-card-label">Active Thread Share</div>
             <div>$$\eta_{\text{warp}} = \frac{1}{N_p}\sum_{p=1}^{N_p} \frac{|M_p|}{32}$$</div>
+            <p>Warp efficiency $\eta_{\text{warp}}$ averages the active thread count $|M_p|$ (out of $32$) across $N_p$ serialized branch paths indexed by $p$.</p>
           </div>
-          <p class="slide-takeaway">Thirty-two GPU threads (a warp) move in lockstep; if-else splits slow them.</p>
+          <p class="slide-takeaway">GPUs deliver parallel throughput by running 32 threads (a warp) in lockstep, so branch splits serialize execution.</p>
           <ul class="point-list">
-            <li><strong>Branch wait:</strong> split teams take turns running each branch path.</li>
+            <li><strong>Branch wait:</strong> when threads diverge, the warp executes each path in turn while masking inactive lanes.</li>
           </ul>
         `,
         symbols: [
           { sym: R`$\eta_{\text{warp}}$`, short: 'Warp efficiency', desc: R`Average share of 32 GPU threads doing useful work during branch splits.` },
-          { sym: R`$M_p$`, short: 'Active threads', desc: R`Threads within a 32-thread team enabled along branch path $p$.` },
-          { sym: R`$N_p$`, short: 'Branch paths', desc: R`Count of different if-else paths a thread team must run one after another.` }
+          { sym: R`$M_p, |M_p|$`, short: 'Active thread mask', desc: R`Set $M_p$ and count $|M_p|$ of enabled threads within a 32-thread warp on branch path $p$.` },
+          { sym: R`$N_p, p$`, short: 'Branch paths & index', desc: R`Total count $N_p$ of distinct serialized branch paths, indexed by $p = 1, \dots, N_p$.` }
         ]
       },
 
@@ -369,16 +376,17 @@
           <div class="eq-card">
             <div class="eq-card-label">Little's Law</div>
             <div>$$W_{\text{req}} = L_{\text{mem}} \cdot R_{\text{issue}}$$</div>
+            <p>Required active warps $W_{\text{req}}$ equal memory wait latency $L_{\text{mem}}$ (cycles) times scheduler issue rate $R_{\text{issue}}$ (warps per cycle).</p>
           </div>
-          <p class="slide-takeaway">GPUs keep many thread teams ready and swap instantly when one waits.</p>
+          <p class="slide-takeaway">To keep math units busy during slow memory reads, GPUs hold many warps ready and switch instantaneously.</p>
           <ul class="point-list">
-            <li><strong>Instant swap:</strong> switching teams hides hundreds of slow memory cycles.</li>
+            <li><strong>Latency hiding:</strong> swapping to ready warps masks hundreds of off-chip memory cycles.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$W_{\text{req}}$`, short: 'Teams needed', desc: R`Ready thread teams (warps) per GPU core needed to keep math units busy.` },
-          { sym: R`$L_{\text{mem}}$`, short: 'Memory wait', desc: R`Round-trip clock cycles a thread team waits for data from main memory.` },
-          { sym: R`$R_{\text{issue}}$`, short: 'Issue rate', desc: R`Instructions launched per clock cycle by a GPU core scheduler.` }
+          { sym: R`$W_{\text{req}}$`, short: 'Warps needed', desc: R`Ready thread teams (warps) per GPU core needed to keep math units busy.` },
+          { sym: R`$L_{\text{mem}}$`, short: 'Memory latency', desc: R`Round-trip clock cycles a warp waits for data from main memory.` },
+          { sym: R`$R_{\text{issue}}$`, short: 'Warp issue rate', desc: R`Warps issued per clock cycle by a GPU core scheduler.` }
         ]
       },
 
@@ -393,18 +401,19 @@
         overviewHint: 'Register & Scratchpad Caps',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">Groups per Core (SM)</div>
+            <div class="eq-card-label">Blocks per Core (SM)</div>
             <div>$$B_{\text{SM}} = \min\!\left(\left\lfloor\frac{R}{r T_b}\right\rfloor,\, \left\lfloor\frac{S}{s_b}\right\rfloor,\, B_{\max}\right)$$</div>
+            <p>Active blocks $B_{\text{SM}}$ are capped by total registers $R$ ($r$ per thread, $T_b$ threads per block), shared memory $S$ ($s_b$ per block), and slot cap $B_{\max}$.</p>
           </div>
-          <p class="slide-takeaway">Fast scratch space and registers limit how many thread groups fit per core.</p>
+          <p class="slide-takeaway">Holding enough warps to hide latency depends on fitting thread blocks within each core's fixed register and scratchpad budgets.</p>
           <ul class="point-list">
-            <li><strong>Tightest limit:</strong> using too much workspace drops an entire group.</li>
+            <li><strong>Tightest limit:</strong> exceeding one budget drops an entire block from the core.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$B_{\text{SM}}, B_{\max}$`, short: 'Active & max groups', desc: R`Thread blocks fitting on one GPU core (SM) up to its hardware slot cap.` },
-          { sym: R`$R, r$`, short: 'Register budget', desc: R`Total fast registers on a GPU core ($R$) and registers used per thread ($r$).` },
-          { sym: R`$S, s_b$`, short: 'Scratchpad budget', desc: R`Fast on-chip shared memory per core ($S$) and bytes needed per group ($s_b$).` }
+          { sym: R`$B_{\text{SM}}, B_{\max}$`, short: 'Active & max blocks', desc: R`Thread blocks fitting on one GPU core (SM) up to its hardware block slot ceiling $B_{\max}$.` },
+          { sym: R`$R, r, T_b$`, short: 'Register & block size', desc: R`Total fast registers per core ($R$), registers per thread ($r$), and threads per block ($T_b$).` },
+          { sym: R`$S, s_b$`, short: 'Scratchpad budget', desc: R`Fast on-chip shared memory per core ($S$) and bytes needed per block ($s_b$).` }
         ]
       },
 
@@ -421,16 +430,17 @@
           <div class="eq-card">
             <div class="eq-card-label">Core Occupancy</div>
             <div>$$\text{Occ} = \frac{B_{\text{SM}} \lceil T_b / 32 \rceil}{W_{\max}}$$</div>
+            <p>Occupancy $\text{Occ}$ divides active warps ($B_{\text{SM}}$ blocks times $\lceil T_b / 32 \rceil$ warps each) by hardware warp slots $W_{\max}$.</p>
           </div>
-          <p class="slide-takeaway">Balanced group sizes fill core slots without running out of fast registers.</p>
+          <p class="slide-takeaway">Balanced block sizes fill enough warp slots to hide latency without exhausting registers per thread.</p>
           <ul class="point-list">
-            <li><strong>Sweet spot:</strong> steady reuse with half-full slots often beats 100% full.</li>
+            <li><strong>Practical target:</strong> strong data reuse at moderate occupancy often outperforms $100\%$ occupancy with register spills.</li>
           </ul>
         `,
         symbols: [
           { sym: R`$\text{Occ}$`, short: 'Occupancy', desc: R`Fraction of a GPU core's warp slots actively occupied by thread teams.` },
-          { sym: R`$T_b$`, short: 'Threads per group', desc: R`Number of threads bundled together in one scheduled block.` },
-          { sym: R`$W_{\max}$`, short: 'Max warp slots', desc: R`Hardware ceiling of resident thread teams per GPU core (typically $64$).` }
+          { sym: R`$B_{\text{SM}}, T_b$`, short: 'Blocks & block threads', desc: R`Resident blocks per core ($B_{\text{SM}}$) and threads bundled in each block ($T_b$).` },
+          { sym: R`$W_{\max}$`, short: 'Max warp slots', desc: R`Hardware ceiling of resident warps per GPU core (typically $64$).` }
         ]
       },
 
@@ -447,15 +457,17 @@
           <div class="eq-card">
             <div class="eq-card-label">Matrix Multiply</div>
             <div>$$C_{ij} = \sum_{k=1}^{K} A_{ik} B_{kj}$$</div>
+            <p>Output entry $C_{ij}$ accumulates products of flowing input $A_{ik}$ and stationary weight $B_{kj}$ over inner index $k = 1, \dots, K$.</p>
           </div>
-          <p class="slide-takeaway">In a TPU systolic array, weights stay put while numbers pass neighbor-to-neighbor.</p>
+          <p class="slide-takeaway">While GPUs schedule dynamic warps, a TPU systolic array eliminates scheduling overhead by streaming data directly across a 2D grid.</p>
           <ul class="point-list">
-            <li><strong>Direct handoff:</strong> cells pass sums directly without touching shared memory.</li>
+            <li><strong>Direct handoff:</strong> neighbor cells pass inputs and partial sums on every clock tick without touching shared memory.</li>
           </ul>
         `,
         symbols: [
           { sym: R`$\text{MXU}$`, short: 'Matrix Multiply Unit', desc: R`TPU 2D systolic grid of simple multiply-add cells wired straight to neighbors.` },
-          { sym: R`$A, B, C$`, short: 'Matrix inputs & output', desc: R`Flowing inputs $A$, stationary weights $B$, and accumulated outputs $C$.` }
+          { sym: R`$A, B, C$`, short: 'Matrices', desc: R`Flowing input matrix $A$, stationary weight matrix $B$, and accumulated output matrix $C$.` },
+          { sym: R`$i, j, k, K$`, short: 'Indices & inner width', desc: R`Output row $i$, column $j$, summation index $k$, and shared inner dimension $K$.` }
         ]
       },
 
@@ -472,16 +484,17 @@
           <div class="eq-card">
             <div class="eq-card-label">Reuse &amp; Fill Cycles</div>
             <div>$$I_{\text{MXU}} = \frac{N}{b}, \qquad T = 2N + M - 1$$</div>
+            <p>An $N \times N$ grid yields steady-state reuse $I_{\text{MXU}} = N/b$ (at $b$ bytes per element) and finishes $M$ input rows in $T$ cycles.</p>
           </div>
-          <p class="slide-takeaway">Bigger grids reuse each number more, after a brief startup wave.</p>
+          <p class="slide-takeaway">Larger systolic grids reuse each loaded value more times after paying a brief diagonal fill and drain wave.</p>
           <ul class="point-list">
-            <li><strong>Large batches:</strong> feeding many rows ($M \gg N$) hides startup delay.</li>
+            <li><strong>Large batches:</strong> streaming many rows ($M \gg N$) amortizes the $2N - 1$ fill and drain overhead.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$I_{\text{MXU}}$`, short: 'Grid reuse', desc: R`Math operations performed per byte flowing through an $N \times N$ systolic grid.` },
-          { sym: R`$N, b$`, short: 'Grid width & bytes', desc: R`Systolic grid size ($128$ or $256$) and byte size $b$ per number.` },
-          { sym: R`$T$`, short: 'Total ticks', desc: R`Clock cycles needed to fill, run $M$ input rows, and drain the grid.` }
+          { sym: R`$I_{\text{MXU}}$`, short: 'Grid reuse', desc: R`Steady-state math operations performed per byte crossing an $N \times N$ systolic grid.` },
+          { sym: R`$N, M, b$`, short: 'Grid, batch & bytes', desc: R`Systolic array width $N$ ($128$ or $256$), input batch rows $M$, and bytes $b$ per number.` },
+          { sym: R`$T$`, short: 'Total ticks', desc: R`Clock cycles needed to fill the array, stream $M$ input rows, and drain outputs.` }
         ]
       },
 
@@ -499,18 +512,18 @@
             <article class="compare-card is-stress">
               <div class="eq-card-label">GPU Tensor Core</div>
               <h3>16×16 Small Tiles</h3>
-              <p>Compact tiles fit irregular matrix sizes with very little wasted padding.</p>
+              <p>Compact tiles fit irregular matrix shapes with very little wasted zero padding.</p>
             </article>
             <article class="compare-card is-strain">
               <div class="eq-card-label">TPU Systolic Grid (MXU)</div>
-              <h3>128×128 Big Grid</h3>
-              <p>Giant grids shine on dense matrices aligned to multiples of 128.</p>
+              <h3>128×128 Large Grid</h3>
+              <p>Large grids maximize data reuse on dense matrices aligned to multiples of 128.</p>
             </article>
           </div>
         `,
         symbols: [
           { sym: R`$\text{MMA}$`, short: 'Matrix Multiply-Accumulate', desc: R`Compact matrix-tile instruction executed inside GPU Tensor Cores.` },
-          { sym: R`$N$`, short: 'Grid alignment', desc: R`TPU array edge length ($128$ or $256$); unaligned sizes get padded with zeros.` }
+          { sym: R`$N$`, short: 'Grid alignment', desc: R`TPU array edge length ($128$ or $256$), where unaligned dimensions must be padded with zeros.` }
         ]
       },
 
@@ -524,9 +537,10 @@
         plainTitle: 'Regular vs. irregular',
         overviewHint: 'Dynamic GPU vs. Static TPU',
         contentHtml: R`
+          <p class="slide-takeaway">Tile size pairs with scheduling style to determine how each accelerator handles uneven work.</p>
           <ul class="point-list">
-            <li><strong>GPUs:</strong> hardware schedulers handle messy branches and sparse data smoothly.</li>
-            <li><strong>TPUs:</strong> compilers pre-plan smooth, predictable dense matrix pipelines.</li>
+            <li><strong>GPUs:</strong> hardware warp schedulers adapt dynamically to branches and sparse workloads.</li>
+            <li><strong>TPUs:</strong> compilers pre-plan static schedules that excel on smooth, predictable dense pipelines.</li>
           </ul>
         `,
         symbols: [
@@ -549,9 +563,10 @@
         plainTitle: 'The memory speed ladder',
         overviewHint: 'Registers to Main Memory',
         contentHtml: R`
+          <p class="slide-takeaway">Even well-scheduled GPU cores and TPU grids stall when memory feeds them slowly, making data placement critical.</p>
           <ul class="point-list">
-            <li><strong>On-chip memory (SRAM):</strong> small workspace running at tens of TB/s.</li>
-            <li><strong>Main memory (HBM):</strong> holds tens of GBs at much slower speed.</li>
+            <li><strong>On-chip memory (SRAM):</strong> small workspace running at tens of TB/s right beside compute units.</li>
+            <li><strong>Main memory (HBM):</strong> holds tens of gigabytes off die at much lower bandwidth.</li>
           </ul>
         `,
         symbols: [
@@ -573,15 +588,16 @@
           <div class="eq-card">
             <div class="eq-card-label">Fetch Efficiency</div>
             <div>$$\eta_{\text{coal}} = \frac{1}{N_{\text{trans}}}$$</div>
+            <p>Coalescing efficiency $\eta_{\text{coal}}$ is the reciprocal of $N_{\text{trans}}$, the number of 128-byte blocks fetched for one warp load.</p>
           </div>
-          <p class="slide-takeaway">Neighboring threads reading adjacent data share one clean 128-byte fetch.</p>
+          <p class="slide-takeaway">Neighboring threads reading adjacent addresses combine into one clean 128-byte HBM transaction.</p>
           <ul class="point-list">
-            <li><strong>Stay contiguous:</strong> scattered reads trigger extra fetches and waste bandwidth.</li>
+            <li><strong>Contiguous reads:</strong> strided or scattered addresses multiply memory trips and waste bandwidth.</li>
           </ul>
         `,
         symbols: [
           { sym: R`$\eta_{\text{coal}}$`, short: 'Coalescing efficiency', desc: R`Share of fetched 128-byte memory blocks actually used by a thread team.` },
-          { sym: R`$N_{\text{trans}}$`, short: 'Memory trips', desc: R`Count of separate 128-byte blocks fetched to satisfy one team load.` }
+          { sym: R`$N_{\text{trans}}$`, short: 'Memory trips', desc: R`Count of separate 128-byte blocks fetched to satisfy one warp load.` }
         ]
       },
 
@@ -598,15 +614,17 @@
           <div class="eq-card">
             <div class="eq-card-label">Memory Lane Index</div>
             <div>$$b_t = (\text{offset} + t \cdot s) \bmod 32$$</div>
+            <p>Thread $t$ requests bank $b_t \in \{0, \dots, 31\}$ determined by base address $\text{offset}$ and stride $s$.</p>
           </div>
-          <p class="slide-takeaway">Fast on-chip memory splits into 32 lanes (banks) that serve threads simultaneously.</p>
+          <p class="slide-takeaway">Once data reaches on-chip SRAM, 32 parallel memory banks serve all warp lanes simultaneously unless addresses collide.</p>
           <ul class="point-list">
-            <li><strong>Simple fix:</strong> padding rows by $+1$ breaks colliding even strides.</li>
+            <li><strong>Padding fix:</strong> shifting each row by $+1$ word breaks colliding even strides.</li>
           </ul>
         `,
         symbols: [
           { sym: R`$b_t$`, short: 'Memory bank lane', desc: R`Which of the 32 fast-memory banks ($0$ to $31$) thread $t$ requests.` },
-          { sym: R`$s$`, short: 'Step stride', desc: R`Spacing between neighboring thread addresses; even steps jam the same lane.` }
+          { sym: R`$t, \text{offset}$`, short: 'Thread & base word', desc: R`Warp lane index $t \in \{0, \dots, 31\}$ and starting word index $\text{offset}$ in shared memory.` },
+          { sym: R`$s$`, short: 'Step stride', desc: R`Spacing between neighboring thread addresses, where even strides jam the same memory bank.` }
         ]
       },
 
@@ -623,16 +641,17 @@
           <div class="eq-card is-accent">
             <div class="eq-card-label">Roofline Ceiling</div>
             <div>$$P(I) = \min\!\left(P_{\text{peak}},\, I \cdot B_{\text{HBM}}\right)$$</div>
+            <p>Attainable rate $P(I)$ is bounded by peak math $P_{\text{peak}}$ and arithmetic intensity $I$ times HBM bandwidth $B_{\text{HBM}}$.</p>
           </div>
-          <p class="slide-takeaway">Every program hits either the memory speed slope or the math ceiling.</p>
+          <p class="slide-takeaway">The roofline unites memory bandwidth and peak compute into one visual ceiling for every kernel.</p>
           <ul class="point-list">
-            <li><strong>Two zones:</strong> $I \lt I^*$ waits on memory; $I \ge I^*$ maxes out math.</li>
+            <li><strong>Two regimes:</strong> $I \lt I^*$ is memory-bound, whereas $I \ge I^*$ reaches the compute ceiling.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$P(I)$`, short: 'Speed limit', desc: R`Top achievable math rate (TFLOP/s) at reuse level $I$ under the roofline model.` },
-          { sym: R`$I$`, short: 'Math per byte', desc: R`Arithmetic intensity: floating-point operations done per byte read from main memory.` },
-          { sym: R`$I^*$`, short: 'Ridge corner', desc: R`Threshold where a program shifts from memory-bound to math-bound.` }
+          { sym: R`$P(I), P_{\text{peak}}$`, short: 'Attainable & peak rate', desc: R`Achievable rate $P(I)$ at intensity $I$ and hardware compute ceiling $P_{\text{peak}}$ (TFLOP/s).` },
+          { sym: R`$I, B_{\text{HBM}}$`, short: 'Intensity & HBM speed', desc: R`Arithmetic intensity $I$ (FLOP/byte) and off-chip main memory bandwidth $B_{\text{HBM}}$ (TB/s).` },
+          { sym: R`$I^*$`, short: 'Ridge corner', desc: R`Balance threshold $P_{\text{peak}} / B_{\text{HBM}}$ separating memory-bound and compute-bound regimes.` }
         ]
       },
 
@@ -649,15 +668,17 @@
           <div class="eq-card">
             <div class="eq-card-label">Matrix-Multiply Reuse</div>
             <div>$$I_{\text{GEMM}} = \frac{2MNK}{b(MK + KN + MN)}$$</div>
+            <p>Matrix intensity $I_{\text{GEMM}}$ divides $2MNK$ operations by total bytes moved ($b$ bytes per element) for an $(M \times K)(K \times N)$ product.</p>
           </div>
-          <p class="slide-takeaway">Larger batches do more math per loaded weight, pushing past the ridge.</p>
+          <p class="slide-takeaway">Increasing batch size $M$ reuses each loaded weight more often, moving dense layers past the roofline ridge.</p>
           <ul class="point-list">
-            <li><strong>Batching helps:</strong> larger batch $M$ reuses every fetched weight.</li>
+            <li><strong>Batching effect:</strong> small-batch decode stays memory-bound while large-batch training becomes compute-bound.</li>
           </ul>
         `,
         symbols: [
           { sym: R`$I_{\text{GEMM}}$`, short: 'Matrix reuse ratio', desc: R`Operations per byte for multiplying an $M \times K$ matrix by a $K \times N$ matrix.` },
-          { sym: R`$M, N, K$`, short: 'Matrix sizes', desc: R`Batch rows $M$, output columns $N$, and shared inner dimension $K$.` }
+          { sym: R`$M, N, K$`, short: 'Matrix sizes', desc: R`Batch rows $M$, output columns $N$, and shared inner dimension $K$.` },
+          { sym: R`$b$`, short: 'Bytes per number', desc: R`Storage size per element in bytes ($2$ for BF16/FP16, $4$ for FP32, $8$ for FP64).` }
         ]
       },
 
@@ -674,15 +695,16 @@
           <div class="eq-card">
             <div class="eq-card-label">Tiled Reuse</div>
             <div>$$I_{\text{tile}} \approx \frac{T}{b}$$</div>
+            <p>Holding square $T \times T$ blocks ($b$ bytes per element) in on-chip SRAM raises arithmetic intensity to $I_{\text{tile}} \approx T / b$.</p>
           </div>
-          <p class="slide-takeaway">Loading a small square block into fast memory lets compute reuse it repeatedly.</p>
+          <p class="slide-takeaway">To achieve high intensity on real hardware, kernels load compact blocks into fast SRAM and reuse them repeatedly.</p>
           <ul class="point-list">
-            <li><strong>Big win:</strong> caching $T \times T$ blocks cuts main-memory trips $T\times$.</li>
+            <li><strong>Memory savings:</strong> caching $T \times T$ tiles within capacity $M_{\text{SRAM}}$ cuts HBM traffic by a factor of $T$.</li>
           </ul>
         `,
         symbols: [
           { sym: R`$I_{\text{tile}}$`, short: 'Tiled reuse', desc: R`Math-to-memory ratio $T/b$ gained by keeping $T \times T$ tiles in fast SRAM.` },
-          { sym: R`$T$`, short: 'Tile width', desc: R`Side length of a square sub-block held inside fast on-chip memory.` },
+          { sym: R`$T, b$`, short: 'Tile width & bytes', desc: R`Side length $T$ of a square SRAM tile and element storage size $b$ in bytes.` },
           { sym: R`$M_{\text{SRAM}}$`, short: 'On-chip capacity', desc: R`Size of fast SRAM workspace limiting how large a tile can fit.` }
         ]
       },
@@ -700,14 +722,16 @@
           <div class="eq-card">
             <div class="eq-card-label">FlashAttention Memory Traffic</div>
             <div>$$\text{HBM}_{\text{flash}} = \Theta\!\left(\frac{N^2 d^2}{M_{\text{SRAM}}}\right)$$</div>
+            <p>Tiled attention traffic $\text{HBM}_{\text{flash}}$ scales with sequence length $N$ and head dimension $d$, divided by SRAM size $M_{\text{SRAM}}$.</p>
           </div>
-          <p class="slide-takeaway">Computing attention in small tiles avoids saving giant intermediate score tables.</p>
+          <p class="slide-takeaway">Applying on-chip tiling to Transformer attention avoids materializing giant $N \times N$ score tables in HBM.</p>
           <ul class="point-list">
-            <li><strong>Running totals:</strong> updating max $m$ and sum $\ell$ keeps scores on chip.</li>
+            <li><strong>Online softmax:</strong> tracking running maximum $m$ and normalizer $\ell$ keeps all intermediate scores in SRAM.</li>
           </ul>
         `,
         symbols: [
           { sym: R`$\text{HBM}_{\text{flash}}$`, short: 'Attention memory IO', desc: R`Reduced main-memory traffic achieved by keeping $N \times N$ attention scores in SRAM.` },
+          { sym: R`$N, d, M_{\text{SRAM}}$`, short: 'Sequence, head & SRAM', desc: R`Sequence length $N$, attention head dimension $d$, and on-chip SRAM capacity $M_{\text{SRAM}}$.` },
           { sym: R`$m, \ell$`, short: 'Running softmax stats', desc: R`Row maximum $m$ and running denominator $\ell$ enabling exact one-pass tiling.` }
         ]
       },
@@ -729,14 +753,16 @@
           <div class="eq-card">
             <div class="eq-card-label">Floating-Point Value</div>
             <div>$$x = (-1)^s \cdot 2^{e - \text{bias}} \cdot \left(1 + m \cdot 2^{-M}\right)$$</div>
+            <p>A normal number $x$ combines sign bit $s$, shifted exponent $e - \text{bias}$, and $M$-bit mantissa integer $m$.</p>
           </div>
-          <p class="slide-takeaway">Every floating-point number splits bits into sign, scale (exponent), and detail (mantissa).</p>
+          <p class="slide-takeaway">Beyond tiling data in SRAM, shrinking each number's bit width directly multiplies both memory bandwidth and math rate.</p>
           <ul class="point-list">
-            <li><strong>Compact math:</strong> fewer bits mean faster math and smaller memory footprints.</li>
+            <li><strong>Compact math:</strong> fewer bits move more values per byte and pack more arithmetic units onto the die.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$s, e, m$`, short: 'Number bit fields', desc: R`Sign bit $s$ ($\pm$), scale exponent $e$, and fractional detail bits $m$.` },
+          { sym: R`$x, \text{bias}$`, short: 'Value & exponent offset', desc: R`Represented floating-point value $x$ and fixed exponent offset $\text{bias}$ ($127$ in FP32 and BF16).` },
+          { sym: R`$s, e, m$`, short: 'Number bit fields', desc: R`Sign bit $s$ ($\pm$), unsigned scale exponent $e$, and fractional detail bits $m$.` },
           { sym: R`$M$`, short: 'Detail bit width', desc: R`Number of mantissa bits controlling decimal accuracy ($52$ in FP64 down to $3$ in FP8).` }
         ]
       },
@@ -754,16 +780,17 @@
           <div class="eq-card">
             <div class="eq-card-label">Rounding Step</div>
             <div>$$\epsilon_{\text{mach}} = 2^{-M}$$</div>
+            <p>Machine epsilon $\epsilon_{\text{mach}}$ equals $2^{-M}$, the relative gap next to $1.0$ set by mantissa width $M$.</p>
           </div>
-          <p class="slide-takeaway">AI formats like BF16 keep wide scale range so tiny updates survive.</p>
+          <p class="slide-takeaway">Reducing bits forces a choice between wide exponent range and fine mantissa precision.</p>
           <ul class="point-list">
-            <li><strong>Range first:</strong> BF16 preserves FP32 range; FP8 splits E4M3 and E5M2.</li>
+            <li><strong>Range first:</strong> BF16 keeps FP32 exponent range so tiny gradients survive, while FP8 splits E4M3 and E5M2.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$\epsilon_{\text{mach}}$`, short: 'Smallest step', desc: R`Relative gap $2^{-M}$ between $1.0$ and the next storable decimal number.` },
-          { sym: R`$\text{BF16}$`, short: 'Brain Float 16', desc: R`16-bit AI format keeping FP32's wide exponent range so tiny gradients avoid zero.` },
-          { sym: R`$\text{FP8}$`, short: '8-bit decimals', desc: R`Ultra-compact formats: E4M3 for weights/activations and E5M2 for wider gradients.` }
+          { sym: R`$\epsilon_{\text{mach}}, M$`, short: 'Rounding step & bits', desc: R`Relative gap $\epsilon_{\text{mach}} = 2^{-M}$ between $1.0$ and the next representable number for $M$ mantissa bits.` },
+          { sym: R`$\text{BF16}$`, short: 'Brain Float 16', desc: R`16-bit AI format keeping FP32's wide exponent range so tiny gradients avoid underflow.` },
+          { sym: R`$\text{FP8}$`, short: '8-bit decimals', desc: R`Ultra-compact formats: E4M3 for weights and activations, and E5M2 for wider gradients.` }
         ]
       },
 
@@ -780,10 +807,11 @@
           <div class="eq-card">
             <div class="eq-card-label">Sparse Multiply Intensity</div>
             <div>$$I_{\text{SpMV}} \approx \frac{2\,\text{FLOPs}}{12\,\text{B}} \approx 0.17\,\text{FLOP/B}$$</div>
+            <p>Sparse intensity $I_{\text{SpMV}}$ pairs $2$ FLOPs per nonzero with $12$ bytes loaded ($8$-byte FP64 value plus $4$-byte index).</p>
           </div>
-          <p class="slide-takeaway">Sparse meshes and 3D grid updates do little math per byte loaded.</p>
+          <p class="slide-takeaway">While dense AI layers benefit from lower precision, sparse physics meshes do minimal math per byte fetched.</p>
           <ul class="point-list">
-            <li><strong>Bandwidth bound:</strong> sparse lookups stall far below peak chip math speeds.</li>
+            <li><strong>Bandwidth bound:</strong> sparse lookups and 3D stencils ($I_{\text{stencil}}$) sit far below peak chip math speeds.</li>
           </ul>
         `,
         symbols: [
@@ -803,9 +831,10 @@
         plainTitle: '64-bit science math',
         overviewHint: 'FP64 Physics vs. 16-Bit AI',
         contentHtml: R`
+          <p class="slide-takeaway">Beyond low arithmetic intensity, stiff scientific solvers demand 64-bit precision that AI-focused hardware omits.</p>
           <ul class="point-list">
-            <li><strong>Exact solvers:</strong> GPUs offer native 64-bit math for stiff physics.</li>
-            <li><strong>AI surrogates:</strong> TPUs accelerate batched FFTs and 16-bit neural models.</li>
+            <li><strong>Exact solvers:</strong> datacenter GPUs provide native 64-bit units for stiff PDE and FEM simulations.</li>
+            <li><strong>AI surrogates:</strong> TPUs accelerate batched FFTs and 16-bit neural operator models.</li>
           </ul>
         `,
         symbols: [
@@ -827,14 +856,16 @@
           <div class="eq-card">
             <div class="eq-card-label">Mixed-Precision Step</div>
             <div>$$c_{\text{FP32}} \leftarrow c_{\text{FP32}} + a_{\text{BF16}} b_{\text{BF16}}$$</div>
+            <p>Compact BF16 inputs $a_{\text{BF16}}$ and $b_{\text{BF16}}$ multiply fast and accumulate into a 32-bit running sum $c_{\text{FP32}}$.</p>
           </div>
-          <p class="slide-takeaway">Accelerators multiply compact 16-bit or 8-bit inputs, then add into accurate 32-bit sums.</p>
+          <p class="slide-takeaway">Mixed precision bridges speed and stability by pairing compact multiplications with high-precision accumulation.</p>
           <ul class="point-list">
-            <li><strong>Safe totals:</strong> 32-bit running sums keep tiny updates from vanishing.</li>
+            <li><strong>Safe totals:</strong> 32-bit accumulators prevent small dot-product terms from rounding away over long reductions.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$c_{\text{FP32}}$`, short: '32-bit running sum', desc: R`High-accuracy accumulator preventing rounding drift across long matrix dot products.` },
+          { sym: R`$c_{\text{FP32}}$`, short: '32-bit running sum', desc: R`High-accuracy FP32 accumulator preventing rounding drift across long matrix dot products.` },
+          { sym: R`$a_{\text{BF16}}, b_{\text{BF16}}$`, short: '16-bit operands', desc: R`Compact BF16 input entries multiplied together before accumulation in FP32.` },
           { sym: R`$\text{TF32}$`, short: 'TensorFloat-32', desc: R`19-bit GPU format speeding up FP32 math while keeping FP32 accumulation.` }
         ]
       },
@@ -851,6 +882,7 @@
         labId: 'topology-graph-lab',
         title: 'Linking chips at scale',
         plainTitle: 'Linking chips at scale',
+        lead: 'Once a model outgrows one chip, interconnect topology governs how clusters exchange data.',
         overviewHint: 'GPU Switch vs. TPU 3D Mesh',
         contentHtml: R`
           <div class="compare-cols">
@@ -883,16 +915,18 @@
         overviewHint: 'Hops & Bisection Growth',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-card-label">3D Mesh Scaling</div>
+            <div class="eq-card-label">3D Torus Scaling</div>
             <div>$$D_{3\text{D}} = \frac{3}{2}P^{1/3}, \qquad B_{\text{bis}} \propto P^{2/3}$$</div>
+            <p>Across $P$ chips on a cubic 3D torus, worst-case hops $D_{3\text{D}}$ scale as $P^{1/3}$ and cross-cut bandwidth $B_{\text{bis}}$ scales as $P^{2/3}$.</p>
           </div>
-          <p class="slide-takeaway">Direct 3D meshes grow cheaply; central switch trees keep hop counts flat.</p>
+          <p class="slide-takeaway">Direct 3D tori scale affordably without central switches, while switch trees keep hop counts constant.</p>
           <ul class="point-list">
-            <li><strong>Design choice:</strong> meshes save switch hardware; trees keep constant travel hops.</li>
+            <li><strong>Design tradeoff:</strong> direct grids minimize switch hardware, and switch trees maintain uniform latency across all pairs.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$D_{3\text{D}}$`, short: 'Max hop count', desc: R`Longest shortest-path distance ($\frac{3}{2}P^{1/3}$) across a 3D cube mesh of $P$ chips.` },
+          { sym: R`$P$`, short: 'Cluster chip count', desc: R`Total number of interconnected accelerator chips in the cluster.` },
+          { sym: R`$D_{3\text{D}}$`, short: 'Max hop count', desc: R`Longest shortest-path distance ($\frac{3}{2}P^{1/3}$) across a cubic 3D torus of $P$ chips.` },
           { sym: R`$B_{\text{bis}}$`, short: 'Cross-cut bandwidth', desc: R`Total wire speed crossing the middle when cutting a cluster in half.` }
         ]
       },
@@ -907,8 +941,9 @@
         plainTitle: 'Sharing chip updates',
         overviewHint: 'AllReduce & AllToAll Flows',
         contentHtml: R`
+          <p class="slide-takeaway">Distributed training runs structured group communication patterns called collectives across these chip networks.</p>
           <ul class="point-list">
-            <li><strong>AllReduce:</strong> averages updates across every chip and shares the result.</li>
+            <li><strong>AllReduce:</strong> sums gradients across every chip and returns the shared result to all.</li>
             <li><strong>AllToAll:</strong> shuffles token slices between specialized model experts.</li>
           </ul>
         `,
@@ -931,15 +966,17 @@
           <div class="eq-card">
             <div class="eq-card-label">Ring Travel Time</div>
             <div>$$\begin{aligned} T_{\text{ring}} &= 2(P - 1)\alpha \\ &\quad + 2\frac{P - 1}{P}\frac{M}{B} \end{aligned}$$</div>
+            <p>Ring AllReduce time $T_{\text{ring}}$ across $P$ chips sums startup latency ($2(P-1)\alpha$) and bandwidth transfer for payload $M$ over link rate $B$.</p>
           </div>
-          <p class="slide-takeaway">Trees deliver tiny messages fast; rings fill wires on giant payloads.</p>
+          <p class="slide-takeaway">Tree collectives finish small messages rapidly, while ring collectives saturate link bandwidth on large payloads.</p>
           <ul class="point-list">
-            <li><strong>Crossover:</strong> trees shrink startup delay to $2\alpha\log_2 P$ for small updates.</li>
+            <li><strong>Crossover:</strong> binary trees cut startup hops from $2(P-1)$ to $2\log_2 P$ for small messages.</li>
           </ul>
         `,
         symbols: [
+          { sym: R`$T_{\text{ring}}, P$`, short: 'Ring time & chips', desc: R`Total ring AllReduce duration $T_{\text{ring}}$ across $P$ participating chips.` },
           { sym: R`$\alpha$`, short: 'Startup delay', desc: R`Fixed microseconds spent initiating each network hop regardless of message size.` },
-          { sym: R`$B, M$`, short: 'Wire speed & payload', desc: R`Link bandwidth $B$ (GB/s) and message volume $M$ (bytes) sent across $P$ chips.` }
+          { sym: R`$B, M$`, short: 'Wire speed & payload', desc: R`Link bandwidth $B$ (GB/s) and message volume $M$ (bytes) synchronized across $P$ chips.` }
         ]
       },
 
@@ -956,14 +993,15 @@
           <div class="eq-card">
             <div class="eq-card-label">Sharded Memory</div>
             <div>$$M_{\text{chip}} \approx \frac{16\Psi}{N_d}\,\text{bytes}$$</div>
+            <p>Per-chip state memory $M_{\text{chip}}$ divides mixed-precision training states ($16$ bytes per parameter $\Psi$) across $N_d$ sharded chips.</p>
           </div>
-          <p class="slide-takeaway">Sharding weights and optimizer states lets huge models fit across many chips.</p>
+          <p class="slide-takeaway">Using ReduceScatter and AllGather collectives, sharding weights and optimizer states fits frontier models inside chip HBM.</p>
           <ul class="point-list">
-            <li><strong>Divide and fit:</strong> splitting states across $N_d$ chips prevents out-of-memory crashes.</li>
+            <li><strong>Divide and fit:</strong> partitioning optimizer states, gradients, and weights across $N_d$ chips prevents out-of-memory failures.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$\Psi$`, short: 'Model parameters', desc: R`Total learned weights in a model (training takes about $16$ bytes per weight).` },
+          { sym: R`$\Psi$`, short: 'Model parameters', desc: R`Total learned weights in a model (mixed-precision AdamW uses about $16$ bytes per weight).` },
           { sym: R`$N_d$`, short: 'Data-parallel chips', desc: R`Number of chips sharing pieces of the model under ZeRO or FSDP.` },
           { sym: R`$M_{\text{chip}}$`, short: 'Memory per chip', desc: R`HBM bytes needed on each chip after sharding weights and optimizer states.` }
         ]
@@ -982,10 +1020,11 @@
           <div class="eq-card">
             <div class="eq-card-label">Idle Bubble Share</div>
             <div>$$f_{\text{bubble}} = \frac{p - 1}{m + p - 1}$$</div>
+            <p>Idle fraction $f_{\text{bubble}}$ shrinks as the number of microbatches $m$ grows large relative to pipeline stages $p$.</p>
           </div>
-          <p class="slide-takeaway">Passing many small microbatches through layer stages trims idle startup gaps.</p>
+          <p class="slide-takeaway">Splitting deep layers across pipeline stages sends microbatches through an assembly line to trim idle gaps.</p>
           <ul class="point-list">
-            <li><strong>1F1B schedule:</strong> alternates forward and backward work to save activation memory.</li>
+            <li><strong>1F1B schedule:</strong> alternating one forward and one backward microbatch caps in-flight activation memory.</li>
           </ul>
         `,
         symbols: [
@@ -1007,13 +1046,15 @@
           <div class="eq-card">
             <div class="eq-card-label">Sync Overhead</div>
             <div>$$\frac{T_{\text{comm}}}{T_{\text{comp}}} \propto \frac{d_{\text{tp}}}{B_{\text{link}}}$$</div>
+            <p>The ratio of communication time $T_{\text{comm}}$ to compute time $T_{\text{comp}}$ grows with tensor split width $d_{\text{tp}}$ and shrinks with link bandwidth $B_{\text{link}}$.</p>
           </div>
-          <p class="slide-takeaway">Slicing a single matrix multiply across chips demands ultra-fast local links.</p>
+          <p class="slide-takeaway">When a single layer is too wide for one chip, slicing its matrix multiplies demands ultra-fast local links.</p>
           <ul class="point-list">
-            <li><strong>Stay local:</strong> keep layer splits inside fast NVLink or ICI groups.</li>
+            <li><strong>Stay local:</strong> keep tensor parallelism inside fast intra-node NVLink or ICI domains.</li>
           </ul>
         `,
         symbols: [
+          { sym: R`$T_{\text{comm}}, T_{\text{comp}}$`, short: 'Sync & compute time', desc: R`Per-layer AllReduce communication duration $T_{\text{comm}}$ and matrix compute duration $T_{\text{comp}}$.` },
           { sym: R`$d_{\text{tp}}$`, short: 'Layer split width', desc: R`Number of chips collaborating on every single layer matrix multiply.` },
           { sym: R`$B_{\text{link}}$`, short: 'Local link speed', desc: R`Chip-to-chip wire speed governing whether per-layer sync stays cheap.` }
         ]
@@ -1027,7 +1068,7 @@
         labId: 'compiler-layers-lab',
         title: 'How code reaches the chip',
         plainTitle: 'How code reaches the chip',
-        lead: 'Compilers translate friendly Python math into fast, tiled chip instructions.',
+        lead: 'To orchestrate sharding, tiling, and scheduling automatically, compilers lower Python math into chip instructions.',
         overviewHint: 'Python to Chip Instructions',
         contentHtml: '',
         symbols: [
@@ -1049,15 +1090,16 @@
           <div class="eq-card">
             <div class="eq-card-label">Fused Memory Savings</div>
             <div>$$\text{HBM}_{\text{fused}} = \frac{1}{L}\,\text{HBM}_{\text{eager}}$$</div>
+            <p>Merging $L$ chained elementwise operations reduces main-memory traffic from $\text{HBM}_{\text{eager}}$ to $\text{HBM}_{\text{fused}}$.</p>
           </div>
-          <p class="slide-takeaway">Fusing back-to-back steps keeps results on chip and skips extra memory trips.</p>
+          <p class="slide-takeaway">A key compiler optimization is kernel fusion, which keeps intermediate values in registers and skips extra HBM trips.</p>
           <ul class="point-list">
-            <li><strong>One trip:</strong> merging $L$ steps reads and writes main memory once.</li>
+            <li><strong>Single pass:</strong> combining $L$ sequential operations reads and writes main memory once.</li>
           </ul>
         `,
         symbols: [
           { sym: R`$L$`, short: 'Merged steps', desc: R`Number of simple math steps combined into one fast fused chip kernel.` },
-          { sym: R`$\text{HBM}_{\text{fused}}$`, short: 'Fused traffic', desc: R`Main-memory traffic after keeping intermediate values inside fast registers.` }
+          { sym: R`$\text{HBM}_{\text{fused}}, \text{HBM}_{\text{eager}}$`, short: 'Fused & eager traffic', desc: R`Main-memory bytes transferred by one fused kernel versus $L$ separate eager kernels.` }
         ]
       },
 
@@ -1078,14 +1120,15 @@
           <div class="eq-card">
             <div class="eq-card-label">Grover Search Scaling</div>
             <div>$$\mathcal{O}(\sqrt{N}) \;\text{ vs. }\; \mathcal{O}(N)$$</div>
+            <p>Searching $N$ unsorted items takes $\mathcal{O}(\sqrt{N})$ quantum queries compared to $\mathcal{O}(N)$ classical checks.</p>
           </div>
-          <p class="slide-takeaway">Classical chips choke on exponential chemistry and search spaces; quantum co-processors target those bottlenecks.</p>
+          <p class="slide-takeaway">Even vast classical clusters hit an exponential wall in quantum chemistry and structured search, motivating quantum co-processors.</p>
           <ul class="point-list">
-            <li><strong>Hybrid future:</strong> quantum co-processors tackle chemistry and factoring; GPUs handle AI.</li>
+            <li><strong>Hybrid future:</strong> quantum co-processors target chemistry and factoring while GPUs and TPUs lead dense AI.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$\mathcal{O}(\sqrt{N})$`, short: 'Quadratic speedup', desc: R`Grover search query count versus classical $\mathcal{O}(N)$ brute-force scanning.` },
+          { sym: R`$N, \mathcal{O}(\sqrt{N})$`, short: 'Search space & scaling', desc: R`Number of unsorted items $N$ and Grover's quadratic query speedup versus classical $\mathcal{O}(N)$.` },
           { sym: R`$\text{NISQ}$`, short: 'Near-term quantum era', desc: R`Noisy Intermediate-Scale Quantum hardware with tens to hundreds of noisy qubits.` }
         ]
       },
@@ -1103,14 +1146,15 @@
           <div class="eq-card">
             <div class="eq-card-label">Qubit State</div>
             <div>$$\begin{aligned} |\psi\rangle &= \alpha|0\rangle + \beta|1\rangle \\ |\alpha|^2 &+ |\beta|^2 = 1 \end{aligned}$$</div>
+            <p>State $|\psi\rangle$ blends basis states $|0\rangle$ and $|1\rangle$ with complex amplitudes $\alpha$ and $\beta$ whose squared magnitudes sum to $1$.</p>
           </div>
-          <p class="slide-takeaway">A classical bit is 0 or 1; a qubit holds a wave blend until measured.</p>
+          <p class="slide-takeaway">Where a classical bit stores $0$ or $1$, a qubit holds a coherent wave superposition until observed.</p>
           <ul class="point-list">
-            <li><strong>Measurement:</strong> observing collapses the qubit to $0$ or $1$ probabilistically.</li>
+            <li><strong>Measurement:</strong> reading the qubit collapses $|\psi\rangle$ to $0$ with chance $|\alpha|^2$ or $1$ with chance $|\beta|^2$.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$|\psi\rangle$`, short: 'Qubit wave state', desc: R`Quantum state combining $|0\rangle$ and $|1\rangle$ simultaneously before measurement.` },
+          { sym: R`$|\psi\rangle, |0\rangle, |1\rangle$`, short: 'Qubit & basis states', desc: R`Quantum superposition state $|\psi\rangle$ built from computational basis states $|0\rangle$ and $|1\rangle$.` },
           { sym: R`$\alpha, \beta$`, short: 'Wave amplitudes', desc: R`Complex weights whose squared magnitudes $|\alpha|^2$ and $|\beta|^2$ give outcome probabilities.` }
         ]
       },
@@ -1128,15 +1172,16 @@
           <div class="eq-card">
             <div class="eq-card-label">Hadamard Gate</div>
             <div>$$H|0\rangle = \frac{|0\rangle + |1\rangle}{\sqrt{2}}$$</div>
+            <p>The Hadamard gate $H$ maps $|0\rangle$ into an equal superposition of $|0\rangle$ and $|1\rangle$ with amplitude $1/\sqrt{2}$ each.</p>
           </div>
-          <p class="slide-takeaway">Quantum gates rotate qubit waves so right answers amplify and wrong ones cancel.</p>
+          <p class="slide-takeaway">Reversible quantum gates $U$ rotate amplitudes so target answers reinforce and incorrect paths cancel out.</p>
           <ul class="point-list">
-            <li><strong>Interference:</strong> signed amplitudes cancel wrong paths while boosting target outcomes.</li>
+            <li><strong>Interference:</strong> signed amplitudes subtract along wrong paths while amplifying correct outcomes.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$H$`, short: 'Hadamard gate', desc: R`Core quantum gate that puts $|0\rangle$ into an equal 50/50 superposition.` },
-          { sym: R`$U$`, short: 'Quantum gate', desc: R`Reversible rotation acting on qubit amplitudes to choreograph wave interference.` }
+          { sym: R`$H$`, short: 'Hadamard gate', desc: R`Core single-qubit gate that places $|0\rangle$ into an equal 50/50 superposition.` },
+          { sym: R`$U$`, short: 'Quantum gate', desc: R`Reversible unitary rotation acting on qubit amplitudes to choreograph wave interference.` }
         ]
       },
 
@@ -1153,15 +1198,16 @@
           <div class="eq-card">
             <div class="eq-card-label">Bell State</div>
             <div>$$|\Phi^+\rangle = \frac{|00\rangle + |11\rangle}{\sqrt{2}}$$</div>
+            <p>Bell pair $|\Phi^+\rangle$ links two qubits equally across joint states $|00\rangle$ and $|11\rangle$, illustrating how $n$ qubits span $2^n$ states.</p>
           </div>
-          <p class="slide-takeaway">Entangled qubits link their fates, spanning $2^n$ joint states with $n$ qubits.</p>
+          <p class="slide-takeaway">Multi-qubit gates entangle qubits into shared states whose classical memory cost doubles with every added qubit.</p>
           <ul class="point-list">
-            <li><strong>Shared state:</strong> measuring one qubit instantly fixes its entangled partner.</li>
+            <li><strong>Correlated outcomes:</strong> measuring one qubit of $|\Phi^+\rangle$ immediately fixes its entangled partner.</li>
           </ul>
         `,
         symbols: [
-          { sym: R`$|\Phi^+\rangle$`, short: 'Entangled Bell pair', desc: R`Two linked qubits that always measure identically ($00$ or $11$), never apart.` },
-          { sym: R`$2^n$`, short: 'Joint state space', desc: R`Number of linked wave amplitudes described by $n$ entangled qubits.` }
+          { sym: R`$|\Phi^+\rangle, |00\rangle, |11\rangle$`, short: 'Entangled Bell pair', desc: R`Two linked qubits in $|\Phi^+\rangle$ that always measure identically as $|00\rangle$ or $|11\rangle$.` },
+          { sym: R`$n, 2^n$`, short: 'Qubits & state space', desc: R`Number of qubits $n$ spanning $2^n$ joint wave amplitudes.` }
         ]
       },
 
@@ -1173,20 +1219,21 @@
         labId: 'quantum-noise-lab',
         title: 'Noise & error codes',
         plainTitle: 'Noise & error codes',
-        lead: 'Fragile qubits lose coherence fast; logical qubits bundle many physical ones.',
+        lead: 'Fragile qubits lose coherence quickly, so logical qubits bundle many physical qubits for protection.',
         overviewHint: 'Decoherence & Error Codes',
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-card-label">Circuit Fidelity</div>
             <div>$$F \approx e^{-t / T_2}(1 - \epsilon_g)^D$$</div>
+            <p>Fidelity $F$ decays with runtime $t$ over coherence time $T_2$ and per-gate error $\epsilon_g$ compounded across depth $D$.</p>
           </div>
           <ul class="point-list">
-            <li><strong>Error codes:</strong> surface codes trade many physical qubits for reliable math.</li>
+            <li><strong>Error codes:</strong> surface codes trade many physical qubits per logical qubit to push errors below threshold.</li>
           </ul>
         `,
         symbols: [
           { sym: R`$F$`, short: 'Circuit fidelity', desc: R`Probability that a noisy quantum circuit finishes with the correct state.` },
-          { sym: R`$T_2$`, short: 'Coherence time', desc: R`How long a qubit preserves its delicate phase before environmental noise erases it.` },
+          { sym: R`$t, T_2$`, short: 'Runtime & coherence', desc: R`Total circuit execution time $t$ and qubit phase coherence lifetime $T_2$.` },
           { sym: R`$\epsilon_g, D$`, short: 'Gate error & depth', desc: R`Error probability per gate ($\epsilon_g$) compounded across $D$ sequential circuit layers.` }
         ]
       },
@@ -1203,7 +1250,7 @@
         labId: 'playbook-ladder-lab',
         title: 'Six steps to faster code',
         plainTitle: 'Six steps to faster code',
-        lead: 'Click any step to see the bottleneck metric and practical fix.',
+        lead: 'Bringing every hardware principle together, click any step to inspect the bottleneck metric and practical fix.',
         overviewHint: 'Interactive 6-Step Playbook',
         contentHtml: R`
           <ol class="point-list is-numbered">
@@ -1216,7 +1263,7 @@
           </ol>
         `,
         symbols: [
-          { sym: R`$I / I^*$`, short: 'Roofline ratio', desc: R`Quick diagnostic comparing your code's math-per-byte against the chip's balance point.` },
+          { sym: R`$I / I^*$`, short: 'Roofline ratio', desc: R`Quick diagnostic comparing your code's arithmetic intensity $I$ against the chip balance point $I^*$.` },
           { sym: R`$\text{MFU}$`, short: 'Useful chip speed', desc: R`Model FLOPs Utilization: real sustained speed divided by advertised chip peak.` }
         ]
       },
@@ -1231,9 +1278,10 @@
         plainTitle: 'Choosing the right chip',
         overviewHint: '4-Chip Workload Advisor',
         contentHtml: R`
+          <p class="slide-takeaway">Matching the right architecture to each workload prevents fighting hardware bottlenecks from the outset.</p>
           <ul class="point-list">
-            <li><strong>CPU &amp; GPU:</strong> CPUs lead logic; GPUs lead sparse physics and AI.</li>
-            <li><strong>TPU &amp; Quantum:</strong> TPUs scale dense AI; quantum targets chemistry.</li>
+            <li><strong>CPU &amp; GPU:</strong> CPUs lead branch-heavy logic, while GPUs lead sparse FP64 physics and flexible AI.</li>
+            <li><strong>TPU &amp; Quantum:</strong> TPUs scale dense regular AI, while quantum co-processors target molecular simulation.</li>
           </ul>
         `,
         symbols: [
@@ -1307,7 +1355,7 @@
       { sym: R`$\text{FP64}, c_{\text{FP32}}$`, desc: R`64-bit precision for stiff scientific solvers and 32-bit running accumulators for AI math.`, part: 'Part IV · Numbers & Physics' },
 
       // Part V · Supercomputers & Compilers
-      { sym: R`$P, D_{3\text{D}}, B_{\text{bis}}$`, desc: R`Cluster size $P$, 3D mesh hop distance $\frac{3}{2}P^{1/3}$, and cross-cut bandwidth $P^{2/3}$.`, part: 'Part V · Supercomputers & Compilers' },
+      { sym: R`$P, D_{3\text{D}}, B_{\text{bis}}$`, desc: R`Cluster size $P$, 3D torus hop distance $\frac{3}{2}P^{1/3}$, and cross-cut bandwidth $P^{2/3}$.`, part: 'Part V · Supercomputers & Compilers' },
       { sym: R`$\text{NVLink / ICI / OCS}$`, desc: R`High-speed GPU/TPU chip interconnects and mirror-based TPU Optical Circuit Switches.`, part: 'Part V · Supercomputers & Compilers' },
       { sym: R`$\alpha, B, M$`, desc: R`Network startup delay $\alpha$, wire speed $B$, and payload bytes $M$ in communication models.`, part: 'Part V · Supercomputers & Compilers' },
       { sym: R`$\Psi, N_d, d_{\text{tp}}$`, desc: R`Model weight count $\Psi$, data-parallel shard count $N_d$, and per-layer split width $d_{\text{tp}}$.`, part: 'Part V · Supercomputers & Compilers' },
@@ -1318,7 +1366,7 @@
       { sym: R`$|\psi\rangle, \alpha, \beta$`, desc: R`Qubit superposition state $\alpha|0\rangle + \beta|1\rangle$ with measurement chances $|\alpha|^2$ and $|\beta|^2$.`, part: 'Part VI · Quantum Computing' },
       { sym: R`$H, U$`, desc: R`Hadamard ($H$) and reversible quantum gates ($U$) rotating qubit waves to steer interference.`, part: 'Part VI · Quantum Computing' },
       { sym: R`$|\Phi^+\rangle, 2^n$`, desc: R`Entangled two-qubit Bell pair and $2^n$ linked states spanned by $n$ qubits.`, part: 'Part VI · Quantum Computing' },
-      { sym: R`$F, T_2, \epsilon_g, D$`, desc: R`Circuit fidelity $e^{-t/T_2}(1 - \epsilon_g)^D$ set by coherence time $T_2$, gate error $\epsilon_g$, and depth $D$.`, part: 'Part VI · Quantum Computing' },
+      { sym: R`$F, t, T_2, \epsilon_g, D$`, desc: R`Circuit fidelity $e^{-t/T_2}(1 - \epsilon_g)^D$ set by runtime $t$, coherence time $T_2$, gate error $\epsilon_g$, and depth $D$.`, part: 'Part VI · Quantum Computing' },
       { sym: R`$\mathcal{O}(\sqrt{N}), \text{NISQ}$`, desc: R`Grover search scaling versus classical $\mathcal{O}(N)$, and Noisy Intermediate-Scale Quantum chips.`, part: 'Part VI · Quantum Computing' },
 
       // Synthesis & References

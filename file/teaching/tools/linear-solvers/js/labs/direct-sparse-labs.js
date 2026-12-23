@@ -696,7 +696,8 @@
         yTickFormat: isRam ? fmtBytesTick : function (e) { return fmtSuper10(e); },
         tol: isRam ? 64e9 : 1e12,
         tolLabel: isRam ? '64 GB RAM' : '1 TFLOP',
-        tolLabelAlign: 'left'
+        tolLabelAlign: 'left',
+        tolLabelPos: isRam ? 'below' : 'above'
       });
 
       state.plotInfo = plot;
@@ -928,7 +929,7 @@
       ctx.fillStyle = pal.inkStrong || pal.text;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(opts.title, bx + gridW * 0.5, rect.y + 4);
+      drawFitted(ctx, opts.title, bx + gridW * 0.5, rect.y + 4, rect.w - 8);
 
       /* Robust log-compressed magnitude scale so large growth still displays color detail */
       let maxAbs = 0;
@@ -1076,7 +1077,7 @@
         ctx.fillStyle = opts.captionColor || (pal.textMuted || '#9E988C');
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText(opts.caption, bx + gridW * 0.5, by + gridH + 6);
+        drawFitted(ctx, opts.caption, bx + gridW * 0.5, by + gridH + 6, rect.w - 8);
       }
 
       ctx.restore();
@@ -1629,19 +1630,19 @@
           const rightSpace = (plotX + plotW) - xVal - 8;
           if (rightSpace >= tw) {
             ctx.textAlign = 'left';
-            ctx.fillText(vTxt, xVal + 6, barY);
+            drawFitted(ctx, vTxt, xVal + 6, barY, rightSpace);
           } else {
             ctx.textAlign = 'right';
-            ctx.fillText(vTxt, zeroX - 6, barY);
+            drawFitted(ctx, vTxt, zeroX - 6, barY, Math.max(24, zeroX - plotX - 8));
           }
         } else {
           const leftSpace = xVal - plotX - 8;
           if (leftSpace >= tw) {
             ctx.textAlign = 'right';
-            ctx.fillText(vTxt, xVal - 6, barY);
+            drawFitted(ctx, vTxt, xVal - 6, barY, leftSpace);
           } else {
             ctx.textAlign = 'left';
-            ctx.fillText(vTxt, zeroX + 6, barY);
+            drawFitted(ctx, vTxt, zeroX + 6, barY, Math.max(24, plotX + plotW - zeroX - 8));
           }
         }
       }
@@ -1923,7 +1924,7 @@
       ctx.fillStyle = pal.inkStrong || pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(methodTitles[state.method], pad, 8);
+      drawFitted(ctx, methodTitles[state.method], pad, 8, w - pad * 2);
 
       /* Coordinate frame background */
       ctx.fillStyle = pal.surface || '#1C1C1A';
@@ -1944,18 +1945,51 @@
       ctx.lineTo(cx, box.y + box.h);
       ctx.stroke();
 
+      const placedBoxes = [];
+      function boxesOverlap(a, b) {
+        return !(a.x + a.w + 4 <= b.x || b.x + b.w + 4 <= a.x || a.y + a.h + 3 <= b.y || b.y + b.h + 3 <= a.y);
+      }
       function placeVecLabel(vx, vy, txt, color, extraOff) {
         const px = toX(vx);
         const py = toY(vy);
         const len = Math.hypot(vx, vy) || 1;
+        const ux = vx / len;
+        const uy = -vy / len;
         const off = extraOff || 18;
         ctx.font = F.monoBold;
         const tw = ctx.measureText(txt).width;
-        const pos = clampLabelPos(px + (vx / len) * off, py - (vy / len) * off, tw + 6, 18, box, 12);
+        const bw = tw + 8;
+        const bh = 18;
+
+        const candidates = [
+          [px + ux * off, py + uy * off],
+          [px + ux * (off + 14) - uy * 14, py + uy * (off + 14) + ux * 14],
+          [px + ux * (off + 14) + uy * 14, py + uy * (off + 14) - ux * 14],
+          [px - uy * (off + 6), py + ux * (off + 6)],
+          [px + uy * (off + 6), py - ux * (off + 6)],
+          [px + ux * (off + 26), py + uy * (off + 26)],
+          [px - ux * 18 - uy * 16, py - uy * 18 + ux * 16]
+        ];
+
+        let chosen = clampLabelPos(candidates[0][0], candidates[0][1], bw, bh, box, 10);
+        for (let ci = 0; ci < candidates.length; ci++) {
+          const cand = clampLabelPos(candidates[ci][0], candidates[ci][1], bw, bh, box, 10);
+          const rect = { x: cand.x - bw * 0.5, y: cand.y - bh * 0.5, w: bw, h: bh };
+          let hit = false;
+          for (let pi = 0; pi < placedBoxes.length; pi++) {
+            if (boxesOverlap(rect, placedBoxes[pi])) { hit = true; break; }
+          }
+          if (!hit) { chosen = cand; break; }
+        }
+
+        const finalRect = { x: chosen.x - bw * 0.5, y: chosen.y - bh * 0.5, w: bw, h: bh };
+        placedBoxes.push(finalRect);
+        ctx.fillStyle = LK.withAlpha(pal.surface || pal.canvasBg || pal.bg, 0.88);
+        ctx.fillRect(finalRect.x, finalRect.y, finalRect.w, finalRect.h);
         ctx.fillStyle = color;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(txt, pos.x, pos.y);
+        ctx.fillText(txt, chosen.x, chosen.y);
       }
 
       if (state.method === 'hh') {
@@ -2185,7 +2219,8 @@
         const kTag = '\u03ba=' + fmtSuper10(state.logKappa);
         ctx.font = F.mono;
         const tagW = ctx.measureText(kTag).width + 12;
-        const tagX = LK.clamp(cx - tagW * 0.5, pr.x + 4, pr.x + pr.w - tagW - 4);
+        const rawTagX = cx > pr.x + pr.w * 0.52 ? (cx - tagW - 8) : (cx + 8);
+        const tagX = LK.clamp(rawTagX, pr.x + 4, pr.x + pr.w - tagW - 4);
         const tagY = pr.y + 6;
         ctx.fillStyle = LK.withAlpha(pal.canvasBg || pal.bg, 0.92);
         ctx.strokeStyle = pal.borderStrong || pal.axis;
@@ -2489,8 +2524,8 @@
       ctx.fillStyle = p.inkStrong || p.text;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('Input Space x', leftBox.x + leftBox.w * 0.5, pad);
-      ctx.fillText('Output Space b = Ax', rightBox.x + rightBox.w * 0.5, pad);
+      drawFitted(ctx, 'Input Space x', leftBox.x + leftBox.w * 0.5, pad, leftBox.w);
+      drawFitted(ctx, 'Output Space b = Ax', rightBox.x + rightBox.w * 0.5, pad, rightBox.w);
 
       /* Center A -> operator badge */
       const midX = leftBox.x + leftBox.w + midGap * 0.5;
@@ -2579,11 +2614,15 @@
       ctx.font = F.monoBold;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const pV1 = clampLabelPos(L.toX(sys.v1[0] * 1.18), L.toY(sys.v1[1] * 1.18), 22, 16, leftBox, 8);
+      const pV1 = clampLabelPos(L.toX(sys.v1[0] * 1.20), L.toY(sys.v1[1] * 1.20), 26, 18, leftBox, 8);
+      ctx.fillStyle = LK.withAlpha(p.surface || p.canvasBg || p.bg, 0.88);
+      ctx.fillRect(pV1.x - 13, pV1.y - 9, 26, 18);
       ctx.fillStyle = p.teal || '#52A391';
       ctx.fillText('v\u2081', pV1.x, pV1.y);
 
-      const pV2 = clampLabelPos(L.toX(sys.v2[0] * 1.18), L.toY(sys.v2[1] * 1.18), 22, 16, leftBox, 8);
+      const pV2 = clampLabelPos(L.toX(sys.v2[0] * 1.20), L.toY(sys.v2[1] * 1.20), 26, 18, leftBox, 8);
+      ctx.fillStyle = LK.withAlpha(p.surface || p.canvasBg || p.bg, 0.88);
+      ctx.fillRect(pV2.x - 13, pV2.y - 9, 26, 18);
       ctx.fillStyle = p.cardinal || '#D14D41';
       ctx.fillText('v\u2082', pV2.x, pV2.y);
 
@@ -2591,12 +2630,12 @@
         ? ('||\u03b4x||=' + (sys.dxNorm >= 100 ? fmtSciSafe(sys.dxNorm, 1) : fmtNum(sys.dxNorm, 1)) + ' \u2197')
         : ('\u03b4x (' + fmtNum(sys.dxNorm, 2) + ')');
       ctx.font = F.mono;
-      const tagW = ctx.measureText(dxTag).width + 10;
-      ctx.fillStyle = LK.withAlpha(p.canvasBg || p.bg, 0.88);
+      const tagW = Math.min(ctx.measureText(dxTag).width + 10, leftBox.w - 12);
+      ctx.fillStyle = LK.withAlpha(p.canvasBg || p.bg, 0.90);
       ctx.fillRect(leftBox.x + 6, leftBox.y + leftBox.h - 26, tagW, 20);
       ctx.fillStyle = p.amber || '#D49B38';
       ctx.textAlign = 'left';
-      ctx.fillText(dxTag, leftBox.x + 11, leftBox.y + leftBox.h - 16);
+      drawFitted(ctx, dxTag, leftBox.x + 11, leftBox.y + leftBox.h - 16, tagW - 8);
       ctx.restore();
 
       ctx.strokeStyle = p.borderStrong || p.axis;
@@ -2653,18 +2692,27 @@
       ctx.font = F.monoBold;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const pU1 = clampLabelPos(R.toX(sys.u1[0] * 1.18), R.toY(sys.u1[1] * 1.18), 42, 16, rightBox, 8);
+      const pU1 = clampLabelPos(R.toX(sys.u1[0] * 1.20), R.toY(sys.u1[1] * 1.20), 46, 18, rightBox, 8);
+      ctx.fillStyle = LK.withAlpha(p.surface || p.canvasBg || p.bg, 0.88);
+      ctx.fillRect(pU1.x - 23, pU1.y - 9, 46, 18);
       ctx.fillStyle = p.teal || '#52A391';
       ctx.fillText('\u03c3\u2081u\u2081', pU1.x, pU1.y);
 
-      const pU2 = clampLabelPos(R.toX(sys.u2[0] * (visSig2 + 0.25)), R.toY(sys.u2[1] * (visSig2 + 0.25)), 42, 16, rightBox, 8);
+      const u2Dist = Math.max(visSig2 + 0.30, 0.56);
+      const pU2 = clampLabelPos(R.toX(sys.u2[0] * u2Dist), R.toY(sys.u2[1] * u2Dist), 46, 18, rightBox, 8);
+      ctx.fillStyle = LK.withAlpha(p.surface || p.canvasBg || p.bg, 0.88);
+      ctx.fillRect(pU2.x - 23, pU2.y - 9, 46, 18);
       ctx.fillStyle = p.cardinal || '#D14D41';
       ctx.fillText('\u03c3\u2082u\u2082', pU2.x, pU2.y);
 
+      const dragTxt = 'drag \u03b4b (8%)';
       ctx.font = F.mono;
+      const dragW = Math.min(ctx.measureText(dragTxt).width + 10, rightBox.w - 12);
+      ctx.fillStyle = LK.withAlpha(p.canvasBg || p.bg, 0.90);
+      ctx.fillRect(rightBox.x + 6, rightBox.y + rightBox.h - 26, dragW, 20);
       ctx.fillStyle = p.amber || '#D49B38';
       ctx.textAlign = 'left';
-      ctx.fillText('drag \u03b4b (8%)', rightBox.x + 10, rightBox.y + rightBox.h - 16);
+      drawFitted(ctx, dragTxt, rightBox.x + 11, rightBox.y + rightBox.h - 16, dragW - 8);
       ctx.restore();
 
       ctx.strokeStyle = p.borderStrong || p.axis;
@@ -2953,7 +3001,7 @@
 
     function draw(pal) {
       const p = pal || palOf(api);
-      const fitted = fitStageCanvas(shell, 325, 560, 480);
+      const fitted = fitStageCanvas(shell, 345, 580, 480);
       const ctx = fitted.ctx;
       const w = fitted.w;
       const h = fitted.h;
@@ -3158,7 +3206,7 @@
       drawFitted(ctx, fmtTitle, arrX, curY, arrW);
       curY += isStacked ? 26 : 28;
 
-      const arrCellW = Math.min(34, Math.max(28, Math.floor(arrW / 10)));
+      const arrCellW = Math.min(34, Math.max(26, Math.floor(arrW / 10)));
       const arrCellH = 23;
       const maxBottom = h - 6;
 
@@ -4003,10 +4051,13 @@
             ctx.textBaseline = 'middle';
             drawFitted(ctx, valTxt, cx + barW + 6, cy, colW - barW - 6);
           } else {
+            const pillW = Math.min(tw + 8, colW - 4);
+            ctx.fillStyle = LK.withAlpha(pal.canvasBg || pal.bg, 0.86);
+            ctx.fillRect(cx + colW - pillW - 2, cy - 9, pillW, 18);
             ctx.fillStyle = pal.inkStrong || pal.text;
             ctx.textAlign = 'right';
             ctx.textBaseline = 'middle';
-            drawFitted(ctx, valTxt, cx + colW - 4, cy, colW - 6);
+            drawFitted(ctx, valTxt, cx + colW - 6, cy, pillW - 6);
           }
         }
       }

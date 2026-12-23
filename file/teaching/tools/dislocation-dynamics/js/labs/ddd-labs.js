@@ -1143,8 +1143,8 @@
         ctx.textAlign = 'left';
         ctx.fillText('b₁ = [1, 0]', clamp(pTop.x, pr.x + 12, pr.x + pr.w - 115), clamp(pTop.y, pr.y + 18, pr.y + pr.h - 48));
 
-        const lblBL = 'b₂ = [-½, +√3/2]';
-        const lblBR = 'b₃ = [-½, -√3/2]';
+        const lblBL = pr.w < 330 ? 'b₂' : 'b₂ = [-½, +√3/2]';
+        const lblBR = pr.w < 330 ? 'b₃' : 'b₃ = [-½, -√3/2]';
         const wBL = ctx.measureText(lblBL).width;
         const midX = pr.x + pr.w * 0.5;
         const pBL = tr.toScreen(-1.15, -0.82);
@@ -1222,7 +1222,8 @@
       const lenStr = pr.w >= 450
         ? ('mean ℓ = ' + meanL.toFixed(2) + ' | max ℓ = ' + state.lMax.toFixed(2) + ' μm')
         : ('ℓ̄ = ' + meanL.toFixed(2) + ' / ' + state.lMax.toFixed(2) + ' μm');
-      ctx.fillText(lenStr, pr.x + pr.w, by);
+      const maxLenW = Math.max(80, pr.x + pr.w - (bx + barPx + 74));
+      drawFittedText(ctx, lenStr, pr.x + pr.w, by, maxLenW);
     }
 
     function setMode(m) {
@@ -2747,10 +2748,10 @@
 
       let box, rightX, rightW;
       if (compact) {
-        const boxSide = Math.max(96, Math.min(Math.floor(w * 0.41), availH - 54));
+        const boxSide = Math.max(92, Math.min(Math.floor(w * 0.39), availH - 54));
         box = { x: padL, y: padT + 4, w: boxSide, h: boxSide };
-        rightX = padL + boxSide + 58;
-        rightW = Math.max(96, w - rightX - padR);
+        rightX = padL + boxSide + 64;
+        rightW = Math.max(92, w - rightX - padR);
       } else {
         const gap = 24;
         const availW = Math.max(240, w - padL - padR - gap);
@@ -3523,8 +3524,8 @@
 
       // Real dislocation at x = +d
       const realX = g.toX(state.dOverB);
-      // Distance bracket between x=0 and x=+d
-      const brY = y0 - 34;
+      // Distance bracket between x=0 and x=+d (stay cleanly below top corner badges)
+      const brY = Math.max(pr.y + 58, y0 - 34);
       ctx.strokeStyle = pal.text;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -3536,7 +3537,7 @@
       const dLblMin = g.ifaceX + 48;
       const dLblMax = pr.x + pr.w - 48;
       const dLblX = dLblMin <= dLblMax ? clamp(0.5 * (g.ifaceX + realX), dLblMin, dLblMax) : 0.5 * (g.ifaceX + realX);
-      drawLabelBox(ctx, 'd = ' + state.dOverB.toFixed(1) + 'b', dLblX, brY - 14, pal, { align: 'center', px: 15, mono: true });
+      drawLabelBox(ctx, 'd = ' + state.dOverB.toFixed(1) + 'b', dLblX, Math.max(pr.y + 44, brY - 14), pal, { align: 'center', px: 15, mono: true });
 
       // Image force arrow acting on real dislocation
       if (state.imageOn) {
@@ -3564,10 +3565,18 @@
         drawDislocSymbol(ctx, realX, y0, 1, pal.text, 8.5, false);
       }
 
-      // Region corner badges (inside clip, crisp non-overlapping)
-      const leftLabel = state.bc === 'free' ? 'Vacuum (μ₂ = 0)' : (state.bc === 'stiff' ? 'Coating (μ₂ = 2.5μ₁)' : 'Coating (μ₂ = 0.3μ₁)');
+      // Region corner badges (inside clip, crisp non-overlapping across all widths)
+      const tightTop = pr.w < 395;
+      const leftLabel = state.bc === 'free'
+        ? (tightTop ? 'Vacuum (μ₂=0)' : 'Vacuum (μ₂ = 0)')
+        : (state.bc === 'stiff'
+          ? (tightTop ? 'Coating 2.5μ₁' : 'Coating (μ₂ = 2.5μ₁)')
+          : (tightTop ? 'Coating 0.3μ₁' : 'Coating (μ₂ = 0.3μ₁)'));
+      const rightLabel = tightTop
+        ? ('Crystal ' + (state.type === 'screw' ? 'σxz' : 'σxy'))
+        : ('Crystal (μ₁) · ' + (state.type === 'screw' ? 'σxz' : 'σxy'));
       drawLabelBox(ctx, leftLabel, pr.x + 10, pr.y + 18, pal, { align: 'left', px: 15 });
-      drawLabelBox(ctx, 'Crystal (μ₁) · ' + (state.type === 'screw' ? 'σxz' : 'σxy'), pr.x + pr.w - 10, pr.y + 18, pal, { align: 'right', px: 15 });
+      drawLabelBox(ctx, rightLabel, pr.x + pr.w - 10, pr.y + 18, pal, { align: 'right', px: 15 });
 
       // Traction curve label near bottom of interface
       const tracLbl = (!state.imageOn) ? 't(0,y) residual ≠ 0' : (state.bc === 'free' ? 't(0,y) = 0' : 'Interface t(0,y)');
@@ -4497,13 +4506,17 @@
       ctx.fill();
 
       drawLabelBox(ctx, 'Θ₀', clamp(mapTX(tau0) + 8, rR.x + 4, rR.x + rR.w - 38), clamp(mapThY(km.theta0), rR.y + 16, rR.y + rR.h - 42), pal, { align: 'left', color: pal.amber, px: 15, mono: true });
+      const satX = mapTX(km.tauSat);
+      const satOnLeft = satX < rR.x + rR.w * 0.55;
       drawLabelBox(
         ctx,
         compact ? 'τsat' : 'Θ = 0 at τsat',
-        clamp(mapTX(km.tauSat) - 8, rR.x + (compact ? 56 : 122), rR.x + rR.w - 6),
+        satOnLeft
+          ? clamp(satX + 8, rR.x + 6, rR.x + rR.w - (compact ? 56 : 122))
+          : clamp(satX - 8, rR.x + (compact ? 56 : 122), rR.x + rR.w - 6),
         rR.y + rR.h - 18,
         pal,
-        { align: 'right', color: pal.cardinal, px: 15, mono: true }
+        { align: satOnLeft ? 'left' : 'right', color: pal.cardinal, px: 15, mono: true }
       );
 
       setFont(ctx, 15, false, 500);
@@ -4527,7 +4540,7 @@
       const padL = compact ? 40 : 56;
       const padR = compact ? 12 : 16;
       const padT = 36;
-      const padB = 42;
+      const padB = compact ? 48 : 42;
       const gap = compact ? 18 : 30;
       const availW = Math.max(220, w - padL - padR - gap);
       const panelH = Math.max(110, h - padT - padB);
@@ -5167,7 +5180,8 @@
       ctx.fillStyle = pal.amber;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(rL.w >= 200 ? ('○ Kernel σc = ' + state.sigmaFrac.toFixed(2) + 'L') : ('○ σc = ' + state.sigmaFrac.toFixed(2) + 'L'), rL.x, rL.y + rL.h + 8);
+      const sigTxt = rL.w >= 200 ? ('○ Kernel σc = ' + state.sigmaFrac.toFixed(2) + 'L') : ('○ σc = ' + state.sigmaFrac.toFixed(2) + 'L');
+      drawFittedText(ctx, sigTxt, rL.x, rL.y + rL.h + 8, rL.w + 8);
 
       /* --- Right Panel: Coarse-Grained Field --- */
       const isNye = state.fieldMode === 'nye';
@@ -5220,7 +5234,7 @@
       const botRightTxt = rR.w >= 205
         ? (isNye ? 'Dipoles (+b/-b) cancel' : 'Dipoles (+b/-b) add')
         : (isNye ? 'Dipoles cancel' : 'Dipoles add');
-      ctx.fillText(botRightTxt, rR.x, rR.y + rR.h + 8);
+      drawFittedText(ctx, botRightTxt, rR.x, rR.y + rR.h + 8, rR.w + 8);
 
       // Vertical colorbar
       const cbSteps = 48;

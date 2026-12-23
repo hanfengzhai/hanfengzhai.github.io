@@ -407,7 +407,14 @@
       K.clearCanvas(ctx, w, h, pal);
 
       const compact = w < 440;
-      const topMargin = compact ? 54 : 38;
+      const legItems = [
+        { label: 'Constrained DAE', color: pal.cardinal },
+        { label: 'Unconstrained ODE', color: pal.amber, dash: [4, 4] }
+      ];
+      const legX = compact ? 12 : 18;
+      const legRows = countLegendRows(ctx, legX, legItems, w - 10);
+      const legBottom = 20 + (legRows - 1) * 18 + 12;
+      const topMargin = Math.max(compact ? 54 : 38, legBottom + 8);
       const scale = Math.min(w * (compact ? 0.27 : 0.32), (h - topMargin - 28) * 0.46);
       const cx = w * 0.5;
       const cy = topMargin + scale + 4;
@@ -421,7 +428,7 @@
       ctx.beginPath();
       ctx.moveTo(20, cy);
       ctx.lineTo(w - 20, cy);
-      ctx.moveTo(cx, 32);
+      ctx.moveTo(cx, Math.max(36, legBottom + 2));
       ctx.lineTo(cx, h - 20);
       ctx.stroke();
 
@@ -448,6 +455,11 @@
       const fx = x0;
       const fy = y0 - 0.5 * gAcc * fallT * fallT;
 
+      const x = L * Math.sin(theta);
+      const y = -L * Math.cos(theta);
+      const bx = toX(x);
+      const by = toY(y);
+
       ctx.strokeStyle = K.withAlpha(pal.amber, 0.72);
       ctx.lineWidth = 2;
       ctx.setLineDash([4, 4]);
@@ -457,22 +469,25 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      if (toY(fy) < h - 10) {
+      if (toY(fy) < h - 12) {
         ctx.fillStyle = pal.amber;
         ctx.beginPath();
         ctx.arc(toX(fx), toY(fy), 6.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.font = K.FONTS.sans;
-        ctx.fillStyle = pal.amber;
-        const ffW = ctx.measureText('Free fall').width;
-        if (toX(fx) + 11 + ffW <= w - 8) {
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('Free fall', toX(fx) + 11, toY(fy));
-        } else {
-          ctx.textAlign = 'right';
-          ctx.textBaseline = 'bottom';
-          ctx.fillText('Free fall', w - 8, Math.max(46, Math.min(h - 14, toY(fy) - 16)));
+        if (fallT > 0.08 && Math.hypot(toX(fx) - bx, toY(fy) - by) > 32) {
+          ctx.font = K.FONTS.sans;
+          ctx.fillStyle = pal.amber;
+          const ffW = ctx.measureText('Free fall').width;
+          const ffY = K.clamp(toY(fy), legBottom + 16, h - 16);
+          if (toX(fx) + 11 + ffW <= w - 8) {
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Free fall', toX(fx) + 11, ffY);
+          } else {
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText('Free fall', w - 8, K.clamp(toY(fy) - 12, legBottom + 18, h - 14));
+          }
         }
       }
 
@@ -489,11 +504,6 @@
         }
         ctx.stroke();
       }
-
-      const x = L * Math.sin(theta);
-      const y = -L * Math.cos(theta);
-      const bx = toX(x);
-      const by = toY(y);
 
       /* Rigid rod */
       ctx.strokeStyle = pal.inkStrong;
@@ -514,19 +524,24 @@
         ctx.fillStyle = pal.blue;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText('mg', Math.min(w - 28, bx + 8), Math.min(h - 20, by + gAcc * fScale - 14));
+        ctx.fillText('mg₀', Math.min(w - 38, bx + 8), Math.min(h - 22, by + gAcc * fScale - 14));
 
         /* Rod constraint force -2λ(x,y) along rod */
         const dirX = -x / L;
         const dirY = -y / L;
         const tPix = K.clamp(tension * fScale, -scale * 0.65, scale * 0.72);
         if (Math.abs(tPix) > 6) {
-          K.drawArrow(ctx, bx, by, bx + dirX * tPix, by - dirY * tPix, pal.cardinal, 2.6, 9);
+          const endX = bx + dirX * tPix;
+          const endY = by - dirY * tPix;
+          K.drawArrow(ctx, bx, by, endX, endY, pal.cardinal, 2.6, 9);
           ctx.fillStyle = pal.cardinal;
-          ctx.textAlign = 'right';
-          ctx.textBaseline = 'bottom';
-          const tx2 = K.clamp(bx + dirX * tPix * 0.7 - 8, 42, w - 8);
-          const ty2 = K.clamp(by - dirY * tPix * 0.7 - 4, 46, h - 12);
+          const midX = bx + dirX * tPix * 0.65;
+          const midY = by - dirY * tPix * 0.65;
+          const sideSign = x >= 0 ? -1 : 1;
+          ctx.textAlign = sideSign < 0 ? 'right' : 'left';
+          ctx.textBaseline = 'middle';
+          const tx2 = K.clamp(midX + sideSign * 14, sideSign < 0 ? 44 : 12, sideSign < 0 ? w - 12 : w - 44);
+          const ty2 = K.clamp(midY - 8, legBottom + 16, h - 18);
           ctx.fillText('2λL', tx2, ty2);
         }
       }
@@ -541,10 +556,7 @@
       ctx.arc(bx, by, 3, 0, Math.PI * 2);
       ctx.fill();
 
-      drawLegendRow(ctx, compact ? 12 : 18, 20, [
-        { label: 'Constrained DAE', color: pal.cardinal },
-        { label: 'Unconstrained ODE', color: pal.amber, dash: [4, 4] }
-      ], pal, w - 10, 18);
+      drawLegendRow(ctx, legX, 20, legItems, pal, w - 10, 18);
 
       const gVal = x * x + y * y - L * L;
       const gap = Math.hypot(fx, fy) - L;
@@ -682,21 +694,42 @@
       const sol = simulatePerturb(eps);
       const dae = simulatePerturb(0);
 
-      const gap = 58;
-      const leftRect = { x: 64, y: 40, w: Math.max(120, (w - 92 - gap) * 0.52), h: h - 94 };
-      const rightRect = { x: leftRect.x + leftRect.w + gap, y: 40, w: Math.max(110, w - (leftRect.x + leftRect.w + gap) - 22), h: h - 94 };
+      const compact = w < 460;
+      const legItems = [
+        { label: compact ? 'g=0 (DAE)' : 'Manifold / Exact DAE', color: pal.teal },
+        { label: exactDae ? 'DAE path' : 'Trajectory (ε>0)', color: pal.cardinal }
+      ];
+      const legX = compact ? 12 : 70;
+      const legRows = countLegendRows(ctx, legX, legItems, w - 10);
+      const topY = 14 + legRows * 20 + 24;
+      drawLegendRow(ctx, legX, 16, legItems, pal, w - 10, 18);
+
+      const leftX = compact ? 62 : 72;
+      const gap = compact ? 66 : 80;
+      const availW = Math.max(180, w - leftX - gap - (compact ? 12 : 18));
+      const leftW = Math.max(92, Math.round(availW * 0.52));
+      const rightW = Math.max(88, availW - leftW);
+      const plotH = Math.max(110, h - topY - 48);
+      const leftRect = { x: leftX, y: topY, w: leftW, h: plotH };
+      const rightRect = { x: leftRect.x + leftRect.w + gap, y: topY, w: rightW, h: plotH };
 
       /* Left Panel: Phase plane (x, z) */
-      const axL = K.drawAxesFrame(ctx, leftRect, pal, {
+      const leftOpts = {
         xMin: -0.6,
         xMax: 1.4,
         yMin: -0.8,
         yMax: 1.6,
-        xLabel: 'x (differential)',
-        yLabel: 'z (fast / alg)',
-        yLabelOffset: 50,
-        title: 'Phase Plane (x, z)'
-      });
+        xLabel: compact ? 'x (diff)' : 'x (differential)',
+        yLabel: compact ? 'z' : 'z (fast / alg)',
+        yLabelOffset: compact ? 44 : 52,
+        title: compact ? 'Phase (x, z)' : 'Phase Plane (x, z)'
+      };
+      if (compact) {
+        leftOpts.xTicks = [-0.5, 0.5, 1.4];
+        leftOpts.yTicks = [0, 1];
+        leftOpts.yFormat = function (v) { return String(v); };
+      }
+      const axL = K.drawAxesFrame(ctx, leftRect, pal, leftOpts);
 
       ctx.save();
       ctx.beginPath();
@@ -749,16 +782,22 @@
       ctx.restore();
 
       /* Right Panel: z(t) time response showing fast boundary layer */
-      const axR = K.drawAxesFrame(ctx, rightRect, pal, {
+      const rightOpts = {
         xMin: 0,
         xMax: 3.2,
         yMin: -0.8,
         yMax: 1.6,
         xLabel: 'time t',
         yLabel: 'z(t)',
-        yLabelOffset: 44,
-        title: 'Transient Layer z(t)'
-      });
+        yLabelOffset: compact ? 42 : 52,
+        title: compact ? 'Layer z(t)' : 'Transient Layer z(t)'
+      };
+      if (compact) {
+        rightOpts.xTicks = [0, 1.5, 3];
+        rightOpts.yTicks = [0, 1];
+        rightOpts.yFormat = function (v) { return String(v); };
+      }
+      const axR = K.drawAxesFrame(ctx, rightRect, pal, rightOpts);
 
       ctx.save();
       ctx.beginPath();
@@ -978,18 +1017,22 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      /* Tangent arrow along manifold */
+      /* Tangent arrow along manifold in true screen aspect ratio */
       if (Math.abs(gz) > 0.05) {
         const slope = 1 / gz;
-        const norm = Math.hypot(1, slope);
+        const sx = rect.w / 3.6;
+        const sy = rect.h / 3.2;
         const dir = Math.cos(t) >= 0 ? 1 : -1;
+        const vx = dir * sx;
+        const vy = -dir * slope * sy;
+        const vNorm = Math.hypot(vx, vy);
         const len = 42;
         K.drawArrow(
           ctx,
           px,
           py,
-          px + (dir / norm) * len,
-          py - ((dir * slope) / norm) * len,
+          px + (vx / vNorm) * len,
+          py + (vy / vNorm) * len,
           pal.cardinal,
           2.2,
           8
@@ -1176,7 +1219,7 @@
       ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
 
       const yTop = box.y + box.h * (box.h < 95 ? 0.38 : 0.36);
-      const yBot = box.y + box.h * (box.h < 95 ? 0.72 : 0.78);
+      const yBot = box.y + box.h * (box.h < 95 ? 0.72 : 0.74);
       const xIn = box.x + box.w * 0.14;
       const xN1 = box.x + box.w * 0.50;
       const xC = box.x + box.w * 0.84;
@@ -1259,7 +1302,7 @@
       ctx.fillStyle = pal.teal;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(box.w < 360 ? 'v₁(alg)' : 'v₁ (alg)', xN1, yTop - 8);
+      ctx.fillText(box.w < 410 ? 'v₁' : 'v₁ (alg)', xN1, yTop - 8);
 
       ctx.fillStyle = pal.cardinal;
       ctx.beginPath();
@@ -1309,7 +1352,7 @@
       const legBottomY = legStartY + (legRows - 1) * legRowGap + 10;
 
       const plotY = Math.max(schemY + schemH + 34, legBottomY + 8);
-      const plotX = 68;
+      const plotX = 72;
       const plotRect = { x: plotX, y: plotY, w: w - plotX - (compact ? 14 : 20), h: Math.max(88, h - plotY - 46) };
       const ax = K.drawAxesFrame(ctx, plotRect, pal, {
         xMin: 0,
@@ -1502,7 +1545,7 @@
       ctx.fill();
 
       /* Right zone: Live λ(t) waveform */
-      const plotRect = { x: leftW + 58, y: 42, w: Math.max(120, w - leftW - 78), h: h - 94 };
+      const plotRect = { x: leftW + 66, y: 42, w: Math.max(115, w - leftW - 84), h: h - 94 };
       const tMax = Math.max(4.5, cur.t);
       const tMin = Math.max(0, tMax - 4.5);
       const lamBound = Math.max(12, Math.ceil((2.2 * gAcc) / L));
@@ -1599,17 +1642,17 @@
         name: 'Rigid Pendulum',
         index: 3,
         steps: [
-          { tag: 'k = 0  Original', eq: 'x² + y² − L² = 0', vars: 'Positions (x, y) only; λ absent', done: false },
-          { tag: 'k = 1  First d/dt', eq: 'x u + y v = 0', vars: 'Velocities (u, v) appear; λ absent', done: false },
-          { tag: 'k = 2  Second d/dt', eq: 'u² + v² − g y − 2λL²/m = 0', vars: 'Multiplier λ solved algebraically', done: false },
-          { tag: 'k = 3  Third d/dt', eq: 'dλ/dt = −(3 m g / 2L²) v', vars: 'Explicit ODE for λ̇ reached (ν = 3)', done: true }
+          { tag: 'k = 0  Original', eq: 'x² + y² − L² = 0', vars: 'Positions (x, y) only, λ absent', done: false },
+          { tag: 'k = 1  First d/dt', eq: 'x u + y v = 0', vars: 'Velocities (u, v) appear, λ absent', done: false },
+          { tag: 'k = 2  Second d/dt', eq: 'u² + v² − g₀ y − 2λL²/m = 0', vars: 'Multiplier λ solved algebraically', done: false },
+          { tag: 'k = 3  Third d/dt', eq: 'dλ/dt = −(3 m g₀ / 2L²) v', vars: 'Explicit ODE for λ̇ reached (ν = 3)', done: true }
         ]
       },
       stokes: {
         name: 'Incompressible Flow',
         index: 2,
         steps: [
-          { tag: 'k = 0  Original', eq: 'D u = 0  (div u = 0)', vars: 'Velocity u constrained; pressure p absent', done: false },
+          { tag: 'k = 0  Original', eq: 'D u = 0  (div u = 0)', vars: 'Velocity u constrained, pressure p absent', done: false },
           { tag: 'k = 1  First d/dt', eq: 'D M⁻¹(f − G p) = 0', vars: 'Pressure Poisson equation yields p', done: false },
           { tag: 'k = 2  Second d/dt', eq: 'dp/dt = (D M⁻¹ G)⁻¹ D M⁻¹ ḟ', vars: 'Explicit ODE for ṗ reached (ν = 2)', done: true }
         ]
@@ -1665,12 +1708,13 @@
       const compact = w < 440;
       const padX = compact ? 10 : 24;
       const padY = compact ? 10 : 20;
-      const gapY = 18;
+      const gapY = compact ? 18 : 20;
       const innerPad = compact ? 10 : 14;
       const boxW = w - padX * 2;
       const boxH = Math.min(68, (h - padY * 2 - gapY * (nSteps - 1)) / nSteps);
       const totalH = nSteps * boxH + (nSteps - 1) * gapY;
       const startY = (h - totalH) * 0.5;
+      const vInset = boxH < 56 ? 6 : 9;
 
       for (let i = 0; i < nSteps; i++) {
         const st = sys.steps[i];
@@ -1698,7 +1742,7 @@
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         const tagW = ctx.measureText(tagLabel).width;
-        ctx.fillText(tagLabel, bx + innerPad, by + 9);
+        ctx.fillText(tagLabel, bx + innerPad, by + vInset);
 
         /* Equation */
         ctx.font = K.FONTS.mono;
@@ -1706,10 +1750,10 @@
         if (compact) {
           const eqX = bx + innerPad + tagW + 10;
           ctx.textAlign = 'left';
-          fitText(ctx, st.eq, eqX, by + 9, Math.max(60, bx + boxW - innerPad - eqX));
+          fitText(ctx, st.eq, eqX, by + vInset, Math.max(60, bx + boxW - innerPad - eqX));
         } else {
           ctx.textAlign = 'right';
-          fitText(ctx, st.eq, bx + boxW - innerPad, by + 9, Math.max(60, boxW - innerPad * 2 - tagW - 14));
+          fitText(ctx, st.eq, bx + boxW - innerPad, by + vInset, Math.max(60, boxW - innerPad * 2 - tagW - 14));
         }
 
         /* Description row */
@@ -1717,7 +1761,7 @@
         ctx.fillStyle = reached ? pal.text : pal.textMuted;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        fitText(ctx, st.vars, bx + innerPad, by + boxH - 8, Math.max(80, boxW - innerPad * 2));
+        fitText(ctx, st.vars, bx + innerPad, by + boxH - (vInset - 1), Math.max(80, boxW - innerPad * 2));
         ctx.restore();
 
         /* Arrow to next step */
@@ -1841,12 +1885,13 @@
 
         panels.forEach(function (p, k) {
           const rect = { x: padL, y: 24 + k * (rowH + gapY), w: w - padL - padR, h: rowH };
+          const tLim = Math.max(1, Math.floor(p.yLim));
           const ax = K.drawAxesFrame(ctx, rect, pal, {
             xMin: 0,
             xMax: T,
             yMin: -p.yLim,
             yMax: p.yLim,
-            yTicks: [-Math.round(p.yLim), 0, Math.round(p.yLim)],
+            yTicks: [-tLim, 0, tLim],
             xTicks: k === 2 ? [0, 1, 2, 3] : [],
             xLabel: k === 2 ? 'time t' : null
           });
@@ -1890,7 +1935,7 @@
           ctx.fillStyle = p.color;
           ctx.textAlign = 'left';
           ctx.textBaseline = 'bottom';
-          ctx.fillText(p.title, rect.x + 2, rect.y - 3);
+          fitText(ctx, p.title, rect.x + 2, rect.y - 3, Math.max(80, rect.w - 4));
         });
       } else {
         const ws = [];
@@ -2069,12 +2114,8 @@
       const legBottom = legTop + (legRows - 1) * legGap + 12;
 
       const cx = w * 0.5;
-      const cy = legRows > 1
-        ? Math.max(h * 0.56, legBottom + (h - legBottom) * 0.50)
-        : h * 0.48;
-      const scale = legRows > 1
-        ? Math.min(w * 0.28, (h - legBottom - 26) * 0.42)
-        : Math.min(w * 0.30, h * 0.36);
+      const cy = legBottom + (h - legBottom - 12) * 0.52;
+      const scale = Math.min(w * 0.28, (h - legBottom - 26) * 0.42);
       geom = { cx: cx, cy: cy, scale: scale };
       const toX = function (x) { return cx + x * scale; };
       const toY = function (y) { return cy - y * scale; };
@@ -2085,8 +2126,8 @@
       ctx.beginPath();
       ctx.moveTo(24, cy);
       ctx.lineTo(w - 24, cy);
-      ctx.moveTo(cx, legRows > 1 ? legBottom + 6 : 24);
-      ctx.lineTo(cx, h - 20);
+      ctx.moveTo(cx, legBottom + 6);
+      ctx.lineTo(cx, h - 16);
       ctx.stroke();
 
       /* Constraint manifold circle */
@@ -2149,7 +2190,9 @@
       const rate = 1 - Math.exp(-10 * dt);
       x0 = K.lerp(x0, p.xs, rate);
       y0 = K.lerp(y0, p.ys, rate);
-      const targetAng = (Math.atan2(p.vs, p.us) * 180) / Math.PI;
+      const targetAng = Math.hypot(p.us, p.vs) > 1e-6
+        ? (Math.atan2(p.vs, p.us) * 180) / Math.PI
+        : (Math.atan2(p.xs, -p.ys) * 180) / Math.PI;
       let diff = targetAng - velAngleDeg;
       while (diff > 180) diff -= 360;
       while (diff < -180) diff += 360;
@@ -2279,17 +2322,17 @@
       /* Panel 2: Velocity manifold ġ = 2(xu + yv) = 0 -> v_radial = 0 */
       const p2 = framePanel(1, compact ? 'ġ = 0 (Vel)' : 'ġ = 0 (Velocity)', pal.blue);
       const c2x = p2.x + p2.w * 0.5;
-      const c2y = p2.y + p2.h * 0.54;
+      const c2y = p2.y + p2.h * 0.50;
       const span2 = p2.w * 0.4;
       const vt = L * omega;
       const vtMax = Math.sqrt(2 * gAcc * L * (1 - Math.cos((theta0Deg * Math.PI) / 180))) + 0.5;
 
-      /* Forbidden radial axis */
+      /* Forbidden radial axis cleanly bounded between top and bottom labels */
       ctx.strokeStyle = pal.borderStrong;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(c2x, p2.y + 22);
-      ctx.lineTo(c2x, p2.y + p2.h - 22);
+      ctx.moveTo(c2x, p2.y + 34);
+      ctx.lineTo(c2x, p2.y + p2.h - 34);
       ctx.stroke();
 
       /* Allowed tangent line v_r = 0 */
@@ -2310,17 +2353,28 @@
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      fitText(ctx, compact ? 'v_r = 0' : 'v_r = 0 (locked)', c2x, c2y + 14, Math.max(40, p2.w - 8));
-      fitText(ctx, 'v_t = ' + K.fmt(vt, 2), c2x, p2.y + 14, Math.max(40, p2.w - 8));
+      fitText(ctx, 'v_t = ' + K.fmt(vt, 2), c2x, p2.y + 10, Math.max(40, p2.w - 8));
+      ctx.textBaseline = 'bottom';
+      fitText(ctx, compact ? 'v_r = 0' : 'v_r = 0 (locked)', c2x, p2.y + p2.h - 10, Math.max(40, p2.w - 8));
 
       /* Panel 3: Acceleration manifold g̈ = 0 -> λ(θ) curve */
       const p3 = framePanel(2, compact ? 'g̈ = 0 (Acc)' : 'g̈ = 0 (Accel / λ)', pal.cardinal);
       const th0 = (theta0Deg * Math.PI) / 180;
-      const m3 = { x: p3.x + (compact ? 10 : 14), y: p3.y + 22, w: p3.w - (compact ? 20 : 28), h: p3.h - 44 };
+      const m3 = { x: p3.x + (compact ? 10 : 14), y: p3.y + 20, w: p3.w - (compact ? 20 : 28), h: p3.h - 54 };
       const lamMax = Math.max(12, (gAcc / (2 * L)) * (3 - 2 * Math.cos(th0)) + 2);
       const lamMin = -4;
       const toX3 = function (th) { return m3.x + ((th + Math.PI) / (2 * Math.PI)) * m3.w; };
       const toY3 = function (lv) { return m3.y + m3.h - ((lv - lamMin) / (lamMax - lamMin)) * m3.h; };
+
+      /* Subtle λ = 0 reference line */
+      ctx.strokeStyle = K.withAlpha(pal.borderStrong, 0.7);
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(m3.x, toY3(0));
+      ctx.lineTo(m3.x + m3.w, toY3(0));
+      ctx.stroke();
+      ctx.setLineDash([]);
 
       /* Exact energy-shell λ(θ) = (g/2L)(3cosθ - 2cosθ0) */
       ctx.strokeStyle = pal.cardinal;
@@ -2496,13 +2550,18 @@
       const compact = w < 440;
       const leftW = Math.min(w * 0.42, 270);
       const cx = leftW * 0.52;
-      const cy = h * 0.44;
+      const cy = h * 0.52;
       let maxR = 1.35;
       for (let i = 0; i < sim.xs.length; i++) {
         const r = Math.hypot(sim.xs[i], sim.ys[i]);
         if (r > maxR && r < 2.6) maxR = r;
       }
-      const scale = Math.min(leftW * 0.40, h * 0.36) / (maxR * 0.92);
+      const scale = Math.min(leftW * 0.38, (h - 52) * 0.42) / (maxR * 0.96);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(6, 32, Math.max(40, leftW - 12), Math.max(40, h - 38));
+      ctx.clip();
 
       ctx.strokeStyle = pal.teal;
       ctx.lineWidth = 2.2;
@@ -2524,6 +2583,8 @@
       ctx.stroke();
 
       drawPivotMount(ctx, cx, cy, pal);
+      ctx.restore();
+
       ctx.font = K.FONTS.title;
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'center';
@@ -2547,7 +2608,7 @@
           xInt: false,
           yMinExp: -9,
           yMaxExp: 1,
-          legendPos: compact ? 'top-left' : 'top'
+          legendPos: 'top'
         }
       );
 
@@ -2684,8 +2745,13 @@
       const compact = w < 440;
       const leftW = Math.min(w * 0.42, 265);
       const cx = leftW * 0.52;
-      const cy = h * 0.44;
-      const scale = Math.min(leftW * 0.36, h * 0.34);
+      const cy = h * 0.52;
+      const scale = Math.min(leftW * 0.34, (h - 52) * 0.36);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(6, 32, Math.max(40, leftW - 12), Math.max(40, h - 38));
+      ctx.clip();
 
       ctx.strokeStyle = pal.teal;
       ctx.lineWidth = 2.2;
@@ -2713,6 +2779,7 @@
       ctx.arc(cx + stab.xs[0] * scale, cy - stab.ys[0] * scale, 5.5, 0, Math.PI * 2);
       ctx.fill();
       drawPivotMount(ctx, cx, cy, pal);
+      ctx.restore();
 
       ctx.font = K.FONTS.title;
       ctx.fillStyle = pal.inkStrong;
@@ -2737,7 +2804,7 @@
           xInt: false,
           yMinExp: -9,
           yMaxExp: 0,
-          legendPos: compact ? 'top-left' : 'top'
+          legendPos: 'top'
         }
       );
 
@@ -2942,20 +3009,21 @@
       const ggl = runGGL();
       const base = runBaseline();
 
-      const splitX = Math.round(w * 0.58);
+      const compact = w < 460;
+      const splitX = Math.round(w * (compact ? 0.54 : 0.55));
 
       /* Left: Semi-log constraint residuals */
       K.drawLogPlot(
         ctx,
         { x: 10, y: 8, w: splitX - 14, h: h - 16 },
         [
-          { label: compareMode === 'naive' ? 'Naive Idx-1 |g|' : 'Baumgarte |g|', xs: base.ts, values: base.gErr, color: pal.cardinal },
-          { label: 'GGL |g| (pos)', xs: ggl.ts, values: ggl.gErr, color: pal.teal },
-          { label: 'GGL |ġ| (vel)', xs: ggl.ts, values: ggl.gdErr, color: pal.blue, dash: [5, 3] }
+          { label: compareMode === 'naive' ? (compact ? 'Naive |g|' : 'Naive Idx-1 |g|') : (compact ? 'Baum. |g|' : 'Baumgarte |g|'), xs: base.ts, values: base.gErr, color: pal.cardinal },
+          { label: compact ? 'GGL |g|' : 'GGL |g| (pos)', xs: ggl.ts, values: ggl.gErr, color: pal.teal },
+          { label: compact ? 'GGL |ġ|' : 'GGL |ġ| (vel)', xs: ggl.ts, values: ggl.gdErr, color: pal.blue, dash: [5, 3] }
         ],
         pal,
         {
-          title: 'Position & Velocity Constraints',
+          title: compact ? 'Constraints' : 'Position & Velocity Constraints',
           xLabel: 'time t [s]',
           yLabel: 'Residual',
           xInt: false,
@@ -2965,23 +3033,28 @@
         }
       );
 
-      /* Right: Auxiliary multiplier μ(t) staying near zero */
-      let maxMu = 1e-4;
+      /* Right: Auxiliary multiplier μ(t) scaled by 10^exp for compact non-overlapping ticks */
+      let maxMu = 1e-6;
       for (let i = 0; i < ggl.mus.length; i++) {
         if (Math.abs(ggl.mus[i]) > maxMu) maxMu = Math.abs(ggl.mus[i]);
       }
-      const muLim = maxMu * 1.3;
-      const rightRect = { x: splitX + 60, y: 44, w: Math.max(100, w - splitX - 78), h: h - 98 };
+      const muExp = Math.floor(Math.log10(maxMu));
+      const muScale = Math.pow(10, muExp);
+      const muScaledLim = Math.ceil((maxMu / muScale) * 1.25);
+      const rightX = splitX + (compact ? 56 : 66);
+      const rightRect = { x: rightX, y: 44, w: Math.max(82, w - rightX - 14), h: h - 98 };
       const axR = K.drawAxesFrame(ctx, rightRect, pal, {
         xMin: 0,
         xMax: 6.0,
-        yMin: -muLim,
-        yMax: muLim,
+        yMin: -muScaledLim,
+        yMax: muScaledLim,
+        yTicks: [-muScaledLim, 0, muScaledLim],
+        xTicks: compact ? [0, 3, 6] : [0, 2, 4, 6],
         xLabel: 'time t [s]',
-        yLabel: 'μ(t)',
-        yLabelOffset: 52,
-        yFormat: function (v) { return Math.abs(v) < 1e-9 ? '0' : v.toExponential(0); },
-        title: 'GGL Multiplier μ(t)'
+        yLabel: 'μ / 1e' + muExp,
+        yLabelOffset: compact ? 38 : 44,
+        yFormat: function (v) { return String(Math.round(v)); },
+        title: compact ? 'GGL μ(t)' : 'GGL Multiplier μ(t)'
       });
 
       ctx.save();
@@ -3001,7 +3074,7 @@
       ctx.beginPath();
       for (let i = 0; i < ggl.ts.length; i++) {
         const px = axR.toX(ggl.ts[i]);
-        const py = axR.toY(ggl.mus[i]);
+        const py = axR.toY(ggl.mus[i] / muScale);
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
@@ -3156,12 +3229,24 @@
       const compact = w < 440;
       const splitX = Math.round(w * 0.50);
 
-      /* Left Panel: x(t) & z(t) time curves */
+      /* Left Panel: x(t) & z(t) time curves with aligned header & legend */
+      const leftX = compact ? 56 : 70;
+      const leftLegItems = [
+        { label: 'x(t)', color: method === 'bdf1' ? pal.amber : pal.cardinal },
+        { label: 'z(t)', color: pal.teal }
+      ];
+      ctx.font = K.FONTS.title;
+      ctx.fillStyle = pal.inkStrong;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      fitText(ctx, compact ? 'Index-1 States' : 'Coupled Index-1 Solution', compact ? 12 : leftX, 12, Math.max(80, splitX - (compact ? 18 : leftX + 6)));
+      drawLegendRow(ctx, compact ? 12 : leftX, 40, leftLegItems, pal, splitX - 8, 18);
+
       const leftRect = {
-        x: compact ? 56 : 70,
-        y: 42,
+        x: leftX,
+        y: 58,
         w: Math.max(80, splitX - (compact ? 66 : 86)),
-        h: h - 94
+        h: h - 110
       };
       const leftOpts = {
         xMin: 0,
@@ -3170,8 +3255,7 @@
         yMax: 1.2,
         xLabel: 'time t',
         yLabel: 'States x, z',
-        yLabelOffset: compact ? 42 : 54,
-        title: compact ? 'Index-1 States' : 'Coupled Index-1 Solution'
+        yLabelOffset: compact ? 42 : 54
       };
       if (compact) {
         leftOpts.xTicks = [0, 2.5, 5];
@@ -3248,7 +3332,7 @@
           yMaxExp: 0,
           tol: tol,
           tolLabel: compact ? 'tol' : 'Newton tol',
-          legendPos: compact ? 'top-left' : 'top'
+          legendPos: 'top'
         }
       );
 
@@ -3554,7 +3638,7 @@
           xInt: false,
           yMinExp: -15,
           yMaxExp: 1,
-          legendPos: compact ? 'top-left' : 'top'
+          legendPos: 'top'
         }
       );
 
@@ -3729,14 +3813,14 @@
       const labels = showReduced ? c.redLabels : c.rawLabels;
       const activeIdx = showReduced ? c.redIndex : c.rawIndex;
 
-      const leftW = compact ? Math.round(w * 0.38) : Math.min(w * 0.42, 260);
+      const leftW = compact ? Math.round(w * 0.43) : Math.min(w * 0.44, 275);
       const hmX = compact ? 10 : 14;
       K.drawMatrixHeatmap(ctx, { x: hmX, y: 14, w: Math.max(80, leftW - hmX), h: h - 28 }, M, pal, {
         title: showReduced
           ? (compact ? 'Reduced M' : 'Reduced Mass M')
           : (compact ? 'Mass M' : 'Mass Matrix M'),
         rowLabels: labels,
-        colLabels: labels,
+        colLabels: compact ? null : labels,
         mode: 'magnitude',
         digits: 0,
         zeroBlank: false,
@@ -3792,7 +3876,7 @@
       ];
 
       let ry = barY + 36;
-      const availRowH = Math.max(150, cardY + cardH - 8 - ry);
+      const availRowH = Math.max(132, cardY + cardH - 8 - ry);
       const rowStep = availRowH / rows.length;
       rows.forEach(function (row) {
         ctx.font = K.FONTS.mono;
@@ -3803,7 +3887,7 @@
 
         ctx.font = K.FONTS.sansBold;
         ctx.fillStyle = row.col;
-        fitText(ctx, row.v, rx + cardPad, ry + 18, maxTextW);
+        fitText(ctx, row.v, rx + cardPad, ry + 17, maxTextW);
         ry += rowStep;
       });
 

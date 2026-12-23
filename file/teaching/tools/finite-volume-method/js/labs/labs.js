@@ -86,6 +86,35 @@
     }
   }
 
+  function drawPillLabel(ctx, text, x, y, color, pal, opts) {
+    const o = opts || {};
+    ctx.save();
+    ctx.font = o.font || K.FONTS.mono;
+    ctx.textAlign = o.align || 'center';
+    ctx.textBaseline = o.baseline || 'middle';
+    const maxW = o.maxW || 0;
+    const rawW = ctx.measureText(text).width;
+    const tw = maxW > 0 ? Math.min(rawW, maxW) : rawW;
+    const padX = o.padX !== undefined ? o.padX : 5;
+    const padY = o.padY !== undefined ? o.padY : 3;
+    const hPx = 16;
+    let bx = x - tw * 0.5 - padX;
+    if (ctx.textAlign === 'left') bx = x - padX;
+    else if (ctx.textAlign === 'right') bx = x - tw - padX;
+    let by = y - hPx * 0.5 - padY;
+    if (ctx.textBaseline === 'top') by = y - padY;
+    else if (ctx.textBaseline === 'bottom') by = y - hPx - padY;
+    ctx.fillStyle = K.withAlpha(pal.canvasBg || pal.bg || '#111110', o.alpha !== undefined ? o.alpha : 0.88);
+    ctx.fillRect(bx, by, tw + padX * 2, hPx + padY * 2);
+    ctx.fillStyle = color;
+    if (maxW > 0 && rawW > maxW) {
+      drawFitted(ctx, text, x, y, maxW);
+    } else {
+      ctx.fillText(text, x, y);
+    }
+    ctx.restore();
+  }
+
   function countLegendRows(ctx, items, maxW) {
     if (!maxW || !items.length) return 1;
     ctx.save();
@@ -500,11 +529,11 @@
         { label: 'Conservative FVM', color: pal.teal, lw: 2.8 },
         { label: 'Non-Cons. Point', color: pal.cardinal, lw: 2.8 }
       ];
-      const legendMaxW = Math.max(80, w - 64 - 10);
+      const legendMaxW = Math.max(80, w - 68 - 10);
       const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
       const legendY = legendRows > 1 ? 14 : 22;
       const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 46;
-      const plotRect = { x: 64, y: plotTop, w: Math.max(60, w - 84), h: Math.max(60, h - plotTop - 56) };
+      const plotRect = { x: 68, y: plotTop, w: Math.max(60, w - 88), h: Math.max(60, h - plotTop - 56) };
       drawLegendRow(ctx, plotRect.x, legendY, legendItems, pal, legendMaxW);
 
       const axes = K.drawAxesFrame(ctx, plotRect, pal, {
@@ -572,14 +601,21 @@
       for (let i = 0; i < N; i++) {
         if (sim.uNon[i] >= uMidThresh) xNonShock = (i + 0.5) * dx;
       }
-      if (tCur > 0.08 && xsExact - xNonShock > 0.03) {
+      const pxNon = axes.toX(xNonShock);
+      const pxExact = axes.toX(xsExact);
+      if (tCur > 0.08 && pxExact - pxNon > 22) {
         const yMid = axes.toY(uMidThresh);
-        K.drawArrow(ctx, axes.toX(xNonShock) + 3, yMid, axes.toX(xsExact) - 3, yMid, pal.cardinal, 2, 8);
-        ctx.font = K.FONTS.mono;
-        ctx.fillStyle = pal.cardinal;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
-        ctx.fillText('Lag', 0.5 * (axes.toX(xNonShock) + axes.toX(xsExact)), yMid - 6);
+        K.drawArrow(ctx, pxNon + 3, yMid, pxExact - 3, yMid, pal.cardinal, 2, 8);
+        if (pxExact - pxNon > 28) {
+          const lagX = K.clamp(0.5 * (pxNon + pxExact), plotRect.x + 24, plotRect.x + plotRect.w - 24);
+          drawPillLabel(ctx, 'Lag', lagX, yMid - 8, pal.cardinal, pal, {
+            font: K.FONTS.mono,
+            align: 'center',
+            baseline: 'bottom',
+            padX: 4,
+            padY: 1
+          });
+        }
       }
 
       ctx.restore();
@@ -692,8 +728,8 @@
       K.clearCanvas(ctx, w, h, pal);
       const rate = (fL - fR) + src;
 
-      const leftW = Math.max(210, Math.min(w * 0.56, 360));
-      const boxW = Math.min(148, leftW * 0.48);
+      const leftW = Math.max(220, Math.min(w * 0.56, 360));
+      const boxW = Math.min(136, leftW * 0.40);
       const boxH = Math.min(156, h * 0.56);
       const bx = leftW * 0.5 - boxW * 0.5;
       const by = h * 0.52 - boxH * 0.5;
@@ -703,7 +739,7 @@
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Control Volume Ω', bx + boxW * 0.5, by - 14);
+      ctx.fillText('Control Volume Ω_i', bx + boxW * 0.5, by - 14);
 
       /* Filled storage inside cell */
       const fillFrac = K.clamp(uBar, 0, 1);
@@ -729,16 +765,18 @@
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('ū = ' + K.fmt(uBar, 2), bx + boxW * 0.5, by + boxH * 0.44);
+      drawFitted(ctx, 'ū = ' + K.fmt(uBar, 2), bx + boxW * 0.5, by + boxH * 0.42, boxW - 10);
 
       /* Source badge inside cell */
       const srcColor = src > 0.05 ? pal.teal : (src < -0.05 ? pal.cardinal : pal.textMuted);
       ctx.font = K.FONTS.mono;
       ctx.fillStyle = srcColor;
-      ctx.fillText('S = ' + (src > 0 ? '+' : '') + K.fmt(src, 1), bx + boxW * 0.5, by + boxH * 0.68);
+      drawFitted(ctx, 'S = ' + (src > 0 ? '+' : '') + K.fmt(src, 1), bx + boxW * 0.5, by + boxH * 0.68, boxW - 10);
 
       /* Left inflow arrow + moving flow dots */
-      const arrowMax = Math.max(36, Math.min(72, bx - 14));
+      const rightX = leftW + 46;
+      const rightW = w - rightX - 18;
+      const arrowMax = Math.max(32, Math.min(68, bx - 12));
       const lenL = 16 + (fL / 4) * (arrowMax - 16);
       const midY = by + boxH * 0.5;
       if (fL > 0.05) {
@@ -754,12 +792,15 @@
       }
       ctx.font = K.FONTS.mono;
       ctx.fillStyle = pal.teal;
-      ctx.textAlign = 'center';
+      ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('F_L=' + K.fmt(fL, 1), bx - arrowMax * 0.52, midY - 12);
+      drawFitted(ctx, 'F_L=' + K.fmt(fL, 1), bx - 8, midY - 12, Math.max(40, bx - 14));
 
       /* Right outflow arrow + moving dots */
-      const lenR = 16 + (fR / 4) * (arrowMax - 16);
+      const maxRightLabelW = rightW >= 110
+        ? Math.max(42, (rightX - 42) - (bx + boxW + 8))
+        : Math.max(42, w - (bx + boxW + 14));
+      const lenR = 16 + (fR / 4) * (Math.min(arrowMax, maxRightLabelW) - 16);
       if (fR > 0.05) {
         K.drawArrow(ctx, bx + boxW + 4, midY, bx + boxW + 4 + lenR, midY, pal.cardinal, 3, 10);
         for (let k = 0; k < 3; k++) {
@@ -772,11 +813,10 @@
         }
       }
       ctx.fillStyle = pal.cardinal;
-      ctx.fillText('F_R=' + K.fmt(fR, 1), bx + boxW + arrowMax * 0.54, midY - 12);
+      ctx.textAlign = 'left';
+      drawFitted(ctx, 'F_R=' + K.fmt(fR, 1), bx + boxW + 8, midY - 12, maxRightLabelW);
 
       /* Right panel: Live ū(t) trace */
-      const rightX = leftW + 44;
-      const rightW = w - rightX - 18;
       if (rightW >= 110) {
         const plotRect = { x: rightX, y: 44, w: rightW, h: Math.max(80, h - 94) };
         const axes = K.drawAxesFrame(ctx, plotRect, pal, {
@@ -917,17 +957,20 @@
 
       K.clearCanvas(ctx, w, h, pal);
 
-      const scale = Math.min(w, h) * 0.24;
-      const ox = w * 0.5;
-      const oy = h * 0.53;
-      const toSX = function (x) { return ox + x * scale; };
-      const toSY = function (y) { return oy - y * scale; };
-
-      drawLegendRow(ctx, 18, 20, [
+      const gaussLegend = [
         { label: 'Outflow (+)', color: pal.teal, lw: 2.8 },
         { label: 'Inflow (-)', color: pal.cardinal, lw: 2.8 },
         { label: 'Normal n_f', color: pal.blue, lw: 2.2 }
-      ], pal, w - 32);
+      ];
+      const legendRows = countLegendRows(ctx, gaussLegend, w - 32);
+      const topPad = legendRows > 1 ? 52 : 36;
+      drawLegendRow(ctx, 18, legendRows > 1 ? 14 : 20, gaussLegend, pal, w - 32);
+
+      const scale = Math.min(w * 0.195, (h - topPad) * 0.235);
+      const ox = w * 0.5;
+      const oy = topPad + (h - topPad) * 0.50;
+      const toSX = function (x) { return ox + x * scale; };
+      const toSY = function (y) { return oy - y * scale; };
 
       /* Background vector field arrows */
       const step = 0.65;
@@ -935,7 +978,7 @@
         for (let gy = -1.7; gy <= 1.71; gy += step) {
           const sx = toSX(gx);
           const sy = toSY(gy);
-          if (sx < 16 || sx > w - 16 || sy < 40 || sy > h - 16) continue;
+          if (sx < 16 || sx > w - 16 || sy < topPad + 6 || sy > h - 16) continue;
           const q = evalField(gx, gy);
           const mag = Math.hypot(q.qx, q.qy);
           if (mag < 1e-4) continue;
@@ -948,7 +991,7 @@
             sy + uy * drawLen * 0.4,
             sx + ux * drawLen * 0.6,
             sy - uy * drawLen * 0.6,
-            K.withAlpha(pal.textMuted, 0.28),
+            K.withAlpha(pal.textMuted, 0.24),
             1.2,
             5
           );
@@ -988,6 +1031,8 @@
         /* Counter-clockwise polygon -> outward normal is (ey, -ex) / fLen */
         const nx = ey / fLen;
         const ny = -ex / fLen;
+        const tx = ex / fLen;
+        const ty = ey / fLen;
 
         const q = evalField(mx, my);
         const dot = q.qx * nx + q.qy * ny;
@@ -997,46 +1042,64 @@
         const smx = toSX(mx);
         const smy = toSY(my);
 
-        /* Outward unit normal in blue */
-        const nLenPx = 28;
-        K.drawArrow(ctx, smx, smy, smx + nx * nLenPx, smy - ny * nLenPx, pal.blue, 2.0, 7);
+        /* Outward unit normal in blue, shifted slightly along tangent so flux arrow never hides it */
+        const nLenPx = Math.min(26, scale * 0.42);
+        const shiftT = 7;
+        const nStartX = smx + tx * shiftT;
+        const nStartY = smy - ty * shiftT;
+        K.drawArrow(ctx, nStartX, nStartY, nStartX + nx * nLenPx, nStartY - ny * nLenPx, pal.blue, 2.0, 7);
 
         /* Flux magnitude vector along normal */
         const fColor = fluxF >= 0 ? pal.teal : pal.cardinal;
-        const fArrowPx = K.clamp(Math.abs(fluxF) * 20, 14, 58);
         const dir = fluxF >= 0 ? 1 : -1;
+        const maxOut = Math.min(40, scale * 0.62);
+        const maxIn = Math.min(32, scale * 0.48);
+        const fArrowPx = dir > 0
+          ? K.clamp(Math.abs(fluxF) * 16, 12, maxOut)
+          : K.clamp(Math.abs(fluxF) * 16, 12, maxIn);
         K.drawArrow(
           ctx,
-          smx + nx * 3,
-          smy - ny * 3,
-          smx + nx * (3 + dir * fArrowPx),
-          smy - ny * (3 + dir * fArrowPx),
+          smx + nx * 2,
+          smy - ny * 2,
+          smx + nx * (2 + dir * fArrowPx),
+          smy - ny * (2 + dir * fArrowPx),
           fColor,
-          3.2,
+          3.0,
           9
         );
 
-        /* Numeric flux label placed cleanly outside the face */
-        const lblDist = Math.max(nLenPx, dir > 0 ? fArrowPx : 18) + 22;
-        const lx = K.clamp(smx + nx * lblDist, 42, w - 42);
-        const ly = K.clamp(smy - ny * lblDist, 48, h - 18);
-        ctx.font = K.FONTS.mono;
-        ctx.fillStyle = fColor;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText((fluxF >= 0 ? '+' : '') + K.fmt(fluxF, 2), lx, ly);
+        /* Numeric flux label placed cleanly outside arrow tip with pill backing */
+        const lblDist = Math.max(nLenPx, dir > 0 ? fArrowPx : 14) + 18;
+        let lx = smx + nx * lblDist;
+        let ly = smy - ny * lblDist;
+        const minY = topPad + 12;
+        const maxY = h - 14;
+        if (ly < minY || ly > maxY) {
+          /* Slide tangentially aside from vertical arrow tip when near top/bottom edge */
+          lx = smx + (nx >= 0 ? 1 : -1) * Math.max(38, Math.abs(nx * lblDist)) + (Math.abs(nx) < 0.3 ? 34 : 0);
+          ly = K.clamp(smy - ny * Math.max(18, lblDist * 0.55), minY, maxY);
+        }
+        lx = K.clamp(lx, 36, w - 36);
+        ly = K.clamp(ly, minY, maxY);
+        drawPillLabel(ctx, (fluxF >= 0 ? '+' : '') + K.fmt(fluxF, 2), lx, ly, fColor, pal, {
+          font: K.FONTS.mono,
+          padX: 4,
+          padY: 1
+        });
       }
 
-      /* Centroid dot & Ω label */
+      /* Centroid dot & Ω_i label */
       ctx.fillStyle = pal.inkStrong;
       ctx.beginPath();
       ctx.arc(toSX(geom.cx), toSY(geom.cy), 4.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.font = K.FONTS.title;
-      ctx.fillStyle = pal.inkStrong;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText('Ω_i', toSX(geom.cx), toSY(geom.cy) - 8);
+      drawPillLabel(ctx, 'Ω_i', toSX(geom.cx), toSY(geom.cy) - 10, pal.inkStrong, pal, {
+        font: K.FONTS.title,
+        baseline: 'bottom',
+        padX: 4,
+        padY: 1,
+        alpha: 0.78
+      });
 
       const mismatch = Math.abs(faceFluxSum - volIntegral);
       ui.setReadout([
@@ -1134,11 +1197,11 @@
         { label: 'Continuous u(x)', color: pal.inkStrong, lw: 2.2 },
         { label: 'Cell Average ū_i', color: pal.teal, box: true, lw: 2.2 }
       ];
-      const legendMaxW = Math.max(80, w - 62 - 10);
+      const legendMaxW = Math.max(80, w - 68 - 10);
       const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
       const legendY = legendRows > 1 ? 14 : 22;
       const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 46;
-      const plotRect = { x: 62, y: plotTop, w: Math.max(60, w - 82), h: Math.max(60, h - plotTop - 56) };
+      const plotRect = { x: 68, y: plotTop, w: Math.max(60, w - 88), h: Math.max(60, h - plotTop - 56) };
 
       drawLegendRow(ctx, plotRect.x, legendY, legendItems, pal, legendMaxW);
 
@@ -1324,13 +1387,14 @@
       K.clearCanvas(ctx, w, h, pal);
       const fluxes = getFaceFluxes(N, seed);
 
-      const padX = 56;
+      const padX = Math.max(58, Math.min(68, Math.round(w * 0.14)));
       const chainW = Math.max(120, w - padX * 2);
-      const gap = mode === 'cells' ? 12 : 4;
+      const gap = mode === 'cells' ? Math.min(12, Math.max(6, Math.floor(chainW / (N * 6)))) : 4;
       const cellW = (chainW - gap * (N - 1)) / N;
       const cellH = Math.min(110, h * 0.36);
       const cy = h * 0.52;
       const topY = cy - cellH * 0.5;
+      const facePitch = cellW + gap;
 
       /* Header caption */
       ctx.font = K.FONTS.title;
@@ -1365,35 +1429,39 @@
         ctx.fillStyle = pal.inkStrong;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText((cellW < 44 ? 'C' : 'Cell ') + (i + 1), x0 + cellW * 0.5, cy - 12);
+        drawFitted(ctx, (cellW < 52 ? 'C' : 'Cell ') + (i + 1), x0 + cellW * 0.5, cy - 12, Math.max(24, cellW - 8));
 
         ctx.font = K.FONTS.mono;
         ctx.fillStyle = netI >= 0 ? pal.teal : pal.cardinal;
-        ctx.fillText((netI >= 0 ? '+' : '') + K.fmt(netI, 1), x0 + cellW * 0.5, cy + 16);
+        drawFitted(ctx, (netI >= 0 ? '+' : '') + K.fmt(netI, 1), x0 + cellW * 0.5, cy + 16, Math.max(24, cellW - 8));
 
         /* Left outer boundary flux (i === 0) */
         if (i === 0) {
-          K.drawArrow(ctx, x0 - 40, cy, x0 - 4, cy, pal.teal, 3.2, 10);
+          const arrowLen = Math.min(38, padX - 16);
+          const lblX = x0 - padX * 0.52;
+          K.drawArrow(ctx, x0 - arrowLen - 4, cy, x0 - 4, cy, pal.teal, 3.2, 10);
           ctx.font = K.FONTS.monoBold;
           ctx.fillStyle = pal.teal;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'bottom';
-          ctx.fillText('+' + K.fmt(fL, 1), x0 - 22, cy - 10);
+          drawFitted(ctx, '+' + K.fmt(fL, 1), lblX, cy - 10, padX - 8);
           ctx.textBaseline = 'top';
-          ctx.fillText('F_in', x0 - 22, cy + 10);
+          drawFitted(ctx, 'F_in', lblX, cy + 10, padX - 8);
         }
 
         /* Right outer boundary flux (i === N - 1) */
         if (i === N - 1) {
           const rx = x0 + cellW;
-          K.drawArrow(ctx, rx + 4, cy, rx + 40, cy, pal.cardinal, 3.2, 10);
+          const arrowLen = Math.min(38, padX - 16);
+          const lblX = rx + padX * 0.52;
+          K.drawArrow(ctx, rx + 4, cy, rx + 4 + arrowLen, cy, pal.cardinal, 3.2, 10);
           ctx.font = K.FONTS.monoBold;
           ctx.fillStyle = pal.cardinal;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'bottom';
-          ctx.fillText('-' + K.fmt(fR, 1), rx + 22, cy - 10);
+          drawFitted(ctx, '-' + K.fmt(fR, 1), lblX, cy - 10, padX - 8);
           ctx.textBaseline = 'top';
-          ctx.fillText('F_out', rx + 22, cy + 10);
+          drawFitted(ctx, 'F_out', lblX, cy + 10, padX - 8);
         }
 
         /* Interior face i+1/2 between cell i and cell i+1 */
@@ -1417,7 +1485,7 @@
             ctx.fillStyle = pal.surface;
             ctx.strokeStyle = pal.borderStrong;
             ctx.lineWidth = 1.2;
-            const bw = 42;
+            const bw = Math.min(40, Math.max(26, facePitch - 8));
             const bh = 22;
             ctx.fillRect(fx - bw * 0.5, topY - 36, bw, bh);
             ctx.strokeRect(fx - bw * 0.5, topY - 36, bw, bh);
@@ -1426,31 +1494,33 @@
             ctx.fillStyle = pal.textMuted;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('= 0', fx, topY - 25);
+            drawFitted(ctx, '= 0', fx, topY - 25, bw - 4);
 
             /* Diagonal strike across the pair */
+            const strikeHalf = Math.min(14, facePitch * 0.30);
             ctx.strokeStyle = pal.cardinal;
             ctx.lineWidth = 1.8;
             ctx.beginPath();
-            ctx.moveTo(fx - 14, topY + cellH + 14);
-            ctx.lineTo(fx + 14, topY + cellH + 30);
+            ctx.moveTo(fx - strikeHalf, topY + cellH + 14);
+            ctx.lineTo(fx + strikeHalf, topY + cellH + 30);
             ctx.stroke();
             ctx.font = K.FONTS.mono;
             ctx.fillStyle = pal.textMuted;
-            ctx.fillText(K.fmt(fR, 1), fx, topY + cellH + 22);
+            drawFitted(ctx, K.fmt(fR, 1), fx, topY + cellH + 22, Math.max(24, facePitch - 6));
             ctx.restore();
           } else {
             /* Per-cell paired opposing arrows */
-            K.drawArrow(ctx, fx - 18, topY - 18, fx - 2, topY - 18, pal.cardinal, 2.2, 7);
-            K.drawArrow(ctx, fx + 2, topY + cellH + 18, fx + 18, topY + cellH + 18, pal.teal, 2.2, 7);
+            const pairArrow = Math.min(16, Math.max(10, facePitch * 0.28));
+            K.drawArrow(ctx, fx - pairArrow - 2, topY - 18, fx - 2, topY - 18, pal.cardinal, 2.2, 7);
+            K.drawArrow(ctx, fx + 2, topY + cellH + 18, fx + 2 + pairArrow, topY + cellH + 18, pal.teal, 2.2, 7);
             ctx.font = K.FONTS.mono;
             ctx.textAlign = 'center';
             ctx.fillStyle = pal.cardinal;
             ctx.textBaseline = 'bottom';
-            ctx.fillText('-' + K.fmt(fR, 1), fx, topY - 24);
+            drawFitted(ctx, '-' + K.fmt(fR, 1), fx, topY - 24, Math.max(26, facePitch - 6));
             ctx.fillStyle = pal.teal;
             ctx.textBaseline = 'top';
-            ctx.fillText('+' + K.fmt(fR, 1), fx, topY + cellH + 24);
+            drawFitted(ctx, '+' + K.fmt(fR, 1), fx, topY + cellH + 24, Math.max(26, facePitch - 6));
           }
         }
       }
@@ -1591,11 +1661,11 @@
         { label: 'FVM Cell Avg', color: pal.teal, box: true, lw: 2.4 },
         { label: 'Face Flux F', color: pal.amber, lw: 2.2 }
       ];
-      const legendMaxW = Math.max(80, w - 64 - 10);
+      const legendMaxW = Math.max(80, w - 72 - 10);
       const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
       const legendY = legendRows > 1 ? 14 : 20;
       const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 44;
-      const plotRect = { x: 64, y: plotTop, w: Math.max(60, w - 84), h: Math.max(80, h - plotTop - 56) };
+      const plotRect = { x: 72, y: plotTop, w: Math.max(60, w - 92), h: Math.max(80, h - plotTop - 56) };
       drawLegendRow(ctx, plotRect.x, legendY, legendItems, pal, legendMaxW);
 
       const axes = K.drawAxesFrame(ctx, plotRect, pal, {
@@ -1605,6 +1675,7 @@
         yMax: yMax,
         xLabel: 'Domain x (u(0)=0, u(1)=1)',
         yLabel: 'Field u(x)',
+        yLabelOffset: 56,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -1802,11 +1873,11 @@
         { label: 'Harmonic FVM', color: pal.teal, lw: 2.8 },
         { label: 'Arithmetic Mean', color: pal.cardinal, lw: 2.6 }
       ];
-      const legendMaxW = Math.max(80, w - 64 - 10);
+      const legendMaxW = Math.max(80, w - 68 - 10);
       const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
       const legendY = legendRows > 1 ? 14 : 22;
       const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 46;
-      const plotRect = { x: 64, y: plotTop, w: Math.max(60, w - 84), h: Math.max(60, h - plotTop - 56) };
+      const plotRect = { x: 68, y: plotTop, w: Math.max(60, w - 88), h: Math.max(60, h - plotTop - 56) };
       drawLegendRow(ctx, plotRect.x, legendY, legendItems, pal, legendMaxW);
 
       const axes = K.drawAxesFrame(ctx, plotRect, pal, {
@@ -1842,13 +1913,27 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      /* Material k labels inside plot */
-      ctx.font = K.FONTS.mono;
-      ctx.fillStyle = pal.textMuted;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillText('k₁ = ' + (k1 >= 10 ? K.fmt(k1, 0) : K.fmt(k1, 2)), plotRect.x + (seamX - plotRect.x) * 0.5, plotRect.y + 8);
-      ctx.fillText('k₂ = 1.00', seamX + (plotRect.x + plotRect.w - seamX) * 0.5, plotRect.y + 8);
+      /* Material k labels placed cleanly in open plot space away from curves */
+      const k1Y = uMidExact > 0.55 ? (plotRect.y + plotRect.h - 14) : (plotRect.y + 14);
+      const k2Y = plotRect.y + plotRect.h - 14;
+      drawPillLabel(
+        ctx,
+        'k₁ = ' + (k1 >= 10 ? K.fmt(k1, 0) : K.fmt(k1, 2)),
+        plotRect.x + (seamX - plotRect.x) * 0.5,
+        k1Y,
+        pal.textMuted,
+        pal,
+        { font: K.FONTS.mono, padX: 4, padY: 1, alpha: 0.78 }
+      );
+      drawPillLabel(
+        ctx,
+        'k₂ = 1.00',
+        seamX + (plotRect.x + plotRect.w - seamX) * 0.5,
+        k2Y,
+        pal.textMuted,
+        pal,
+        { font: K.FONTS.mono, padX: 4, padY: 1, alpha: 0.78 }
+      );
 
       /* Exact kinked solution */
       ctx.strokeStyle = pal.inkMuted;
@@ -1998,11 +2083,11 @@
       const legend = [{ label: 'Exact', color: pal.inkMuted, dash: [6, 4], lw: 2.2 }];
       if (viewMode !== 'central') legend.push({ label: 'Upwind FVM', color: pal.teal, lw: 2.6 });
       if (viewMode !== 'upwind') legend.push({ label: 'Central FVM', color: pal.cardinal, lw: 2.6 });
-      const legendMaxW = Math.max(80, w - 64 - 10);
+      const legendMaxW = Math.max(80, w - 72 - 10);
       const legendRows = countLegendRows(ctx, legend, legendMaxW);
       const legendY = legendRows > 1 ? 14 : 22;
       const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 46;
-      const plotRect = { x: 64, y: plotTop, w: Math.max(60, w - 84), h: Math.max(60, h - plotTop - 56) };
+      const plotRect = { x: 72, y: plotTop, w: Math.max(60, w - 92), h: Math.max(60, h - plotTop - 56) };
       drawLegendRow(ctx, plotRect.x, legendY, legend, pal, legendMaxW);
 
       const axes = K.drawAxesFrame(ctx, plotRect, pal, {
@@ -2012,6 +2097,7 @@
         yMax: 1.12,
         xLabel: 'Domain x (Flow left to right)',
         yLabel: 'Scalar u(x)',
+        yLabelOffset: 56,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -2154,12 +2240,12 @@
         { label: 'Central', color: pal.cardinal, lw: 2.6 },
         { label: 'Upwind', color: pal.teal, lw: 2.4 }
       ];
-      const legendMaxW = Math.max(80, w - 64 - 10);
+      const legendMaxW = Math.max(80, w - 72 - 10);
       const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
       const legendY = legendRows > 1 ? 14 : 18;
       const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 40;
-      const topH = Math.max(120, Math.round(h * 0.60));
-      const plotRect = { x: 64, y: plotTop, w: Math.max(60, w - 84), h: Math.max(60, topH - plotTop - 14) };
+      const topH = Math.max(120, Math.round(h * 0.58));
+      const plotRect = { x: 72, y: plotTop, w: Math.max(60, w - 92), h: Math.max(60, topH - plotTop - 16) };
 
       drawLegendRow(ctx, plotRect.x, legendY, legendItems, pal, legendMaxW);
 
@@ -2170,6 +2256,7 @@
         yMin: yMin,
         yMax: 1.15,
         yLabel: 'u(x)',
+        yLabelOffset: 56,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -2229,7 +2316,7 @@
       ctx.restore();
 
       /* Bottom stability gauge: East neighbor coefficient a_E / D = 1 - Pe_Δ / 2 */
-      const gaugeRect = { x: plotRect.x, y: topH + 34, w: plotRect.w, h: Math.max(36, h - topH - 54) };
+      const gaugeRect = { x: plotRect.x, y: topH + 38, w: plotRect.w, h: Math.max(36, h - topH - 54) };
       const toGX = function (p) { return gaugeRect.x + (p / 6.0) * gaugeRect.w; };
       const splitX = toGX(2.0);
 
@@ -2263,15 +2350,15 @@
       ctx.strokeStyle = peCell <= 2 ? pal.teal : pal.cardinal;
       ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.moveTo(curX, gaugeRect.y - 6);
-      ctx.lineTo(curX, gaugeRect.y + gaugeRect.h + 6);
+      ctx.moveTo(curX, gaugeRect.y - 4);
+      ctx.lineTo(curX, gaugeRect.y + gaugeRect.h + 4);
       ctx.stroke();
 
       ctx.font = K.FONTS.monoBold;
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      drawFitted(ctx, w < 440 ? 'Pe_Δ = 2' : 'Threshold Pe_Δ = 2', splitX + 6, gaugeRect.y - 6, Math.max(40, w - splitX - 14));
+      drawFitted(ctx, w < 440 ? 'Pe_Δ = 2' : 'Threshold Pe_Δ = 2', splitX + 8, gaugeRect.y - 8, Math.max(40, w - splitX - 16));
 
       const aERatio = 1 - 0.5 * peCell;
       ui.setReadout([
@@ -2391,25 +2478,25 @@
       K.clearCanvas(ctx, w, h, pal);
       const sim = solveBurgersPeriodic(tCur);
       const dx = sim.dx;
-      const tBreak = icType === 'sine' ? (1 / Math.PI) : 0.17;
+      const tBreak = icType === 'sine' ? (1 / Math.PI) : ((0.12 * Math.sqrt(2 * Math.E)) / 1.7);
 
       const legendItems = [
         { label: 'Initial u(x,0)', color: pal.inkMuted, dash: [5, 4], lw: 2 },
         { label: 'FVM u(x,t)', color: pal.cardinal, lw: 2.8 },
         { label: 'Wave Speed u', color: pal.teal, lw: 2.2 }
       ];
-      const legendMaxW = Math.max(80, w - 64 - 10);
+      const legendMaxW = Math.max(80, w - 68 - 10);
       const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
       const legendY = legendRows > 1 ? 14 : 22;
       const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 46;
-      const plotRect = { x: 64, y: plotTop, w: Math.max(60, w - 84), h: Math.max(60, h - plotTop - 56) };
+      const plotRect = { x: 68, y: plotTop, w: Math.max(60, w - 88), h: Math.max(60, h - plotTop - 56) };
       drawLegendRow(ctx, plotRect.x, legendY, legendItems, pal, legendMaxW);
 
       const axes = K.drawAxesFrame(ctx, plotRect, pal, {
         xMin: 0,
         xMax: 1,
         yMin: -0.05,
-        yMax: 1.18,
+        yMax: 1.25,
         xLabel: 'Periodic Domain x',
         yLabel: 'Velocity u(x, t)',
         xFormat: function (v) { return K.fmt(v, 1); },
@@ -2476,9 +2563,9 @@
       for (let k = 0; k < arrowIndices.length; k++) {
         const idx = arrowIndices[k];
         const px = axes.toX((idx + 0.5) * dx);
-        const py = axes.toY(sim.u[idx]);
-        const len = 10 + sim.u[idx] * 42;
-        K.drawArrow(ctx, px, py - 10, Math.min(plotRect.x + plotRect.w - 6, px + len), py - 10, pal.teal, 2.4, 8);
+        const py = Math.max(plotRect.y + 28, axes.toY(sim.u[idx]) - 8);
+        const len = 10 + sim.u[idx] * 40;
+        K.drawArrow(ctx, px, py, Math.min(plotRect.x + plotRect.w - 6, px + len), py, pal.teal, 2.4, 8);
       }
 
       /* Mark shock front once formed */
@@ -2488,15 +2575,18 @@
         ctx.lineWidth = 2;
         ctx.setLineDash([4, 3]);
         ctx.beginPath();
-        ctx.moveTo(sx, plotRect.y + 8);
+        ctx.moveTo(sx, plotRect.y + 6);
         ctx.lineTo(sx, plotRect.y + plotRect.h);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.font = K.FONTS.sansBold;
-        ctx.fillStyle = pal.amber;
-        ctx.textAlign = sx > plotRect.x + plotRect.w - 80 ? 'right' : 'left';
-        ctx.textBaseline = 'top';
-        ctx.fillText('Shock', sx + (sx > plotRect.x + plotRect.w - 80 ? -6 : 6), plotRect.y + 8);
+        const placeLeft = sx > plotRect.x + plotRect.w - 76;
+        drawPillLabel(ctx, 'Shock', sx + (placeLeft ? -6 : 6), plotRect.y + 4, pal.amber, pal, {
+          font: K.FONTS.sansBold,
+          align: placeLeft ? 'right' : 'left',
+          baseline: 'top',
+          padX: 4,
+          padY: 1
+        });
       }
       ctx.restore();
 
@@ -2579,9 +2669,9 @@
 
       const splitMode = w >= 470;
       const leftRect = {
-        x: 60,
+        x: 66,
         y: 44,
-        w: splitMode ? Math.round((w - 130) * 0.58) : Math.max(80, w - 80),
+        w: splitMode ? Math.round((w - 144) * 0.58) : Math.max(80, w - 86),
         h: Math.max(80, h - 98)
       };
 
@@ -2655,13 +2745,19 @@
         ctx.lineTo(axesXT.toX(shockSpeed * 1.0), axesXT.toY(1.0));
         ctx.stroke();
 
-        const lx = K.clamp(axesXT.toX(shockSpeed * 0.75) + 10, leftRect.x + 12, leftRect.x + leftRect.w - 86);
-        const ly = axesXT.toY(0.75);
-        ctx.font = K.FONTS.monoBold;
-        ctx.fillStyle = pal.cardinal;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('s=' + K.fmt(shockSpeed, 2), lx, ly);
+        const rayX = axesXT.toX(shockSpeed * 0.72);
+        const ly = axesXT.toY(0.72);
+        const putRight = rayX + 78 < leftRect.x + leftRect.w - 6;
+        const lx = putRight
+          ? Math.max(leftRect.x + 8, rayX + 10)
+          : Math.min(leftRect.x + leftRect.w - 8, rayX - 10);
+        drawPillLabel(ctx, 's=' + K.fmt(shockSpeed, 2), lx, ly, pal.cardinal, pal, {
+          font: K.FONTS.monoBold,
+          align: putRight ? 'left' : 'right',
+          baseline: 'middle',
+          padX: 4,
+          padY: 1
+        });
       } else if (isFan) {
         /* Shaded rarefaction fan wedge */
         ctx.fillStyle = K.withAlpha(pal.teal, 0.18);
@@ -2688,9 +2784,9 @@
       /* Right panel: Spatial snapshot u(x, t=0.6) */
       if (splitMode) {
         const rightRect = {
-          x: leftRect.x + leftRect.w + 54,
+          x: leftRect.x + leftRect.w + 62,
           y: 44,
-          w: Math.max(80, w - (leftRect.x + leftRect.w + 72)),
+          w: Math.max(80, w - (leftRect.x + leftRect.w + 80)),
           h: leftRect.h
         };
         const axesU = K.drawAxesFrame(ctx, rightRect, pal, {
@@ -2810,9 +2906,9 @@
 
       /* Left panel: Flux Parabola f(u) = 0.5 u^2 with min/max highlight */
       const leftRect = {
-        x: 62,
+        x: 70,
         y: 44,
-        w: splitMode ? Math.round((w - 110) * 0.52) : Math.max(80, w - 82),
+        w: splitMode ? Math.round((w - 118) * 0.52) : Math.max(80, w - 90),
         h: Math.max(80, h - 98)
       };
 
@@ -2824,6 +2920,7 @@
         title: uL <= uR ? 'min f(u) on [u_L, u_R]' : 'max f(u) on [u_R, u_L]',
         xLabel: 'State u',
         yLabel: 'Flux f(u) = ½u²',
+        yLabelOffset: 54,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -2894,11 +2991,22 @@
       ctx.arc(pxS, pyS, 3.6, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.font = K.FONTS.monoBold;
-      ctx.fillStyle = pal.inkStrong;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText('u*=' + K.fmt(uStar, 1), K.clamp(pxS, leftRect.x + 36, leftRect.x + leftRect.w - 36), Math.max(leftRect.y + 20, pyS - 10));
+      const putBelow = pyS - 26 < leftRect.y + 4;
+      drawPillLabel(
+        ctx,
+        'u*=' + K.fmt(uStar, 1),
+        K.clamp(pxS, leftRect.x + 38, leftRect.x + leftRect.w - 38),
+        putBelow ? (pyS + 14) : (pyS - 12),
+        pal.inkStrong,
+        pal,
+        {
+          font: K.FONTS.monoBold,
+          align: 'center',
+          baseline: putBelow ? 'top' : 'bottom',
+          padX: 4,
+          padY: 1
+        }
+      );
       ctx.restore();
 
       /* Right panel: Two adjacent cells & exact interface face flux */
@@ -2906,14 +3014,16 @@
         const rx = leftRect.x + leftRect.w + 26;
         const rw = Math.max(120, w - rx - 16);
         const midX = rx + rw * 0.5;
-        const baseY = leftRect.y + leftRect.h * 0.58;
-        const unitH = leftRect.h * 0.22;
+        const barTop = leftRect.y + 30;
+        const barBot = leftRect.y + leftRect.h - 52;
+        const baseY = 0.5 * (barTop + barBot);
+        const unitH = Math.max(12, ((barBot - barTop) * 0.45) / 1.5);
 
         ctx.font = K.FONTS.title;
         ctx.fillStyle = pal.inkStrong;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('Interface x_{i+½}', midX, leftRect.y - 10);
+        drawFitted(ctx, 'Interface i+½', midX, leftRect.y - 8, rw);
 
         /* Zero baseline */
         ctx.strokeStyle = pal.borderStrong;
@@ -2946,14 +3056,14 @@
         ctx.lineWidth = 2;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
-        ctx.moveTo(midX, leftRect.y + 10);
-        ctx.lineTo(midX, leftRect.y + leftRect.h - 10);
+        ctx.moveTo(midX, barTop - 4);
+        ctx.lineTo(midX, barBot + 6);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        /* Face flux arrow across x_{i+1/2} */
+        /* Face flux arrow across interface strictly below cell bar region */
         const arrowLen = K.clamp(fluxG * 44, 0, cellW * 0.85);
-        const arrowY = leftRect.y + leftRect.h - 24;
+        const arrowY = leftRect.y + leftRect.h - 14;
         if (arrowLen > 4) {
           K.drawArrow(ctx, midX - arrowLen * 0.5, arrowY, midX + arrowLen * 0.5, arrowY, pal.teal, 3.2, 10);
         }
@@ -2961,14 +3071,15 @@
         ctx.fillStyle = pal.teal;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('F^G = ' + K.fmt(fluxG, 2), midX, arrowY - 10);
+        drawFitted(ctx, 'F^G = ' + K.fmt(fluxG, 2), midX, arrowY - 10, rw - 8);
 
-        /* Cell labels */
+        /* Cell labels strictly above cell bar region */
         ctx.font = K.FONTS.mono;
+        ctx.textBaseline = 'bottom';
         ctx.fillStyle = pal.blue;
-        ctx.fillText('u_L=' + K.fmt(uL, 1), midX - cellW * 0.5, leftRect.y + 24);
+        drawFitted(ctx, 'u_L=' + K.fmt(uL, 1), midX - cellW * 0.5, barTop - 6, cellW - 4);
         ctx.fillStyle = pal.amber;
-        ctx.fillText('u_R=' + K.fmt(uR, 1), midX + cellW * 0.5, leftRect.y + 24);
+        drawFitted(ctx, 'u_R=' + K.fmt(uR, 1), midX + cellW * 0.5, barTop - 6, cellW - 4);
       }
 
       ui.setReadout([
@@ -3109,11 +3220,11 @@
         { label: 'Exact Advected', color: pal.inkMuted, dash: [5, 4], lw: 2 },
         { label: 'FVM Scheme', color: overshoot ? pal.cardinal : pal.teal, lw: 2.8 }
       ];
-      const legendMaxW = Math.max(80, w - 64 - 10);
+      const legendMaxW = Math.max(80, w - 72 - 10);
       const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
       const legendY = legendRows > 1 ? 14 : 22;
       const plotTop = legendRows > 1 ? 14 + (legendRows - 1) * 20 + 18 : 46;
-      const plotRect = { x: 64, y: plotTop, w: Math.max(60, w - 84), h: Math.max(60, h - plotTop - 56) };
+      const plotRect = { x: 72, y: plotTop, w: Math.max(60, w - 92), h: Math.max(60, h - plotTop - 56) };
       drawLegendRow(ctx, plotRect.x, legendY, legendItems, pal, legendMaxW);
 
       const axes = K.drawAxesFrame(ctx, plotRect, pal, {
@@ -3123,6 +3234,7 @@
         yMax: 1.28,
         xLabel: 'Periodic Domain x (CFL = 0.5)',
         yLabel: 'Scalar u(x, t)',
+        yLabelOffset: 56,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -3280,18 +3392,21 @@
       K.clearCanvas(ctx, w, h, pal);
 
       const mesh = buildMesh(skewness);
-      const scale = Math.min(w, h) * 0.19;
-      const ox = w * 0.5;
-      const oy = h * 0.54;
-      const toSX = function (x) { return ox + x * scale; };
-      const toSY = function (y) { return oy - y * scale; };
-
-      drawLegendRow(ctx, 18, 20, [
+      const voroLegend = [
         { label: 'Face S_f', color: pal.cardinal, lw: 2.8 },
         { label: 'd_PN', color: pal.blue, lw: 2.2 },
         { label: 'Orth E_f', color: pal.teal, lw: 2.6 },
         { label: 'Skew T_f', color: pal.amber, lw: 2.6 }
-      ], pal, w - 32);
+      ];
+      const legendRows = countLegendRows(ctx, voroLegend, w - 32);
+      const topPad = legendRows > 1 ? 52 : 34;
+      drawLegendRow(ctx, 18, legendRows > 1 ? 14 : 20, voroLegend, pal, w - 32);
+
+      const scale = Math.min(w * 0.175, (h - topPad) * 0.195);
+      const ox = w * 0.5;
+      const oy = topPad + (h - topPad) * 0.52;
+      const toSX = function (x) { return ox + x * scale; };
+      const toSY = function (y) { return oy - y * scale; };
 
       const geomP = polygonAreaAndCentroid(mesh.inner);
 
@@ -3390,23 +3505,41 @@
         }
       }
 
-      /* Centroid dots & P, N labels */
+      /* Centroid dots & P, N labels placed outside the d_PN connector so arrows never overlap them */
+      const pSX = toSX(geomP.cx);
+      const pSY = toSY(geomP.cy);
+      const nSX = toSX(geomN.cx);
+      const nSY = toSY(geomN.cy);
+      const udx = (nSX - pSX) / (Math.hypot(nSX - pSX, nSY - pSY) || 1);
+      const udy = (nSY - pSY) / (Math.hypot(nSX - pSX, nSY - pSY) || 1);
+
       ctx.fillStyle = pal.inkStrong;
       ctx.beginPath();
-      ctx.arc(toSX(geomP.cx), toSY(geomP.cy), 5, 0, Math.PI * 2);
+      ctx.arc(pSX, pSY, 5, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = pal.blue;
       ctx.beginPath();
-      ctx.arc(toSX(geomN.cx), toSY(geomN.cy), 5, 0, Math.PI * 2);
+      ctx.arc(nSX, nSY, 5, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.font = K.FONTS.sansBold;
-      ctx.fillStyle = pal.inkStrong;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillText('P', toSX(geomP.cx), toSY(geomP.cy) + 8);
-      ctx.fillStyle = pal.blue;
-      ctx.fillText('N', toSX(geomN.cx), toSY(geomN.cy) + 8);
+      drawPillLabel(
+        ctx,
+        'P',
+        K.clamp(pSX - udx * 16, 18, w - 18),
+        K.clamp(pSY - udy * 16, topPad + 12, h - 14),
+        pal.inkStrong,
+        pal,
+        { font: K.FONTS.sansBold, padX: 4, padY: 1, alpha: 0.84 }
+      );
+      drawPillLabel(
+        ctx,
+        'N',
+        K.clamp(nSX + udx * 16, 18, w - 18),
+        K.clamp(nSY + udy * 16, topPad + 12, h - 14),
+        pal.blue,
+        pal,
+        { font: K.FONTS.sansBold, padX: 4, padY: 1, alpha: 0.84 }
+      );
 
       ui.setReadout([
         { key: 'Angle θ_f', val: K.fmt(thetaDeg, 1) + '°' },
@@ -3468,7 +3601,7 @@
       for (let i = 0; i < N; i++) {
         u[i] = i >= 6 && i <= 20 ? 1.0 : 0.0;
       }
-      const tv0 = computeTV(u);
+      const tv0 = computeTV(u) + Math.abs(u[0] - u[N - 1]);
       const steps = 22;
       for (let s = 0; s < steps; s++) {
         const next = new Float64Array(N);
@@ -3492,7 +3625,7 @@
         }
         u = next;
       }
-      const tvEnd = computeTV(u);
+      const tvEnd = computeTV(u) + Math.abs(u[0] - u[N - 1]);
       return { u: u, tvRatio: tvEnd / Math.max(tv0, 1e-12) };
     }
 
@@ -3512,9 +3645,9 @@
 
       const splitMode = w >= 470;
       const leftRect = {
-        x: 62,
+        x: 70,
         y: 44,
-        w: splitMode ? Math.round((w - 130) * 0.62) : Math.max(80, w - 82),
+        w: splitMode ? Math.round((w - 148) * 0.62) : Math.max(80, w - 90),
         h: Math.max(80, h - 98)
       };
 
@@ -3526,6 +3659,7 @@
         title: 'Sweby TVD Limiter Diagram',
         xLabel: 'Slope Ratio r',
         yLabel: 'Limiter ψ(r)',
+        yLabelOffset: 54,
         xFormat: function (v) { return K.fmt(v, 1); },
         yFormat: function (v) { return K.fmt(v, 1); }
       });
@@ -3545,7 +3679,7 @@
       ctx.closePath();
       ctx.fill();
 
-      /* Second-order TVD Sweby wedge: min(r, 1) <= psi <= min(2r, 2) */
+      /* Second-order TVD Sweby wedge: min(r, 1) <= psi <= max(min(2r, 1), min(r, 2)) */
       ctx.fillStyle = K.withAlpha(pal.teal, 0.20);
       ctx.beginPath();
       ctx.moveTo(axes.toX(0), axes.toY(0));
@@ -3585,12 +3719,17 @@
       ctx.lineTo(leftRect.x + leftRect.w, axes.toY(0));
       ctx.stroke();
 
-      /* Label inside 2nd-order TVD region */
-      ctx.font = K.FONTS.sans;
-      ctx.fillStyle = pal.teal;
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('2nd-Order TVD', axes.toX(3.85), axes.toY(1.52));
+      /* Label inside 2nd-order TVD region positioned clear of every limiter curve */
+      const tvdLabelY = limiter === 'vanleer' ? 1.82 : 1.50;
+      drawPillLabel(ctx, '2nd-Order TVD', axes.toX(3.88), axes.toY(tvdLabelY), pal.teal, pal, {
+        font: K.FONTS.sans,
+        align: 'right',
+        baseline: 'middle',
+        maxW: Math.max(70, axes.toX(3.88) - axes.toX(1.6)),
+        padX: 4,
+        padY: 1,
+        alpha: 0.80
+      });
 
       /* Selected limiter curve */
       const psiAtR = limiterPsi(limiter, rQuery);
@@ -3636,9 +3775,9 @@
       const test = runStepTest(limiter);
       if (splitMode) {
         const rightRect = {
-          x: leftRect.x + leftRect.w + 54,
+          x: leftRect.x + leftRect.w + 62,
           y: 44,
-          w: Math.max(80, w - (leftRect.x + leftRect.w + 72)),
+          w: Math.max(80, w - (leftRect.x + leftRect.w + 80)),
           h: leftRect.h
         };
         const axesStep = K.drawAxesFrame(ctx, rightRect, pal, {

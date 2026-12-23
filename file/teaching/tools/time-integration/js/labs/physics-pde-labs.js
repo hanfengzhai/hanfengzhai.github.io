@@ -910,8 +910,8 @@
         }
       });
 
-      LK.drawLabelPill(ctx, 'R(-∞) = +1', boxL.x + 8, axL.toY(1.0) + 16, pal, { align: 'left', font: LK.FONTS.mono, color: pal.amber, border: pal.amber, clampTo: boxL, clampPad: 4 });
-      LK.drawLabelPill(ctx, 'R(-∞) = 0', boxL.x + 8, axL.toY(0.0) - 16, pal, { align: 'left', font: LK.FONTS.mono, color: pal.teal, border: pal.teal, clampTo: boxL, clampPad: 4 });
+      LK.drawLabelPill(ctx, 'R(-∞) = +1', boxL.x + 8, boxL.y + 16, pal, { align: 'left', font: LK.FONTS.mono, color: pal.amber, border: pal.amber, clampTo: boxL, clampPad: 4 });
+      LK.drawLabelPill(ctx, 'R(-∞) = 0', boxL.x + 8, axL.toY(0.28), pal, { align: 'left', font: LK.FONTS.mono, color: pal.teal, border: pal.teal, clampTo: boxL, clampPad: 4 });
 
       // Right: Real Stiff Transient Damping Trajectory
       var tr = getGaussRadauTraj(state.lambdaDt);
@@ -1001,7 +1001,7 @@
         setReadout(dom, 'rInf', m.rInf, m.id === 'gauss2' ? pal.amber : pal.teal);
         setReadout(dom, 'nodes', cStr, col);
 
-        var rows = splitVertical({ x: 0, y: 0, w: w, h: h }, 0.30, 8);
+        var rows = splitVertical({ x: 0, y: 0, w: w, h: h }, 0.33, 8);
         LK.drawDivider(ctx, 8, rows.top.h + 4, w - 8, rows.top.h + 4, pal);
         drawCollocationNodesBar(ctx, rows.top, pal, m);
         drawStabilityMini(ctx, rows.bottom, pal, m);
@@ -1325,7 +1325,7 @@
           var legE = LK.drawLegendRow(ctx, legendItems, panel.x + 10, panel.y + 26, panel.w - 20, pal, { itemGap: 14, rowH: 20 });
           padTop = Math.max(38, 28 + legE.height);
         }
-        var boxR = makeBox(panel, 64, 20, padTop, 42);
+        var boxR = makeBox(panel, 78, 20, padTop, 42);
 
         var yMax = 0;
         if (state.active.verlet) yMax = Math.max(yMax, dhV);
@@ -1767,7 +1767,7 @@
             ctx,
             'ρ∞ = ' + LK.fmt(spec.rhoInf, 2),
             boxRho.x + boxRho.w - 8,
-            axRho.toY(spec.rhoInf) - 16,
+            axRho.toY(spec.rhoInf) + 18,
             pal,
             { align: 'right', font: LK.FONTS.mono, color: pal.teal, border: pal.teal, clampTo: boxRho, clampPad: 4 }
           );
@@ -1793,7 +1793,7 @@
             ctx,
             'Dashed = Avg. Accel.',
             boxPer.x + boxPer.w - 8,
-            boxPer.y + 16,
+            boxPer.y + boxPer.h - 18,
             pal,
             { align: 'right', font: LK.FONTS.mono, color: pal.textMuted, clampTo: boxPer, clampPad: 6 }
           );
@@ -2254,9 +2254,9 @@
           if (0.5 < rMax) {
             LK.drawLabelPill(
               ctx,
-              'Explicit unstable (r>0.5)',
+              'Explicit unstable (r > 0.5)',
               boxB.x + boxB.w - 6,
-              boxB.y + 16,
+              boxB.y + boxB.h - 18,
               pal,
               { align: 'right', font: LK.FONTS.mono, color: pal.cardinal, border: pal.cardinal, clampTo: boxB, clampPad: 4 }
             );
@@ -3617,10 +3617,10 @@
         LK.drawLabelPill(
           ctx,
           'S=1 breakeven',
-          boxS.x + boxS.w - 6,
+          boxS.x + 8,
           axS.toY(1.0) - 14,
           pal,
-          { align: 'right', font: LK.FONTS.mono, color: pal.textMuted, clampTo: boxS, clampPad: 4 }
+          { align: 'left', font: LK.FONTS.mono, color: pal.textMuted, clampTo: boxS, clampPad: 4 }
         );
       }
 
@@ -4209,7 +4209,7 @@
           if (p.logE > leMax) leMax = p.logE;
         });
         minW = Math.floor((lwMin - 0.18) * 2) / 2;
-        maxW = Math.ceil((lwMax + 0.25) * 2) / 2;
+        maxW = Math.ceil((lwMax + 0.50) * 2) / 2;
         minE = Math.max(-13, Math.floor(leMin - 0.5));
         maxE = Math.min(2.0, Math.ceil(leMax + 0.5));
         if (maxW - minW < 1.2) maxW = minW + 1.2;

@@ -83,16 +83,21 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\frac{\partial u}{\partial t} + \frac{\partial}{\partial x}\!\left(\frac{1}{2}u^2\right) = 0$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$u(x,t)$</span> conserved velocity</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$x,\, t$</span> space and time</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$f(u)=\tfrac{1}{2}u^2$</span> physical flux</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>The obstacle:</strong> a naive point update $u_t + u u_x = 0$ loses total mass and places the shock behind its true position.</li>
-            <li><strong>The goal:</strong> update cell averages using shared face fluxes so mass and shock speed stay exact.</li>
+            <li><strong>The obstacle:</strong> rewriting the law in point form $u_t + u u_x = 0$ breaks discrete mass balance and leaves the shock trailing its exact front $x_s(t)$.</li>
+            <li><strong>The remedy:</strong> updating cell averages $\bar{u}_i^n$ through shared face fluxes $F_{i\pm 1/2}$ preserves total mass and locks the shock onto its true speed $s$.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\begin{aligned} \text{Non-conservative: } &u_i^{n+1} = u_i^n - \frac{\Delta t}{\Delta x}\,u_i^n(u_i^n - u_{i-1}^n) \\[4pt] \text{Conservative FVM: } &\bar{u}_i^{n+1} = \bar{u}_i^n - \frac{\Delta t}{\Delta x}\bigl(F_{i+1/2} - F_{i-1/2}\bigr) \end{aligned}$$</div>
-              <p>Across a step from $u_L = 1.0$ to $u_R = 0.2$, physical conservation sets the exact shock speed at $s = (u_L + u_R)/2 = 0.6$.</p>
+              <p>Here index $i$ labels each cell of width $\Delta x$, superscript $n$ marks the time level separated by step $\Delta t$, and $F_{i\pm 1/2}$ are the fluxes at the right and left faces. Across a jump from $u_L = 1.0$ to $u_R = 0.2$, integral conservation fixes the exact shock speed at $s = (u_L + u_R)/2 = 0.6$.</p>
             </div>
           </details>
         `,
@@ -100,17 +105,32 @@
           {
             sym: R`$u(x,t)$`,
             short: 'Conserved quantity',
-            desc: R`Physical density such as fluid velocity, mass density, or thermal energy evolving in space and time.`
+            desc: R`Physical density such as fluid velocity, mass density, or thermal energy evolving over space $x$ and time $t$.`
           },
           {
             sym: R`$f(u)$`,
             short: 'Physical flux',
-            desc: R`Rate at which the conserved quantity crosses a point; here $f(u) = \frac{1}{2}u^2$.`
+            desc: R`Rate at which the conserved quantity crosses a point. For inviscid Burgers flow, $f(u) = \frac{1}{2}u^2$.`
           },
           {
-            sym: R`$x_s(t)$`,
-            short: 'Shock location',
-            desc: R`Position of the moving discontinuity advancing at speed $s = 0.6$ for the step from $1.0$ to $0.2$.`
+            sym: R`$\bar{u}_i^n,\, u_i^n$`,
+            short: 'Cell average & point value',
+            desc: R`Discrete cell-averaged state $\bar{u}_i^n$ and point sample $u_i^n$ at cell $i$ and time level $n$.`
+          },
+          {
+            sym: R`$F_{i\pm 1/2}$`,
+            short: 'Shared face fluxes',
+            desc: R`Numerical fluxes crossing the right interface $x_{i+1/2}$ and left interface $x_{i-1/2}$ of cell $i$.`
+          },
+          {
+            sym: R`$\Delta x,\, \Delta t$`,
+            short: 'Grid & time steps',
+            desc: R`Uniform spatial cell width $\Delta x$ and discrete marching time step $\Delta t$.`
+          },
+          {
+            sym: R`$x_s(t),\, s$`,
+            short: 'Shock position & speed',
+            desc: R`Location $x_s(t)$ and propagation speed $s = (u_L + u_R)/2 = 0.6$ for the step from left state $u_L = 1.0$ to right state $u_R = 0.2$.`
           }
         ]
       },
@@ -123,7 +143,7 @@
         labId: null,
         title: 'FVM roadmap',
         plainTitle: 'FVM roadmap',
-        lead: 'Four focused stages from integral cell balance to shock-capturing schemes on arbitrary meshes.',
+        lead: 'Four structured stages building from integral cell conservation to shock-capturing fluxes on arbitrary meshes.',
         overviewHint: 'Deck Structure & Section Jumps',
         outlineItems: [
           {
@@ -131,7 +151,7 @@
             partId: 'part-1',
             partTag: 'Part I · Balance',
             title: 'Control Volume Balance',
-            summary: 'Integral conservation in a cell box, Gauss divergence theorem, cell averages, and telescoping flux cancellation.',
+            summary: 'Integral conservation in one cell box, Gauss divergence theorem, cell averages, and telescoping flux cancellation.',
             targetId: 'control-volume'
           },
           {
@@ -139,7 +159,7 @@
             partId: 'part-2',
             partTag: 'Part II · Fluxes',
             title: 'Diffusive &amp; Advective Fluxes',
-            summary: 'Two-point face gradients, harmonic conductivity across jumps, upwind versus central interpolation, and the cell Péclet limit.',
+            summary: 'Two-point face gradients, harmonic conductivity across material jumps, upwind and central interpolation, and the cell Péclet limit.',
             targetId: 'diffusive-flux'
           },
           {
@@ -147,7 +167,7 @@
             partId: 'part-3',
             partTag: 'Part III · Shocks',
             title: 'Shocks, Limiters &amp; Meshes',
-            summary: 'Nonlinear Burgers steepening, Rankine-Hugoniot speed, Godunov Riemann fluxes, MUSCL limiters, polygons, and TVD stability.',
+            summary: 'Nonlinear Burgers steepening, Rankine-Hugoniot speed, Godunov Riemann fluxes, MUSCL limiters, polygonal meshes, and TVD stability.',
             targetId: 'burgers-shock'
           },
           {
@@ -174,34 +194,49 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\frac{d}{dt}\int_{\Omega_i} u\,dV = F_L - F_R + \int_{\Omega_i} S\,dV$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\Omega_i,\, dV$</span> control volume and element</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$F_L, F_R$</span> left inflow &amp; right outflow</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$S$</span> volumetric source</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Accounting law:</strong> the stored amount inside cell $\Omega_i$ rises when inflow $F_L$ and source $S$ exceed outflow $F_R$.</li>
-            <li><strong>Steady equilibrium:</strong> when net boundary flow balances the internal source, the cell average holds steady.</li>
+            <li><strong>Integral accounting:</strong> to keep conservation exact from the start, the stored amount of $u$ inside $\Omega_i$ changes solely through boundary flow $F_L - F_R$ and internal generation $S$.</li>
+            <li><strong>Steady equilibrium:</strong> whenever net face flow balances the internal source, the cell average $\bar{u}_i$ holds steady, motivating a general face-sum form for 2D and 3D cells next.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
-              <div class="eq-math">$$\frac{d\bar{u}_i}{dt} = \frac{F_L - F_R}{\Delta x} + \bar{S}_i, \qquad \bar{u}_i(t) = \frac{1}{|\Omega_i|}\int_{\Omega_i} u\,dV$$</div>
-              <p>Dividing the integral budget by the cell volume $|\Omega_i| = \Delta x$ yields a direct ordinary differential equation for the cell average $\bar{u}_i$.</p>
+              <div class="eq-math">$$\frac{d\bar{u}_i}{dt} = \frac{F_L - F_R}{\Delta x} + \bar{S}_i, \qquad \bar{u}_i(t) = \frac{1}{|\Omega_i|}\int_{\Omega_i} u\,dV, \qquad \bar{S}_i = \frac{1}{|\Omega_i|}\int_{\Omega_i} S\,dV$$</div>
+              <p>In one dimension with unit cross-section, the cell measure is $|\Omega_i| = \Delta x$ and $dV = dx$. Dividing the integral budget by $|\Omega_i|$ yields a direct ordinary differential equation for the cell average $\bar{u}_i(t)$ driven by the cell-averaged source $\bar{S}_i$.</p>
             </div>
           </details>
         `,
         symbols: [
           {
-            sym: R`$\Omega_i$`,
-            short: 'Control volume',
-            desc: R`Fixed geometric cell region over which the integral conservation law is enforced.`
+            sym: R`$\Omega_i,\, |\Omega_i|$`,
+            short: 'Control volume & measure',
+            desc: R`Fixed geometric cell region $\Omega_i$ with volume $|\Omega_i|$ (equal to cell width $\Delta x$ in 1D per unit area).`
+          },
+          {
+            sym: R`$u,\, \bar{u}_i(t)$`,
+            short: 'Field & cell average',
+            desc: R`Conserved density $u$ and its volume average $\bar{u}_i(t)$ inside control volume $\Omega_i$ at time $t$.`
+          },
+          {
+            sym: R`$dV$`,
+            short: 'Volume element',
+            desc: R`Infinitesimal integration measure inside $\Omega_i$ (reducing to $dx$ in 1D per unit cross-section).`
           },
           {
             sym: R`$F_L, F_R$`,
-            short: 'Left & right fluxes',
+            short: 'Left & right face fluxes',
             desc: R`Rates of flow entering through the left boundary face and leaving through the right boundary face.`
           },
           {
-            sym: R`$S$`,
-            short: 'Volumetric source',
-            desc: R`Internal generation ($S \gt 0$) or sink ($S \lt 0$) rate per unit volume inside the cell.`
+            sym: R`$S,\, \bar{S}_i$`,
+            short: 'Volumetric source & mean',
+            desc: R`Internal generation ($S \gt 0$) or sink ($S \lt 0$) rate per unit volume and its cell average $\bar{S}_i$.`
           }
         ]
       },
@@ -218,34 +253,54 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\int_{\Omega_i} \nabla \cdot \mathbf{q}\,dV = \oint_{\partial\Omega_i} \mathbf{q}\cdot\mathbf{n}\,dA \approx \sum_{f \in \partial\Omega_i} (\mathbf{q}_f \cdot \mathbf{n}_f)\,|f|$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{q}$</span> flux vector field</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\partial\Omega_i,\, dA$</span> cell boundary &amp; area</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{n}_f,\, |f|$</span> outward normal &amp; face size</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Boundary reduction:</strong> Gauss's theorem turns a 2D or 3D divergence integral into a finite sum across cell faces.</li>
-            <li><strong>Normal projection:</strong> each face contributes only the outward component $\mathbf{q}_f \cdot \mathbf{n}_f$ weighted by face length $|f|$.</li>
+            <li><strong>Boundary reduction:</strong> extending the 1D difference $F_R - F_L$ to arbitrary 2D and 3D polygons, Gauss's theorem converts the volume divergence $\nabla \cdot \mathbf{q}$ into a sum over closed faces $f \in \partial\Omega_i$.</li>
+            <li><strong>Normal projection:</strong> each face contributes only its outward normal flux $\mathbf{q}_f \cdot \mathbf{n}_f$ weighted by face measure $|f|$, setting up discrete time updates for cell averages next.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\mathbf{S}_f = |f|\,\mathbf{n}_f, \qquad \sum_{f \in \partial\Omega_i} \mathbf{S}_f = \mathbf{0}$$</div>
-              <p>For any closed polygon, the outward face-area vectors $\mathbf{S}_f$ sum identically to zero, so a uniform vector field always yields zero net flux.</p>
+              <p>Here $\mathbf{S}_f$ is the outward face-area vector of face $f$. For every closed polygon or polyhedron, these vectors sum identically to $\mathbf{0}$, so a uniform flux field produces zero net outflow, and evaluating $\mathbf{q}_f$ at each face midpoint is exact for linear fields.</p>
             </div>
           </details>
         `,
         symbols: [
           {
-            sym: R`$\mathbf{q}$`,
-            short: 'Flux vector field',
-            desc: R`Vector density of transport at each point in space, combining advection and diffusion.`
+            sym: R`$\mathbf{q},\, \mathbf{q}_f$`,
+            short: 'Flux vector & face value',
+            desc: R`Spatial transport vector field $\mathbf{q}$ and its value $\mathbf{q}_f$ evaluated at the midpoint of face $f$.`
           },
           {
-            sym: R`$\mathbf{n}_f$`,
+            sym: R`$\nabla \cdot \mathbf{q}$`,
+            short: 'Flux divergence',
+            desc: R`Local net outflow rate per unit volume inside control volume $\Omega_i$.`
+          },
+          {
+            sym: R`$\partial\Omega_i,\, dA$`,
+            short: 'Cell boundary & area element',
+            desc: R`Closed perimeter or surface enclosing $\Omega_i$ and its differential boundary measure $dA$.`
+          },
+          {
+            sym: R`$\mathbf{n},\, \mathbf{n}_f$`,
             short: 'Outward unit normal',
-            desc: R`Unit vector perpendicular to face $f$ pointing strictly outside control volume $\Omega_i$.`
+            desc: R`Unit vector perpendicular to $\partial\Omega_i$ (or discrete face $f$) pointing strictly outward from $\Omega_i$.`
           },
           {
-            sym: R`$|f|$`,
-            short: 'Face length or area',
-            desc: R`Geometric measure of cell face $f$ (edge length in 2D, polygon surface area in 3D).`
+            sym: R`$f,\, |f|$`,
+            short: 'Face index & measure',
+            desc: R`Discrete face $f$ belonging to $\partial\Omega_i$ with edge length (2D) or surface area (3D) $|f|$.`
+          },
+          {
+            sym: R`$\mathbf{S}_f$`,
+            short: 'Outward face-area vector',
+            desc: R`Product $|f|\,\mathbf{n}_f$ whose closed-cell sum vanishes identically for any closed polygon.`
           }
         ]
       },
@@ -262,34 +317,44 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\begin{gathered} \bar{u}_i^n = \frac{1}{\Delta x}\int_{x_{i-1/2}}^{x_{i+1/2}} u(x,t^n)\,dx \\[5pt] \bar{u}_i^{n+1} = \bar{u}_i^n - \frac{\Delta t}{\Delta x}\bigl(F_{i+1/2} - F_{i-1/2}\bigr) \end{gathered}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\bar{u}_i^n$</span> cell average at step $n$</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$x_{i\pm 1/2}$</span> cell interface locations</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$F_{i\pm 1/2}$</span> time-averaged face fluxes</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Stored unknowns:</strong> each cell stores a single flat average $\bar{u}_i$ carrying the exact integral area under $u(x)$.</li>
-            <li><strong>Mesh refinement:</strong> increasing cell count $N$ shrinks $\Delta x$ and brings the staircase closer to smooth curves and jumps alike.</li>
+            <li><strong>Discrete unknowns:</strong> applying the face-flux balance over one time step $\Delta t$ advances each flat cell average $\bar{u}_i^n$, which carries the exact integral area of $u(x,t^n)$ on $[x_{i-1/2}, x_{i+1/2}]$.</li>
+            <li><strong>Exact projection at every resolution:</strong> refining cell count $N$ shrinks $\Delta x$ toward smooth profiles and jumps alike while preserving total area, preparing the global cancellation property on the next slide.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$F_{i+1/2} \approx \frac{1}{\Delta t}\int_{t^n}^{t^{n+1}} f\bigl(u(x_{i+1/2}, t)\bigr)\,dt$$</div>
-              <p>Because $\sum_{i=1}^N \bar{u}_i \Delta x = \int_0^1 u(x)\,dx$ holds identically for every $N$, the projection preserves total domain mass at all resolutions.</p>
+              <p>Over a domain of length $L$ partitioned into $N$ cells of width $\Delta x = L/N$, the sum $\sum_{i=1}^N \bar{u}_i^n \Delta x = \int_0^L u(x,t^n)\,dx$ holds identically for every $N$ (with $L = 1$ in the interactive lab).</p>
             </div>
           </details>
         `,
         symbols: [
           {
-            sym: R`$\bar{u}_i^n$`,
-            short: 'Cell average at step n',
-            desc: R`Spatial mean of $u(x, t^n)$ over cell $i$ spanning $[x_{i-1/2}, x_{i+1/2}]$.`
+            sym: R`$\bar{u}_i^n,\, \bar{u}_i^{n+1}$`,
+            short: 'Cell averages at steps n, n+1',
+            desc: R`Spatial mean of $u(x, t)$ over cell $i$ spanning $[x_{i-1/2}, x_{i+1/2}]$ at time levels $t^n$ and $t^{n+1} = t^n + \Delta t$.`
           },
           {
-            sym: R`$\Delta x$`,
-            short: 'Cell width',
-            desc: R`Spacing $L / N$ between consecutive cell interfaces $x_{i-1/2}$ and $x_{i+1/2}$.`
+            sym: R`$x_{i\pm 1/2}$`,
+            short: 'Cell interface coordinates',
+            desc: R`Left interface $x_{i-1/2}$ and right interface $x_{i+1/2}$ bounding control volume $i$.`
           },
           {
-            sym: R`$F_{i+1/2}$`,
-            short: 'Numerical face flux',
-            desc: R`Time-averaged approximation of the physical flux crossing interface $x_{i+1/2}$.`
+            sym: R`$\Delta x,\, \Delta t$`,
+            short: 'Cell width & time step',
+            desc: R`Spatial spacing $\Delta x = L / N$ across $N$ cells on $[0, L]$ and discrete step $\Delta t = t^{n+1} - t^n$.`
+          },
+          {
+            sym: R`$F_{i\pm 1/2}$`,
+            short: 'Numerical face fluxes',
+            desc: R`Time-averaged approximations of the physical flux $f(u)$ crossing interfaces $x_{i+1/2}$ and $x_{i-1/2}$.`
           }
         ]
       },
@@ -306,29 +371,44 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\sum_{i=1}^{N}\bigl(F_{i+1/2} - F_{i-1/2}\bigr) = F_{N+1/2} - F_{1/2}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$N$</span> total number of cells</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$F_{i\pm 1/2}$</span> interior shared fluxes</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$F_{1/2}, F_{N+1/2}$</span> outer domain fluxes</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Shared faces:</strong> the exact flux $+F_{i+1/2}$ leaving cell $i$ enters cell $i+1$ as $-F_{i+1/2}$, canceling identically.</li>
-            <li><strong>Exact global mass:</strong> total mass changes only through the outer domain boundaries $F_{1/2}$ and $F_{N+1/2}$.</li>
+            <li><strong>Shared-face cancellation:</strong> summing the cell update over all $N$ cells cancels every interior face identically because flux leaving cell $i$ as $-F_{i+1/2}$ enters cell $i+1$ as $+F_{i+1/2}$.</li>
+            <li><strong>Exact global budget:</strong> discrete total mass $M(t)$ changes strictly through the domain boundaries $F_{1/2}$ and $F_{N+1/2}$, leaving Part II free to design accurate physical formulas for $F_{i+1/2}$.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
-              <div class="eq-math">$$\sum_{i=1}^{N}\bar{u}_i^{n+1}\Delta x = \sum_{i=1}^{N}\bar{u}_i^{n}\Delta x - \Delta t\bigl(F_{N+1/2} - F_{1/2}\bigr)$$</div>
-              <p>Telescoping holds to floating-point precision for any valid numerical flux formula, ensuring zero artificial mass creation inside the mesh.</p>
+              <div class="eq-math">$$M^{n+1} = M^n - \Delta t\bigl(F_{N+1/2} - F_{1/2}\bigr), \qquad M^n = \sum_{i=1}^{N}\bar{u}_i^{n}\Delta x$$</div>
+              <p>Because each interior interface stores one single-valued flux $F_{i+1/2}$, telescoping holds to floating-point precision for every consistent flux formula with zero artificial mass creation inside the mesh.</p>
             </div>
           </details>
         `,
         symbols: [
           {
-            sym: R`$F_{1/2}, F_{N+1/2}$`,
-            short: 'Domain boundary fluxes',
-            desc: R`Leftmost and rightmost external fluxes governing total mass change across the domain.`
+            sym: R`$i,\, N$`,
+            short: 'Cell index & count',
+            desc: R`Control volume index running from $1$ to total cell count $N$.`
           },
           {
-            sym: R`$M(t)$`,
+            sym: R`$F_{i\pm 1/2}$`,
+            short: 'Interior face fluxes',
+            desc: R`Single-valued numerical fluxes shared by adjacent control volumes across interior faces.`
+          },
+          {
+            sym: R`$F_{1/2}, F_{N+1/2}$`,
+            short: 'Domain boundary fluxes',
+            desc: R`Leftmost inflow boundary flux and rightmost outflow boundary flux governing global mass change.`
+          },
+          {
+            sym: R`$M^n,\, M(t)$`,
             short: 'Discrete total mass',
-            desc: R`Sum $\sum_{i=1}^{N} \bar{u}_i(t)\Delta x$ of the conserved quantity across all control volumes.`
+            desc: R`Total conserved quantity $\sum_{i=1}^{N} \bar{u}_i^n\Delta x$ summed across all $N$ cells over time step $\Delta t$.`
           }
         ]
       },
@@ -345,24 +425,44 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\begin{gathered} F_{i+1/2} = -k\,\frac{\bar{u}_{i+1} - \bar{u}_i}{\Delta x} \\[5pt] F_{i+1/2} - F_{i-1/2} = S_i \Delta x \end{gathered}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$k$</span> uniform diffusivity</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\bar{u}_i, \bar{u}_{i+1}$</span> adjacent cell averages</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$S_i$</span> cell source average</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Two-point flux:</strong> Fourier's or Fick's law approximates the slope at face $i+1/2$ directly from the two adjacent cell centers.</li>
-            <li><strong>Symmetric balance:</strong> assembling all face balances forms a clean symmetric tridiagonal system solved in $\mathcal{O}(N)$ work.</li>
+            <li><strong>Two-point diffusive flux:</strong> beginning Part II with steady conduction, Fourier's or Fick's law approximates the gradient at face $i+1/2$ directly from the two neighboring cell centers separated by $\Delta x$.</li>
+            <li><strong>Symmetric tridiagonal solve:</strong> inserting $F_{i\pm 1/2}$ into every cell balance produces a symmetric tridiagonal matrix solved in $\mathcal{O}(N)$ work, assuming uniform $k$ before we handle material jumps next.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$-\frac{k}{\Delta x}\bar{u}_{i-1} + \frac{2k}{\Delta x}\bar{u}_i - \frac{k}{\Delta x}\bar{u}_{i+1} = S_i \Delta x$$</div>
-              <p>At Dirichlet boundaries ($x=0$ and $x=1$), the boundary face sits distance $\Delta x / 2$ from the adjacent cell center, giving a $2k/\Delta x$ wall conductance.</p>
+              <p>Here $\bar{u}_{i-1}, \bar{u}_i, \bar{u}_{i+1}$ are three consecutive cell averages. At Dirichlet walls ($x=0$ and $x=1$), each boundary face sits distance $\Delta x / 2$ from the adjacent cell center, giving a wall conductance of $2k/\Delta x$.</p>
             </div>
           </details>
         `,
         symbols: [
           {
+            sym: R`$F_{i\pm 1/2}$`,
+            short: 'Diffusive face fluxes',
+            desc: R`Two-point discrete fluxes crossing the right and left faces of cell $i$.`
+          },
+          {
             sym: R`$k$`,
             short: 'Diffusivity / conductivity',
             desc: R`Material transport coefficient linking the spatial gradient $\partial u/\partial x$ to diffusive flux.`
+          },
+          {
+            sym: R`$\bar{u}_{i-1}, \bar{u}_i, \bar{u}_{i+1}$`,
+            short: 'Neighbor cell averages',
+            desc: R`Cell-averaged field values in the three-point stencil centered on control volume $i$.`
+          },
+          {
+            sym: R`$\Delta x,\, N$`,
+            short: 'Cell width & count',
+            desc: R`Uniform spacing between adjacent cell centers across $N$ control volumes.`
           },
           {
             sym: R`$S_i$`,
@@ -384,16 +484,21 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\begin{gathered} k_{i+1/2}^{\mathrm{harm}} = \frac{2 k_1 k_2}{k_1 + k_2} \\[5pt] F_{i+1/2} = -k_{i+1/2}^{\mathrm{harm}}\frac{\bar{u}_{i+1} - \bar{u}_i}{\Delta x} \end{gathered}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$k_1, k_2$</span> left &amp; right conductivities</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$k_{i+1/2}^{\mathrm{harm}}$</span> series face conductivity</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$F_{i+1/2}$</span> continuous interface flux</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Series resistance:</strong> flow crossing a material jump $k_1 \neq k_2$ passes through two half-cells in series, requiring the harmonic mean.</li>
-            <li><strong>Exact interface flux:</strong> harmonic averaging reproduces the exact flux across a $100\times$ jump, keeping interface flow continuous.</li>
+            <li><strong>Series resistance:</strong> when diffusivity jumps from $k_1$ to $k_2$ across a composite seam, transport passes through two half-cells of width $\Delta x/2$ in series, yielding the harmonic mean.</li>
+            <li><strong>Exact seam flux:</strong> harmonic averaging reproduces the exact heat flux even across a $100\times$ contrast and vanishes when either side insulates, completing diffusion before we add fluid advection next.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$q = -k_1\frac{u_f - \bar{u}_i}{\Delta x/2} = -k_2\frac{\bar{u}_{i+1} - u_f}{\Delta x/2} \implies q = -\frac{2k_1 k_2}{k_1 + k_2}\frac{\bar{u}_{i+1} - \bar{u}_i}{\Delta x}$$</div>
-              <p>Eliminating the unknown interface temperature $u_f$ from flux continuity immediately gives Patankar's harmonic face conductivity.</p>
+              <p>Equating the continuous left and right half-cell fluxes $q$ eliminates the unknown seam value $u_f$ and recovers Patankar's harmonic face conductivity directly.</p>
             </div>
           </details>
         `,
@@ -404,14 +509,24 @@
             desc: R`Distinct diffusion coefficients in the left and right regions meeting at the composite seam.`
           },
           {
-            sym: R`$k^{\mathrm{harm}}$`,
-            short: 'Harmonic face mean',
+            sym: R`$k_{i+1/2}^{\mathrm{harm}}$`,
+            short: 'Harmonic face conductivity',
             desc: R`Series conductance $2k_1 k_2 / (k_1 + k_2)$ that vanishes properly if either material is an insulator.`
+          },
+          {
+            sym: R`$F_{i+1/2},\, q$`,
+            short: 'Interface diffusive flux',
+            desc: R`Discrete face flux $F_{i+1/2}$ matching the continuous steady flux $q$ across the material seam.`
+          },
+          {
+            sym: R`$\bar{u}_i, \bar{u}_{i+1}, \Delta x$`,
+            short: 'Cell values & spacing',
+            desc: R`Adjacent cell averages on either side of the seam separated by uniform cell width $\Delta x$.`
           },
           {
             sym: R`$u_f$`,
             short: 'Interface value',
-            desc: R`Continuous field value right on the shared material interface where the slope bends sharply.`
+            desc: R`Continuous field value directly on the shared material seam where the spatial slope bends.`
           }
         ]
       },
@@ -428,34 +543,49 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$F_{i+1/2}^{\mathrm{adv}} = a\,u_{i+1/2}, \qquad u_{i+1/2} = \begin{cases} \bar{u}_i & \text{(Upwind, } a \gt 0\text{)} \\[3pt] \tfrac{1}{2}(\bar{u}_i + \bar{u}_{i+1}) & \text{(Central)} \end{cases}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$F_{i+1/2}^{\mathrm{adv}}$</span> advective face flux</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$a$</span> flow velocity</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$u_{i+1/2}$</span> face-interpolated state</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Central face average:</strong> averages left and right neighbors for second-order accuracy when diffusion is strong.</li>
-            <li><strong>Upwind face value:</strong> pulls $u_{i+1/2}$ from the upstream cell to follow flow direction and keep profiles smooth.</li>
+            <li><strong>Directional transport:</strong> adding bulk flow speed $a$ to diffusion requires reconstructing the scalar value $u_{i+1/2}$ at each cell face from adjacent cell averages $\bar{u}_i$ and $\bar{u}_{i+1}$.</li>
+            <li><strong>Accuracy and monotonicity trade-off:</strong> central averaging achieves second-order accuracy when diffusion dominates, while upwind follows the upstream flow to suppress oscillations whose exact threshold appears next.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
-              <div class="eq-math">$$q = a u - k\frac{du}{dx}, \qquad u_{\mathrm{exact}}(x) = \frac{e^{\mathrm{Pe}\,x} - 1}{e^{\mathrm{Pe}} - 1}, \qquad \mathrm{Pe} = \frac{a L}{k}$$</div>
-              <p>Upwind introduces $\frac{1}{2}a\Delta x$ of first-order numerical diffusion, trading sharpness near steep layers for guaranteed monotonicity.</p>
+              <div class="eq-math">$$q = a u - k\frac{du}{dx}, \qquad u_{\mathrm{exact}}(x) = \frac{e^{\mathrm{Pe}\,x/L} - 1}{e^{\mathrm{Pe}} - 1}, \qquad \mathrm{Pe} = \frac{a L}{k}$$</div>
+              <p>On a domain of length $L$ ($L=1$ in the lab) with diffusivity $k$ and total flux $q$, first-order upwind adds $\frac{1}{2}a\Delta x$ of numerical diffusion, trading boundary-layer sharpness for strict monotonicity.</p>
             </div>
           </details>
         `,
         symbols: [
           {
+            sym: R`$F_{i+1/2}^{\mathrm{adv}}$`,
+            short: 'Advective face flux',
+            desc: R`Convective transport rate $a\,u_{i+1/2}$ crossing cell interface $x_{i+1/2}$.`
+          },
+          {
             sym: R`$a$`,
             short: 'Advection velocity',
-            desc: R`Transport speed carrying the scalar field $u$ across control-volume faces.`
+            desc: R`Constant transport speed carrying the scalar field $u$ across control-volume faces.`
           },
           {
-            sym: R`$u_{i+1/2}$`,
-            short: 'Reconstructed face value',
-            desc: R`Value of $u$ estimated at interface $x_{i+1/2}$ from neighboring cell averages.`
+            sym: R`$u_{i+1/2},\, \bar{u}_i, \bar{u}_{i+1}$`,
+            short: 'Face & cell values',
+            desc: R`Interface value $u_{i+1/2}$ estimated from left cell average $\bar{u}_i$ and right cell average $\bar{u}_{i+1}$.`
           },
           {
-            sym: R`$\mathrm{Pe}$`,
-            short: 'Domain Péclet number',
-            desc: R`Global ratio $a L / k$ measuring convective steepening against diffusive smoothing.`
+            sym: R`$q,\, k,\, L$`,
+            short: 'Total flux, diffusivity & length',
+            desc: R`Combined advection-diffusion flux $q$, diffusivity $k$, and domain length $L$ spanning $x \in [0, L]$.`
+          },
+          {
+            sym: R`$\mathrm{Pe},\, u_{\mathrm{exact}}(x)$`,
+            short: 'Domain Péclet & exact profile',
+            desc: R`Global ratio $a L / k$ governing the steep boundary layer in the exact solution $u_{\mathrm{exact}}(x)$.`
           }
         ]
       },
@@ -472,16 +602,21 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\mathrm{Pe}_\Delta = \frac{a\,\Delta x}{k} \le 2 \iff a_E = \frac{k}{\Delta x}\!\left(1 - \frac{\mathrm{Pe}_\Delta}{2}\right) \ge 0$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{Pe}_\Delta$</span> cell Péclet number</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$a_E$</span> east neighbor weight</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$a, \Delta x, k$</span> speed, cell width, diffusivity</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Sign flip at two:</strong> when $\mathrm{Pe}_\Delta \gt 2$, the east neighbor weight $a_E$ turns negative and breaks the discrete maximum principle.</li>
-            <li><strong>Clean remedies:</strong> refine $\Delta x$ until $\mathrm{Pe}_\Delta \le 2$, or switch to upwind fluxes whose neighbor weights stay strictly positive.</li>
+            <li><strong>Sign flip at two:</strong> explaining the central wiggles seen on the previous slide, exceeding $\mathrm{Pe}_\Delta = 2$ turns the east weight $a_E$ negative and violates the discrete maximum principle.</li>
+            <li><strong>Monotone remedies:</strong> refining $\Delta x$ until $\mathrm{Pe}_\Delta \le 2$ or switching to upwind keeps every neighbor weight positive, concluding linear fluxes before Part III turns to nonlinear shocks.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
-              <div class="eq-math">$$a_P \bar{u}_i = a_W \bar{u}_{i-1} + a_E \bar{u}_{i+1}, \qquad a_W = D + \frac{a}{2}, \quad a_E = D - \frac{a}{2}, \quad D = \frac{k}{\Delta x}$$</div>
-              <p>Positive off-diagonal weights ($a_W, a_E \ge 0$) guarantee that every interior cell value lies between its neighbors with zero spurious undershoots.</p>
+              <div class="eq-math">$$a_P \bar{u}_i = a_W \bar{u}_{i-1} + a_E \bar{u}_{i+1}, \qquad a_W = D + \frac{a}{2}, \quad a_E = D - \frac{a}{2}, \quad a_P = a_W + a_E = 2D$$</div>
+              <p>With diffusive face conductance $D = k/\Delta x$ and positive velocity $a \gt 0$, non-negative neighbor weights ($a_W, a_E \ge 0$) ensure that $\bar{u}_i$ is a convex average of $\bar{u}_{i-1}$ and $\bar{u}_{i+1}$ with zero spurious undershoots.</p>
             </div>
           </details>
         `,
@@ -489,17 +624,22 @@
           {
             sym: R`$\mathrm{Pe}_\Delta$`,
             short: 'Cell Péclet number',
-            desc: R`Local ratio $a\Delta x / k$ comparing cell-level convection to diffusion.`
+            desc: R`Local dimensionless ratio $a\Delta x / k$ comparing cell-level convection to diffusion.`
           },
           {
-            sym: R`$a_E, a_W$`,
-            short: 'Neighbor stencil weights',
-            desc: R`Matrix coefficients multiplying $\bar{u}_{i+1}$ and $\bar{u}_{i-1}$ in the discrete cell balance.`
+            sym: R`$a_P, a_W, a_E$`,
+            short: 'Stencil matrix weights',
+            desc: R`Center weight $a_P = a_W + a_E$ and west/east neighbor coefficients multiplying $\bar{u}_{i-1}$ and $\bar{u}_{i+1}$.`
           },
           {
             sym: R`$D$`,
             short: 'Diffusive conductance',
-            desc: R`Face conductance ratio $k / \Delta x$ setting the baseline smoothing strength.`
+            desc: R`Face conductance ratio $k / \Delta x$ setting the baseline diffusive coupling.`
+          },
+          {
+            sym: R`$a,\, \Delta x,\, k$`,
+            short: 'Velocity, width & diffusivity',
+            desc: R`Advection speed $a \gt 0$, uniform grid spacing $\Delta x$, and diffusivity $k$.`
           }
         ]
       },
@@ -516,29 +656,39 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\begin{gathered} \frac{\partial u}{\partial t} + \frac{\partial}{\partial x}\!\left(\frac{1}{2}u^2\right) = 0 \\[5pt] \frac{dx}{dt} = f'(u) = u \end{gathered}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$u(x,t)$</span> wave amplitude &amp; speed</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$dx/dt$</span> characteristic ray slope</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$f'(u)$</span> flux derivative $df/du$</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Self-steepening:</strong> taller crests move faster than lower troughs because the wave speed equals the amplitude $u$.</li>
-            <li><strong>Finite breaking time:</strong> even a perfectly smooth initial wave folds into a sharp shock at $t_b = -1/\min u_0'(x)$.</li>
+            <li><strong>Self-steepening:</strong> moving from constant speed $a$ in Part II to nonlinear flux $f(u) = \frac{1}{2}u^2$, taller crests outrun lower troughs because the local wave speed equals $u$.</li>
+            <li><strong>Finite breaking time:</strong> every smooth wave with a negative slope folds into a shock at $t_b = -1/\min u_0'(x)$, where classical derivatives fail and the jump relation on the next slide takes over.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
-              <div class="eq-math">$$u_0(x) = \frac{1}{2} + \frac{1}{2}\sin(2\pi x) \implies t_b = \frac{1}{\pi} \approx 0.318$$</div>
-              <p>After $t_b$, classical derivatives fail at the front, so the weak integral form of FVM is essential to continue the evolution.</p>
+              <div class="eq-math">$$u_0(x) = \frac{1}{2} + \frac{1}{2}\sin(2\pi x) \implies t_b = -\frac{1}{\min_x u_0'(x)} = \frac{1}{\pi} \approx 0.318$$</div>
+              <p>Here $u_0(x) = u(x,0)$ is the initial wave profile and $u_0'(x)$ is its spatial slope. Once $t \ge t_b$, smooth derivatives cease to exist at the front, so the integral control-volume balance is required to evolve the wave.</p>
             </div>
           </details>
         `,
         symbols: [
           {
-            sym: R`$f'(u)$`,
-            short: 'Characteristic speed',
-            desc: R`Local wave propagation speed $df/du$; for Burgers equation, $f'(u) = u$.`
+            sym: R`$u(x,t),\, u_0(x)$`,
+            short: 'Field & initial profile',
+            desc: R`Nonlinear velocity field $u(x,t)$ over position $x$ and time $t$, starting from smooth profile $u_0(x) = u(x,0)$.`
           },
           {
-            sym: R`$t_b$`,
-            short: 'Wave-breaking time',
-            desc: R`Earliest instant when faster crests catch slower troughs and form a discontinuity.`
+            sym: R`$f(u),\, f'(u)$`,
+            short: 'Flux & characteristic speed',
+            desc: R`Nonlinear flux $f(u) = \frac{1}{2}u^2$ and local wave propagation speed $dx/dt = df/du = u$.`
+          },
+          {
+            sym: R`$t_b,\, u_0'(x)$`,
+            short: 'Breaking time & initial slope',
+            desc: R`Earliest time $t_b = -1/\min_x u_0'(x)$ when faster crests overtake slower troughs to form a shock.`
           }
         ]
       },
@@ -555,16 +705,21 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$s = \frac{f(u_R) - f(u_L)}{u_R - u_L} = \frac{[\![f(u)]\!]}{[\![u]\!]}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$s$</span> shock propagation speed</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$u_L, u_R$</span> left &amp; right states</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$[\![\cdot]\!]$</span> jump $(\cdot)_R - (\cdot)_L$</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Colliding rays ($u_L \gt u_R$):</strong> characteristics run into a single shock line moving at the Rankine-Hugoniot speed $s = \frac{1}{2}(u_L + u_R)$.</li>
-            <li><strong>Spreading rays ($u_L \lt u_R$):</strong> diverging characteristics open a smooth self-similar rarefaction fan $u(x,t) = x/t$.</li>
+            <li><strong>Colliding rays ($u_L \gt u_R$):</strong> integral conservation across a post-breaking discontinuity pins the shock speed to $s = \frac{1}{2}(u_L + u_R)$ for Burgers flux $f(u) = \frac{1}{2}u^2$.</li>
+            <li><strong>Spreading rays ($u_L \lt u_R$):</strong> diverging characteristics open a smooth self-similar rarefaction fan $u(x,t) = x/t$, supplying the exact local solution that Godunov's face flux uses next.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\begin{aligned} \text{Lax Entropy: } &f'(u_L) \gt s \gt f'(u_R) \quad \text{(physical shock)} \\[4pt] \text{Rarefaction: } &u(x,t) = \frac{x}{t} \quad \text{for } u_L t \le x \le u_R t \end{aligned}$$</div>
-              <p>Integral conservation fixes the exact speed of any jump, and the Lax entropy condition selects shocks where characteristics enter the front.</p>
+              <p>Here $f'(u_L)$ and $f'(u_R)$ are the characteristic speeds on the left and right sides of the initial jump at $x = 0$. The Lax entropy inequality selects physical shocks into which characteristics converge as time $t$ advances.</p>
             </div>
           </details>
         `,
@@ -572,17 +727,22 @@
           {
             sym: R`$s$`,
             short: 'Shock propagation speed',
-            desc: R`Exact speed $[\![f(u)]\!] / [\![u]\!]$ mandated by integral conservation across a jump.`
+            desc: R`Exact front speed $[\![f(u)]\!] / [\![u]\!]$ mandated by integral conservation across a discontinuity.`
           },
           {
             sym: R`$u_L, u_R$`,
             short: 'Left & right jump states',
-            desc: R`Constant field values immediately to the left and right of the initial discontinuity.`
+            desc: R`Constant field values immediately to the left and right of the initial discontinuity at $x = 0$.`
+          },
+          {
+            sym: R`$f(u),\, f'(u)$`,
+            short: 'Flux & wave speed',
+            desc: R`Physical flux function $f(u)$ and characteristic speed $f'(u)$ evaluated at left and right states.`
           },
           {
             sym: R`$[\![\cdot]\!]$`,
             short: 'Jump bracket',
-            desc: R`Difference $(\cdot)_R - (\cdot)_L$ taken across a moving shock front.`
+            desc: R`Difference $(\cdot)_R - (\cdot)_L$ measured across a moving discontinuity over space $x$ and time $t$.`
           }
         ]
       },
@@ -599,29 +759,44 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$F_{i+1/2}^{G} = f\bigl(u^*(u_L, u_R)\bigr) = \begin{cases} \min_{u \in [u_L, u_R]} f(u) & (u_L \le u_R) \\[4pt] \max_{u \in [u_R, u_L]} f(u) & (u_L \gt u_R) \end{cases}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$F_{i+1/2}^{G}$</span> Godunov face flux</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$u^*$</span> interface state at $x/t = 0$</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$u_L, u_R$</span> adjacent cell states</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Local jump problem:</strong> every pair of neighboring flat cells $(u_L, u_R)$ defines an exact miniature Riemann problem at face $x_{i+1/2}$.</li>
-            <li><strong>Automatic upwinding:</strong> Godunov evaluates $f(u^*)$ at the interface state $x/t = 0$, handling left shocks, right shocks, and sonic fans automatically.</li>
+            <li><strong>Local Riemann problem:</strong> treating every adjacent cell pair $(u_L, u_R)$ as a miniature jump problem from the previous slide yields an exact self-similar state $u^*$ right along face $x_{i+1/2}$.</li>
+            <li><strong>Automatic upwinding:</strong> evaluating $f(u^*)$ handles left shocks, right shocks, and sonic rarefaction fans without tuning, though flat cells remain first-order accurate until we add linear slopes next.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
-              <div class="eq-math">$$u^*(0) = \begin{cases} u_L & \text{if } u_L \gt u_R \text{ and } s \gt 0 \\ u_R & \text{if } u_L \gt u_R \text{ and } s \le 0 \\ 0 & \text{if } u_L \lt 0 \lt u_R \text{ (sonic fan)} \end{cases}$$</div>
-              <p>For convex scalar fluxes like Burgers $f(u) = \frac{1}{2}u^2$, the exact Riemann interface flux collapses to a clean min/max optimization over $[u_L, u_R]$.</p>
+              <div class="eq-math">$$u^*(0) = \begin{cases} u_L & \text{if } (u_L \gt u_R \text{ and } s \gt 0) \text{ or } (0 \le u_L \le u_R) \\ u_R & \text{if } (u_L \gt u_R \text{ and } s \le 0) \text{ or } (u_L \le u_R \le 0) \\ 0 & \text{if } u_L \lt 0 \lt u_R \text{ (sonic fan)} \end{cases}$$</div>
+              <p>For inviscid Burgers flux $f(u) = \frac{1}{2}u^2$ with shock speed $s = \frac{1}{2}(u_L + u_R)$, evaluating $f(u^*(0))$ at the face ray $x/t = 0$ simplifies identically to the min/max rule over $[u_L, u_R]$.</p>
             </div>
           </details>
         `,
         symbols: [
           {
-            sym: R`$u^*$`,
-            short: 'Riemann interface state',
-            desc: R`Self-similar solution evaluated right along the cell face $x/t = 0$.`
-          },
-          {
             sym: R`$F_{i+1/2}^{G}$`,
             short: 'Godunov numerical flux',
-            desc: R`Exact conservative face flux $f(u^*)$ from solving the local Riemann problem.`
+            desc: R`Exact conservative face flux $f(u^*)$ obtained by solving the local Riemann problem at face $x_{i+1/2}$.`
+          },
+          {
+            sym: R`$u^*,\, u^*(0)$`,
+            short: 'Riemann interface state',
+            desc: R`Self-similar Riemann solution evaluated directly along the stationary cell interface $x/t = 0$.`
+          },
+          {
+            sym: R`$u_L, u_R$`,
+            short: 'Left & right cell values',
+            desc: R`Adjacent piecewise-constant states feeding the local jump problem across interface $x_{i+1/2}$.`
+          },
+          {
+            sym: R`$f(u),\, s$`,
+            short: 'Physical flux & shock speed',
+            desc: R`Convex flux $f(u) = \frac{1}{2}u^2$ and Rankine-Hugoniot shock speed $s = \frac{1}{2}(u_L + u_R)$.`
           }
         ]
       },
@@ -638,34 +813,44 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\begin{gathered} u_{i+1/2}^{L} = \bar{u}_i + \frac{1}{2}\,\psi(r_i)\,(\bar{u}_i - \bar{u}_{i-1}) \\[5pt] r_i = \frac{\bar{u}_{i+1} - \bar{u}_i}{\bar{u}_i - \bar{u}_{i-1}} \end{gathered}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$u_{i+1/2}^{L}$</span> extrapolated left state</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$r_i$</span> consecutive slope ratio</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\psi(r_i)$</span> nonlinear slope limiter</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Linear reconstruction:</strong> MUSCL fits a tilted line inside each cell to reach second-order accuracy on smooth waves.</li>
-            <li><strong>Slope limiting:</strong> the limiter $\psi(r_i)$ flattens slopes near sharp corners to stop Gibbs overshoots cleanly.</li>
+            <li><strong>Linear cell reconstruction:</strong> to raise Godunov's method from first-order to second-order accuracy on smooth waves, MUSCL replaces flat cell averages with tilted linear profiles feeding each interface.</li>
+            <li><strong>Controlled slope limiting:</strong> the limiter $\psi(r_i)$ scales down slopes near steep edges to prevent Gibbs overshoots, completing 1D high-resolution fluxes before we examine arbitrary polygonal meshes next.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\begin{aligned} \text{Minmod: } &\psi(r) = \max\bigl(0, \min(1, r)\bigr) \\[4pt] \text{Superbee: } &\psi(r) = \max\bigl(0, \min(2r, 1), \min(r, 2)\bigr) \end{aligned}$$</div>
-              <p>Near smooth peaks where $r \approx 1$, $\psi(1) = 1$ restores second-order accuracy; at extrema where $r \le 0$, $\psi(r) = 0$ reverts locally to monotone first-order Godunov.</p>
+              <p>Here $\bar{u}_{i-1}, \bar{u}_i, \bar{u}_{i+1}$ are consecutive cell averages and $r$ denotes the local slope ratio $r_i$. Near smooth regions where $r \approx 1$, setting $\psi(1) = 1$ restores second-order accuracy. At local extrema where $r \le 0$, setting $\psi(r) = 0$ reverts locally to monotone first-order Godunov.</p>
             </div>
           </details>
         `,
         symbols: [
           {
-            sym: R`$r_i$`,
+            sym: R`$u_{i+1/2}^{L}$`,
+            short: 'Left interface state',
+            desc: R`Piecewise-linear extrapolated value approaching interface $x_{i+1/2}$ from inside cell $i$.`
+          },
+          {
+            sym: R`$\bar{u}_{i-1}, \bar{u}_i, \bar{u}_{i+1}$`,
+            short: 'Consecutive cell averages',
+            desc: R`Adjacent cell-averaged values used to measure local slope and smoothness around cell $i$.`
+          },
+          {
+            sym: R`$r_i,\, r$`,
             short: 'Consecutive slope ratio',
-            desc: R`Ratio $(\bar{u}_{i+1}-\bar{u}_i)/(\bar{u}_i-\bar{u}_{i-1})$ measuring local smoothness of the discrete profile.`
+            desc: R`Ratio $(\bar{u}_{i+1}-\bar{u}_i)/(\bar{u}_i-\bar{u}_{i-1})$ comparing adjacent discrete differences.`
           },
           {
             sym: R`$\psi(r)$`,
-            short: 'Flux / slope limiter',
-            desc: R`Nonlinear blending weight controlling how much linear slope is added inside cell $i$.`
-          },
-          {
-            sym: R`$u_{i+1/2}^{L}$`,
-            short: 'Left interface state',
-            desc: R`Piecewise-linear extrapolated value approaching face $i+1/2$ from inside cell $i$.`
+            short: 'Slope / flux limiter',
+            desc: R`Nonlinear blending weight controlling how much linear slope is retained inside cell $i$.`
           }
         ]
       },
@@ -682,39 +867,54 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\begin{gathered} \mathbf{S}_f = \mathbf{E}_f + \mathbf{T}_f \\[5pt] \mathbf{E}_f = \frac{|\mathbf{S}_f|^2}{\mathbf{d}_{PN}\cdot\mathbf{S}_f}\,\mathbf{d}_{PN} \end{gathered}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{S}_f$</span> face-area vector</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{d}_{PN}$</span> centroid connector</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{E}_f, \mathbf{T}_f$</span> orthogonal &amp; skew parts</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Any cell shape:</strong> integral face summation works identically on triangles, quads, and general Voronoi polygons.</li>
-            <li><strong>Non-orthogonality split:</strong> splitting $\mathbf{S}_f$ into an aligned part $\mathbf{E}_f$ and cross-diffusion part $\mathbf{T}_f$ preserves accuracy on skewed cells.</li>
+            <li><strong>Arbitrary cell geometry:</strong> moving beyond 1D intervals to complex 2D and 3D domains, Gauss's face-flux balance applies identically to triangles, quadrilaterals, and general Voronoi polygons.</li>
+            <li><strong>Non-orthogonality correction:</strong> splitting $\mathbf{S}_f$ into an aligned component $\mathbf{E}_f$ and cross-diffusion vector $\mathbf{T}_f$ preserves flux accuracy on skewed cells, leaving only formal limiter stability to close Part III.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$(\nabla u)_f \cdot \mathbf{S}_f = |\mathbf{E}_f|\,\frac{\bar{u}_N - \bar{u}_P}{|\mathbf{d}_{PN}|} + \overline{(\nabla u)}_f \cdot \mathbf{T}_f$$</div>
-              <p>On an orthogonal Voronoi mesh, $\mathbf{d}_{PN}$ is strictly parallel to $\mathbf{S}_f$ so $\theta_f = 0$ and the explicit cross-diffusion term $\mathbf{T}_f$ vanishes identically.</p>
+              <p>Here $\bar{u}_P$ and $\bar{u}_N$ are cell averages in owner cell $P$ and neighbor cell $N$, and $\overline{(\nabla u)}_f$ is the interpolated face gradient. On an orthogonal Voronoi mesh, $\mathbf{d}_{PN}$ aligns with $\mathbf{S}_f$, so the non-orthogonality angle $\theta_f = 0$ and the explicit skew term $\mathbf{T}_f$ vanishes.</p>
             </div>
           </details>
         `,
         symbols: [
           {
             sym: R`$\mathbf{S}_f$`,
-            short: 'Face area vector',
-            desc: R`Outward normal scaled by face length $|f|\,\mathbf{n}_f$ on an unstructured polygon edge.`
+            short: 'Face-area vector',
+            desc: R`Outward unit normal scaled by face measure $|f|\,\mathbf{n}_f$ on an unstructured polygon edge.`
           },
           {
             sym: R`$\mathbf{d}_{PN}$`,
             short: 'Centroid connector',
-            desc: R`Vector joining owner cell centroid $P$ to adjacent neighbor centroid $N$.`
+            desc: R`Displacement vector joining owner cell centroid $P$ to neighbor cell centroid $N$.`
           },
           {
             sym: R`$\mathbf{E}_f, \mathbf{T}_f$`,
             short: 'Orthogonal & skew parts',
-            desc: R`Over-relaxed decomposition splitting $\mathbf{S}_f$ along $\mathbf{d}_{PN}$ plus a tangent cross-diffusion correction.`
+            desc: R`Over-relaxed decomposition splitting $\mathbf{S}_f$ along $\mathbf{d}_{PN}$ plus a cross-diffusion correction vector.`
+          },
+          {
+            sym: R`$\bar{u}_P, \bar{u}_N$`,
+            short: 'Owner & neighbor averages',
+            desc: R`Discrete cell-averaged field values stored at owner cell $P$ and adjacent cell $N$.`
+          },
+          {
+            sym: R`$(\nabla u)_f,\, \overline{(\nabla u)}_f$`,
+            short: 'Face gradient & interpolation',
+            desc: R`Exact gradient at face $f$ and its linearly interpolated cell-gradient estimate used in the skew term.`
           },
           {
             sym: R`$\theta_f$`,
             short: 'Non-orthogonality angle',
-            desc: R`Angle between face normal $\mathbf{S}_f$ and centroid vector $\mathbf{d}_{PN}$.`
+            desc: R`Angle between outward face vector $\mathbf{S}_f$ and centroid connector $\mathbf{d}_{PN}$.`
           }
         ]
       },
@@ -731,16 +931,21 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\begin{gathered} \mathrm{TV}(u^{n+1}) \le \mathrm{TV}(u^n) \\[5pt] \mathrm{TV}(u) = \sum_{i}\bigl|\bar{u}_{i+1} - \bar{u}_i\bigr| \end{gathered}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{TV}(u)$</span> discrete total variation</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$u^n, u^{n+1}$</span> states at steps $n, n+1$</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\bar{u}_i, \bar{u}_{i+1}$</span> adjacent cell averages</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>No new wiggles:</strong> a Total Variation Diminishing scheme guarantees that oscillations never grow as the wave advances.</li>
-            <li><strong>Sweby recipe:</strong> any limiter $\psi(r)$ staying inside the shaded Sweby wedge achieves second-order accuracy with strict TVD stability.</li>
+            <li><strong>Monotone evolution:</strong> returning to the MUSCL limiters introduced earlier, a Total Variation Diminishing scheme guarantees that spurious oscillations never grow from step $n$ to $n+1$.</li>
+            <li><strong>Sweby design criterion:</strong> any slope limiter $\psi(r)$ passing through $(1,1)$ inside the shaded Sweby wedge achieves second-order smooth accuracy with strict TVD stability across shocks.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
-              <div class="eq-math">$$\text{2nd-order TVD Sweby Region: } \quad \min(r, 1) \le \psi(r) \le \min(2r, 2) \quad (r \gt 0)$$</div>
-              <p>Minmod hugs the lower boundary for maximum robustness, Superbee follows the upper boundary for crisp discontinuities, and Van Leer or MC offers a smooth middle balance.</p>
+              <div class="eq-math">$$\text{2nd-order TVD Sweby Region: } \quad \min(r, 1) \le \psi(r) \le \max\bigl(\min(2r, 1),\, \min(r, 2)\bigr) \quad (r \gt 0)$$</div>
+              <p>Here $r$ is the consecutive slope ratio and $\psi(r)$ is the limiter weight, with the broader first-order TVD bound $0 \le \psi(r) \le \min(2r, 2)$ and $\psi(r) = 0$ for $r \le 0$. Minmod follows the lower edge for strongest damping, Superbee follows the upper edge for crisp discontinuities, and Van Leer or MC offers a smooth middle balance.</p>
             </div>
           </details>
         `,
@@ -748,12 +953,22 @@
           {
             sym: R`$\mathrm{TV}(u)$`,
             short: 'Total variation',
-            desc: R`Sum $\sum_i |\bar{u}_{i+1} - \bar{u}_i|$ measuring total up-and-down oscillation across the mesh.`
+            desc: R`Sum $\sum_i |\bar{u}_{i+1} - \bar{u}_i|$ over all cells $i$, measuring total discrete up-and-down variation.`
+          },
+          {
+            sym: R`$u^n, u^{n+1}$`,
+            short: 'Discrete states at steps n, n+1',
+            desc: R`Full mesh vectors of cell averages $\bar{u}_i$ at consecutive time levels $n$ and $n+1$.`
+          },
+          {
+            sym: R`$r$`,
+            short: 'Consecutive slope ratio',
+            desc: R`Local ratio of adjacent cell-average differences measuring profile smoothness.`
           },
           {
             sym: R`$\psi(r)$`,
             short: 'Sweby limiter function',
-            desc: R`Limiter curve plotted against slope ratio $r$; staying inside the Sweby wedge guarantees TVD stability.`
+            desc: R`Limiter curve plotted against slope ratio $r$. Staying inside the Sweby wedge guarantees second-order TVD stability.`
           }
         ]
       },
@@ -812,9 +1027,9 @@
         part: 'Part II · Fluxes'
       },
       {
-        sym: R`$a_E, a_W$`,
+        sym: R`$a_P, a_E, a_W$`,
         short: 'Discrete matrix weights',
-        desc: R`East and west neighbor weights; $a_E \ge 0$ holds for central fluxes when $\mathrm{Pe}_\Delta \le 2$.`,
+        desc: R`Center and east/west neighbor weights. For central fluxes, $a_E \ge 0$ holds when $\mathrm{Pe}_\Delta \le 2$.`,
         part: 'Part II · Fluxes'
       },
       {

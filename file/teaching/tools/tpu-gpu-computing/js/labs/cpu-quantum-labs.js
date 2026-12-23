@@ -142,7 +142,7 @@
           format: function (v) { return U.fmt(v, 1) + ' GHz'; }
         }
       ],
-      caption: 'Pushing one core faster explodes heat cubically; 16 slower cores do far more work safely.'
+      caption: 'Pushing one core faster raises heat cubically, whereas 16 slower cores do far more work safely.'
     });
 
     U.createPillGroup(
@@ -184,7 +184,7 @@
         x: 68,
         y: 44,
         w: Math.max(120, w - 92),
-        h: Math.max(110, h - 88)
+        h: Math.max(110, h - 98)
       };
 
       const minF = 1.5;
@@ -225,16 +225,26 @@
 
       U.drawGrid(ctx, plot, { pal: pal, cols: 4, rows: 4, showAxes: true });
 
-      // Dashed thermal ceiling line
+      // Dashed thermal ceiling line (placed opposite active operating point to avoid pill collisions)
+      const curX = xOf(state.freqGHz);
+      const curY = yOf(res.totalPowerW);
       U.drawDashed(ctx, plot.x, limY, plot.x + plot.w, limY, pal.cardinal, [6, 4], 1.8);
-      U.drawLabelPill(ctx, 'Thermal Ceiling (160 W)', xOf(3.55), limY - 16, pal, {
-        align: 'center',
-        font: U.FONT_SANS_BOLD,
-        border: pal.cardinal,
-        color: pal.cardinal,
-        bg: pal.surface,
-        clampTo: plot
-      });
+      const ceilOnLeft = curX > plot.x + plot.w * 0.48;
+      U.drawLabelPill(
+        ctx,
+        'Thermal Ceiling (160 W)',
+        ceilOnLeft ? plot.x + 8 : plot.x + plot.w - 8,
+        limY - 16,
+        pal,
+        {
+          align: ceilOnLeft ? 'left' : 'right',
+          font: U.FONT_SANS_BOLD,
+          border: pal.cardinal,
+          color: pal.cardinal,
+          bg: pal.surface,
+          clampTo: plot
+        }
+      );
 
       // Draw both power curves strictly clipped inside plot bounds
       function drawCurve(cores, color, isActive) {
@@ -269,8 +279,6 @@
       drawCurve(16, pal.teal, state.numCores === 16);
 
       // Active operating point marker
-      const curX = xOf(state.freqGHz);
-      const curY = yOf(res.totalPowerW);
       const dotColor = res.thermalLimitExceeded ? pal.cardinal : (state.numCores === 16 ? pal.teal : pal.amber);
       U.drawDashed(ctx, curX, plot.y, curX, plot.y + plot.h, U.withAlpha(dotColor, 0.65), [4, 3], 1.5);
 
@@ -296,9 +304,9 @@
       // Axis ticks
       ctx.font = U.FONT_MONO;
       ctx.fillStyle = pal.textMuted;
-      ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      [1.5, 2.5, 3.5, 4.5, 5.5].forEach(function (f) {
+      [1.5, 2.5, 3.5, 4.5, 5.5].forEach(function (f, idx) {
+        ctx.textAlign = idx === 0 ? 'left' : (idx === 4 ? 'right' : 'center');
         ctx.fillText(U.fmt(f, 1), xOf(f), plot.y + plot.h + 8);
       });
 
@@ -351,7 +359,7 @@
         { id: 'waste', label: 'Wasted Cycles', value: '--' },
         { id: 'cyc', label: 'Clock Cycle', value: '--' }
       ],
-      caption: 'A clean pipeline finishes 1 instruction per cycle; a bad branch guess flushes wrong work.'
+      caption: 'A clean pipeline finishes 1 instruction per cycle, while a bad branch guess flushes wrong work.'
     });
 
     U.createPillGroup(
@@ -419,6 +427,7 @@
       ctx.textBaseline = 'top';
       ctx.fillText('5-Stage CPU Pipeline', 14, 12);
 
+      const wrapLegend = w < 440;
       drawLegendRow(
         ctx,
         [
@@ -427,7 +436,7 @@
           { label: 'Flush', color: pal.cardinal, hatched: true }
         ],
         w - 14,
-        21,
+        wrapLegend ? 38 : 21,
         pal
       );
 
@@ -436,8 +445,8 @@
       const arrowGap = Math.max(14, Math.min(24, w * 0.032));
       const totalW = Math.max(220, w - padX * 2);
       const boxW = (totalW - arrowGap * 4) / 5;
-      const boxH = U.clamp(h * 0.36, 78, 108);
-      const boxY = Math.max(54, h * 0.46 - boxH * 0.5);
+      const boxH = U.clamp(h * 0.35, 74, 104);
+      const boxY = Math.max(wrapLegend ? 58 : 50, h * 0.47 - boxH * 0.5);
 
       for (let s = 0; s < snap.slots.length; s++) {
         const slot = snap.slots[s];
@@ -477,12 +486,15 @@
           drawHatchedRect(ctx, bx + 1, boxY + 1, boxW - 2, boxH - 2, U.withAlpha(pal.cardinal, 0.35), 8);
         }
 
-        // Stage name at top of box
+        // Stage name at top of box (abbreviate cleanly on very narrow widths)
         ctx.font = U.FONT_SANS_BOLD;
         ctx.fillStyle = pal.textMuted;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText(slot.stageLabel, bx + boxW * 0.5, boxY + 10);
+        const stageText = boxW < 64 && slot.stageLabel.length > 4
+          ? slot.stageLabel.slice(0, 3)
+          : slot.stageLabel;
+        ctx.fillText(stageText, bx + boxW * 0.5, boxY + 10);
 
         // Instruction or Flush badge in center of box
         ctx.font = U.FONT_MONO_BOLD;
@@ -578,7 +590,7 @@
           format: function (v) { return U.fmt(v, 1) + '%'; }
         }
       ],
-      caption: 'Even a 5% miss rate adds 10 cycles of RAM wait; hitting 99% makes RAM feel nearly instant.'
+      caption: 'Even a 5% miss rate adds 10 cycles of RAM wait, whereas hitting 99% makes RAM feel nearly instant.'
     });
 
     function draw() {
@@ -625,7 +637,7 @@
         x: leftW,
         y: 50,
         w: Math.max(100, w - leftW - rightW),
-        h: Math.max(116, h - 88)
+        h: Math.max(110, h - 102)
       };
 
       U.drawGrid(ctx, plot, { pal: pal, cols: 4, rows: 0, showAxes: true });
@@ -701,14 +713,20 @@
         ctx.fillText(cycLabel, endX + 10, midY + 0.5);
       }
 
-      // Bottom ticks
+      // Bottom ticks (numeric only to prevent horizontal overlap)
       ctx.font = U.FONT_MONO;
       ctx.fillStyle = pal.textMuted;
       ctx.textBaseline = 'top';
-      [0, 50, 100, 150, 200].forEach(function (v, idx) {
-        ctx.textAlign = idx === 0 ? 'left' : idx === 4 ? 'right' : 'center';
-        ctx.fillText(v + ' cyc', xOf(v), plot.y + plot.h + 8);
+      const cacheTicks = plot.w < 220 ? [0, 100, 200] : [0, 50, 100, 150, 200];
+      cacheTicks.forEach(function (v, idx) {
+        ctx.textAlign = idx === 0 ? 'left' : idx === cacheTicks.length - 1 ? 'right' : 'center';
+        ctx.fillText(String(v), xOf(v), plot.y + plot.h + 8);
       });
+      ctx.font = U.FONT_SANS;
+      ctx.fillStyle = pal.textMuted;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('Wait Time (cycles)', plot.x + plot.w, h - 4);
     }
 
     dom.sliders.hit.input.addEventListener('input', function () {
@@ -789,11 +807,11 @@
         x: 68,
         y: 44,
         w: Math.max(110, w - 92),
-        h: Math.max(110, h - 88)
+        h: Math.max(110, h - 98)
       };
 
       const maxLogX = Math.log2(1024);
-      const yMax = Math.max(4, res.maxSpeedup * 1.18);
+      const yMax = Math.max(4, res.maxSpeedup * 1.28);
 
       function xOf(cores) {
         return plot.x + U.clamp(Math.log2(Math.max(1, cores)) / maxLogX, 0, 1) * plot.w;
@@ -812,17 +830,27 @@
       ctx.textBaseline = 'top';
       ctx.fillText("Amdahl's Law (f = " + state.parallelPct + '%)', 14, 12);
 
-      // Dashed asymptotic ceiling line
+      // Dashed asymptotic ceiling line (placed opposite active point to avoid pill collision)
       const ceilY = yOf(res.maxSpeedup);
+      const curX = xOf(P);
+      const curY = yOf(res.speedup);
       U.drawDashed(ctx, plot.x, ceilY, plot.x + plot.w, ceilY, pal.cardinal, [6, 4], 1.8);
-      U.drawLabelPill(ctx, 'Max = ' + U.fmt(res.maxSpeedup, 1) + 'x', plot.x + plot.w - 8, ceilY - 14, pal, {
-        align: 'right',
-        font: U.FONT_MONO_BOLD,
-        border: pal.cardinal,
-        color: pal.cardinal,
-        bg: pal.surface,
-        clampTo: plot
-      });
+      const maxOnLeft = curX > plot.x + plot.w * 0.48;
+      U.drawLabelPill(
+        ctx,
+        'Max = ' + U.fmt(res.maxSpeedup, 1) + 'x',
+        maxOnLeft ? plot.x + 8 : plot.x + plot.w - 8,
+        ceilY - 16,
+        pal,
+        {
+          align: maxOnLeft ? 'left' : 'right',
+          font: U.FONT_MONO_BOLD,
+          border: pal.cardinal,
+          color: pal.cardinal,
+          bg: pal.surface,
+          clampTo: plot
+        }
+      );
 
       // Speedup curve S(P)
       ctx.save();
@@ -840,8 +868,6 @@
       ctx.restore();
 
       // Current P marker
-      const curX = xOf(P);
-      const curY = yOf(res.speedup);
       U.drawDashed(ctx, curX, plot.y, curX, plot.y + plot.h, pal.amber, [4, 3], 1.5);
       ctx.save();
       ctx.fillStyle = pal.amber;
@@ -864,9 +890,9 @@
       // Axis tick labels
       ctx.font = U.FONT_MONO;
       ctx.fillStyle = pal.textMuted;
-      ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      xTicks.forEach(function (c) {
+      xTicks.forEach(function (c, idx) {
+        ctx.textAlign = idx === 0 ? 'left' : (idx === xTicks.length - 1 ? 'right' : 'center');
         ctx.fillText(String(c), xOf(c), plot.y + plot.h + 8);
       });
 
@@ -944,7 +970,7 @@
           format: function (v) { return Math.round(v) + '°'; }
         }
       ],
-      caption: 'Tilt θ sets the odds of reading 0 or 1; phase φ twists the wave without changing single-qubit odds.'
+      caption: 'Tilt θ sets the odds of reading 0 or 1, while phase φ twists the wave without changing single-qubit odds.'
     });
 
     function runSample(p0) {
@@ -990,8 +1016,8 @@
       // Left half: 2D Bloch cross-section circle
       const splitX = Math.round(w * 0.48);
       const cx = Math.round(splitX * 0.52);
-      const cy = Math.round(h * 0.52);
-      const R = U.clamp(Math.min(splitX * 0.38, h * 0.35), 54, 96);
+      const cy = Math.round(h * 0.54);
+      const R = U.clamp(Math.min(splitX * 0.36, (h - 78) * 0.44), 46, 86);
 
       ctx.font = U.FONT_SANS_BOLD;
       ctx.fillStyle = pal.text;
@@ -1092,7 +1118,10 @@
         ctx.font = U.FONT_MONO_BOLD;
         ctx.fillStyle = b.color;
         ctx.textAlign = 'right';
-        ctx.fillText(Math.round(b.prob * 100) + '% (got ' + b.shots + ')', rx + rw, y - 4);
+        const oddsStr = rw < 185
+          ? Math.round(b.prob * 100) + '% (' + b.shots + ')'
+          : Math.round(b.prob * 100) + '% (got ' + b.shots + ')';
+        ctx.fillText(oddsStr, rx + rw, y - 4);
 
         U.drawRect(ctx, rx, y, rw, barH, {
           fill: pal.surface2,
@@ -1117,12 +1146,12 @@
         ctx.restore();
       }
 
-      // Subtle legend at bottom right
+      // Subtle legend at bottom right (compact to stay cleanly right of divider)
       drawLegendRow(
         ctx,
         [
           { label: 'Theory', color: pal.violet },
-          { label: '100-Shot Mark', color: pal.amber }
+          { label: '100-Shot', color: pal.amber }
         ],
         rx + rw,
         h - 16,
@@ -1162,7 +1191,7 @@
     const PRESETS = {
       mix: { id: 'mix', label: 'H (Mix)', seqText: 'H', gates: ['H'], note: 'H splits |0> into equal +0.71 waves.' },
       cancel: { id: 'cancel', label: 'H -> H (Cancel)', seqText: 'H -> H', gates: ['H', 'H'], note: 'Second H cancels |1> back to 0.' },
-      flip: { id: 'flip', label: 'H -> Z -> H (Flip)', seqText: 'H -> Z -> H', gates: ['H', 'Z', 'H'], note: 'Z flips |1> negative; next H hits 100% |1>.' },
+      flip: { id: 'flip', label: 'H -> Z -> H (Flip)', seqText: 'H -> Z -> H', gates: ['H', 'Z', 'H'], note: 'Z flips |1> negative so the second H reaches 100% |1>.' },
       not: { id: 'not', label: 'X (NOT Flip)', seqText: 'X', gates: ['X'], note: 'X swaps |0> and |1> like a NOT gate.' }
     };
 
@@ -1236,9 +1265,9 @@
 
       const topY = 48;
       const bottomPad = 38;
-      const colH = Math.max(120, h - topY - bottomPad);
-      const zeroY = topY + colH * 0.56;
-      const maxAmpH = Math.max(26, colH * 0.32);
+      const colH = Math.max(128, h - topY - bottomPad);
+      const zeroY = topY + colH * 0.54;
+      const maxAmpH = Math.max(20, colH * 0.25);
 
       for (let i = 0; i < nCols; i++) {
         const st = steps[i];
@@ -1267,7 +1296,7 @@
         const barW = Math.min(34, Math.max(18, (colW - 16 - gap) * 0.48));
         const x0 = cx0 + colW * 0.5 - barW - gap * 0.5;
         const x1 = cx0 + colW * 0.5 + gap * 0.5;
-        const compactDigits = colW < 104 ? 1 : 2;
+        const compactDigits = colW < 124 ? 1 : 2;
 
         const amps = [
           { lbl: '|0>', val: st.aRe, x: x0, color: pal.teal },
@@ -1366,7 +1395,7 @@
           format: function (v) { return Math.round(v) + ' qubits'; }
         }
       ],
-      caption: 'Every added qubit doubles classical RAM needed to store the state; entangled pairs always match.'
+      caption: 'Every added qubit doubles the classical RAM needed to store the state, and entangled pairs always match.'
     });
 
     const bellBtn = document.createElement('button');
@@ -1399,7 +1428,7 @@
         x: 74,
         y: 44,
         w: Math.max(120, w - 98),
-        h: Math.max(115, h - 88)
+        h: Math.max(115, h - 98)
       };
 
       const minN = 2;
@@ -1502,9 +1531,9 @@
       // Axis labels
       ctx.font = U.FONT_MONO;
       ctx.fillStyle = pal.textMuted;
-      ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      xTicks.forEach(function (n) {
+      xTicks.forEach(function (n, idx) {
+        ctx.textAlign = idx === xTicks.length - 1 ? 'right' : 'center';
         ctx.fillText(String(n), xOf(n), plot.y + plot.h + 8);
       });
 
@@ -1573,7 +1602,7 @@
           format: function (v) { return Math.round(v) + ' gates'; }
         }
       ],
-      caption: 'Small gate errors multiply every step; cutting error below 1% unlocks quantum error correction.'
+      caption: 'Small gate errors multiply every step, and cutting error below 1% unlocks quantum error correction.'
     });
 
     function draw() {
@@ -1596,11 +1625,12 @@
       dom.readouts.thresh.val.textContent = res.belowThreshold ? 'Below 1% (OK)' : 'Above 1% Wall';
       dom.readouts.phys.val.textContent = res.physicalPerLogical ? '~' + res.physicalPerLogical : 'Unstable';
 
+      const wrapLegend = w < 460;
       const plot = {
         x: 68,
-        y: 44,
+        y: wrapLegend ? 56 : 44,
         w: Math.max(110, w - 92),
-        h: Math.max(110, h - 88)
+        h: Math.max(110, h - (wrapLegend ? 110 : 98))
       };
 
       const maxD = 400;
@@ -1624,7 +1654,7 @@
           { label: 'Noise <20%', color: pal.cardinal }
         ],
         w - 14,
-        21,
+        wrapLegend ? 38 : 21,
         pal
       );
 
@@ -1681,9 +1711,9 @@
       // Axis ticks
       ctx.font = U.FONT_MONO;
       ctx.fillStyle = pal.textMuted;
-      ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      [0, 100, 200, 300, 400].forEach(function (d) {
+      [0, 100, 200, 300, 400].forEach(function (d, idx) {
+        ctx.textAlign = idx === 0 ? 'left' : (idx === 4 ? 'right' : 'center');
         ctx.fillText(String(d), xOf(d), plot.y + plot.h + 8);
       });
 
@@ -1749,7 +1779,7 @@
           format: function (v) { return 'Scale ' + Math.round(v); }
         }
       ],
-      caption: 'Quantum wins on quantum physics (molecules); GPUs and TPUs win overwhelmingly on dense AI.'
+      caption: 'Quantum hardware wins on quantum chemistry, while GPUs and TPUs win overwhelmingly on dense AI.'
     });
 
     U.createPillGroup(
@@ -1792,7 +1822,9 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(res.title + ' (' + res.sizeLabel + ')', 14, 12);
+      const fullHdr = res.title + ' (' + res.sizeLabel + ')';
+      const hdrText = ctx.measureText(fullHdr).width <= w - 28 ? fullHdr : res.title;
+      ctx.fillText(hdrText, 14, 12);
 
       const leftW = 112;
       const rightW = 136;

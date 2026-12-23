@@ -245,12 +245,14 @@
     ctx.restore();
   }
 
-  function drawPillTag(ctx, text, x, y, color, pal, align) {
+  function drawPillTag(ctx, text, x, y, color, pal, align, maxW) {
     ctx.save();
     ctx.font = F.mono;
     const padX = 8;
     const h = 24;
-    const tw = ctx.measureText(text).width;
+    const rawW = ctx.measureText(text).width;
+    const textMaxW = (maxW && maxW > padX * 2 + 12) ? (maxW - padX * 2) : 0;
+    const tw = textMaxW > 0 ? Math.min(rawW, textMaxW) : rawW;
     const bw = tw + padX * 2;
     let bx = x;
     if (align === 'center') bx = x - bw * 0.5;
@@ -266,7 +268,7 @@
     ctx.fillStyle = color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, bx + bw * 0.5, y);
+    drawFitted(ctx, text, bx + bw * 0.5, y, textMaxW);
     ctx.restore();
   }
 
@@ -758,8 +760,8 @@
       ctx.clip();
 
       if (state.form === 'Integral') {
-        const xL = 0.45;
-        const xR = 0.70;
+        const xL = 0.38;
+        const xR = 0.62;
         const pxL = toX(xL);
         const pxR = toX(xR);
         const baseY = toY(0);
@@ -913,35 +915,35 @@
         ctx.lineTo(toX(tx2), toY(ty2));
         ctx.stroke();
 
-        drawPillTag(ctx, "-k u'' + a u' = 0 (x\u2080=0.65)", plotRect.x + 12, plotRect.y + 22, p.amber || '#D49B38', p, 'left');
+        drawPillTag(ctx, "-k u'' + a u' = 0 (x\u2080=0.65)", plotRect.x + 12, plotRect.y + 22, p.amber || '#D49B38', p, 'left', plotRect.w - 24);
       } else if (state.form === 'Integral') {
-        const xL = 0.45;
-        const xR = 0.70;
+        const xL = 0.38;
+        const xR = 0.62;
         const pxL = toX(xL);
         const pxR = toX(xR);
-        const arrowY = toY(0.76);
-        const arrowLen = Math.max(24, Math.min(44, (pxR - pxL) * 0.42));
+        const arrowY = Math.max(plotRect.y + 66, toY(0.68));
+        const arrowLen = Math.max(22, Math.min(40, (pxR - pxL) * 0.40));
 
         /* Exact flux q = a*u - k*u' is negative (diffusive flux dominates right-to-left) */
         LK.drawArrow(ctx, pxL + arrowLen * 0.45, arrowY, pxL - arrowLen * 0.55, arrowY, p.cardinal || '#D14D41', 2.6, 10);
         LK.drawArrow(ctx, pxR + arrowLen * 0.45, arrowY, pxR - arrowLen * 0.55, arrowY, p.cardinal || '#D14D41', 2.6, 10);
 
-        /* Crisp non-overlapping face labels */
+        /* Crisp non-overlapping face labels positioned cleanly above u(x) and below pill */
         ctx.font = F.mono;
         ctx.fillStyle = p.cardinal || '#D14D41';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('q(x_L)', pxL - 6, arrowY - 10);
+        ctx.fillText('q(x_L)', Math.max(plotRect.x + 56, pxL - 8), arrowY - 10);
 
-        ctx.textAlign = 'left';
-        ctx.fillText('q(x_R)', pxR + 6, arrowY - 10);
+        ctx.textAlign = 'center';
+        ctx.fillText('q(x_R)', pxR, arrowY - 10);
 
         ctx.fillStyle = p.teal || '#52A391';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
         ctx.fillText('V', (pxL + pxR) * 0.5, toY(0) - 8);
 
-        drawPillTag(ctx, 'q(x_R) = q(x_L)', plotRect.x + 12, plotRect.y + 22, p.teal || '#52A391', p, 'left');
+        drawPillTag(ctx, 'q(x_R) = q(x_L)', plotRect.x + 12, plotRect.y + 22, p.teal || '#52A391', p, 'left', plotRect.w - 24);
       } else {
         /* Weak form labels placed cleanly above bump peak */
         const peakX = toX(0.54);
@@ -956,7 +958,7 @@
         ctx.textBaseline = 'bottom';
         ctx.fillText('v(x)', lblX, Math.max(plotRect.y + 42, lblY));
 
-        drawPillTag(ctx, "\u222b (k u' v' + a u' v) dx = 0", plotRect.x + 12, plotRect.y + 22, p.cardinal || '#D14D41', p, 'left');
+        drawPillTag(ctx, "\u222b (k u' v' + a u' v) dx = 0", plotRect.x + 12, plotRect.y + 22, p.cardinal || '#D14D41', p, 'left', plotRect.w - 24);
       }
 
       ctx.restore();
@@ -1180,12 +1182,12 @@
 
       /* Compact Pe_h regime tag in upper-left open area */
       if (isOsc) {
-        drawPillTag(ctx, 'Pe\u2095 = ' + fmtFixed(peH, 2) + ' > 2', plotRect.x + 12, plotRect.y + 22, p.cardinal || '#D14D41', p, 'left');
+        drawPillTag(ctx, 'Pe\u2095 = ' + fmtFixed(peH, 2) + ' > 2', plotRect.x + 12, plotRect.y + 22, p.cardinal || '#D14D41', p, 'left', plotRect.w - 24);
       } else {
         const tagText = state.scheme === 'upwind'
-          ? 'Upwind: monotone (Pe\u2095 = ' + fmtFixed(peH, 2) + ')'
+          ? 'Upwind \u00b7 Pe\u2095 = ' + fmtFixed(peH, 2)
           : 'Pe\u2095 = ' + fmtFixed(peH, 2) + ' \u2264 2';
-        drawPillTag(ctx, tagText, plotRect.x + 12, plotRect.y + 22, p.teal || '#52A391', p, 'left');
+        drawPillTag(ctx, tagText, plotRect.x + 12, plotRect.y + 22, p.teal || '#52A391', p, 'left', plotRect.w - 24);
       }
 
       ctx.restore();
@@ -1295,10 +1297,11 @@
         h: Math.max(60, h - padT - padB)
       };
 
+      const xPad = 0.025;
       const axes = LK.drawAxesFrame(ctx, plotRect, p, {
-        xMin: 0,
-        xMax: 1,
-        yMin: 0,
+        xMin: -xPad,
+        xMax: 1 + xPad,
+        yMin: -0.04,
         yMax: 1.32,
         xTicks: [0, 0.25, 0.5, 0.75, 1],
         yTicks: [0, 0.25, 0.5, 0.75, 1],
@@ -1437,14 +1440,22 @@
       drawPillTag(ctx, lblL, tagLX, tagYBase, p.cardinal || '#D14D41', p, alignL);
       drawPillTag(ctx, lblR, tagRX, overlap ? tagYBase + 28 : tagYBase, p.cardinal || '#D14D41', p, alignR);
 
-      /* Cell index marker inside bar if tall enough */
+      /* Cell index marker inside bar only if both tall and wide enough */
       const cellCenterPx = toX(res.centers[idx]);
+      const cellW = fxR - fxL;
       if (baseY - toY(res.u[idx]) > 34) {
         ctx.font = F.monoBold;
-        ctx.fillStyle = p.inkStrong || p.text || '#F5F2EB';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
-        ctx.fillText('i=' + (idx + 1), cellCenterPx, baseY - 7);
+        const fullLbl = 'i=' + (idx + 1);
+        const shortLbl = String(idx + 1);
+        const barLbl = ctx.measureText(fullLbl).width + 6 <= cellW
+          ? fullLbl
+          : (ctx.measureText(shortLbl).width + 6 <= cellW ? shortLbl : '');
+        if (barLbl) {
+          ctx.fillStyle = p.inkStrong || p.text || '#F5F2EB';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(barLbl, cellCenterPx, baseY - 7);
+        }
       }
 
       ctx.restore();
@@ -2030,13 +2041,14 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      /* Subtle cutout center label */
-      if (rPx >= 34) {
-        ctx.font = F.mono;
+      /* Subtle cutout center label only when radius comfortably clears text */
+      ctx.font = F.mono;
+      const rLbl = 'R = ' + data.R.toFixed(2);
+      if (rPx >= ctx.measureText(rLbl).width * 0.5 + 12) {
         ctx.fillStyle = p.textMuted || '#9E988C';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('R = ' + data.R.toFixed(2), toX(0), toY(0));
+        ctx.fillText(rLbl, toX(0), toY(0));
       }
       ctx.restore();
 
@@ -2388,7 +2400,7 @@
         logMax = 0;
       }
 
-      const yMinExp = Math.max(-15, Math.floor(logMin - (hasMachineZero ? 1.15 : 0.45)));
+      const yMinExp = Math.max(-15, Math.floor(logMin - (hasMachineZero ? 1.45 : 0.45)));
       const yMaxExp = Math.ceil(logMax + 0.45);
       const ySpanDec = Math.max(2, yMaxExp - yMinExp);
 
@@ -2490,7 +2502,7 @@
         const bw = ctx.measureText(label).width + 16;
         const minTopY = plotRect.y + 18;
         const maxBottomY = hasMachineZero
-          ? (plotRect.y + plotRect.h - 62)
+          ? (plotRect.y + plotRect.h - 74)
           : (plotRect.y + plotRect.h - 18);
 
         let lx;
@@ -2529,15 +2541,15 @@
       } else {
         const topP1 = Math.log10(Math.max(study.errors.femP1[0], 1e-15));
         const refP2Start = Math.log10(Math.max(study.errors.femP2[0], 1e-15));
-        drawSlopeGuide(1, lhMax, topP1 + 0.30, 'O(h)', {
+        drawSlopeGuide(1, lhMax, topP1 + 0.22, 'O(h)', {
           placement: 'above',
-          labelFrac: 0.48,
-          maxLogE: yMaxExp - 0.12
+          labelFrac: 0.34,
+          maxLogE: yMaxExp - 0.14
         });
         drawSlopeGuide(2, lhMax, refP2Start - 0.28, 'O(h\u00b2)', {
           placement: 'below',
           labelFrac: 0.62,
-          minLogE: yMinExp + (hasMachineZero ? 0.80 : 0.25)
+          minLogE: yMinExp + (hasMachineZero ? 0.95 : 0.25)
         });
       }
 
@@ -2851,11 +2863,16 @@
       ctx.fillRect(tx, ty, tw, panelH);
       ctx.strokeRect(tx + 0.5, ty + 0.5, tw - 1, panelH - 1);
 
-      /* Column anchors measured safely for 15px mono values */
-      const colMethod = tx + 14;
-      const colMono = tx + tw - 14;
-      const colFlux = colMono - 56;
-      const colErr = colFlux - 92;
+      /* Column anchors measured safely for 15px mono values across all widths */
+      const compactTbl = tw < 340;
+      const colMethod = tx + (compactTbl ? 10 : 14);
+      const colMono = tx + tw - (compactTbl ? 10 : 14);
+      const colFlux = compactTbl ? (tx + Math.round(tw * 0.80)) : (colMono - 56);
+      const colErr = compactTbl ? (tx + Math.round(tw * 0.54)) : (colFlux - 92);
+      const wMethodMax = Math.max(44, colErr - colMethod - 74);
+      const wErrMax = Math.max(52, colErr - (colMethod + 64));
+      const wFluxMax = Math.max(54, colFlux - colErr - 8);
+      const wMonoMax = Math.max(32, colMono - colFlux - 6);
 
       const headerH = 38;
       const rowH = Math.floor((panelH - headerH - 6) / 3);
@@ -2867,11 +2884,11 @@
       const headY = ty + headerH * 0.5 + 1;
 
       ctx.textAlign = 'left';
-      ctx.fillText('Method', colMethod, headY);
+      drawFitted(ctx, 'Method', colMethod, headY, wMethodMax + 17);
       ctx.textAlign = 'right';
-      ctx.fillText('L\u00b2 Err', colErr, headY);
-      ctx.fillText('Flux Res', colFlux, headY);
-      ctx.fillText('Mono', colMono, headY);
+      drawFitted(ctx, 'L\u00b2 Err', colErr, headY, wErrMax);
+      drawFitted(ctx, 'Flux Res', colFlux, headY, wFluxMax);
+      drawFitted(ctx, 'Mono', colMono, headY, wMonoMax);
 
       ctx.strokeStyle = p.borderStrong || p.axis;
       ctx.lineWidth = 1;
@@ -2908,23 +2925,23 @@
         ctx.fillStyle = p.inkStrong || p.text || '#F5F2EB';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(r.name, colMethod + 17, ryMid);
+        drawFitted(ctx, r.name, colMethod + 16, ryMid, wMethodMax);
 
         /* L2 Error */
         ctx.font = F.mono;
         ctx.fillStyle = (r === bestRow) ? (p.teal || '#52A391') : (p.text || '#ECE8DF');
         ctx.textAlign = 'right';
-        ctx.fillText(fmtErr(r.l2), colErr, ryMid);
+        drawFitted(ctx, fmtErr(r.l2), colErr, ryMid, wErrMax);
 
         /* Conservation Flux Residual */
         const isConserved = Math.abs(r.res) < 1e-13;
         ctx.fillStyle = isConserved ? (p.teal || '#52A391') : (p.amber || '#D49B38');
-        ctx.fillText(fmtRes(r.res), colFlux, ryMid);
+        drawFitted(ctx, fmtRes(r.res), colFlux, ryMid, wFluxMax);
 
         /* Monotone status */
         ctx.font = F.monoBold;
         ctx.fillStyle = r.mono ? (p.teal || '#52A391') : (p.cardinal || '#D14D41');
-        ctx.fillText(r.mono ? 'Yes' : 'No', colMono, ryMid);
+        drawFitted(ctx, r.mono ? 'Yes' : 'No', colMono, ryMid, wMonoMax);
       }
 
       ctx.restore();

@@ -548,13 +548,22 @@
     ctx.font = FONT_MONO;
     ctx.fillStyle = pal.textMuted;
     if (o.showXTicks !== false) {
-      ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       for (let i = 0; i <= xTicks; i++) {
         const val = lerp(xMin, xMax, i / xTicks);
         const tx = box.x + (box.w * i) / xTicks;
         const label = o.xFmt ? o.xFmt(val) : fmt(val, o.xDigits !== undefined ? o.xDigits : 1);
-        ctx.fillText(label, tx, box.y + box.h + 6);
+        const tw = ctx.measureText(label).width;
+        if (i === 0 && o.showYTicks !== false && tw > 14) {
+          ctx.textAlign = 'left';
+          ctx.fillText(label, box.x, box.y + box.h + 8);
+        } else if (i === xTicks && tw > 16) {
+          ctx.textAlign = 'right';
+          ctx.fillText(label, box.x + box.w + 4, box.y + box.h + 8);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillText(label, tx, box.y + box.h + 8);
+        }
       }
     }
     if (o.showYTicks !== false) {
@@ -562,7 +571,7 @@
       ctx.textBaseline = 'middle';
       for (let j = 0; j <= yTicks; j++) {
         const val = lerp(yMin, yMax, j / yTicks);
-        const ty = box.y + box.h - (box.h * j) / yTicks;
+        const ty = box.y + box.h - (box.h * j) / yTicks - (j === 0 ? 2 : 0);
         const label = o.yFmt ? o.yFmt(val) : fmt(val, o.yDigits !== undefined ? o.yDigits : 0);
         ctx.fillText(label, box.x - 8, ty);
       }
@@ -588,7 +597,7 @@
       ctx.textBaseline = 'top';
       const xCenter = box.x + box.w * 0.5;
       const xMaxW = Math.max(80, Math.min(box.w, (xCenter - 8) * 2));
-      drawFittedText(ctx, o.xLabel, xCenter, box.y + box.h + 25, xMaxW);
+      drawFittedText(ctx, o.xLabel, xCenter, box.y + box.h + 27, xMaxW);
     }
     if (o.yLabel) {
       ctx.font = FONT_SANS;
@@ -638,7 +647,7 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/_([A-Za-z0-9α-ωΑ-Ω*]+)/g, '<sub>$1</sub>')
+      .replace(/_([A-Za-z0-9α-ωΑ-Ω*∞]+)/g, '<sub>$1</sub>')
       .replace(/\^([A-Za-z0-9+\-*]+)/g, '<sup>$1</sup>');
   }
 

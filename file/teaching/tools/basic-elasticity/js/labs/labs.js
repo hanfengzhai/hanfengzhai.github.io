@@ -513,7 +513,24 @@
         ctx.arc(hotX, hotY, 6, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        drawTag(ctx, 'Hotspot ' + K.fmt(maxVM, 0) + ' MPa', Math.max(90, Math.min(w - 95, hotX + 18)), isCant ? hotY - 22 : hotY + 24, pal, { color: pal.cardinal, border: pal.cardinal });
+        if (isCant) {
+          drawTag(ctx, 'Hotspot ' + K.fmt(maxVM, 0) + ' MPa', bx0 + 12, Math.max(20, hotY - 26), pal, {
+            align: 'left',
+            color: pal.cardinal,
+            border: pal.cardinal,
+            minX: bx0 + 10,
+            maxX: w - 10,
+            maxW: w - bx0 - 20
+          });
+        } else {
+          drawTag(ctx, 'Hotspot ' + K.fmt(maxVM, 0) + ' MPa', hotX, Math.min(h - 58, hotY + 24), pal, {
+            color: pal.cardinal,
+            border: pal.cardinal,
+            minX: 10,
+            maxX: w - 10,
+            maxW: w - 20
+          });
+        }
       }
 
       /* Bottom Safety Margin Gauge Bar */
@@ -757,15 +774,27 @@
       ctx.arc(px2, py2, 6, 0, Math.PI * 2);
       ctx.fill();
 
-      drawTag(ctx, 'X (ref)', px1 - 8, py1 - 18, pal, { align: 'right', color: pal.blue });
-      drawTag(ctx, 'x = X + u', px2 + 10, py2 - 14, pal, { align: 'left', color: pal.cardinal });
+      const dispDx = px2 - px1;
+      const dispDy = py2 - py1;
+      const dispDist = Math.hypot(dispDx, dispDy);
+      if (dispDist < 14) {
+        drawTag(ctx, 'X (ref)', px1, Math.min(h - 16, py1 + 22), pal, { color: pal.blue, minX: 8, maxX: w - 8 });
+        drawTag(ctx, 'x = X + u', px2, Math.max(42, py2 - 22), pal, { color: pal.cardinal, minX: 8, maxX: w - 8 });
+      } else if (dispDx >= 0) {
+        drawTag(ctx, 'X (ref)', px1 - 10, Math.max(42, py1 - 16), pal, { align: 'right', color: pal.blue, minX: 8, maxX: w - 8 });
+        drawTag(ctx, 'x = X + u', px2 + 10, Math.min(h - 16, Math.max(42, py2 + 16)), pal, { align: 'left', color: pal.cardinal, minX: 8, maxX: w - 8 });
+      } else {
+        drawTag(ctx, 'X (ref)', px1 + 10, Math.min(h - 16, py1 + 18), pal, { align: 'left', color: pal.blue, minX: 8, maxX: w - 8 });
+        drawTag(ctx, 'x = X + u', px2 - 10, Math.max(42, py2 - 16), pal, { align: 'right', color: pal.cardinal, minX: 8, maxX: w - 8 });
+      }
 
       /* Compact top-left legend */
       ctx.font = K.FONTS.sans;
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Dashed: Reference X   |   Teal: Deformed x', 16, 12);
+      const dispLegend = w < 420 ? 'Dashed: Ref X  |  Teal: Def x' : 'Dashed: Reference X   |   Teal: Deformed x';
+      fitText(ctx, dispLegend, 16, 12, w - 32);
 
       ui.setReadout([
         { key: 'Ref X', val: '(' + K.fmt(pX, 2) + ', ' + K.fmt(pY, 2) + ')' },
@@ -844,9 +873,9 @@
       if (!ctx || w < 40 || h < 40) return;
       K.clearCanvas(ctx, w, h, pal);
 
-      const L = Math.min(w * 0.38, h * 0.50, 170);
-      const ox = w * 0.5 - L * 0.55;
-      const oy = h * 0.5 + L * 0.48;
+      const L = Math.min(w * 0.31, h * 0.38, 130);
+      const ox = w * 0.5 - L * 0.62;
+      const oy = h * 0.68;
 
       function mapPt(X, Y) {
         const dx = (1 + exx) * X + 0.5 * gxy * Y;
@@ -855,14 +884,16 @@
       }
 
       /* Coordinate axes from origin */
-      K.drawArrow(ctx, ox - 16, oy, ox + L * 1.55, oy, pal.borderStrong, 1.4, 8);
-      K.drawArrow(ctx, ox, oy + 16, ox, oy - L * 1.48, pal.borderStrong, 1.4, 8);
+      const xAxisEnd = Math.min(w - 26, ox + L * 1.55);
+      const yAxisTop = Math.max(18, oy - L * 1.52);
+      K.drawArrow(ctx, ox - 16, oy, xAxisEnd, oy, pal.borderStrong, 1.4, 8);
+      K.drawArrow(ctx, ox, oy + 16, ox, yAxisTop, pal.borderStrong, 1.4, 8);
       ctx.font = K.FONTS.mono;
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText('x', ox + L * 1.58, oy);
-      ctx.fillText('y', ox + 8, oy - L * 1.44);
+      ctx.fillText('x', xAxisEnd + 6, oy);
+      ctx.fillText('y', ox + 8, yAxisTop + 6);
 
       /* Undeformed unit square */
       ctx.save();
@@ -922,8 +953,8 @@
       const diagRatio = Math.hypot(1 + exx + 0.5 * gxy, 1 + eyy + 0.5 * gxy) / Math.SQRT2;
       const epsV = exx + eyy;
 
-      drawTag(ctx, 'L_x\' = ' + K.fmt(lxRatio, 2), 0.5 * (p00.x + p10.x), Math.max(p00.y, p10.y) + 20, pal, { color: pal.teal });
-      drawTag(ctx, 'd\'/d₀ = ' + K.fmt(diagRatio, 2), 0.5 * (p00.x + p11.x) + 34, 0.5 * (p00.y + p11.y) - 10, pal, { color: pal.cardinal });
+      drawTag(ctx, 'L_x\' = ' + K.fmt(lxRatio, 2), 0.5 * (p00.x + p10.x), Math.min(h - 16, Math.max(p00.y, p10.y) + 22), pal, { color: pal.teal, minX: 8, maxX: w - 8 });
+      drawTag(ctx, 'd\'/d₀ = ' + K.fmt(diagRatio, 2), p11.x + 10, K.clamp(p11.y, 20, h - 42), pal, { align: 'left', color: pal.cardinal, minX: 8, maxX: w - 8 });
 
       ui.setReadout([
         { key: 'Corner θ', val: K.fmt(cornerDeg, 1) + '°' },
@@ -1023,7 +1054,7 @@
       ];
     }
 
-    function drawBox(ctx, cx, cy, half, H, title, sub, strokeCol, fillCol) {
+    function drawBox(ctx, cx, cy, half, panelW, H, title, sub, strokeCol, fillCol) {
       /* Reference dashed square */
       ctx.save();
       ctx.strokeStyle = K.withAlpha(pal.textMuted, 0.45);
@@ -1049,23 +1080,25 @@
       ctx.fill();
       ctx.stroke();
 
-      /* Title above */
+      const maxLblW = Math.max(48, panelW - 16);
+      /* Title above (fixed band clear of max deformed corners) */
       ctx.font = K.FONTS.title;
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(title, cx, cy - half - 22);
+      ctx.textBaseline = 'top';
+      fitText(ctx, title, cx, 12, maxLblW);
 
-      /* Matrix numbers below */
+      /* Matrix numbers below (clear of max deformed corners) */
+      const matY = cy + Math.ceil(half * 1.54) + 10;
       ctx.font = K.FONTS.mono;
       ctx.fillStyle = strokeCol;
       ctx.textBaseline = 'top';
-      ctx.fillText('[' + K.fmt(H[0][0], 2) + '  ' + K.fmt(H[0][1], 2) + ']', cx, cy + half + 18);
-      ctx.fillText('[' + K.fmt(H[1][0], 2) + '  ' + K.fmt(H[1][1], 2) + ']', cx, cy + half + 38);
+      fitText(ctx, '[' + K.fmt(H[0][0], 2) + ' ' + K.fmt(H[0][1], 2) + ']', cx, matY, maxLblW);
+      fitText(ctx, '[' + K.fmt(H[1][0], 2) + ' ' + K.fmt(H[1][1], 2) + ']', cx, matY + 20, maxLblW);
       if (sub) {
         ctx.font = K.FONTS.sans;
         ctx.fillStyle = pal.textMuted;
-        ctx.fillText(sub, cx, cy + half + 60);
+        fitText(ctx, sub, cx, matY + 42, maxLblW);
       }
     }
 
@@ -1088,12 +1121,12 @@
       ];
 
       const panelW = w / 3;
-      const half = Math.min(panelW * 0.28, (h - 140) * 0.42, 54);
-      const cy = h * 0.44;
+      const half = Math.min(panelW * 0.22, (h - 144) * 0.30, 42);
+      const cy = Math.max(42 + half * 1.52, h * 0.42);
 
-      drawBox(ctx, panelW * 0.5, cy, half, H, 'Total ∇u', 'Stretch + Spin', pal.inkStrong, K.withAlpha(pal.ink, 0.08));
-      drawBox(ctx, panelW * 1.5, cy, half, eps, 'Strain ε', 'Shape change', pal.cardinal, pal.cardinalSoft);
-      drawBox(ctx, panelW * 2.5, cy, half, omg, 'Spin ω', 'Rigid turn', pal.blue, pal.blueSoft);
+      drawBox(ctx, panelW * 0.5, cy, half, panelW, H, 'Total ∇u', 'Stretch + Spin', pal.inkStrong, K.withAlpha(pal.ink, 0.08));
+      drawBox(ctx, panelW * 1.5, cy, half, panelW, eps, 'Strain ε', 'Shape change', pal.cardinal, pal.cardinalSoft);
+      drawBox(ctx, panelW * 2.5, cy, half, panelW, omg, 'Spin ω', 'Rigid turn', pal.blue, pal.blueSoft);
 
       /* Equals & Plus symbols between boxes */
       ctx.font = K.FONTS.title;
@@ -1359,9 +1392,9 @@
       const tn = tx * mx + ty * my;
       const tMag = Math.hypot(tx, ty);
 
-      const cx = w * 0.44;
-      const cy = h * 0.54;
-      const rad = Math.min(w * 0.28, h * 0.34, 96);
+      const cx = w * 0.39;
+      const cy = h * 0.56;
+      const rad = Math.min(w * 0.24, h * 0.31, 88);
 
       /* Draw sliced elastic body (circle cut along tangent m) */
       ctx.save();
@@ -1395,12 +1428,15 @@
       ctx.restore();
 
       /* Unit normal n */
-      const nLen = 52;
+      const nLen = 48;
       K.drawArrow(ctx, cx, cy, cx + nx * nLen, cy - ny * nLen, pal.inkStrong, 2.0, 8);
-      drawTag(ctx, 'n', cx + nx * (nLen + 16), cy - ny * (nLen + 16), pal, { color: pal.inkStrong });
+      const nOffPerp = Math.abs(tn) < 0.25 * Math.max(tMag, 1) ? 14 : 0;
+      const nTagX = cx + nx * (nLen + 15) - mx * nOffPerp;
+      const nTagY = K.clamp(cy - ny * (nLen + 15) + my * nOffPerp, 18, h - 18);
+      drawTag(ctx, 'n', nTagX, nTagY, pal, { color: pal.inkStrong, minX: 8, maxX: w - 8 });
 
-      /* Scale traction vectors cleanly */
-      const vScale = Math.min(w, h) * 0.0036;
+      /* Scale traction vectors cleanly so arrows stay clear of top-right legend */
+      const vScale = Math.min(w * 0.23, h * 0.30) / 160;
       const tipTx = cx + tx * vScale;
       const tipTy = cy - ty * vScale;
       const tipNx = cx + sn * nx * vScale;
@@ -1432,22 +1468,24 @@
       /* Total traction t (Cardinal) */
       if (tMag > 1.5) {
         K.drawArrow(ctx, cx, cy, tipTx, tipTy, pal.cardinal, 3.2, 11);
-        const tagX = K.clamp(tipTx + (tx >= 0 ? 12 : -12), 68, w - 68);
-        const tagY = K.clamp(tipTy - 10, 24, h - 22);
-        drawTag(ctx, 't = σn', tagX, tagY, pal, { align: tx >= 0 ? 'left' : 'right', color: pal.cardinal, border: pal.cardinal });
+        const tagAlign = tx >= 0 ? 'left' : 'right';
+        const tagX = tipTx + (tx >= 0 ? 10 : -10);
+        let tagY = K.clamp(tipTy + (ty >= 0 ? -12 : 14), 22, h - 18);
+        if (tagX > w - 210 && tagY < 86) tagY = Math.max(88, tipTy + 18);
+        drawTag(ctx, 't = σn', tagX, tagY, pal, { align: tagAlign, color: pal.cardinal, border: pal.cardinal, minX: 8, maxX: w - 8 });
       }
 
       /* Compact legend card in top-right */
-      const lx = w - 16;
+      const lx = w - 14;
       ctx.font = K.FONTS.sans;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'top';
       ctx.fillStyle = pal.cardinal;
-      ctx.fillText('Total t = ' + K.fmt(tMag, 1) + ' MPa', lx, 14);
+      ctx.fillText('Total t = ' + K.fmt(tMag, 1) + ' MPa', lx, 12);
       ctx.fillStyle = pal.teal;
-      ctx.fillText('Normal σ_n = ' + K.fmt(sn, 1) + ' MPa', lx, 36);
+      ctx.fillText('Normal σ_n = ' + K.fmt(sn, 1) + ' MPa', lx, 33);
       ctx.fillStyle = pal.amber;
-      ctx.fillText('Shear τ_n = ' + K.fmt(tn, 1) + ' MPa', lx, 58);
+      ctx.fillText('Shear τ_n = ' + K.fmt(tn, 1) + ' MPa', lx, 54);
 
       ui.setReadout([
         { key: 'Plane θ', val: Math.round(thetaDeg) + '°' },
@@ -1538,9 +1576,9 @@
       if (!ctx || w < 40 || h < 40) return;
       K.clearCanvas(ctx, w, h, pal);
 
-      const cx = w * 0.5;
-      const cy = h * 0.52;
-      const half = Math.min(w * 0.18, h * 0.24, 68);
+      const cx = w < 430 ? w * 0.42 : w * 0.48;
+      const cy = h * 0.50;
+      const half = Math.min(w * 0.15, h * 0.21, 58);
       const diff = sxy - syx;
       const balanced = Math.abs(diff) < 1e-6;
 
@@ -1603,15 +1641,29 @@
       ctx.restore();
 
       /* Clear face labels */
-      drawTag(ctx, 'σ_xy = ' + Math.round(sxy), Math.min(w - 58, cx + half + 66), cy, pal, { color: pal.cardinal });
-      drawTag(ctx, 'σ_yx = ' + Math.round(syx), cx, Math.max(20, cy - half - 38), pal, { color: pal.blue });
+      drawTag(ctx, 'σ_xy = ' + Math.round(sxy), cx + half + 24, cy, pal, {
+        align: 'left',
+        color: pal.cardinal,
+        minX: cx + half + 22,
+        maxX: w - 8
+      });
+      drawTag(ctx, 'σ_yx = ' + Math.round(syx), cx, Math.max(20, cy - half - 36), pal, {
+        color: pal.blue,
+        minX: 8,
+        maxX: w - 8
+      });
 
       const statusMsg = balanced
         ? 'Couples cancel: ΣM_z = 0 (σ = σᵀ)'
-        : 'Net torque ' + (diff > 0 ? '+' : '') + K.fmt(diff, 0) + ' MPa → infinite spin as dx → 0!';
-      drawTag(ctx, statusMsg, cx, h - 22, pal, {
+        : (w < 460
+          ? 'Net torque ' + (diff > 0 ? '+' : '') + K.fmt(diff, 0) + ' MPa → infinite spin!'
+          : 'Net torque ' + (diff > 0 ? '+' : '') + K.fmt(diff, 0) + ' MPa → infinite spin as dx → 0!');
+      drawTag(ctx, statusMsg, w * 0.5, h - 22, pal, {
         color: balanced ? pal.teal : pal.cardinal,
-        border: balanced ? pal.teal : pal.cardinal
+        border: balanced ? pal.teal : pal.cardinal,
+        minX: 8,
+        maxX: w - 8,
+        maxW: w - 16
       });
 
       ui.setReadout([
@@ -1819,9 +1871,21 @@
       ctx.fill();
       ctx.stroke();
 
-      drawTag(ctx, 'σ₁', toMX(s1), mCy + 20, pal, { color: pal.cardinal, minX: 6, maxX: splitX - 6 });
-      drawTag(ctx, 'σ₂', toMX(s2), mCy + 20, pal, { color: pal.teal, minX: 6, maxX: splitX - 6 });
-      drawTag(ctx, "x'(θ)", pxA, pyA + (txyp >= 0 ? -18 : 18), pal, { color: pal.blue, minX: 6, maxX: splitX - 6 });
+      const s1Px = toMX(s1);
+      const s2Px = toMX(s2);
+      if (R < 2) {
+        drawTag(ctx, 'σ₁ = σ₂', s1Px, mCy + 20, pal, { color: pal.cardinal, minX: 6, maxX: splitX - 6 });
+      } else if (s1Px - s2Px < 42) {
+        drawTag(ctx, 'σ₂', s2Px - 4, mCy + 20, pal, { align: 'right', color: pal.teal, minX: 6, maxX: splitX - 6 });
+        drawTag(ctx, 'σ₁', s1Px + 4, mCy + 20, pal, { align: 'left', color: pal.cardinal, minX: 6, maxX: splitX - 6 });
+      } else {
+        drawTag(ctx, 'σ₁', s1Px, mCy + 20, pal, { color: pal.cardinal, minX: 6, maxX: splitX - 6 });
+        drawTag(ctx, 'σ₂', s2Px, mCy + 20, pal, { color: pal.teal, minX: 6, maxX: splitX - 6 });
+      }
+      const xTagY = Math.abs(pyA - mCy) < 26
+        ? Math.max(44, pyA - 20)
+        : K.clamp(pyA + (txyp >= 0 ? -18 : 18), 44, h - 18);
+      drawTag(ctx, "x'(θ)", pxA, xTagY, pal, { color: pal.blue, minX: 6, maxX: splitX - 6 });
 
       /* --- Right Panel: Rotated Stress Element --- */
       const eCx = splitX + (w - splitX) * 0.5;
@@ -1848,9 +1912,10 @@
       ctx.fillRect(-half, -half, half * 2, half * 2);
       ctx.strokeRect(-half, -half, half * 2, half * 2);
 
-      const aScale = 0.28;
+      const aScale = 0.26;
+      const maxArr = Math.max(16, Math.min(38, (w - splitX) * 0.44 - half - 8));
       /* Normal stress sigma_x' on +/- x' faces */
-      const lx = K.clamp(Math.abs(sxp) * aScale, 0, 44);
+      const lx = K.clamp(Math.abs(sxp) * aScale, 0, maxArr);
       if (lx > 4) {
         const colX = sxp >= 0 ? pal.cardinal : pal.teal;
         if (sxp >= 0) {
@@ -1862,7 +1927,7 @@
         }
       }
       /* Normal stress sigma_y' on +/- y' faces */
-      const ly = K.clamp(Math.abs(syp) * aScale, 0, 44);
+      const ly = K.clamp(Math.abs(syp) * aScale, 0, maxArr);
       if (ly > 4) {
         const colY = syp >= 0 ? pal.cardinal : pal.teal;
         if (syp >= 0) {
@@ -1874,7 +1939,7 @@
         }
       }
       /* Shear stress tau_x'y' on all 4 faces */
-      const lt = K.clamp(Math.abs(txyp) * aScale * 1.15, 0, 44);
+      const lt = K.clamp(Math.abs(txyp) * aScale * 1.15, 0, maxArr);
       if (lt > 3) {
         const d = txyp >= 0 ? 1 : -1;
         K.drawArrow(ctx, half + 10, d * lt * 0.5, half + 10, -d * lt * 0.5, pal.amber, 2.4, 7);
@@ -1983,8 +2048,8 @@
 
       /* Left: Differential Element FBD */
       const cx = splitX * 0.5;
-      const cy = h * 0.52;
-      const half = Math.min(splitX * 0.17, h * 0.22, 56);
+      const cy = h * 0.54;
+      const half = Math.min(splitX * 0.14, h * 0.20, 48);
 
       ctx.font = K.FONTS.title;
       ctx.fillStyle = pal.inkStrong;
@@ -2029,9 +2094,10 @@
         K.drawArrow(ctx, cx - dir * bLen * 0.45, cy, cx + dir * bLen * 0.55, cy, pal.teal, 3, 9);
       }
 
-      drawTag(ctx, 'σ_xx(x)', Math.max(46, cx - half - 34), cy - 24, pal, { color: pal.blue, minX: 6, maxX: splitX - 6 });
-      drawTag(ctx, 'σ_xx + dσ', Math.min(splitX - 52, cx + half + 40), cy - 24, pal, { color: pal.cardinal, minX: 6, maxX: splitX - 6 });
-      drawTag(ctx, 'b_x = ' + Math.round(bx), cx, cy + half + 32, pal, { color: pal.teal, minX: 6, maxX: splitX - 6 });
+      const topTagY = Math.max(44, cy - half - 32);
+      drawTag(ctx, 'σ_xx(x)', 8, topTagY, pal, { align: 'left', color: pal.blue, minX: 6, maxX: splitX * 0.5 - 4 });
+      drawTag(ctx, 'σ_xx + dσ', splitX - 8, topTagY, pal, { align: 'right', color: pal.cardinal, minX: splitX * 0.5 + 4, maxX: splitX - 6 });
+      drawTag(ctx, 'b_x = ' + Math.round(bx), cx, Math.min(h - 18, cy + half + 32), pal, { color: pal.teal, minX: 6, maxX: splitX - 6 });
 
       /* Right: Force Balance Bar Chart */
       const bx0 = splitX + (compact ? 12 : 18);
@@ -2186,7 +2252,7 @@
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       const behaviorTag = nu < -0.01 ? 'Auxetic (widens under tension!)' : (nu > 0.44 ? 'Near-incompressible (K → ∞)' : 'Standard Poisson contraction');
-      ctx.fillText(behaviorTag, 16, 10);
+      fitText(ctx, behaviorTag, 16, 10, w - 32);
 
       /* Undeformed reference outline */
       ctx.save();
@@ -2229,8 +2295,8 @@
         { name: 'Lamé λ', val: lam, ratio: lam / E, col: pal.cardinal }
       ];
       const colW = (w - 40) / mods.length;
-      const baseLine = chartY + chartH - 26;
-      const maxBarH = Math.max(26, chartH - 52);
+      const baseLine = h - 46;
+      const maxBarH = Math.max(24, baseLine - chartY - 24);
 
       ctx.strokeStyle = pal.borderStrong;
       ctx.lineWidth = 1.2;
@@ -2244,7 +2310,7 @@
         const bw = colW * 0.56;
         /* Log-friendly normalized height for ratio in [-1, 10] */
         const norm = K.clamp(Math.sign(m.ratio) * Math.log1p(Math.abs(m.ratio) * 2.5) / Math.log1p(25), -0.35, 1.0);
-        const bh = norm * maxBarH;
+        const bh = norm >= 0 ? norm * maxBarH : -Math.min(18, Math.abs(norm) * maxBarH);
 
         ctx.fillStyle = K.withAlpha(m.col, 0.78);
         if (bh >= 0) {
@@ -2253,16 +2319,17 @@
           ctx.fillRect(bx, baseLine, bw, -bh);
         }
 
+        const lblMaxW = Math.max(44, colW - 8);
         ctx.font = K.FONTS.mono;
         ctx.fillStyle = m.col;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText(K.fmt(m.val, m.val >= 100 ? 0 : 1) + ' GPa', bx + bw * 0.5, baseLine - Math.max(0, bh) - 4);
+        fitText(ctx, K.fmt(m.val, Math.abs(m.val) >= 100 ? 0 : 1) + ' GPa', bx + bw * 0.5, baseLine - Math.max(0, bh) - 4, lblMaxW);
 
         ctx.font = K.FONTS.sans;
         ctx.fillStyle = pal.text;
         ctx.textBaseline = 'top';
-        ctx.fillText(m.name, bx + bw * 0.5, baseLine + 6);
+        fitText(ctx, m.name, bx + bw * 0.5, baseLine + 24, lblMaxW);
       });
 
       ui.setReadout([
@@ -2437,18 +2504,37 @@
       ctx.fill();
       ctx.stroke();
 
-      if (xP - x0 > 46 && y0 - yP > 36) {
-        drawTag(ctx, 'W = ' + K.fmt(en.Wtot, 1) + ' kJ/m³', x0 + (xP - x0) * 0.62, y0 - (y0 - yP) * 0.28, pal, { color: pal.teal });
+      if (plotRect.w > 90 && plotRect.h > 60) {
+        const wText = 'W = ' + K.fmt(en.Wtot, 1) + ' kJ/m³';
+        if (xP < plotRect.x + plotRect.w * 0.54) {
+          drawTag(ctx, wText, plotRect.x + plotRect.w - 8, plotRect.y + plotRect.h - 18, pal, {
+            align: 'right',
+            color: pal.teal,
+            border: pal.teal,
+            minX: plotRect.x + 4,
+            maxX: plotRect.x + plotRect.w - 4,
+            maxW: plotRect.w - 12
+          });
+        } else {
+          drawTag(ctx, wText, plotRect.x + 8, plotRect.y + 18, pal, {
+            align: 'left',
+            color: pal.teal,
+            border: pal.teal,
+            minX: plotRect.x + 4,
+            maxX: plotRect.x + plotRect.w - 4,
+            maxW: plotRect.w - 12
+          });
+        }
       }
 
       /* Right: Stacked Volumetric vs Distortional Energy Split */
       const rx = splitX + 18;
-      const rw = Math.max(90, w - splitX - 34);
+      const rw = Math.max(90, w - splitX - 30);
       ctx.font = K.FONTS.title;
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Energy Split', rx, 12);
+      fitText(ctx, 'Energy Split', rx, 12, rw);
 
       const volPct = en.Wtot > 1e-9 ? (en.Wvol / en.Wtot) * 100 : 0;
       const distPct = en.Wtot > 1e-9 ? (en.Wdist / en.Wtot) * 100 : 0;
@@ -2475,9 +2561,9 @@
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillStyle = pal.teal;
-      ctx.fillText('Vol: ' + K.fmt(volPct, 0) + '%', rx, barTop + barH + 14);
+      fitText(ctx, 'Vol: ' + K.fmt(volPct, 0) + '%', rx, barTop + barH + 14, rw);
       ctx.fillStyle = pal.cardinal;
-      ctx.fillText('Shape: ' + K.fmt(distPct, 0) + '%', rx, barTop + barH + 36);
+      fitText(ctx, 'Shape: ' + K.fmt(distPct, 0) + '%', rx, barTop + barH + 36, rw);
 
       ui.setReadout([
         { key: 'Total W', val: K.fmt(en.Wtot, 1) + ' kJ/m³' },
@@ -2776,7 +2862,7 @@
 
       const splitX = Math.round(w * 0.66);
       const padL = 22;
-      const rect = { x: padL, y: 46, w: Math.max(100, splitX - padL - 18), h: Math.max(90, h - 88) };
+      const rect = { x: padL, y: 56, w: Math.max(100, splitX - padL - 18), h: Math.max(86, h - 94) };
 
       /* Determine max magnitude for symmetric diverging colormap */
       const cols = 42;
@@ -2827,7 +2913,7 @@
 
       if (caseId === 'cantilever') {
         drawHatchWall(ctx, rect.x + rect.w, rect.y - 10, rect.y + rect.h + 10, 1, pal);
-        K.drawArrow(ctx, rect.x + 8, rect.y - 24, rect.x + 8, rect.y - 2, pal.cardinal, 2.4, 8);
+        K.drawArrow(ctx, rect.x + 8, rect.y - 22, rect.x + 8, rect.y - 2, pal.cardinal, 2.4, 8);
       }
 
       ctx.font = K.FONTS.title;
@@ -2835,16 +2921,16 @@
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       const titleMap = { sxx: 'Normal Stress σ_xx(x, y)', sxy: 'Shear Stress σ_xy(x, y)', phi: 'Airy Potential φ(x, y)' };
-      ctx.fillText(titleMap[fieldView], rect.x, 12);
+      fitText(ctx, titleMap[fieldView], rect.x, 10, Math.max(80, splitX - rect.x - 8));
 
       /* Right panel: Cross-section profile at x = 3.0 */
       const profX = splitX + 18;
-      const profW = Math.max(70, w - splitX - 32);
+      const profW = Math.max(70, w - splitX - 30);
       const profZero = profX + profW * 0.48;
 
       ctx.font = K.FONTS.title;
       ctx.fillStyle = pal.inkStrong;
-      ctx.fillText('Profile (y)', profX, 12);
+      fitText(ctx, 'Profile (y)', profX, 10, profW);
 
       ctx.strokeStyle = pal.borderStrong;
       ctx.lineWidth = 1.2;
@@ -2871,9 +2957,9 @@
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('Blue (−)  |  Red (+)', rect.x + rect.w * 0.5, rect.y + rect.h + 10);
+      fitText(ctx, 'Blue (−)  |  Red (+)', rect.x + rect.w * 0.5, rect.y + rect.h + 10, rect.w);
 
-      const formulaName = caseId === 'bending' ? 'c₃ y³' : (caseId === 'tension' ? '½ σ₀ y²' : 'xy³ − c²xy');
+      const formulaName = caseId === 'bending' ? 'c₃ y³' : (caseId === 'tension' ? '½ σ₀ y²' : '⅓xy³ − c²xy');
       ui.setReadout([
         { key: 'Airy φ', val: formulaName },
         { key: '∇⁴φ', val: '0 (Exact)' },
@@ -3072,7 +3158,7 @@
       ctx.fill();
       ctx.stroke();
 
-      /* Vertical inspection cursor at xFrac */
+      /* Vertical inspection cursor at xFrac (split around M(x) heading to avoid text overlap) */
       const curX = bx0 + xFrac * beamW;
       ctx.save();
       ctx.strokeStyle = pal.cardinal;
@@ -3080,6 +3166,8 @@
       ctx.setLineDash([4, 3]);
       ctx.beginPath();
       ctx.moveTo(curX, 34);
+      ctx.lineTo(curX, Math.max(40, mTop - 10));
+      ctx.moveTo(curX, mTop + 18);
       ctx.lineTo(curX, h - 18);
       ctx.stroke();
       ctx.restore();
@@ -3398,10 +3486,14 @@
       const rim0 = (1 + beta) - 2 * (1 - beta);
       const decay3a = kirschStress(3, Math.PI * 0.5, 1, 1.0, beta).stt;
 
-      const peakVal = (1 + beta) + 2 * (1 - beta);
-      const peakY = axes.toY(K.clamp(peakVal, -3.8, 3.8));
-      const ktTagY = peakY < plotRect.y + 38 ? peakY + 22 : peakY - 18;
-      drawTag(ctx, 'K_t = ' + K.fmt(kt, 1), axes.toX(90), ktTagY, pal, { color: pal.cardinal, maxW: plotRect.w - 4 });
+      /* Lower-center band (θ ≈ 90°, y = -2.6) is mathematically curve-free for all β ∈ [-1, 1] */
+      drawTag(ctx, 'K_t = ' + K.fmt(kt, 1), axes.toX(90), axes.toY(-2.6), pal, {
+        color: pal.cardinal,
+        border: pal.cardinal,
+        minX: plotRect.x + 4,
+        maxX: plotRect.x + plotRect.w - 4,
+        maxW: plotRect.w - 8
+      });
 
       ui.setReadout([
         { key: 'Peak K_t', val: K.fmt(kt, 2) },

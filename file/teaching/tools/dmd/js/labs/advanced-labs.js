@@ -671,7 +671,7 @@
         yTickCount: 5,
         title: isResonant ? 'Lifted (x₁, x₂ − x₁²)' : 'Eigenfunctions (φ₁, φ₂)',
         xLabel: 'φ₁ = x₁',
-        yLabel: isResonant ? 'x₂ − x₁²' : 'φ₂ = x₂ − b x₁²'
+        yLabel: isResonant ? 'x₂ − x₁²' : 'φ₂'
       });
       const pbR = mapR.plotBox;
 
@@ -1099,8 +1099,7 @@
         bg: pal.surface,
         xTickCount: 4,
         yTicks: [-1, 0, 1],
-        title: tsTitle,
-        yLabel: 'x₁'
+        title: tsTitle
       });
       const pbR = mapR.plotBox;
 
@@ -1441,8 +1440,7 @@
           bg: pal.surface,
           xTickCount: 4,
           yTicks: [-1, 0, 1],
-          title: 'Standing Wave x(t) = cos(ωt)',
-          yLabel: 'x'
+          title: 'Standing Wave x(t) = cos(ωt)'
         });
         const pbL = mapL.plotBox;
 
@@ -1487,10 +1485,11 @@
 
         const cx = rb.x + rb.w * 0.5;
         const cy = rb.y + 28 + (rb.h - 28) * 0.5;
-        const rad = Math.max(36, Math.min(rb.w * 0.35, (rb.h - 28) * 0.36));
+        const rad = Math.max(32, Math.min(rb.w * 0.5 - 56, (rb.h - 28) * 0.35));
         const circ = UI.drawUnitCircle(ctx, cx, cy, rad, pal, {
           rings: [0.5],
-          axisScale: 1.24
+          axisScale: 1.24,
+          maxRightX: rb.x + rb.w - 8
         });
 
         // True conjugate eigenvalues exp(+- i omega dt)
@@ -1546,8 +1545,7 @@
         bg: pal.surface,
         xTickCount: 4,
         yTicks: [-2, 0, 2],
-        title: 'Scalar Sensor x(t)',
-        yLabel: 'x'
+        title: 'Scalar Sensor x(t)'
       });
       const pbLT = mapLT.plotBox;
 
@@ -1577,7 +1575,7 @@
       }
       vrMax *= 1.18;
       const mapLB = UI.drawGridAxes(ctx, leftSplit.bottom, pal, [0, tMax], [-vrMax, vrMax], {
-        pad: { left: 48, right: 10, top: 30, bottom: 28 },
+        pad: { left: 58, right: 10, top: 30, bottom: 28 },
         bg: pal.surface,
         xTickCount: 4,
         yTicks: [-vrMax * 0.8, 0, vrMax * 0.8],
@@ -1898,10 +1896,11 @@
 
       const cx = lb.x + lb.w * 0.5;
       const cy = lb.y + 28 + (lb.h - 48) * 0.48;
-      const rad = Math.max(32, Math.min(lb.w * 0.33, (lb.h - 56) * 0.35));
+      const rad = Math.max(30, Math.min(lb.w * 0.5 - 56, (lb.h - 56) * 0.33));
       const circ = UI.drawUnitCircle(ctx, cx, cy, rad, pal, {
         rings: [0.5],
-        axisScale: 1.24
+        axisScale: 1.24,
+        maxRightX: lb.x + lb.w - 8
       });
 
       // True poles (hollow ring)
@@ -1968,8 +1967,7 @@
         bg: pal.surface,
         xTickCount: 4,
         yTickCount: 5,
-        title: rtTitle,
-        yLabel: 'x₁'
+        title: rtTitle
       });
       const pbRT = mapRT.plotBox;
 
@@ -2018,7 +2016,7 @@
       uLim = Math.ceil(uLim * 1.2 * 2) / 2;
 
       const mapRB = UI.drawGridAxes(ctx, rightSplit.bottom, pal, [0, showN], [-uLim, uLim], {
-        pad: { left: 48, right: 12, top: 28, bottom: 28 },
+        pad: { left: 54, right: 12, top: 28, bottom: 28 },
         bg: pal.surface,
         xTickCount: 4,
         yTicks: [-uLim, 0, uLim],
@@ -3300,10 +3298,11 @@
 
       const cx = lb.x + lb.w * 0.5;
       const cy = lb.y + 28 + (lb.h - 48) * 0.48;
-      const rad = Math.max(32, Math.min(lb.w * 0.33, (lb.h - 56) * 0.35));
+      const rad = Math.max(30, Math.min(lb.w * 0.5 - 56, (lb.h - 56) * 0.33));
       const circ = UI.drawUnitCircle(ctx, cx, cy, rad, pal, {
         rings: [0.5],
-        axisScale: 1.24
+        axisScale: 1.24,
+        maxRightX: lb.x + lb.w - 8
       });
 
       // Unconstrained baseline eigenvalues (cardinal X)
@@ -3362,15 +3361,14 @@
       }
       eTop = Math.ceil(eTop * 4) / 4;
 
-      const energyTitle = 'Energy';
+      const energyTitle = 'Energy E/E₀';
       const mapR = UI.drawGridAxes(ctx, layout.right, pal, [0, state.steps], [0, eTop], {
         pad: { left: 52, right: 12, top: 34, bottom: 44 },
         bg: pal.surface,
         xTickCount: 5,
         yTickCount: 5,
         title: energyTitle,
-        xLabel: 'Rollout step k',
-        yLabel: 'E / E₀'
+        xLabel: 'Rollout step k'
       });
       const pbR = mapR.plotBox;
 
@@ -3464,9 +3462,9 @@
     const STEPS = [
       { idx: 0, code: '01', short: 'Snapshots', check: 'Check uniform Δt < 1/(2 fmax) and log inputs Υ if actuated.', slideId: 'snapshot-pairs' },
       { idx: 1, code: '02', short: 'Lift / Delay', check: 'Lift observables ψ(x) for nonlinearity or stack q delays H.', slideId: 'koopman-operator' },
-      { idx: 2, code: '03', short: 'SVD Rank r', check: 'Inspect σ decay; apply Gavish-Donoho threshold τ = ω(β) σmed.', slideId: 'svd-rank' },
+      { idx: 2, code: '03', short: 'SVD Rank r', check: 'Inspect σ decay and apply Gavish-Donoho threshold τ = ω(β) σmed.', slideId: 'svd-rank' },
       { idx: 3, code: '04', short: 'Regress A', check: 'Pick Exact DMD, DMDc, fbDMD/TLS for noise, or piDMD manifold.', slideId: 'reduced-operator' },
-      { idx: 4, code: '05', short: 'Spectrum μ', check: 'Map μ to ω = ln(μ)/Δt; verify |μ| stability and conjugate pairing.', slideId: 'unit-circle-stability' },
+      { idx: 4, code: '05', short: 'Spectrum μ', check: 'Map μ to ω = ln(μ)/Δt and verify |μ| stability and conjugate pairing.', slideId: 'unit-circle-stability' },
       { idx: 5, code: '06', short: 'Amplitudes', check: 'Solve global Vandermonde b* or spDMD (γ) for sparse support.', slideId: 'optimal-amplitudes' },
       { idx: 6, code: '07', short: 'Validate', check: 'Audit held-out rollout error, energy drift, and transients (mrDMD).', slideId: 'pidmd-formulation' }
     ];

@@ -529,10 +529,13 @@
     }
     if (o.yLabel) {
       ctx.font = FONT_SANS;
+      const yTw = ctx.measureText(o.yLabel).width;
+      ctx.fillStyle = withAlpha(o.bg || pal.surface, 0.88);
+      ctx.fillRect(px + 4, py + 3, yTw + 6, 17);
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(o.yLabel, px + 6, py + 4);
+      ctx.fillText(o.yLabel, px + 7, py + 4);
     }
 
     ctx.restore();
@@ -616,12 +619,22 @@
     if (o.showAxisNames !== false) {
       ctx.font = FONT_SANS;
       ctx.fillStyle = pal.textMuted;
+      const reTxt = o.reLabel || 'Re(μ)';
+      const imTxt = o.imLabel || 'Im(μ)';
+      const reW = ctx.measureText(reTxt).width;
+      const maxRx = typeof o.maxRightX === 'number' ? o.maxRightX : Infinity;
+      if (cx + R + 6 + reW <= maxRx) {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(reTxt, cx + R + 6, cy - 5);
+      } else {
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(reTxt, Math.min(maxRx - 4, cx + halfSpan), cy - 5);
+      }
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(o.reLabel || 'Re(μ)', cx + R + 6, cy - 5);
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(o.imLabel || 'Im(μ)', cx + 7, cy - R - 4);
+      ctx.fillText(imTxt, cx + 7, cy - R - 4);
     }
 
     ctx.restore();

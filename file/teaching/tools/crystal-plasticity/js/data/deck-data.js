@@ -48,11 +48,11 @@
         labId: 'model-landscape',
         title: 'Predicting crystal yield',
         plainTitle: 'Predicting crystal yield',
-        lead: 'Given macroscopic load on anisotropic grains, choose which physics tier captures yield, hardening, and texture.',
+        lead: 'Given macroscopic loads on anisotropic grains, choose which physics tier captures yield, hardening, and texture.',
         overviewHint: 'The Polycrystal Prediction Problem',
         contentHtml: '',
         symbols: [
-          { sym: R`$\mathbf{F}=\mathbf{F}^e\mathbf{F}^p$`, short: 'Multiplicative split', desc: R`Decomposes total deformation gradient into elastic lattice stretch/rotation $\mathbf{F}^e$ and plastic slip $\mathbf{F}^p$.` },
+          { sym: R`$\mathbf{F}=\mathbf{F}^e\mathbf{F}^p$`, short: 'Multiplicative split', desc: R`Decomposes total deformation gradient into elastic lattice stretch and rotation $\mathbf{F}^e$ and plastic slip $\mathbf{F}^p$.` },
           { sym: R`$\tau^\alpha$`, short: 'Resolved shear stress', desc: R`Driving shear stress projected onto slip system $\alpha$ via the Schmid tensor $\mathbf{s}^\alpha \otimes \mathbf{m}^\alpha$.` },
           { sym: R`$\rho_S, \rho_G$`, short: 'SSD & GND densities', desc: R`Statistically stored ($\rho_S$) and geometrically necessary ($\rho_G$) dislocation densities.` },
           { sym: R`$\ell$`, short: 'Material length scale', desc: R`Intrinsic microstructural length governing size-dependent hardening in strain-gradient theories.` }
@@ -67,7 +67,7 @@
         labId: null,
         title: 'Eight building blocks',
         plainTitle: 'Eight building blocks',
-        lead: 'Eight clear building blocks linking atomic slip planes to full polycrystal solvers.',
+        lead: 'To build and choose among these tiers, we assemble eight blocks from single-crystal slip to polycrystal solvers.',
         overviewHint: '8 Problem-Solving Tools',
         outlineItems: [
           {
@@ -145,11 +145,12 @@
             <div class="eq-card-label">Multiplicative Kinematics</div>
             <div class="eq-math">$$\mathbf{F} = \mathbf{F}^e \mathbf{F}^p, \qquad \det\mathbf{F}^p = 1$$</div>
             <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{F}$</span> total gradient</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{F}^p$</span> plastic slip</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{F}^e$</span> lattice stretch &amp; spin</span>
             </div>
           </div>
-          <p class="slide-takeaway">Plastic slip reshapes the crystal; elastic stretch bends and rotates the lattice.</p>
+          <p class="slide-takeaway">Isochoric slip ($\mathbf{F}^p$) reshapes the crystal at fixed orientation, while elastic stretch and spin ($\mathbf{F}^e$) deform the lattice. Next, we express the rate of $\mathbf{F}^p$ across slip planes.</p>
         `,
         symbols: [
           { sym: R`$\mathbf{F}$`, short: 'Deformation gradient', desc: R`Total continuum mapping from reference to deformed crystal configuration.` },
@@ -173,25 +174,27 @@
             <div class="eq-card-label">Crystallographic Slip Sum</div>
             <div class="eq-math">$$\mathbf{L}^p = \dot{\mathbf{F}}^p(\mathbf{F}^p)^{-1} = \sum_{\alpha} \dot{\gamma}^\alpha \, \mathbf{s}^\alpha \otimes \mathbf{m}^\alpha$$</div>
             <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{L}^p$</span> plastic velocity gradient</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\dot{\gamma}^\alpha$</span> slip rate</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{s}^\alpha$</span> slip direction</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{m}^\alpha$</span> plane normal</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{s}^\alpha, \mathbf{m}^\alpha$</span> direction &amp; normal</span>
             </div>
           </div>
-          <p class="slide-takeaway">Total plastic flow adds up simple sliding across every active crystal plane.</p>
+          <p class="slide-takeaway">Total plastic flow sums simple shear across active slip systems $\alpha$, keeping volume constant because $\mathbf{s}^\alpha \cdot \mathbf{m}^\alpha = 0$. To decide which planes slide, we next resolve lattice stress onto each system.</p>
           <details class="math-drawer">
             <summary>Elastic Stiffness Law</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\mathbf{E}^e = \frac{1}{2}\bigl((\mathbf{F}^e)^\top \mathbf{F}^e - \mathbf{I}\bigr), \qquad \mathbf{S} = \mathbb{C} : \mathbf{E}^e$$</div>
-              <p>Green-Lagrange lattice strain $\mathbf{E}^e$ drives 2nd Piola-Kirchhoff stress $\mathbf{S}$ via anisotropic stiffness $\mathbb{C}$.</p>
+              <p>With second-order identity $\mathbf{I}$, Green-Lagrange lattice strain $\mathbf{E}^e$ drives 2nd Piola-Kirchhoff stress $\mathbf{S}$ through anisotropic elastic stiffness $\mathbb{C}$.</p>
             </div>
           </details>
         `,
         symbols: [
           { sym: R`$\mathbf{L}^p$`, short: 'Plastic velocity gradient', desc: R`Rate of plastic flow $\dot{\mathbf{F}}^p(\mathbf{F}^p)^{-1}$ summed across all active slip systems.` },
+          { sym: R`$\alpha$`, short: 'Slip system index', desc: R`Index enumerating the crystallographic slip systems (for example, 12 systems in FCC).` },
           { sym: R`$\dot{\gamma}^\alpha$`, short: 'Slip shear rate', desc: R`Crystallographic shear rate on slip system $\alpha$ in the intermediate lattice.` },
           { sym: R`$\mathbf{s}^\alpha, \mathbf{m}^\alpha$`, short: 'Slip direction & normal', desc: R`Orthogonal unit slip direction $\mathbf{s}^\alpha$ and plane normal $\mathbf{m}^\alpha$ ($\mathbf{s}^\alpha \cdot \mathbf{m}^\alpha = 0$).` },
-          { sym: R`$\mathbf{E}^e, \mathbf{S}$`, short: 'Elastic strain & 2nd PK', desc: R`Green-Lagrange elastic lattice strain $\mathbf{E}^e$ and work-conjugate 2nd Piola-Kirchhoff stress $\mathbf{S}$.` }
+          { sym: R`$\mathbf{E}^e, \mathbf{I}$`, short: 'Elastic strain & identity', desc: R`Green-Lagrange elastic lattice strain $\mathbf{E}^e$ and second-order identity tensor $\mathbf{I}$.` },
+          { sym: R`$\mathbf{S}, \mathbb{C}$`, short: '2nd PK stress & stiffness', desc: R`Work-conjugate 2nd Piola-Kirchhoff stress $\mathbf{S}$ and fourth-order anisotropic elastic stiffness $\mathbb{C}$.` }
         ]
       },
 
@@ -208,19 +211,21 @@
         contentHtml: R`
           <div class="eq-hero is-compact">
             <div class="eq-card-label">Resolved Shear Stress</div>
-            <div class="eq-math">$$\tau^\alpha = \mathbf{M} : (\mathbf{s}^\alpha \otimes \mathbf{m}^\alpha) = \sigma \cos\phi \cos\lambda$$</div>
+            <div class="eq-math">$$\tau^\alpha = \mathbf{M} : (\mathbf{s}^\alpha \otimes \mathbf{m}^\alpha), \qquad \tau^\alpha_{\mathrm{uni}} = \sigma \cos\phi \cos\lambda$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{M}$</span> Mandel stress</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\tau^\alpha$</span> resolved shear</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$g^\alpha$</span> critical threshold</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\sigma, \phi, \lambda$</span> uniaxial load &amp; angles</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$g^\alpha$</span> threshold</span>
             </div>
           </div>
-          <p class="slide-takeaway">A plane starts sliding once its resolved shear $|\tau^\alpha|$ hits threshold $g^\alpha$.</p>
+          <p class="slide-takeaway">A plane activates when its resolved shear $|\tau^\alpha|$ reaches slip resistance $g^\alpha$. Next, flow kinetics specify how fast each active system shears.</p>
         `,
         symbols: [
           { sym: R`$\mathbf{M}$`, short: 'Mandel stress', desc: R`Intermediate-configuration stress $\mathbf{M} = (\mathbf{F}^e)^\top\mathbf{F}^e\mathbf{S}$ work-conjugate to $\mathbf{L}^p$.` },
           { sym: R`$\mathbf{P}^\alpha$`, short: 'Schmid tensor', desc: R`Dyadic slip-system projector $\mathbf{s}^\alpha \otimes \mathbf{m}^\alpha$ with $\operatorname{tr}\mathbf{P}^\alpha = 0$.` },
-          { sym: R`$\tau^\alpha$`, short: 'Resolved shear stress', desc: R`Shear stress driving glide on system $\alpha$; reduces to $\sigma\cos\phi\cos\lambda$ under uniaxial tension.` },
+          { sym: R`$\tau^\alpha, \tau^\alpha_{\mathrm{uni}}$`, short: 'Resolved shear stress', desc: R`Shear stress driving glide on system $\alpha$, reducing to $\tau^\alpha_{\mathrm{uni}} = \sigma\cos\phi\cos\lambda$ under uniaxial tension.` },
+          { sym: R`$\sigma, \phi, \lambda$`, short: 'Uniaxial stress & angles', desc: R`Applied uniaxial stress $\sigma$, angle $\phi$ to plane normal $\mathbf{m}^\alpha$, and angle $\lambda$ to slip direction $\mathbf{s}^\alpha$.` },
           { sym: R`$g^\alpha$`, short: 'Slip resistance (CRSS)', desc: R`Critical resolved shear stress threshold required to activate glide on system $\alpha$.` }
         ]
       },
@@ -245,21 +250,22 @@
           <div class="compare-cols">
             <article class="compare-card is-stress">
               <div class="eq-card-label">Rate-Independent (Hill-Rice)</div>
-              <div class="eq-math">$$|\tau^\alpha| \le g^\alpha,\; \dot{\gamma}^\alpha \ge 0$$</div>
-              <p>Sharp yield corners; multiple slip choices can tie.</p>
+              <div class="eq-math">$$|\tau^\alpha| \le g^\alpha,\quad (|\tau^\alpha| - g^\alpha)\dot{\gamma}^\alpha = 0$$</div>
+              <p>Sharp yield corners allow multiple slip combinations to tie at vertices.</p>
             </article>
             <article class="compare-card is-strain">
               <div class="eq-card-label">Viscoplastic Power Law (Asaro-Needleman)</div>
               <div class="eq-math">$$\dot{\gamma}^\alpha = \dot{\gamma}_0 \left|\frac{\tau^\alpha}{g^\alpha}\right|^{1/m} \operatorname{sgn}(\tau^\alpha)$$</div>
-              <p>Smooth rate law; uniquely picks every slip rate.</p>
+              <p>Smooth rate regularization uniquely determines every slip rate and removes vertex ambiguity.</p>
             </article>
           </div>
         `,
         symbols: [
-          { sym: R`$\dot{\gamma}^\alpha$`, short: 'Slip rate', desc: R`Crystallographic shear rate on slip system $\alpha$ driven by resolved shear stress $\tau^\alpha$.` },
+          { sym: R`$\mathbf{L}^p, \mathbf{P}^\alpha$`, short: 'Plastic rate & Schmid tensor', desc: R`Plastic velocity gradient $\mathbf{L}^p$ assembled from slip rates $\dot{\gamma}^\alpha$ and Schmid projectors $\mathbf{P}^\alpha = \mathbf{s}^\alpha \otimes \mathbf{m}^\alpha$.` },
+          { sym: R`$\tau^\alpha, g^\alpha$`, short: 'Resolved shear & CRSS', desc: R`Driving shear stress $\tau^\alpha$ and current slip resistance $g^\alpha$ governing activation on system $\alpha$.` },
+          { sym: R`$\dot{\gamma}^\alpha$`, short: 'Slip rate', desc: R`Signed crystallographic shear rate on slip system $\alpha$ (satisfying $\tau^\alpha \dot{\gamma}^\alpha \ge 0$).` },
           { sym: R`$\dot{\gamma}_0$`, short: 'Reference shear rate', desc: R`Material rate scale at $|\tau^\alpha| = g^\alpha$ in the viscoplastic power law.` },
-          { sym: R`$m$`, short: 'Rate sensitivity', desc: R`Strain-rate sensitivity exponent ($m \approx 0.01\text{--}0.05$ for metals; $m \to 0$ recovers rate-independent yield).` },
-          { sym: R`$g^\alpha$`, short: 'Slip resistance', desc: R`Current critical resolved shear stress controlling the yield facet of system $\alpha$.` }
+          { sym: R`$m$`, short: 'Rate sensitivity', desc: R`Strain-rate sensitivity exponent ($m \approx 0.01\text{--}0.05$ for metals, with $m \to 0$ recovering rate-independent yield).` }
         ]
       },
 
@@ -283,18 +289,19 @@
             <div class="content-tab-panel is-active" data-content-panel="voce">
               <div class="eq-hero is-compact">
                 <div class="eq-card-label">Voce-Kalidindi Power Law</div>
-                <div class="eq-math">$$h_{\alpha\beta} = q_{\alpha\beta}\, h_0 \left|1 - \frac{g^\beta}{g_\infty}\right|^a \operatorname{sgn}\!\left(1 - \frac{g^\beta}{g_\infty}\right)$$</div>
+                <div class="eq-math">$$\dot{g}^\alpha = \sum_{\beta} h_{\alpha\beta} |\dot{\gamma}^\beta|, \quad h_{\alpha\beta} = q_{\alpha\beta}\, h_0 \left|1 - \frac{g^\beta}{g_\infty}\right|^a \operatorname{sgn}\!\left(1 - \frac{g^\beta}{g_\infty}\right)$$</div>
                 <div class="eq-key-strip">
                   <span class="eq-key-item"><span class="eq-key-sym">$h_0$</span> initial slope</span>
                   <span class="eq-key-item"><span class="eq-key-sym">$g_\infty$</span> saturation CRSS</span>
                   <span class="eq-key-item"><span class="eq-key-sym">$a$</span> Voce exponent</span>
+                  <span class="eq-key-item"><span class="eq-key-sym">$q_{\alpha\beta}$</span> latent ratio</span>
                 </div>
               </div>
             </div>
             <div class="content-tab-panel" data-content-panel="pan">
               <div class="eq-hero is-compact">
                 <div class="eq-card-label">Peirce-Asaro-Needleman Law</div>
-                <div class="eq-math">$$\dot{g}^\alpha = \sum_{\beta} h_{\alpha\beta} |\dot{\gamma}^\beta|, \quad h_{\alpha\alpha} = h_0 \operatorname{sech}^2\!\left(\frac{h_0 \Gamma}{g_\infty - g_0}\right)$$</div>
+                <div class="eq-math">$$\dot{g}^\alpha = \sum_{\beta} h_{\alpha\beta} |\dot{\gamma}^\beta|, \quad h_{\alpha\beta} = q_{\alpha\beta}\, h_0 \operatorname{sech}^2\!\left(\frac{h_0 \Gamma}{g_\infty - g_0}\right)$$</div>
                 <div class="eq-key-strip">
                   <span class="eq-key-item"><span class="eq-key-sym">$\Gamma$</span> cumulative shear</span>
                   <span class="eq-key-item"><span class="eq-key-sym">$g_0, g_\infty$</span> initial &amp; saturation</span>
@@ -307,18 +314,19 @@
                 <div class="eq-math">$$q_{\alpha\beta} = \begin{cases} 1.0 & \text{coplanar } (\mathbf{m}^\alpha \parallel \mathbf{m}^\beta) \\ q \in [1.0,\, 1.4] & \text{non-coplanar (latent)} \end{cases}$$</div>
                 <div class="eq-key-strip">
                   <span class="eq-key-item"><span class="eq-key-sym">$q_{\alpha\beta}$</span> latent ratio</span>
-                  <span class="eq-key-item"><span class="eq-key-sym">$h_{\alpha\beta}$</span> hardening matrix</span>
+                  <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{m}^\alpha, \mathbf{m}^\beta$</span> slip-plane normals</span>
                 </div>
               </div>
             </div>
           </div>
-          <p class="slide-takeaway">Smooth curve fits track how metals grow stronger as slip accumulates.</p>
+          <p class="slide-takeaway">Now that flow kinetics are set, phenomenological laws evolve $g^\alpha$ smoothly with slip. Next, we ground slip resistance directly in physical dislocation forests.</p>
         `,
         symbols: [
           { sym: R`$h_{\alpha\beta}$`, short: 'Hardening matrix', desc: R`Incremental slip-hardening modulus relating slip rate $|\dot{\gamma}^\beta|$ to resistance rate $\dot{g}^\alpha$.` },
+          { sym: R`$\dot{\gamma}^\beta, g^\beta$`, short: 'Active slip & resistance', desc: R`Slip shear rate and current resistance on interacting system $\beta$ driving evolution of $g^\alpha$.` },
           { sym: R`$g_0, g_\infty$`, short: 'Initial & saturation CRSS', desc: R`Initial slip resistance $g_0$ and asymptotic saturation resistance $g_\infty$ in PAN and Voce laws.` },
           { sym: R`$h_0, a$`, short: 'Slope & Voce exponent', desc: R`Initial hardening modulus $h_0$ and curvature exponent $a$ in Voce-Kalidindi hardening.` },
-          { sym: R`$q_{\alpha\beta}$`, short: 'Latent hardening ratio', desc: R`Matrix distinguishing coplanar ($1.0$) and non-coplanar ($q \in [1.0, 1.4]$) slip-system interactions.` },
+          { sym: R`$q_{\alpha\beta}, \mathbf{m}^\alpha$`, short: 'Latent ratio & normals', desc: R`Interaction matrix $q_{\alpha\beta}$ distinguishing coplanar ($\mathbf{m}^\alpha \parallel \mathbf{m}^\beta$) from non-coplanar slip planes.` },
           { sym: R`$\Gamma$`, short: 'Cumulative shear', desc: R`Total accumulated crystallographic slip $\sum_\alpha \int |\dot{\gamma}^\alpha|\,\mathrm{d}t$ across all systems.` }
         ]
       },
@@ -331,30 +339,31 @@
         labId: 'taylor-forest-lab',
         title: 'Taylor passing stress',
         plainTitle: 'Taylor passing stress',
-        lectureBadges: ['Taylor (1934) · Franciosi-Zaoui'],
+        lectureBadges: ['Taylor (1934) · Madec · Franciosi'],
         overviewHint: 'Taylor Forest Hardening',
         contentHtml: R`
           <div class="eq-hero">
             <div class="eq-card-label">Taylor Forest Law</div>
-            <div class="eq-math">$$\tau_c^\alpha = \alpha \mu b \sqrt{\sum_{\beta} a_{\alpha\beta}\,\rho^\beta}$$</div>
+            <div class="eq-math">$$\tau_c^\alpha = \mu b \sqrt{\sum_{\beta} a_{\alpha\beta}\,\rho^\beta}$$</div>
             <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\tau_c^\alpha$</span> passing stress</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\rho^\beta$</span> forest density</span>
               <span class="eq-key-item"><span class="eq-key-sym">$a_{\alpha\beta}$</span> interaction matrix</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\mu, b$</span> shear modulus &amp; Burgers</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mu, b$</span> modulus &amp; Burgers</span>
             </div>
           </div>
-          <p class="slide-takeaway">Tangled forest dislocations block glide in proportion to $\sqrt{\rho}$.</p>
+          <p class="slide-takeaway">Tangled forest dislocations block glide in proportion to $\sqrt{\rho}$ (isotropic limit $\tau_c = \alpha_{\mathrm{T}}\mu b\sqrt{\rho}$). Next, we track how dislocation density $\rho^\alpha$ multiplies and recovers with strain.</p>
           <details class="math-drawer">
             <summary>6 FCC Interaction Classes ($a_{\alpha\beta}$)</summary>
             <div class="math-drawer-body">
-              <p><strong>Self:</strong> $0.122$ · <strong>Coplanar:</strong> $0.122$ · <strong>Collinear:</strong> $0.625$ · <strong>Hirth:</strong> $0.070$ · <strong>Glissile:</strong> $0.137$ · <strong>Lomer:</strong> $0.122$.</p>
+              <p><strong>Self:</strong> $0.122$ · <strong>Coplanar:</strong> $0.122$ · <strong>Collinear:</strong> $0.625$ · <strong>Hirth:</strong> $0.070$ · <strong>Glissile:</strong> $0.137$ · <strong>Lomer:</strong> $0.122$. Each $a_{\alpha\beta}$ already embeds the squared Taylor prefactor ($\alpha_{\mathrm{T}} = \sqrt{a_{\mathrm{self}}} \approx 0.35$).</p>
             </div>
           </details>
         `,
         symbols: [
-          { sym: R`$\tau_c^\alpha$`, short: 'Taylor passing stress', desc: R`Athermal forest obstacle resistance $\alpha\mu b\sqrt{\sum_\beta a_{\alpha\beta}\rho^\beta}$ on system $\alpha$.` },
+          { sym: R`$\tau_c^\alpha$`, short: 'Taylor passing stress', desc: R`Athermal forest obstacle resistance $\mu b\sqrt{\sum_\beta a_{\alpha\beta}\rho^\beta}$ on system $\alpha$.` },
           { sym: R`$\rho^\beta$`, short: 'Forest density', desc: R`Dislocation line length per unit volume on intersecting slip system $\beta$ ($\mathrm{m}^{-2}$).` },
-          { sym: R`$a_{\alpha\beta}$`, short: 'Interaction matrix', desc: R`Dimensionless junction strength coefficients across the six FCC slip-pair interaction classes.` },
+          { sym: R`$a_{\alpha\beta}, \alpha_{\mathrm{T}}$`, short: 'Interaction & Taylor scale', desc: R`Dimensionless junction matrix $a_{\alpha\beta}$ across the six FCC pair classes, embedding the Taylor factor $\alpha_{\mathrm{T}} \approx 0.35$.` },
           { sym: R`$\mu, b$`, short: 'Shear modulus & Burgers', desc: R`Crystal shear modulus $\mu$ and Burgers vector magnitude $b$ setting elastic line tension.` }
         ]
       },
@@ -374,23 +383,27 @@
             <div class="eq-card-label">Dislocation Density Evolution</div>
             <div class="eq-math">$$\dot{\rho}^\alpha = \frac{|\dot{\gamma}^\alpha|}{b}\!\left(\frac{\sqrt{\sum_\beta c_{\alpha\beta}\rho^\beta}}{K} - 2 y_c\,\rho^\alpha\right)$$</div>
             <div class="eq-key-strip">
-              <span class="eq-key-item"><span class="eq-key-sym">$K$</span> storage path</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$K$</span> storage constant</span>
               <span class="eq-key-item"><span class="eq-key-sym">$y_c$</span> annihilation distance</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$c_{\alpha\beta}$</span> forest projection</span>
             </div>
           </div>
-          <p class="slide-takeaway">Dislocation buildup hardens the crystal; annihilation slows hardening at high strain.</p>
+          <p class="slide-takeaway">Dislocation storage hardens the crystal while dipole annihilation drives Stage III saturation. In BCC crystals, however, screw dislocation cores add non-Schmid stress sensitivity and a steep Peierls barrier.</p>
           <details class="math-drawer">
             <summary>Orowan Thermal Activation</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\dot{\gamma}^\alpha = \rho_m^\alpha b v_0 \exp\!\left[-\frac{\Delta F}{k_B T}\!\left(1 - \left(\frac{\tau_{\mathrm{eff}}^\alpha}{\tau_{\mathrm{sol}}}\right)^p\right)^q\right]\operatorname{sgn}(\tau^\alpha)$$</div>
-              <p>Thermally activated glide over short-range barriers $\Delta F$ predicts rate and temperature sensitivity.</p>
+              <p>Thermally activated glide with reference velocity $v_0$, Boltzmann constant $k_B$, absolute temperature $T$, and obstacle profile exponents $p, q$ captures rate and temperature sensitivity over barrier $\Delta F$.</p>
             </div>
           </details>
         `,
         symbols: [
           { sym: R`$\rho^\alpha, \rho_m^\alpha$`, short: 'Dislocation densities', desc: R`Total ($\rho^\alpha$) and mobile ($\rho_m^\alpha$) dislocation line lengths per unit volume ($\mathrm{m}^{-2}$).` },
+          { sym: R`$\dot{\gamma}^\alpha, b$`, short: 'Slip rate & Burgers', desc: R`Slip shear rate $\dot{\gamma}^\alpha$ on system $\alpha$ and Burgers vector magnitude $b$.` },
+          { sym: R`$c_{\alpha\beta}$`, short: 'Forest projection matrix', desc: R`Geometric projection weights counting forest dislocations on system $\beta$ that limit mean free path on $\alpha$.` },
           { sym: R`$K, y_c$`, short: 'Storage & recovery', desc: R`Mean-free-path storage constant $K$ and critical dipole annihilation distance $y_c$.` },
-          { sym: R`$\Delta F, \tau_{\mathrm{eff}}^\alpha$`, short: 'Activation barrier & stress', desc: R`Obstacle energy barrier $\Delta F$ and effective stress $\langle |\tau^\alpha| - \tau_c^\alpha \rangle_+$ over solid-solution threshold $\tau_{\mathrm{sol}}$.` }
+          { sym: R`$\Delta F, \tau_{\mathrm{eff}}^\alpha, \tau_{\mathrm{sol}}$`, short: 'Barrier & effective stress', desc: R`Activation energy barrier $\Delta F$, effective stress $\langle |\tau^\alpha| - \tau_c^\alpha \rangle_+$, and zero-Kelvin short-range threshold $\tau_{\mathrm{sol}}$.` },
+          { sym: R`$v_0, k_B, T, p, q$`, short: 'Thermal kinetic parameters', desc: R`Reference dislocation velocity $v_0$, Boltzmann constant $k_B$, temperature $T$, and KAA barrier exponents $p, q$.` }
         ]
       },
 
@@ -407,25 +420,28 @@
         contentHtml: R`
           <div class="eq-hero is-compact">
             <div class="eq-card-label">Qin-Bassani Effective Stress</div>
-            <div class="eq-math">$$\tau^*_\alpha = \tau^\alpha + a_1 \tau_{\mathrm{ng}}^\alpha + a_2 \tau_{\mathrm{mr}}^\alpha + a_3 \tau_{\mathrm{cb}}^\alpha$$</div>
+            <div class="eq-math">$$\tau^*_\alpha = \tau^\alpha + a_1 \tau_{\mathrm{mr}}^\alpha + a_2 \tau_{\mathrm{ng}}^\alpha + a_3 \tau_{\mathrm{cb}}^\alpha$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\tau^\alpha$</span> Schmid shear</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$a_1, a_2, a_3$</span> non-glide weights</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\tau_{\mathrm{mr}}^\alpha$</span> twin/anti-twin shear</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\tau_{\mathrm{ng}}^\alpha, \tau_{\mathrm{cb}}^\alpha$</span> non-glide shears</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$a_1, a_2, a_3$</span> core weights</span>
             </div>
           </div>
-          <p class="slide-takeaway">3D screw cores in BCC metals yield differently under tension versus compression.</p>
+          <p class="slide-takeaway">Three-dimensional screw cores make BCC crystals yield differently in tension and compression. Next, we examine another polar crystal mechanism: deformation twinning.</p>
           <details class="math-drawer">
             <summary>KAA Peierls Kink-Pair Enthalpy</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\Delta G(\tau^*_\alpha) = \Delta F_0 \left[1 - \left(\frac{\tau^*_\alpha}{\hat{\tau}_P}\right)^p\right]^q$$</div>
-              <p>Double-kink nucleation over the Peierls barrier $\hat{\tau}_P$ drives strong thermal softening below $T_a$.</p>
+              <p>Double-kink nucleation over the Peierls barrier $\hat{\tau}_P$ (shaped by KAA exponents $p, q$) drives strong thermal softening below the athermal temperature $T_a$.</p>
             </div>
           </details>
         `,
         symbols: [
-          { sym: R`$\tau^*_\alpha$`, short: 'Effective non-Schmid stress', desc: R`Effective stress combining Schmid glide stress $\tau^\alpha$ with non-glide shear projections.` },
-          { sym: R`$a_1, a_2, a_3$`, short: 'Non-Schmid weights', desc: R`Material coefficients weighting non-glide ($\tau_{\mathrm{ng}}^\alpha$) and edge/core stress components ($\tau_{\mathrm{mr}}^\alpha, \tau_{\mathrm{cb}}^\alpha$).` },
-          { sym: R`$\Delta G, \Delta F_0$`, short: 'Kink-pair enthalpy', desc: R`Stress-dependent activation enthalpy $\Delta G$ and zero-stress double-kink nucleation barrier $\Delta F_0$.` },
+          { sym: R`$\tau^*_\alpha, \tau^\alpha$`, short: 'Effective & Schmid stress', desc: R`Non-Schmid effective driving stress $\tau^*_\alpha$ built from Schmid glide shear $\tau^\alpha$ and core stress projections.` },
+          { sym: R`$\tau_{\mathrm{mr}}^\alpha, \tau_{\mathrm{ng}}^\alpha, \tau_{\mathrm{cb}}^\alpha$`, short: 'Non-Schmid stress terms', desc: R`Shear $\tau_{\mathrm{mr}}^\alpha$ on the $60^\circ$ twinning plane plus non-glide edge-core shears $\tau_{\mathrm{ng}}^\alpha, \tau_{\mathrm{cb}}^\alpha$.` },
+          { sym: R`$a_1, a_2, a_3$`, short: 'Non-Schmid weights', desc: R`Material coefficients weighting twinning/anti-twinning ($a_1$) and non-glide core components ($a_2, a_3$).` },
+          { sym: R`$\Delta G, \Delta F_0, p, q$`, short: 'Kink-pair enthalpy', desc: R`Stress-dependent activation enthalpy $\Delta G$, zero-stress double-kink barrier $\Delta F_0$, and profile exponents $p, q$.` },
           { sym: R`$\hat{\tau}_P, T_a$`, short: 'Peierls stress & athermal T', desc: R`Zero-Kelvin Peierls lattice barrier $\hat{\tau}_P$ and athermal transition temperature $T_a$.` }
         ]
       },
@@ -447,21 +463,24 @@
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$f_{\mathrm{tw}}$</span> twin fraction</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\gamma_{\mathrm{tw}}$</span> twin shear</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{P}_{\mathrm{tw}}^\beta$</span> twin Schmid tensor</span>
             </div>
           </div>
-          <p class="slide-takeaway">Mirror-flipped twin bands slice grains finer, boosting both strength and ductility.</p>
+          <p class="slide-takeaway">Mirror-flipped twin bands slice grains finer, boosting strength and ductility under monotonic load. Next, we see how internal backstress governs load reversal and cyclic fatigue.</p>
           <details class="math-drawer">
             <summary>Polar Twin Rate &amp; Dynamic Hall-Petch</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\dot{f}^\beta = \frac{\dot{\gamma}_0}{\gamma_{\mathrm{tw}}}\left(\frac{\langle \tau^\beta \rangle_+}{s_{\mathrm{tw}}^\beta}\right)^{1/m}, \qquad \Lambda_{\mathrm{tw}} = d_{\mathrm{tw}} \frac{1 - f_{\mathrm{tw}}}{f_{\mathrm{tw}}}$$</div>
-              <p>Macaulay bracket $\langle \tau^\beta \rangle_+$ restricts twinning to forward shear while refining spacing $\Lambda_{\mathrm{tw}}$.</p>
+              <p>Macaulay bracket $\langle \tau^\beta \rangle_+ = \max(\tau^\beta, 0)$ restricts twinning to forward shear at rate scale $\dot{\gamma}_0$ and sensitivity $m$, refining mean free path $\Lambda_{\mathrm{tw}}$.</p>
             </div>
           </details>
         `,
         symbols: [
+          { sym: R`$\mathbf{L}^p, \dot{\gamma}^\alpha, \mathbf{P}^\alpha$`, short: 'Matrix slip terms', desc: R`Plastic velocity gradient $\mathbf{L}^p$, parent-matrix slip rate $\dot{\gamma}^\alpha$, and slip Schmid tensor $\mathbf{P}^\alpha$.` },
           { sym: R`$f^\beta, f_{\mathrm{tw}}$`, short: 'Twin volume fractions', desc: R`Volume fraction on twin system $\beta$ and cumulative twinned fraction $f_{\mathrm{tw}} = \sum_\beta f^\beta$.` },
-          { sym: R`$\gamma_{\mathrm{tw}}$`, short: 'Characteristic twin shear', desc: R`Lattice-fixed twinning shear magnitude ($\gamma_{\mathrm{tw}} = 1/\sqrt{2}$ in FCC $\{111\}\langle 11\bar{2}\rangle$).` },
-          { sym: R`$s_{\mathrm{tw}}^\beta$`, short: 'Twin resistance', desc: R`Critical resolved shear stress required to nucleate and thicken twin system $\beta$.` },
+          { sym: R`$\gamma_{\mathrm{tw}}, \mathbf{P}_{\mathrm{tw}}^\beta$`, short: 'Twin shear & tensor', desc: R`Lattice-fixed twinning shear $\gamma_{\mathrm{tw}}$ ($1/\sqrt{2}$ in FCC) and twinning Schmid projector $\mathbf{s}_{\mathrm{tw}}^\beta \otimes \mathbf{m}_{\mathrm{tw}}^\beta$.` },
+          { sym: R`$\tau^\beta, s_{\mathrm{tw}}^\beta$`, short: 'Twin shear & CRSS', desc: R`Resolved shear stress $\tau^\beta$ and critical resistance $s_{\mathrm{tw}}^\beta$ controlling twin nucleation on system $\beta$.` },
+          { sym: R`$\dot{\gamma}_0, m$`, short: 'Rate scale & sensitivity', desc: R`Reference shear rate $\dot{\gamma}_0$ and rate-sensitivity exponent $m$ in the polar twin-rate law.` },
           { sym: R`$\Lambda_{\mathrm{tw}}, d_{\mathrm{tw}}$`, short: 'Twin spacing & thickness', desc: R`Mean free path $\Lambda_{\mathrm{tw}}$ between twin lamellae of average thickness $d_{\mathrm{tw}}$.` }
         ]
       },
@@ -477,20 +496,29 @@
         lectureBadges: ['Armstrong-Frederick · Chaboche'],
         overviewHint: 'Backstress & Bauschinger Loops',
         contentHtml: R`
-          <div class="eq-hero">
+          <div class="eq-hero is-compact">
             <div class="eq-card-label">Armstrong-Frederick Kinematic Hardening</div>
-            <div class="eq-math">$$\dot{\chi}^\alpha = c\,\dot{\gamma}^\alpha - d\,\chi^\alpha |\dot{\gamma}^\alpha|$$</div>
+            <div class="eq-math">$$\tau_{\mathrm{eff}}^\alpha = \tau^\alpha - \chi^\alpha, \qquad \dot{\chi}^\alpha = c\,\dot{\gamma}^\alpha - d\,\chi^\alpha |\dot{\gamma}^\alpha|$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\chi^\alpha$</span> slip backstress</span>
               <span class="eq-key-item"><span class="eq-key-sym">$c$</span> kinematic modulus</span>
               <span class="eq-key-item"><span class="eq-key-sym">$d$</span> recovery rate</span>
             </div>
           </div>
-          <p class="slide-takeaway">Dislocation pile-ups push back, making metals yield earlier when loading reverses.</p>
+          <p class="slide-takeaway">Dislocation pile-ups build internal backstress $\chi^\alpha$, lowering the reverse yield point (Bauschinger effect). To capture spatial pile-ups near grain boundaries directly, Part III introduces strain gradients.</p>
+          <details class="math-drawer">
+            <summary>Shifted Viscoplastic Flow Rule</summary>
+            <div class="math-drawer-body">
+              <div class="eq-math">$$\dot{\gamma}^\alpha = \dot{\gamma}_0 \left|\frac{\tau^\alpha - \chi^\alpha}{g^\alpha}\right|^{1/m} \operatorname{sgn}(\tau^\alpha - \chi^\alpha)$$</div>
+              <p>Replacing $\tau^\alpha$ with effective driving stress $\tau_{\mathrm{eff}}^\alpha = \tau^\alpha - \chi^\alpha$ shifts the elastic domain center inside isotropic threshold $g^\alpha$.</p>
+            </div>
+          </details>
         `,
         symbols: [
+          { sym: R`$\tau^\alpha, \tau_{\mathrm{eff}}^\alpha$`, short: 'Resolved & effective shear', desc: R`Applied resolved shear stress $\tau^\alpha$ and backstress-shifted driving shear $\tau_{\mathrm{eff}}^\alpha = \tau^\alpha - \chi^\alpha$.` },
           { sym: R`$\chi^\alpha$`, short: 'Kinematic backstress', desc: R`Directional internal shear stress on system $\alpha$ shifting the elastic domain center.` },
           { sym: R`$c, d$`, short: 'Hardening & recovery', desc: R`Direct kinematic modulus $c$ and Armstrong-Frederick dynamic recovery parameter $d$ (saturation $c/d$).` },
+          { sym: R`$\dot{\gamma}^\alpha, \dot{\gamma}_0, m$`, short: 'Slip kinetics', desc: R`Signed slip rate $\dot{\gamma}^\alpha$, reference shear rate $\dot{\gamma}_0$, and rate sensitivity $m$.` },
           { sym: R`$g^\alpha$`, short: 'Isotropic resistance', desc: R`Non-directional slip threshold expanding or contracting symmetrically during cyclic loading.` }
         ]
       },
@@ -511,23 +539,25 @@
             <div class="eq-math">$$\boldsymbol{\Lambda} = -\bigl(\nabla \times (\mathbf{F}^p)^\top\bigr)^\top$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\Lambda}$</span> Nye GND tensor</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\rho_G$</span> geometric dislocations</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{F}^p$</span> plastic distortion</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\rho_G$</span> geometric density</span>
             </div>
           </div>
-          <p class="slide-takeaway">Uneven bending packs extra dislocations near boundaries, making smaller grains stronger.</p>
+          <p class="slide-takeaway">Non-uniform plastic gradients pack geometrically necessary dislocations near grain boundaries, strengthening smaller domains. Next, MSG plasticity condenses this gradient physics into one continuum length scale.</p>
           <details class="math-drawer">
             <summary>Energetic Microforce &amp; Backstress</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\tau^\alpha - \tau_{\mathrm{back}}^\alpha = g^\alpha(\rho_S, \rho_G), \qquad \tau_{\mathrm{back}}^\alpha = -\ell_{\mathrm{en}}^2 \mu\,\nabla \cdot (\nabla_{\mathrm{sl}}\gamma^\alpha)$$</div>
-              <p>Quadratic defect energy induces long-range backstress $\tau_{\mathrm{back}}^\alpha$ over energetic length $\ell_{\mathrm{en}}$.</p>
+              <p>Quadratic defect energy over energetic length $\ell_{\mathrm{en}}$ and shear modulus $\mu$ generates long-range backstress $\tau_{\mathrm{back}}^\alpha$ from in-plane slip gradients $\nabla_{\mathrm{sl}}\gamma^\alpha$.</p>
             </div>
           </details>
         `,
         symbols: [
-          { sym: R`$\boldsymbol{\Lambda}$`, short: 'Nye tensor', desc: R`Curl of plastic distortion $-(\nabla \times (\mathbf{F}^p)^\top)^\top$ measuring net Burgers vector per unit area.` },
-          { sym: R`$\rho_{\mathrm{G},\perp}^\alpha, \rho_{\mathrm{G},\odot}^\alpha$`, short: 'Edge & screw GNDs', desc: R`Signed edge ($\perp$, line $\mathbf{t}^\alpha$) and screw ($\odot$, line $\mathbf{s}^\alpha$) GND densities on system $\alpha$.` },
-          { sym: R`$\tau_{\mathrm{back}}^\alpha$`, short: 'Energetic backstress', desc: R`Long-range internal stress from gradient defect energy balancing resolved shear stress $\tau^\alpha$.` },
-          { sym: R`$\ell_{\mathrm{en}}$`, short: 'Energetic length scale', desc: R`Constitutive length governing quadratic defect energy and boundary-layer width.` }
+          { sym: R`$\boldsymbol{\Lambda}, \mathbf{F}^p$`, short: 'Nye tensor & plastic map', desc: R`Curl of plastic distortion $-(\nabla \times (\mathbf{F}^p)^\top)^\top$ measuring net GND Burgers vector per unit area.` },
+          { sym: R`$\rho_S, \rho_G$`, short: 'SSD & GND densities', desc: R`Statistically stored ($\rho_S$) and geometrically necessary ($\rho_G$, edge $\perp$ and screw $\odot$) dislocation densities.` },
+          { sym: R`$\tau^\alpha, \tau_{\mathrm{back}}^\alpha, g^\alpha$`, short: 'Shear, backstress & CRSS', desc: R`Resolved shear $\tau^\alpha$, energetic gradient backstress $\tau_{\mathrm{back}}^\alpha$, and total slip resistance $g^\alpha(\rho_S, \rho_G)$.` },
+          { sym: R`$\ell_{\mathrm{en}}, \mu$`, short: 'Energetic length & modulus', desc: R`Constitutive length $\ell_{\mathrm{en}}$ governing defect energy and shear modulus $\mu$.` },
+          { sym: R`$\nabla_{\mathrm{sl}}\gamma^\alpha$`, short: 'In-plane slip gradient', desc: R`Spatial gradient of slip $\gamma^\alpha$ projected onto the slip plane along $\mathbf{s}^\alpha$ and $\mathbf{t}^\alpha$.` }
         ]
       },
 
@@ -546,24 +576,27 @@
             <div class="eq-card-label">Mechanism-Based Strain Gradient</div>
             <div class="eq-math">$$\sigma_e = \sigma_Y \sqrt{f^2(\varepsilon^p) + \ell\,\eta^p}$$</div>
             <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\sigma_e, \sigma_Y$</span> flow &amp; yield stress</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$f(\varepsilon^p)$</span> uniaxial hardening</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\eta^p$</span> strain gradient</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\ell = 3\alpha^2(\mu/\sigma_Y)^2 b$</span> intrinsic length</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\ell = 18\alpha_{\mathrm{T}}^2(\mu/\sigma_Y)^2 b$</span> intrinsic length</span>
             </div>
           </div>
-          <p class="slide-takeaway">One intrinsic length $\ell$ brings micro-scale size effects into continuum plasticity.</p>
+          <p class="slide-takeaway">One intrinsic length $\ell$ brings micro-scale size effects into continuum plasticity. Next, we scale single-crystal laws up to full polycrystals via homogenization.</p>
           <details class="math-drawer">
             <summary>Total Density Closure</summary>
             <div class="math-drawer-body">
-              <div class="eq-math">$$\rho_T = \rho_S + \rho_G = \frac{f^2(\varepsilon^p) + \ell\,\eta^p}{\ell b}$$</div>
-              <p>Total density $\rho_T$ couples SSD hardening $f(\varepsilon^p)$ and GND gradient $\eta^p$ via Taylor scaling.</p>
+              <div class="eq-math">$$\rho_T = \rho_S + \rho_G = \frac{\bar{r}\bigl(f^2(\varepsilon^p) + \ell\,\eta^p\bigr)}{\ell b}$$</div>
+              <p>With Nye factor $\bar{r} \approx 1.90$ and Taylor factor $M \approx 3.06$ ($\bar{r}M^2 \approx 18$), total density $\rho_T$ couples SSD hardening $f(\varepsilon^p)$ and GND gradient $\eta^p$.</p>
             </div>
           </details>
         `,
         symbols: [
-          { sym: R`$\sigma_e, \sigma_Y$`, short: 'Flow & yield stress', desc: R`Size-dependent effective flow stress $\sigma_e$ and macroscopic uniaxial yield strength $\sigma_Y$.` },
-          { sym: R`$\ell$`, short: 'MSG intrinsic length', desc: R`Material length $3\alpha^2(\mu/\sigma_Y)^2 b$ (typically $1\text{--}10\,\mu\mathrm{m}$ for pure metals).` },
-          { sym: R`$\eta^p$`, short: 'Plastic strain gradient', desc: R`Effective norm of the spatial plastic strain gradient tensor driving GND storage.` },
-          { sym: R`$\rho_T$`, short: 'Total dislocation density', desc: R`Combined SSD and GND density $\rho_S + \rho_G$ entering Taylor strengthening.` }
+          { sym: R`$\sigma_e, \sigma_Y$`, short: 'Flow & yield stress', desc: R`Size-dependent effective flow stress $\sigma_e$ and macroscopic uniaxial reference yield strength $\sigma_Y$.` },
+          { sym: R`$f(\varepsilon^p), \varepsilon^p$`, short: 'Hardening & plastic strain', desc: R`Dimensionless uniaxial hardening curve $f(\varepsilon^p)$ as a function of equivalent plastic strain $\varepsilon^p$.` },
+          { sym: R`$\ell, \alpha_{\mathrm{T}}, \mu, b$`, short: 'MSG intrinsic length', desc: R`Material length $18\alpha_{\mathrm{T}}^2(\mu/\sigma_Y)^2 b$ (typically $1\text{--}10\,\mu\mathrm{m}$) built from Taylor factor $\alpha_{\mathrm{T}}$, modulus $\mu$, and Burgers $b$.` },
+          { sym: R`$\eta^p, \bar{r}$`, short: 'Gradient & Nye factor', desc: R`Effective plastic strain gradient norm $\eta^p$ and Nye factor $\bar{r} \approx 1.90$ converting curvature into $\rho_G$.` },
+          { sym: R`$\rho_T, \rho_S, \rho_G$`, short: 'Total, SSD & GND density', desc: R`Combined dislocation density $\rho_T = \rho_S + \rho_G$ entering Taylor strengthening.` }
         ]
       },
 
@@ -588,12 +621,12 @@
             <article class="compare-card is-stress">
               <div class="eq-card-label">Sachs (Lower Bound)</div>
               <div class="eq-math">$$\boldsymbol{\sigma}_g = \bar{\boldsymbol{\sigma}}$$</div>
-              <p>Same stress in every grain; one slip plane active.</p>
+              <p>Every grain carries the same stress, activating its single softest slip plane first.</p>
             </article>
             <article class="compare-card is-strain">
               <div class="eq-card-label">Taylor (Upper Bound)</div>
               <div class="eq-math">$$\mathbf{L}_g = \bar{\mathbf{L}}$$</div>
-              <p>Same stretch in every grain; five slip planes active.</p>
+              <p>Every grain shares the macroscopic velocity gradient, activating five independent slip systems.</p>
             </article>
           </div>
         `,
@@ -622,13 +655,15 @@
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{P}$</span> 1st PK stress</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\delta\mathbf{u}$</span> virtual displacement</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\bar{\mathbf{t}}$</span> surface traction</span>
             </div>
           </div>
-          <p class="slide-takeaway">Finite elements handle real part shapes, free surfaces, and grain-boundary stress spikes.</p>
+          <p class="slide-takeaway">Moving past mean-field averages, finite elements resolve real part shapes, free surfaces, and grain-boundary stress hot spots. For periodic 3D grain blocks, spectral FFT solvers accelerate this step dramatically.</p>
         `,
         symbols: [
-          { sym: R`$\mathbf{P}$`, short: '1st Piola-Kirchhoff stress', desc: R`Nominal stress tensor $\mathbf{P} = J\boldsymbol{\sigma}\mathbf{F}^{-\top}$ entering reference equilibrium.` },
-          { sym: R`$\delta\mathbf{u}$`, short: 'Virtual displacement', desc: R`Admissible displacement variation vanishing on Dirichlet boundaries in CPFEM.` },
+          { sym: R`$\mathbf{P}$`, short: '1st Piola-Kirchhoff stress', desc: R`Nominal stress tensor $\mathbf{P} = J\boldsymbol{\sigma}\mathbf{F}^{-\top}$ (with $J = \det\mathbf{F}$ and Cauchy stress $\boldsymbol{\sigma}$) entering reference equilibrium.` },
+          { sym: R`$\delta\mathbf{u}, \nabla_0$`, short: 'Virtual field & gradient', desc: R`Admissible virtual displacement $\delta\mathbf{u}$ and reference-configuration gradient operator $\nabla_0$.` },
+          { sym: R`$\Omega_0, \partial\Omega_t$`, short: 'Reference domain & boundary', desc: R`Reference volume $\Omega_0$ ($\mathrm{d}V_0$) and Neumann traction boundary $\partial\Omega_t$ ($\mathrm{d}S_0$).` },
           { sym: R`$\bar{\mathbf{t}}$`, short: 'Prescribed traction', desc: R`External nominal surface traction applied over the Neumann boundary $\partial\Omega_t$.` }
         ]
       },
@@ -648,17 +683,18 @@
             <div class="eq-card-label">Lippmann-Schwinger Equation</div>
             <div class="eq-math">$$\mathbf{F}(\mathbf{x}) = \bar{\mathbf{F}} - \boldsymbol{\Gamma}^0 * \bigl(\mathbf{P}(\mathbf{F}) - \mathbb{C}^0 : \mathbf{F}\bigr)$$</div>
             <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\bar{\mathbf{F}}$</span> macro gradient</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\Gamma}^0$</span> periodic Green operator</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbb{C}^0$</span> reference stiffness</span>
             </div>
           </div>
-          <p class="slide-takeaway">Solves periodic 3D grain blocks fast via FFT with zero matrix assembly.</p>
+          <p class="slide-takeaway">Spectral FFT solves periodic 3D grain blocks in $O(M\log M)$ time with zero matrix assembly. Both CPFEM and FFT rely next on a stable local stress update at every point.</p>
         `,
         symbols: [
-          { sym: R`$\boldsymbol{\Gamma}^0$`, short: 'Periodic Green operator', desc: R`Fourier-space compatibility operator enforcing periodic equilibrium on voxel grids.` },
+          { sym: R`$\mathbf{F}(\mathbf{x}), \bar{\mathbf{F}}$`, short: 'Local & macro gradient', desc: R`Pointwise deformation gradient $\mathbf{F}(\mathbf{x})$ at position $\mathbf{x}$ and prescribed volume average $\bar{\mathbf{F}}$.` },
+          { sym: R`$\boldsymbol{\Gamma}^0, *$`, short: 'Green operator & convolution', desc: R`Periodic compatibility Green operator $\boldsymbol{\Gamma}^0$ convolved ($*$) with stress polarization via FFT.` },
           { sym: R`$\mathbb{C}^0$`, short: 'Reference stiffness', desc: R`Homogeneous elastic reference medium splitting stress polarization in spectral iterations.` },
-          { sym: R`$\bar{\mathbf{F}}$`, short: 'Macroscopic gradient', desc: R`Volume-averaged deformation gradient prescribed across a periodic spectral RVE.` },
-          { sym: R`$\mathbf{P}$`, short: '1st Piola-Kirchhoff stress', desc: R`Local constitutive nominal stress evaluated pointwise at every RVE voxel.` }
+          { sym: R`$\mathbf{P}(\mathbf{F})$`, short: '1st Piola-Kirchhoff stress', desc: R`Local constitutive nominal stress evaluated pointwise at every RVE voxel.` }
         ]
       },
 
@@ -679,22 +715,23 @@
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\exp(\cdot)$</span> preserves $\det\mathbf{F}^p = 1$</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\Delta t$</span> implicit step</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{P}^\alpha$</span> Schmid tensor</span>
             </div>
           </div>
-          <p class="slide-takeaway">Implicit exponential updates stay stable and preserve plastic volume exactly.</p>
+          <p class="slide-takeaway">Implicit exponential updates stay stable at stiff rate exponents and preserve plastic volume exactly. With physics and solvers assembled, we conclude with a practical model-selection checklist.</p>
           <details class="math-drawer">
             <summary>Two-Level Newton &amp; Consistent Tangent</summary>
             <div class="math-drawer-body">
-              <div class="eq-math">$$\mathbf{R}_S(\mathbf{T}^*) = \mathbf{0}, \qquad \mathbb{C}^{\mathrm{alg}} = \frac{\partial \mathbf{P}_{n+1}}{\partial \mathbf{F}_{n+1}}$$</div>
-              <p>Inner Newton solves intermediate stress $\mathbf{T}^*$; exact tangent $\mathbb{C}^{\mathrm{alg}}$ maintains quadratic global convergence.</p>
+              <div class="eq-math">$$\mathbf{R}_S(\mathbf{S}_{n+1}) = \mathbf{0}, \qquad \mathbb{C}^{\mathrm{alg}} = \frac{\partial \mathbf{P}_{n+1}}{\partial \mathbf{F}_{n+1}}$$</div>
+              <p>The inner Newton loop solves residual $\mathbf{R}_S$ for updated 2nd PK stress $\mathbf{S}_{n+1}$ (written $\mathbf{T}^*$ in KBA 1992), while consistent tangent $\mathbb{C}^{\mathrm{alg}}$ preserves quadratic global convergence.</p>
             </div>
           </details>
         `,
         symbols: [
-          { sym: R`$\mathbf{F}^p_{n+1}$`, short: 'Updated plastic gradient', desc: R`Implicitly updated plastic deformation gradient preserving $\det\mathbf{F}^p_{n+1} = 1$ exactly via $\exp(\cdot)$.` },
-          { sym: R`$\Delta t$`, short: 'Time increment', desc: R`Discrete time step size governing stability of explicit schemes and accuracy of implicit updates.` },
-          { sym: R`$\mathbf{R}_S(\mathbf{T}^*)$`, short: 'Stress residual', desc: R`Inner-loop nonlinear residual solved via Newton-Raphson for intermediate 2nd PK stress $\mathbf{T}^*$.` },
-          { sym: R`$\mathbb{C}^{\mathrm{alg}}$`, short: 'Consistent tangent', desc: R`Algorithmic stiffness modulus $\partial\mathbf{P}_{n+1}/\partial\mathbf{F}_{n+1}$ ensuring quadratic global convergence.` }
+          { sym: R`$\mathbf{F}^p_n, \mathbf{F}^p_{n+1}$`, short: 'Plastic gradients', desc: R`Previous-step ($\mathbf{F}^p_n$) and implicitly updated ($\mathbf{F}^p_{n+1}$) plastic deformation gradients preserving $\det\mathbf{F}^p = 1$.` },
+          { sym: R`$\Delta t, \dot{\gamma}^\alpha_{n+1}, \mathbf{P}^\alpha$`, short: 'Step, rate & Schmid', desc: R`Discrete time step $\Delta t$, end-of-step slip rate $\dot{\gamma}^\alpha_{n+1}$, and traceless Schmid tensor $\mathbf{P}^\alpha$.` },
+          { sym: R`$\mathbf{R}_S(\mathbf{S}_{n+1})$`, short: 'Stress residual', desc: R`Inner-loop nonlinear residual solved via Newton-Raphson for updated intermediate 2nd PK stress $\mathbf{S}_{n+1}$.` },
+          { sym: R`$\mathbb{C}^{\mathrm{alg}}, \mathbf{P}_{n+1}, \mathbf{F}_{n+1}$`, short: 'Consistent tangent', desc: R`Algorithmic stiffness modulus $\partial\mathbf{P}_{n+1}/\partial\mathbf{F}_{n+1}$ linking updated 1st PK stress to deformation gradient.` }
         ]
       },
 
@@ -719,7 +756,8 @@
           </ul>
         `,
         symbols: [
-          { sym: R`$D / \ell$`, short: 'Scale separation ratio', desc: R`Ratio of grain or feature size $D$ to intrinsic length $\ell$; $D \sim \ell$ requires gradient CP or MSG.` },
+          { sym: R`$\rho$`, short: 'Dislocation density', desc: R`Total dislocation line length per unit volume ($\mathrm{m}^{-2}$) tracking physical forest hardening.` },
+          { sym: R`$D / \ell$`, short: 'Scale separation ratio', desc: R`Ratio of grain or feature size $D$ to intrinsic length $\ell$, where $D \sim \ell$ requires gradient CP or MSG.` },
           { sym: R`$\mathrm{RVE}$`, short: 'Representative volume', desc: R`Periodic polycrystal volume element capturing statistically representative grain statistics.` },
           { sym: R`$\mathrm{EBSD}$`, short: 'Orientation mapping', desc: R`Electron backscatter diffraction measuring grain morphology and crystallographic texture.` },
           { sym: R`$\det\mathbf{F}^p = 1$`, short: 'Isochoric invariant', desc: R`Exact plastic volume conservation check verifying numerical slip integration integrity.` }
@@ -756,10 +794,10 @@
       { sym: R`$g_0, g_\infty, h_0, a$`, desc: R`Initial resistance, saturation resistance, initial modulus, and Voce-Kalidindi curvature exponent.`, part: 'Part II · Constitutive Models' },
       { sym: R`$\Gamma$`, desc: R`Accumulated crystallographic shear $\sum_\alpha \int |\dot{\gamma}^\alpha|\,\mathrm{d}t$ driving PAN $\operatorname{sech}^2$ hardening.`, part: 'Part II · Constitutive Models' },
       { sym: R`$\rho^\alpha, \rho_m^\alpha$`, desc: R`Total and mobile dislocation line densities on slip system $\alpha$ ($\mathrm{m}^{-2}$).`, part: 'Part II · Constitutive Models' },
-      { sym: R`$\tau_c^\alpha, a_{\alpha\beta}$`, desc: R`Taylor passing stress $\alpha\mu b\sqrt{\sum_\beta a_{\alpha\beta}\rho^\beta}$ and six-class dislocation interaction matrix.`, part: 'Part II · Constitutive Models' },
-      { sym: R`$K, y_c$`, desc: R`Kocks-Mecking mean-free-path storage constant $K$ and critical dipole annihilation distance $y_c$.`, part: 'Part II · Constitutive Models' },
+      { sym: R`$\tau_c^\alpha, a_{\alpha\beta}, \alpha_{\mathrm{T}}$`, desc: R`Taylor passing stress $\mu b\sqrt{\sum_\beta a_{\alpha\beta}\rho^\beta}$ with six-class interaction matrix $a_{\alpha\beta}$ embedding Taylor scale $\alpha_{\mathrm{T}} \approx 0.35$.`, part: 'Part II · Constitutive Models' },
+      { sym: R`$K, y_c, c_{\alpha\beta}$`, desc: R`Kocks-Mecking mean-free-path storage constant $K$, dipole annihilation distance $y_c$, and forest projection matrix $c_{\alpha\beta}$.`, part: 'Part II · Constitutive Models' },
       { sym: R`$\Delta F, \tau_{\mathrm{eff}}^\alpha$`, desc: R`Thermal activation barrier $\Delta F$ and effective shear stress $\langle |\tau^\alpha| - \tau_c^\alpha \rangle_+$.`, part: 'Part II · Constitutive Models' },
-      { sym: R`$\tau^*_\alpha, a_1, a_2, a_3$`, desc: R`BCC non-Schmid effective driving stress and non-glide stress projection coefficients.`, part: 'Part II · Constitutive Models' },
+      { sym: R`$\tau^*_\alpha, a_1, a_2, a_3$`, desc: R`BCC non-Schmid effective driving stress with twin/anti-twin weight $a_1$ and non-glide core weights $a_2, a_3$.`, part: 'Part II · Constitutive Models' },
       { sym: R`$\Delta G, \hat{\tau}_P, T_a$`, desc: R`Kink-pair activation enthalpy $\Delta G(\tau^*)$, Peierls barrier $\hat{\tau}_P$, and athermal temperature $T_a$.`, part: 'Part II · Constitutive Models' },
       { sym: R`$f^\beta, \gamma_{\mathrm{tw}}, \Lambda_{\mathrm{tw}}$`, desc: R`Twin volume fraction, characteristic twin shear $\gamma_{\mathrm{tw}}$, and dynamic Hall-Petch mean free path.`, part: 'Part II · Constitutive Models' },
       { sym: R`$\chi^\alpha, c, d$`, desc: R`Kinematic backstress on system $\alpha$, direct hardening modulus $c$, and dynamic recovery constant $d$.`, part: 'Part II · Constitutive Models' },
@@ -768,10 +806,10 @@
       { sym: R`$\boldsymbol{\Lambda}$`, desc: R`Nye dislocation density tensor $-(\nabla \times (\mathbf{F}^p)^\top)^\top$ encoding net GND Burgers vector content.`, part: 'Part III · Scale & Solvers' },
       { sym: R`$\rho_S, \rho_G$`, desc: R`Statistically stored (SSD) and geometrically necessary (GND) dislocation densities ($\rho_T = \rho_S + \rho_G$).`, part: 'Part III · Scale & Solvers' },
       { sym: R`$\tau_{\mathrm{back}}^\alpha, \ell_{\mathrm{en}}$`, desc: R`Higher-order energetic defect backstress and energetic strain-gradient length scale $\ell_{\mathrm{en}}$.`, part: 'Part III · Scale & Solvers' },
-      { sym: R`$\sigma_e, \sigma_Y, \eta^p, \ell$`, desc: R`MSG flow stress, yield strength, plastic strain gradient $\eta^p$, and intrinsic length $\ell = 3\alpha^2(\mu/\sigma_Y)^2 b$.`, part: 'Part III · Scale & Solvers' },
+      { sym: R`$\sigma_e, \sigma_Y, \eta^p, \ell$`, desc: R`MSG flow stress, yield strength, plastic strain gradient $\eta^p$, and intrinsic length $\ell = 18\alpha_{\mathrm{T}}^2(\mu/\sigma_Y)^2 b$.`, part: 'Part III · Scale & Solvers' },
       { sym: R`$\tilde{\mathbf{M}}, \boldsymbol{\sigma}_g, \bar{\boldsymbol{\sigma}}$`, desc: R`VPSC Eshelby interaction tensor, grain stress $\boldsymbol{\sigma}_g$, and macroscopic average stress $\bar{\boldsymbol{\sigma}}$.`, part: 'Part III · Scale & Solvers' },
       { sym: R`$\mathbf{P}, \boldsymbol{\Gamma}^0, \mathbb{C}^0$`, desc: R`1st Piola-Kirchhoff stress, periodic Green's operator $\boldsymbol{\Gamma}^0$, and reference stiffness $\mathbb{C}^0$ in FFT solvers.`, part: 'Part III · Scale & Solvers' },
-      { sym: R`$\mathbf{R}_S(\mathbf{T}^*), \mathbb{C}^{\mathrm{alg}}$`, desc: R`Implicit inner-loop stress residual for 2nd PK stress $\mathbf{T}^*$ and consistent tangent $\partial\mathbf{P}/\partial\mathbf{F}$.`, part: 'Part III · Scale & Solvers' },
+      { sym: R`$\mathbf{R}_S(\mathbf{S}_{n+1}), \mathbb{C}^{\mathrm{alg}}$`, desc: R`Implicit inner-loop stress residual for updated 2nd PK stress $\mathbf{S}_{n+1}$ and consistent tangent $\partial\mathbf{P}/\partial\mathbf{F}$.`, part: 'Part III · Scale & Solvers' },
 
       // Selection & References
       { sym: R`$D / \ell$`, desc: R`Microstructural feature-to-intrinsic length ratio separating local CP ($D \gg \ell$) from gradient theories ($D \sim \ell$).`, part: 'Selection & References' },
@@ -788,7 +826,7 @@
       {
         kind: 'CPFEM & Open Platform',
         title: 'CPFEM Overview & DAMASK Multi-Physics Kit',
-        citation: 'F. Roters et al., Acta Mater. 58 (2010); Comput. Mater. Sci. 158 (2019).',
+        citation: 'F. Roters et al., Acta Mater. 58 (2010) and Comput. Mater. Sci. 158 (2019).',
         url: 'https://damask-multiphysics.org/',
         linkLabel: 'DAMASK'
       },

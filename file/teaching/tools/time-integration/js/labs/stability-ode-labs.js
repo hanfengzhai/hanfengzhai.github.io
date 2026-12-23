@@ -684,7 +684,7 @@
       if (xZero < w - 90) {
         ctx.textAlign = 'left';
         ctx.fillStyle = LK.withAlpha(pal.teal, 0.88);
-        ctx.fillText('CN / BE', xZero + 10, Math.max(40, toY(3.05)));
+        ctx.fillText('CN / BE', xZero + 10, Math.max(54, toY(2.85)));
       }
       ctx.fillStyle = pal.textMuted;
       ctx.textAlign = 'right';
@@ -1245,7 +1245,7 @@
         /* RIGHT: Step-by-step Local Truncation Error tau_n vs Global Error |e_n| */
         const errCeil = Math.max(maxGte, maxTau, 1e-8) * 1.18;
         const rightBox = drawPanelHeaderAndLegend(ctx, layout.rightPanel, {
-          padL: 68,
+          padL: 76,
           padR: 18,
           padB: 44,
           title: 'LTE |τₙ| vs GTE |eₙ|',
@@ -2528,15 +2528,16 @@
       }
 
       /* Compact stability intercept summary below tableau */
-      const infoY = by + rowH * 0.85 + 10;
-      if (infoY + 42 < panel.y + panel.h) {
+      const infoY = by + rowH * 0.6 + 10;
+      if (infoY + 40 <= panel.y + panel.h) {
         ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
         ctx.font = F.mono;
         ctx.fillStyle = pal.textMuted;
         ctx.fillText('s=' + meta.s + ', p=' + meta.p, startX, infoY);
-        ctx.fillText('Re ≥ ' + LK.fmt(meta.xMin, 2), startX, infoY + 22);
-        if (infoY + 44 < panel.y + panel.h) {
-          ctx.fillText('|Im| ≤ ' + LK.fmt(meta.yMax, 2), startX, infoY + 44);
+        ctx.fillText('Re ≥ ' + LK.fmt(meta.xMin, 2), startX, infoY + 20);
+        if (infoY + 56 <= panel.y + panel.h) {
+          ctx.fillText('|Im| ≤ ' + LK.fmt(meta.yMax, 2), startX, infoY + 40);
         }
       }
       ctx.restore();
@@ -2582,9 +2583,9 @@
         stageNodes.push({ name: 'k₄', t: tN + dt, y: yN + dt * ks[2], k: ks[3], col: stageColors[3] });
       }
 
-      const showSideTableau = withButcher && w >= 580;
+      const showSideTableau = withButcher && w >= 620;
       const plotPanel = showSideTableau
-        ? { x: 0, y: 0, w: Math.floor(w * 0.63), h: h }
+        ? { x: 0, y: 0, w: Math.floor(w * 0.60), h: h }
         : { x: 0, y: 0, w: w, h: h };
 
       const legItems = [{ label: 'Exact', color: pal.text, lineWidth: 2.2 }];
@@ -3978,7 +3979,7 @@
           ctx.lineWidth = 2.4;
           ctx.stroke();
 
-          LK.drawLabelPill(ctx, 'Zero-Unstable: max|ζ(0)| = ' + LK.fmt(bdf7RootZero.maxAbs, 3), box.x + box.w - 10, box.y + 20, pal, {
+          LK.drawLabelPill(ctx, 'Unstable: max|ζ(0)| = ' + LK.fmt(bdf7RootZero.maxAbs, 3), box.x + box.w - 10, box.y + 20, pal, {
             align: 'right',
             font: F.mono,
             color: pal.cardinal,
@@ -4069,7 +4070,7 @@
             ctx.stroke();
           }
 
-          LK.drawLabelPill(ctx, 'BDF1-2: All ℂ⁻  ·  BDF7+: Unstable', box.x + box.w - 8, box.y + 18, pal, {
+          LK.drawLabelPill(ctx, 'BDF1–2: ℂ⁻ · k≤6 Zero-Stab.', box.x + box.w - 8, box.y + 18, pal, {
             align: 'right',
             font: F.mono,
             color: pal.teal,
@@ -4469,7 +4470,7 @@
           ctx.stroke();
 
           if (rk4Blow) {
-            LK.drawLabelPill(ctx, 'RK4 Blows Up (Δt > 2.785/κ)', leftBox.x + leftBox.w - 8, leftBox.y + 18, pal, {
+            LK.drawLabelPill(ctx, 'RK4 Blow-Up (κΔt > 2.79)', leftBox.x + leftBox.w - 8, leftBox.y + 18, pal, {
               align: 'right',
               font: F.mono,
               color: pal.cardinal,
@@ -4478,7 +4479,7 @@
               clampTo: leftBox
             });
           } else {
-            LK.drawLabelPill(ctx, 'Fast transient gone by t=' + LK.fmt(tLayer, 2), leftBox.x + leftBox.w - 8, leftBox.y + 18, pal, {
+            LK.drawLabelPill(ctx, 'Fast layer: t < ' + LK.fmt(tLayer, 2), leftBox.x + leftBox.w - 8, leftBox.y + 18, pal, {
               align: 'right',
               font: F.mono,
               color: pal.teal,

@@ -856,8 +856,8 @@
       // Subtle crystallographic orientation triad in lower right
       if (w > 520 && h > 300) {
         const ox = w - 76;
-        const oy = h - 54;
-        const tLen = 30;
+        const oy = h - 68;
+        const tLen = 28;
         const axes = [
           { v: [1, 0, 0], lbl: '[100]', col: pal.cardinal },
           { v: [0, 1, 0], lbl: '[010]', col: pal.teal },
@@ -1284,7 +1284,7 @@
       // Applied shear couple arrows on upper and lower faces (proportional to applied stress)
       const arrowLen = clamp(24 + 34 * Math.min(1.0, Math.sqrt(tauNorm)), 24, 58);
       const shearCol = isRigid && tauNorm < 1.0 ? pal.amber : pal.teal;
-      const ayTop = Math.max(box.y + 30, yTopRow - 10);
+      const ayTop = Math.max(box.y + 32, yTopRow - 10);
       drawArrow(ctx, x0 + 4, ayTop, x0 + 4 + arrowLen, ayTop, shearCol, 2.2, 8);
       const ayBot = Math.min(box.y + box.h - 4, yBotRow + 10);
       drawArrow(ctx, xRightRef - 4, ayBot, xRightRef - 4 - arrowLen, ayBot, withAlpha(shearCol, 0.72), 2.0, 7);
@@ -1302,7 +1302,7 @@
         ctx.strokeRect(xRightRef + 0.5, yTopRow - 3.5, Math.max(1, xNewRight - xRightRef - 1), (ySlip - yTopRow) + 3);
         ctx.restore();
 
-        drawMathRun(ctx, '+1b', Math.min(box.x + box.w - 36, xNewRight + 8), (yTopRow + ySlip) * 0.5, {
+        drawMathRun(ctx, '+1b', Math.min(box.x + box.w - 44, xNewRight + 8), (yTopRow + ySlip) * 0.5, {
           px: 15, mono: true, align: 'left', color: pal.teal, bg: pal.bg, padX: 3, padY: 1
         });
       }
@@ -1315,9 +1315,9 @@
       const isRigid = mode === 'rigid';
 
       const px0 = box.x + 60;
-      const py0 = box.y + 20;
+      const py0 = box.y + 24;
       const pw = Math.max(120, box.w - 82);
-      const ph = Math.max(46, box.h - 46);
+      const ph = Math.max(44, box.h - 50);
 
       function mx(u) { return px0 + clamp(u, 0, 1) * pw; }
       function my(v) { return py0 + ph * 0.5 - (clamp(v, -1.25, 1.25) / 1.25) * (ph * 0.46); }
@@ -1393,7 +1393,10 @@
       }
       ctx.restore();
 
-      drawMathRun(ctx, isRigid ? 'Frenkel Barrier τ(u) / τ_{th} = sin(2πu/b)' : 'Frenkel τ_{th} (dashed) vs. Glide (τ_y ~ 10⁻⁴ μ)', px0 + pw * 0.5, py0 - 11, {
+      const stripTitle = pw < 340
+        ? (isRigid ? 'Frenkel τ(u) / τ_{th} = sin(2πu/b)' : 'Frenkel τ_{th} vs. Glide τ_y')
+        : (isRigid ? 'Frenkel Barrier τ(u) / τ_{th} = sin(2πu/b)' : 'Frenkel τ_{th} (dashed) vs. Glide (τ_y ~ 10⁻⁴ μ)');
+      drawMathRun(ctx, stripTitle, px0 + pw * 0.5, py0 - 12, {
         px: 15, align: 'center', color: pal.text
       });
 
@@ -1571,10 +1574,10 @@
       { id: 'D', p: [-0.72, -0.72,  0.72], idx: '½[-1-11]' }
     ];
     const tFaces = [
-      { sym: 'δ', plane: '(111)', verts: [0, 1, 2], opp: 3, burgers: ['½[011̄]', '½[101̄]', '½[11̄0]'] },
+      { sym: 'δ', plane: '(111)', verts: [1, 2, 3], opp: 0, burgers: ['½[011̄]', '½[101̄]', '½[11̄0]'] },
       { sym: 'γ', plane: '(11̄1)', verts: [0, 1, 3], opp: 2, burgers: ['½[011]', '½[110]', '½[101̄]'] },
       { sym: 'β', plane: '(1̄11)', verts: [0, 2, 3], opp: 1, burgers: ['½[101]', '½[110]', '½[011̄]'] },
-      { sym: 'α', plane: '(111̄)', verts: [1, 2, 3], opp: 0, burgers: ['½[11̄0]', '½[101]', '½[011]'] }
+      { sym: 'α', plane: '(111̄)', verts: [0, 1, 2], opp: 3, burgers: ['½[11̄0]', '½[101]', '½[011]'] }
     ];
     const tEdges = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
 
@@ -1671,9 +1674,9 @@
 
     function drawFCC(ctx, w, h, pal) {
       const narrow = w < 540;
-      const cx = narrow ? w * 0.5 : w * 0.36;
+      const cx = narrow ? w * 0.5 : w * 0.31;
       const cy = narrow ? h * 0.42 : h * 0.50;
-      const scale = Math.min(narrow ? w * 0.36 : w * 0.25, h * 0.36);
+      const scale = Math.min(narrow ? w * 0.34 : w * 0.21, h * 0.34);
 
       const proj = tVerts.map(function (v) {
         return project3D(v.p[0], v.p[1], v.p[2], fccYaw, fccPitch, cx, cy, scale);
@@ -1759,52 +1762,54 @@
         });
       });
 
-      // Right-hand structured crystallographic info table (zero overlap)
+      // Right-hand structured crystallographic info table (zero overlap & fitted)
       if (!narrow) {
-        const lx = Math.max(w * 0.64, cx + scale + 48);
-        let ly = 32;
+        const lx = Math.max(cx + scale + 34, Math.min(w - 235, w * 0.57));
+        const maxInfoW = Math.max(120, w - lx - 12);
+        const stepY = clamp(Math.floor((h - 56) / 10.5), 20, 24);
+        let ly = Math.max(18, Math.floor((h - stepY * 10.2) * 0.5));
         setFont(ctx, 15, true, 500);
         ctx.fillStyle = pal.cardinal;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText('Active Slip Plane ' + selFace.sym + ': ' + selFace.plane, lx, ly);
-        ly += 30;
+        drawFittedText(ctx, 'Active Plane ' + selFace.sym + ': ' + selFace.plane, lx, ly, maxInfoW);
+        ly += Math.round(stepY * 1.25);
 
         setFont(ctx, 15, false, 400);
         ctx.fillStyle = pal.textMuted;
-        ctx.fillText('3 Perfect Burgers Vectors:', lx, ly);
-        ly += 24;
+        drawFittedText(ctx, '3 Perfect Burgers Vectors:', lx, ly, maxInfoW);
+        ly += stepY;
 
         setFont(ctx, 15, true, 400);
         ctx.fillStyle = pal.text;
         selFace.burgers.forEach(function (bv) {
-          ctx.fillText('•  ' + bv, lx + 4, ly);
-          ly += 24;
+          drawFittedText(ctx, '•  ' + bv, lx + 4, ly, maxInfoW - 4);
+          ly += stepY;
         });
 
-        ly += 10;
+        ly += Math.round(stepY * 0.4);
         setFont(ctx, 15, false, 400);
         ctx.fillStyle = pal.teal;
         const vA = tVerts[selFace.verts[0]].id;
         const vB = tVerts[selFace.verts[1]].id;
-        ctx.fillText('Shockley Partial Reaction:', lx, ly);
-        ly += 24;
+        drawFittedText(ctx, 'Shockley Partial Reaction:', lx, ly, maxInfoW);
+        ly += stepY;
         setFont(ctx, 15, true, 400);
         ctx.fillStyle = pal.text;
-        ctx.fillText(vA + vB + ' → ' + vA + selFace.sym + ' + ' + selFace.sym + vB, lx, ly);
-        ly += 28;
+        drawFittedText(ctx, vA + vB + ' → ' + vA + selFace.sym + ' + ' + selFace.sym + vB, lx, ly, maxInfoW);
+        ly += Math.round(stepY * 1.2);
 
         ctx.fillStyle = pal.textMuted;
         setFont(ctx, 15, false, 400);
-        ctx.fillText('4 {111} × 3 ⟨110⟩ = 12 systems', lx, ly);
-        ly += 24;
-        ctx.fillText('Click canvas to cycle plane', lx, ly);
+        drawFittedText(ctx, '4 {111} × 3 ⟨110⟩ = 12 systems', lx, ly, maxInfoW);
+        ly += stepY;
+        drawFittedText(ctx, 'Click canvas to cycle plane', lx, ly, maxInfoW);
       } else {
         setFont(ctx, 15, true, 400);
         ctx.fillStyle = pal.cardinal;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('Plane ' + selFace.sym + ' ' + selFace.plane + ' · ' + selFace.burgers.join(', '), w * 0.5, h - 14);
+        drawFittedText(ctx, 'Plane ' + selFace.sym + ' ' + selFace.plane + ' · ' + selFace.burgers.join(', '), w * 0.5, h - 14, w - 16);
       }
     }
 
@@ -2104,9 +2109,9 @@
 
           // Upper mini plot: E(theta) / E_screw vs theta in [0, 90]
           const gx0 = ex + 14;
-          const gy0 = ey + 16;
+          const gy0 = ey + 14;
           const gw = ew - 28;
-          const gh = Math.max(46, Math.floor(eh * 0.42));
+          const gh = Math.max(42, Math.floor(eh * 0.37));
           const yLo = 0.94;
           const yHi = 1.60;
 
@@ -2168,7 +2173,7 @@
           const barX = ex + 14;
           const barW = ew - 28;
           const barH = 14;
-          const barY = ey + eh - 26;
+          const barY = ey + eh - 22;
           const frac = clamp((eRatio - 1.0) / (eMaxVal - 1.0), 0, 1);
 
           ctx.fillStyle = withAlpha(pal.surface2, 0.9);
@@ -2348,15 +2353,15 @@
           return pref * (x * (x * x - y * y + a2)) / ra4;
         }
         if (compIdx === 1) {
-          // sigma_xx
-          return -pref * (y * (3 * x * x + y * y + 2 * a2)) / ra4;
+          // sigma_xx (Cai et al. 2006 exact equilibrium: + 3 a^2)
+          return -pref * (y * (3 * x * x + y * y + 3 * a2)) / ra4;
         }
         if (compIdx === 2) {
           // sigma_yy
           return pref * (y * (x * x - y * y - a2)) / ra4;
         }
         // Hydrostatic pressure p = -(1+nu)/3 * (sigma_xx + sigma_yy)
-        const sxx = -pref * (y * (3 * x * x + y * y + 2 * a2)) / ra4;
+        const sxx = -pref * (y * (3 * x * x + y * y + 3 * a2)) / ra4;
         const syy = pref * (y * (x * x - y * y - a2)) / ra4;
         return -((1 + NU) / 3) * (sxx + syy);
       }
@@ -3342,11 +3347,11 @@
       }
       ctx.stroke();
 
-      // Reference regime callouts (Si, BCC, FCC)
+      // Reference regime callouts (Si at bottom clear of high curve; BCC/FCC at top clear of low curve)
       const refs = [
-        { wb: 0.38, lbl: 'Si', col: pal.amber },
-        { wb: 0.62, lbl: 'BCC', col: pal.blue },
-        { wb: 1.05, lbl: 'FCC', col: pal.teal }
+        { wb: 0.38, lbl: 'Si', col: pal.amber, bottom: true },
+        { wb: 0.62, lbl: 'BCC', col: pal.blue, bottom: false },
+        { wb: 1.05, lbl: 'FCC', col: pal.teal, bottom: false }
       ];
       refs.forEach(function (rf) {
         const gx = mapRX(rf.wb);
@@ -3358,7 +3363,7 @@
         ctx.lineTo(gx, ry0 + rh);
         ctx.stroke();
         ctx.setLineDash([]);
-        drawMathRun(ctx, rf.lbl, gx, ry0 + 16, {
+        drawMathRun(ctx, rf.lbl, gx, rf.bottom ? (ry0 + rh - 18) : (ry0 + 18), {
           px: 15, mono: true, align: 'center', color: rf.col, bg: pal.bg, padX: 3, padY: 1
         });
       });
@@ -3537,13 +3542,13 @@
     }
 
     function evalPairForce(x, y, sgn) {
-      // Non-singular cutoff a = 0.45 to keep dragging right over origin smooth
+      // Non-singular cutoff a = 0.45 to keep dragging right over origin smooth (Cai 2006 exact)
       const a2 = 0.45 * 0.45;
       const r2 = x * x + y * y;
       const ra2 = r2 + a2;
       const ra4 = ra2 * ra2;
       const sxy = (x * (x * x - y * y + a2)) / ra4;
-      const sxx = -(y * (3 * x * x + y * y + 2 * a2)) / ra4;
+      const sxx = -(y * (3 * x * x + y * y + 3 * a2)) / ra4;
       return {
         fx: sgn * sxy,
         fy: -sgn * sxx
@@ -3821,7 +3826,7 @@
         }
         ctx.restore();
 
-        drawMathRun(ctx, 'Slip-Plane Bowing (κL = ' + kappaL.toFixed(2) + ')', rcx, box1Y - 14, {
+        drawMathRun(ctx, rw < 210 ? ('Bowing (κL = ' + kappaL.toFixed(2) + ')') : ('Slip-Plane Bowing (κL = ' + kappaL.toFixed(2) + ')'), rcx, box1Y - 14, {
           px: 15, align: 'center', color: pal.text
         });
 
@@ -4282,7 +4287,10 @@
       ctx.restore();
 
       // Axis labels
-      drawMathRun(ctx, 'Mobility Law log_{10} v (m/s)  at T = ' + Math.round(tempK) + ' K', px0 + pw * 0.5, py0 - 15, {
+      const mobTitle = pw < 310
+        ? ('log_{10} v (m/s) · T = ' + Math.round(tempK) + ' K')
+        : ('Mobility log_{10} v (m/s) · T = ' + Math.round(tempK) + ' K');
+      drawMathRun(ctx, mobTitle, px0 + pw * 0.5, py0 - 15, {
         px: 15, align: 'center', color: pal.text
       });
       setFont(ctx, 15, true, 400);
@@ -4318,7 +4326,7 @@
       const rw = Math.max(120, w - rx0 - 18);
       const rh = Math.max(100, h - ry0 - 44);
       const rcx = rx0 + rw * 0.5;
-      const rcy = ry0 + rh * 0.5;
+      const rcy = ry0 + rh * 0.54;
 
       ctx.save();
       ctx.strokeStyle = pal.border;
@@ -4329,8 +4337,8 @@
       drawArrow(ctx, rx0 + 14, ry0 + 20, rx0 + 46, ry0 + 20, pal.text, 2.0, 7);
       drawMathRun(ctx, 'b', rx0 + 54, ry0 + 20, { px: 15, mono: true, align: 'left', color: pal.text });
 
-      const maxRX = rw * 0.41;
-      const maxRY = rh * 0.37;
+      const maxRX = rw * 0.40;
+      const maxRY = rh * 0.33;
       const pFrac = loopPhase; // 0.12 .. 1.0
       const alphaFade = pFrac > 0.88 ? clamp((1 - pFrac) / 0.12, 0.15, 1) : 1;
 
@@ -5002,10 +5010,11 @@
         });
         ctx.restore();
 
-        drawMathRun(ctx, 'Precipitate', mx(OBS_X[0]), my(-OBS_R) + 22, {
+        const compactOro = scale < 128;
+        drawMathRun(ctx, compactOro ? 'Particle' : 'Precipitate', mx(OBS_X[0]), my(-OBS_R) + 24, {
           px: 15, align: 'center', color: pal.amber, bg: pal.bg, padX: 4, padY: 1
         });
-        drawMathRun(ctx, 'Orowan Loops: ' + orowanRings[0], mx(OBS_X[1]), my(-OBS_R) + 22, {
+        drawMathRun(ctx, (compactOro ? 'Loops: ' : 'Orowan Loops: ') + orowanRings[0], mx(OBS_X[1]), my(-OBS_R) + 24, {
           px: 15, align: 'center', color: pal.teal, bg: pal.bg, padX: 4, padY: 1
         });
         drawArrow(ctx, 28, h - 32, 28, h - 76, pal.amber, 2.2, 8);
@@ -5435,11 +5444,11 @@
         }
       }
 
-      // Arm labels
+      // Arm labels placed on opposite outer arms (zero overlap at all angles phi)
       const lb1 = P(p1A[0], p1A[1], p1A[2]);
-      const lb2 = P(p2A[0], p2A[1], p2A[2]);
-      drawMathRun(ctx, 'b_1', clamp(lb1.x - 18, 36, w - 12), lb1.y, { px: 15, mono: true, align: 'right', color: pal.teal, bg: pal.bg, padX: 3, padY: 1 });
-      drawMathRun(ctx, 'b_2', clamp(lb2.x - 18, 36, w - 12), lb2.y, { px: 15, mono: true, align: 'right', color: pal.blue, bg: pal.bg, padX: 3, padY: 1 });
+      const lb2 = P(p2B[0], p2B[1], p2B[2]);
+      drawMathRun(ctx, 'b_1', clamp(lb1.x - 16, 36, w - 12), clamp(lb1.y, 44, h - 18), { px: 15, mono: true, align: 'right', color: pal.teal, bg: pal.bg, padX: 3, padY: 1 });
+      drawMathRun(ctx, 'b_2', clamp(lb2.x + 16, 12, w - 36), clamp(lb2.y, 44, h - 18), { px: 15, mono: true, align: 'left', color: pal.blue, bg: pal.bg, padX: 3, padY: 1 });
     }
 
     function drawDipole(ctx, w, h, pal) {
@@ -6149,7 +6158,7 @@
         const rx0 = leftW + 46;
         const rw = Math.max(120, w - rx0 - 18);
         const topBoxY = 34;
-        const topBoxH = Math.floor((h - 92) * 0.54);
+        const topBoxH = Math.max(66, Math.floor((h - 108) * 0.50));
 
         // Arrhenius: log10(D_v) in [-32, -12] vs 1000/T in [1.0, 3.4]
         const invMin = 1.0, invMax = 3.4;
@@ -6202,7 +6211,7 @@
         ctx.fillText('1000/T (K⁻¹)', rx0 + rw * 0.5, topBoxY + topBoxH + 4);
 
         // Bottom right: Chemical potential breakdown bars (Osmotic vs Mechanical vs Net)
-        const barTop = topBoxY + topBoxH + 42;
+        const barTop = topBoxY + topBoxH + 46;
         const bars = [
           { lbl: 'Osmotic', val: cl.muOsmMeV, col: pal.teal },
           { lbl: 'Mech f_c', val: cl.muMechMeV, col: pal.amber },
@@ -6224,11 +6233,11 @@
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(zeroX, barTop + 2);
-        ctx.lineTo(zeroX, barTop + 76);
+        ctx.lineTo(zeroX, barTop + 70);
         ctx.stroke();
 
         bars.forEach(function (b, idx) {
-          const by = barTop + 8 + idx * 24;
+          const by = barTop + 6 + idx * 22;
           const bw = clamp(b.val / barMax, -1, 1) * halfSpan;
           ctx.fillStyle = b.col;
           if (bw >= 0) ctx.fillRect(zeroX, by, Math.max(2, bw), 12);

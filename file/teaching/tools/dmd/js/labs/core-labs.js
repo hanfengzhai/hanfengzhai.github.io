@@ -586,7 +586,7 @@
         id: 'svd',
         idx: 1,
         pill: '2. Truncated SVD',
-        shortTitle: '2. Truncated SVD',
+        shortTitle: '2. SVD Basis',
         subtitle: 'U_r Σ_r V_r*',
         dims: 'n×r, r×r',
         eq: 'X ≈ U_r Σ_r V_r*',
@@ -606,7 +606,7 @@
         id: 'forecast',
         idx: 3,
         pill: '4. Modes Φ & Forecast',
-        shortTitle: '4. Modes & Forecast',
+        shortTitle: '4. Forecast',
         subtitle: 'Φ, x(t)',
         dims: 'n×r',
         eq: 'x(t) = Σ φ_j exp(ω_j t) b_j',
@@ -848,12 +848,14 @@
         ctx.restore();
       } else if (activeStage === 2) {
         // Stage 3 preview: Complex eigenvalues mu_j on unit circle + reduced A_tilde size
-        const R = Math.min(plotBox.h * 0.37, plotBox.w * 0.24, 62);
-        const cx = plotBox.x + Math.min(plotBox.w * 0.36, R * 1.45 + 16);
-        const cy = plotBox.y + plotBox.h * 0.52;
+        const R = Math.min(plotBox.h * 0.34, plotBox.w * 0.22, 58);
+        const cx = plotBox.x + Math.min(plotBox.w * 0.32, R * 1.38 + 18);
+        const cy = plotBox.y + plotBox.h * 0.54;
+        const listX = Math.max(cx + R + 60, cx + R * 1.48 + 14);
         const uc = UI.drawUnitCircle(ctx, cx, cy, R, pal, {
           showLabels: R >= 46,
-          showAxisNames: R >= 40
+          showAxisNames: R >= 40,
+          maxRightX: listX - 8
         });
 
         ctx.save();
@@ -876,7 +878,6 @@
         }
 
         // Right-side compact spectrum table if width allows
-        const listX = cx + R * 1.48 + 14;
         if (listX + 125 < plotBox.x + plotBox.w) {
           const pairs = groupEigenPairs(dmdRes);
           ctx.font = UI.FONT_SANS_BOLD;
@@ -1447,7 +1448,7 @@
         drawPanelCard(ctx, rightBox, pal);
         const tMax = (nt - 1) * dt;
         const envMax = Math.max(1.3, Math.exp(Math.max(0, state.sigma2) * tMax) * 1.15);
-        const rTitleF = 'True Temporal Components';
+        const rTitleF = 'True Signals';
         const axR = UI.drawGridAxes(ctx, rightBox, pal, [0, tMax], [-envMax, envMax], {
           pad: { left: 52, right: 14, top: 28, bottom: 28 },
           title: rTitleF,
@@ -1502,7 +1503,7 @@
           ctx,
           leftBox,
           pal,
-          'POD Spatial Modes u₁, u₂',
+          'POD Modes u₁, u₂',
           cache.u1,
           cache.u2,
           g1Unit,
@@ -1518,7 +1519,7 @@
         for (let b = 0; b < cache.freqs.length; b++) {
           specMax = Math.max(specMax, cache.dftV1.mags[b], cache.dftV2.mags[b]);
         }
-        const rTitleP = 'POD Spectra (Mixed)';
+        const rTitleP = 'POD Spectra';
         const axR = UI.drawGridAxes(ctx, rightBox, pal, [0, fMax], [0, specMax * 1.18], {
           pad: { left: 52, right: 14, top: 28, bottom: 28 },
           title: rTitleP,
@@ -1631,11 +1632,14 @@
         UI.drawDashed(ctx, axR.toX(f1True), axR.plotBox.y, axR.toX(f1True), axR.plotBox.y + axR.plotBox.h, pal.blue, [3, 4], 1.3);
         UI.drawDashed(ctx, axR.toX(cache.f2True), axR.plotBox.y, axR.toX(cache.f2True), axR.plotBox.y + axR.plotBox.h, pal.cardinal, [3, 4], 1.3);
 
-        ctx.font = UI.FONT_MONO;
-        ctx.fillStyle = pal.textMuted;
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'top';
-        ctx.fillText('σ₂ invisible to FFT', axR.plotBox.x + axR.plotBox.w - 8, axR.plotBox.y + 6);
+        UI.drawLabelPill(ctx, 'σ₂ invisible to FFT', axR.plotBox.x + axR.plotBox.w - 6, axR.plotBox.y + 18, pal, {
+          align: 'right',
+          clampTo: axR.plotBox,
+          clampPad: 6,
+          color: pal.textMuted,
+          bg: UI.withAlpha(pal.surface, 0.92),
+          font: UI.FONT_MONO
+        });
         ctx.restore();
       } else {
         // Exact DMD view: Left = separated spatial modes Re(phi_1), Re(phi_2) vs true g1, g2
@@ -1646,7 +1650,7 @@
           ctx,
           leftBox,
           pal,
-          'Exact DMD Re(φ₁), Re(φ₂)',
+          'DMD Modes φ₁, φ₂',
           m0.spatial,
           m1.spatial,
           g1Unit,
@@ -1662,7 +1666,7 @@
           tAbsMax = Math.max(tAbsMax, Math.abs(m0.temporal[k]), Math.abs(m1.temporal[k]));
         }
         tAbsMax *= 1.15;
-        const rTitleD = 'DMD Pure Dynamics';
+        const rTitleD = 'DMD Dynamics';
         const axR = UI.drawGridAxes(ctx, rightBox, pal, [0, (nt - 1) * dt], [-tAbsMax, tAbsMax], {
           pad: { left: 52, right: 14, top: 28, bottom: 28 },
           title: rTitleD,
@@ -1922,7 +1926,7 @@
       }
       yLim = Math.min(3.2, yLim * 1.15);
 
-      const stTitle = 'One-Step Fit: A x(' + state.frame + ') ≈ x(' + (state.frame + 1) + ')';
+      const stTitle = 'Step Fit: A x(' + state.frame + ') ≈ x(' + (state.frame + 1) + ')';
       const axBot = UI.drawGridAxes(ctx, botBox, pal, [-1, 1], [-yLim, yLim], {
         pad: { left: 52, right: 14, top: 28, bottom: 26 },
         title: stTitle,
@@ -2221,14 +2225,22 @@
         const tauLog = UI.clamp(Math.log10(svdCache.tau), logMin, logMax);
         const ty = axTop.toY(tauLog);
         UI.drawDashed(ctx, axTop.plotBox.x, ty, axTop.plotBox.x + axTop.plotBox.w, ty, pal.teal, [6, 4], 1.8);
-        ctx.font = UI.FONT_MONO;
-        ctx.fillStyle = pal.teal;
-        ctx.textAlign = 'right';
-        ctx.textBaseline = ty > axTop.plotBox.y + 24 ? 'bottom' : 'top';
-        ctx.fillText(
+        const pillY = ty > axTop.plotBox.y + 30 ? ty - 16 : ty + 16;
+        UI.drawLabelPill(
+          ctx,
           'τ* = ' + UI.fmt(svdCache.tau, 2) + ' (r_GD=' + svdCache.rGd + ')',
           axTop.plotBox.x + axTop.plotBox.w - 6,
-          ty > axTop.plotBox.y + 24 ? ty - 4 : ty + 4
+          pillY,
+          pal,
+          {
+            align: 'right',
+            clampTo: axTop.plotBox,
+            clampPad: 5,
+            color: pal.teal,
+            border: UI.withAlpha(pal.teal, 0.5),
+            bg: UI.withAlpha(pal.surface, 0.94),
+            font: UI.FONT_MONO
+          }
         );
       }
       ctx.restore();
@@ -2658,10 +2670,10 @@
           }
         }
 
-        const matTop = card.y + 44;
+        const matTop = card.y + 42;
         const matPad = 18;
         const availW = card.w - matPad * 2 - 26;
-        const availH = card.h - (matTop - card.y) - 42;
+        const availH = card.h - (matTop - card.y) - 54;
         const side = Math.max(80, Math.min(availW, availH));
         const mx = card.x + (card.w - side) * 0.5;
         const my = matTop + (availH - side) * 0.5;
@@ -2725,13 +2737,14 @@
 
         const hasTable = card.w >= 470;
         const ucAreaW = hasTable ? card.w * 0.58 : card.w;
-        const R = Math.min(ucAreaW * 0.34, (card.h - 56) * 0.37, 112);
+        const R = Math.max(36, Math.min(ucAreaW * 0.5 - 58, (card.h - 56) * 0.35, 108));
         const cx = card.x + ucAreaW * 0.5;
         const cy = card.y + 34 + (card.h - 42) * 0.5;
 
         const uc = UI.drawUnitCircle(ctx, cx, cy, R, pal, {
           axisScale: 1.24,
-          rings: [0.5, 0.75]
+          rings: [0.5, 0.75],
+          maxRightX: card.x + ucAreaW - (hasTable ? 14 : 8)
         });
 
         ctx.save();
@@ -2796,7 +2809,7 @@
         }
         yLim *= 1.18;
 
-        const mTitle = 'Dominant Mode Re(φ): Exact vs Proj';
+        const mTitle = 'Dominant Mode Re(φ)';
         const axM = UI.drawGridAxes(ctx, topBox, pal, [-1, 1], [-yLim, yLim], {
           pad: { left: 54, right: 14, top: 28, bottom: 26 },
           title: mTitle,
@@ -3141,12 +3154,13 @@
       ctx.fillText('Discrete z-Plane (Drag μ₁)', zBox.x + 12, zBox.y + 10);
       ctx.restore();
 
-      const R = Math.min((zBox.w - 30) * 0.34, (zBox.h - 56) * 0.34, 110);
+      const R = Math.max(36, Math.min(zBox.w * 0.5 - 56, (zBox.h - 56) * 0.33, 106));
       const cx = zBox.x + zBox.w * 0.5;
       const cy = zBox.y + 30 + (zBox.h - 40) * 0.5;
       const uc = UI.drawUnitCircle(ctx, cx, cy, R, pal, {
-        axisScale: 1.32,
-        rings: [0.5]
+        axisScale: 1.30,
+        rings: [0.5],
+        maxRightX: zBox.x + zBox.w - 8
       });
       zPlaneGeom = { box: zBox, uc: uc };
 
@@ -3165,6 +3179,8 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
+      const closeConj = Math.abs(state.mu.im) > 0.04 && Math.abs(my - cyConj) < 24;
+
       // Conjugate twin if imaginary part is visible
       if (Math.abs(state.mu.im) > 0.04) {
         ctx.strokeStyle = UI.withAlpha(poleColor, 0.38);
@@ -3181,8 +3197,12 @@
         ctx.font = UI.FONT_MONO;
         ctx.fillStyle = pal.textMuted;
         ctx.textAlign = putLeft ? 'right' : 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('μ₁*', mx + (putLeft ? -10 : 10), UI.clamp(cyConj, zBox.y + 36, zBox.y + zBox.h - 14));
+        const conjBelow = cyConj >= my;
+        ctx.textBaseline = closeConj ? (conjBelow ? 'top' : 'bottom') : 'middle';
+        const conjY = closeConj
+          ? (conjBelow ? cyConj + 8 : cyConj - 8)
+          : UI.clamp(cyConj, zBox.y + 36, zBox.y + zBox.h - 14);
+        ctx.fillText('μ₁*', mx + (putLeft ? -10 : 10), conjY);
       }
 
       // Main spoke & draggable handle mu_1
@@ -3209,8 +3229,9 @@
       ctx.font = UI.FONT_MONO_BOLD;
       ctx.fillStyle = pal.text;
       ctx.textAlign = putLeft ? 'right' : 'left';
-      ctx.textBaseline = my < zBox.y + 48 ? 'top' : 'bottom';
-      ctx.fillText('μ₁', mx + (putLeft ? -11 : 11), my < zBox.y + 48 ? my + 8 : my - 6);
+      const mainBelow = closeConj ? (my > cyConj) : (my < zBox.y + 48);
+      ctx.textBaseline = mainBelow ? 'top' : 'bottom';
+      ctx.fillText('μ₁', mx + (putLeft ? -11 : 11), mainBelow ? my + 8 : my - 8);
       ctx.restore();
 
       // 2. Right Top panel: Continuous s-plane (sigma vs Im(omega) = 2 pi f)
@@ -3583,7 +3604,7 @@
       }
       yAbs = Math.min(4.2, yAbs * 1.18);
 
-      const rollTitle = 'Signal Rollout (Train | Forecast)';
+      const rollTitle = 'Rollout (Train | Forecast)';
       const axTop = UI.drawGridAxes(ctx, topBox, pal, [0, mTotal - 1], [-yAbs, yAbs], {
         pad: { left: 52, right: 14, top: 28, bottom: 26 },
         title: rollTitle,
@@ -3675,7 +3696,7 @@
       }
       maxAmp *= 1.18;
 
-      const ampTitle = 'Mode Amplitudes |b₀| vs |b_opt|';
+      const ampTitle = 'Mode Amplitudes |b|';
       const axBot = UI.drawGridAxes(ctx, botBox, pal, [0.4, 3.6], [0, maxAmp], {
         pad: { left: 52, right: 14, top: 28, bottom: 26 },
         title: ampTitle,
@@ -4168,10 +4189,12 @@
       drawPanelCard(ctx, botBox, pal);
       const splitX = botBox.x + Math.min(180, Math.max(130, botBox.w * 0.38));
 
-      // Unit circle in left part of bottom strip
-      const ucR = Math.min((splitX - botBox.x) * 0.34, botBox.h * 0.36, 40);
+      // Unit circle in left part of bottom strip (positioned cleanly below "Spectrum μ" title)
+      const ucTop = botBox.y + 26;
+      const ucAvailH = Math.max(44, botBox.h - 32);
+      const ucR = Math.min((splitX - botBox.x) * 0.34, ucAvailH * 0.38, 35);
       const ucCx = botBox.x + (splitX - botBox.x) * 0.5;
-      const ucCy = botBox.y + botBox.h * 0.52;
+      const ucCy = ucTop + ucAvailH * 0.5;
       const uc = UI.drawUnitCircle(ctx, ucCx, ucCy, ucR, pal, {
         axisScale: 1.22,
         rings: [],

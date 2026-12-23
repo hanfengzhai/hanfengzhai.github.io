@@ -82,21 +82,49 @@
         overviewHint: 'Free Fall vs. Constrained Pendulum',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\begin{aligned} m\ddot{x} &= -2\lambda x, \qquad m\ddot{y} = -mg - 2\lambda y \\[4pt] g(x,y) &= x^2 + y^2 - L^2 = 0 \end{aligned}$$</div>
+            <div class="eq-math">$$\begin{aligned} m\ddot{x} &= -2\lambda x, \qquad m\ddot{y} = -mg_0 - 2\lambda y \\[4pt] g(x,y) &= x^2 + y^2 - L^2 = 0 \end{aligned}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$m$</span> mass</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$(x,y)$</span> bob coordinates</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$g_0$</span> gravity</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$L$</span> rod length</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\lambda(t)$</span> tension multiplier</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$g(x,y)$</span> constraint</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>The problem:</strong> gravity pulls a mass downward while a rigid rod locks it onto a circle of radius $L$.</li>
-            <li><strong>Why DAEs:</strong> motion laws (ODEs) couple directly to hard algebraic rules that hold at every instant.</li>
+            <li><strong>The physical system:</strong> gravity pulls a mass $m$ downward while a rigid rod locks $(x, y)$ onto a circle of radius $L$.</li>
+            <li><strong>Why DAEs arise:</strong> differential motion laws couple directly to an algebraic constraint $g(x, y) = 0$ that must hold at every instant.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
-              <div class="eq-math">$$\mathbf{F}_c = -\lambda\,\nabla g(x,y) = -2\lambda\begin{pmatrix}x\\y\end{pmatrix}, \qquad T = \|\mathbf{F}_c\| = 2\lambda L$$</div>
-              <p>The multiplier $\lambda(t)$ supplies the exact inward rod tension required to enforce $x^2 + y^2 = L^2$ continuously.</p>
+              <div class="eq-math">$$\mathbf{F}_c = -\lambda\,\nabla g(x,y) = -2\lambda\begin{pmatrix}x\\y\end{pmatrix}, \qquad T = 2\lambda L$$</div>
+              <p>The multiplier $\lambda(t)$ supplies the exact signed inward rod tension $T$ (with magnitude $\|\mathbf{F}_c\| = 2|\lambda|L$) required to enforce $x^2 + y^2 = L^2$ continuously.</p>
             </div>
           </details>
         `,
         symbols: [
+          {
+            sym: R`$m$`,
+            short: 'Bob mass',
+            desc: R`Inertial mass of the constrained pendulum bob.`
+          },
+          {
+            sym: R`$(x, y)$`,
+            short: 'Cartesian coordinates',
+            desc: R`Horizontal and vertical bob position measured from the pivot at $(0, 0)$, with accelerations $(\ddot{x}, \ddot{y})$.`
+          },
+          {
+            sym: R`$g_0$`,
+            short: 'Gravitational acceleration',
+            desc: R`Downward acceleration due to gravity ($g_0 \approx 9.81\text{ m/s}^2$).`
+          },
+          {
+            sym: R`$L$`,
+            short: 'Rod length',
+            desc: R`Fixed rigid radius of the circular constraint manifold.`
+          },
           {
             sym: R`$g(x,y)$`,
             short: 'Constraint function',
@@ -108,9 +136,9 @@
             desc: R`Unknown algebraic scalar generating the normal constraint force $\mathbf{F}_c = -\lambda \nabla g$.`
           },
           {
-            sym: R`$L$`,
-            short: 'Rod length',
-            desc: R`Fixed rigid radius of the circular constraint manifold.`
+            sym: R`$\mathbf{F}_c, T$`,
+            short: 'Constraint force & tension',
+            desc: R`Normal rod reaction $\mathbf{F}_c = -\lambda\nabla g$ and signed inward tension $T = 2\lambda L$ with magnitude $\|\mathbf{F}_c\| = 2|\lambda|L$.`
           }
         ]
       },
@@ -123,6 +151,7 @@
         labId: null,
         title: 'DAE roadmap',
         plainTitle: 'DAE roadmap',
+        lead: 'From the constrained pendulum, we develop DAE theory across structure, differential index, and stabilized implicit solvers.',
         overviewHint: 'Four-Part Deck Navigator',
         outlineItems: [
           {
@@ -173,16 +202,23 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$M\,\dot{y} = f(t, y), \qquad M = \begin{pmatrix} 1 & 0 \\ 0 & \varepsilon \end{pmatrix} \xrightarrow{\;\varepsilon \to 0\;} \det M = 0$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$M$</span> mass matrix</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$y=(x,z)^T$</span> state vector</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$f=(f_1,g)^T$</span> vector field</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$t$</span> time</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\varepsilon$</span> fast timescale</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Singular limit:</strong> sending $\varepsilon \to 0$ collapses fast relaxation into an instant algebraic rule.</li>
-            <li><strong>No matrix inverse:</strong> when $\det M = 0$, $M^{-1}$ ceases to exist and trajectories live on $g(y) = 0$.</li>
+            <li><strong>Singular limit:</strong> sending $\varepsilon \to 0$ collapses fast relaxation in $z$ into an instantaneous algebraic law $g(x, z) = 0$.</li>
+            <li><strong>No matrix inverse:</strong> once $\det M = 0$, $M^{-1}$ fails to exist, motivating the explicit split of $y$ into differential and algebraic parts.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\dot{x} = f_1(x, z), \qquad \varepsilon\,\dot{z} = g(x, z)$$</div>
-              <p>For small $\varepsilon \gt 0$, the fast state $z$ crosses a boundary layer of duration $\mathcal{O}(\varepsilon)$ onto the slow curve $g(x,z) = 0$.</p>
+              <p>For small $\varepsilon \gt 0$, the fast state $z$ crosses a boundary layer of duration $\mathcal{O}(\varepsilon)$ onto the slow manifold $g(x,z) = 0$.</p>
             </div>
           </details>
         `,
@@ -190,17 +226,27 @@
           {
             sym: R`$M$`,
             short: 'Mass matrix',
-            desc: R`Matrix multiplying $\dot{y}$ in $M\dot{y} = f(t,y)$; invertible for ODEs and singular ($\det M = 0$) for DAEs.`
+            desc: R`Matrix multiplying $\dot{y}$ in $M\dot{y} = f(t,y)$. It is invertible for ODEs and singular ($\det M = 0$) for DAEs.`
+          },
+          {
+            sym: R`$y(t), \dot{y}$`,
+            short: 'Full state & time rate',
+            desc: R`Combined state vector $y = (x, z)^T$ pairing differential state $x$ with fast or algebraic state $z$.`
+          },
+          {
+            sym: R`$f(t, y)$`,
+            short: 'Right-hand side',
+            desc: R`Coupled governing field $f = (f_1, g)^T$ evaluated at time $t$ and state $y$.`
           },
           {
             sym: R`$\varepsilon$`,
             short: 'Perturbation parameter',
-            desc: R`Fast relaxation timescale separating stiff ODE transients from the exact DAE limit $\varepsilon = 0$.`
+            desc: R`Fast relaxation timescale separating stiff ODE transients of duration $\mathcal{O}(\varepsilon)$ from the exact DAE limit $\varepsilon = 0$.`
           },
           {
-            sym: R`$y(t)$`,
-            short: 'Full state vector',
-            desc: R`Combined vector containing differential states and algebraic variables.`
+            sym: R`$f_1, g$`,
+            short: 'Slow & constraint components',
+            desc: R`Differential rate $f_1(x, z)$ for $\dot{x}$ and fast residual $g(x, z)$ collapsing to $g(x, z) = 0$ at $\varepsilon = 0$.`
           }
         ]
       },
@@ -217,16 +263,23 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\dot{x} = f(t, x, z), \qquad 0 = g(t, x, z)$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$x(t)$</span> differential state</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$z(t)$</span> algebraic state</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$f$</span> evolution law</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$g$</span> constraint</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$t$</span> time</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Two roles:</strong> differential states $x$ evolve smoothly while algebraic states $z$ satisfy $g = 0$ directly.</li>
-            <li><strong>Instant slaving:</strong> whenever $\partial g / \partial z$ is invertible, $z$ tracks the manifold $z = \phi(x)$ with zero lag.</li>
+            <li><strong>Two distinct roles:</strong> differential states $x$ evolve smoothly via $\dot{x} = f$, while algebraic states $z$ satisfy $g = 0$ directly.</li>
+            <li><strong>Instant slaving:</strong> wherever the Jacobian $g_z = \partial g / \partial z$ is invertible, $z$ tracks a unique branch $z = \phi(t, x)$ with zero lag.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
-              <div class="eq-math">$$\det\!\left(\frac{\partial g}{\partial z}\right) \neq 0 \implies \frac{dz}{dx} = -\left(\frac{\partial g}{\partial z}\right)^{-1}\frac{\partial g}{\partial x}$$</div>
-              <p>At a fold point where $\partial g / \partial z = 0$, the local branch $z = \phi(x)$ loses uniqueness and index rises.</p>
+              <div class="eq-math">$$\det\!\left(\frac{\partial g}{\partial z}\right) \neq 0 \implies \frac{\partial \phi}{\partial x} = -\left(\frac{\partial g}{\partial z}\right)^{-1}\frac{\partial g}{\partial x}$$</div>
+              <p>By the implicit function theorem, $g(t, x, \phi(t,x)) = 0$ locally whenever $g_z$ is nonsingular. At a fold point where $\det(g_z) = 0$, local uniqueness breaks down and structural difficulty increases.</p>
             </div>
           </details>
         `,
@@ -242,9 +295,24 @@
             desc: R`State determined instantaneously by the algebraic constraint $g(t, x, z) = 0$.`
           },
           {
-            sym: R`$g_z$`,
-            short: 'Constraint Jacobian',
-            desc: R`Partial derivative matrix $\partial g / \partial z$; nonsingular $g_z$ defines an index-1 semi-explicit DAE.`
+            sym: R`$f(t, x, z)$`,
+            short: 'Differential right-hand side',
+            desc: R`Vector field governing the time evolution $\dot{x} = f(t, x, z)$ at time $t$.`
+          },
+          {
+            sym: R`$g(t, x, z)$`,
+            short: 'Algebraic constraint',
+            desc: R`Equation $g(t, x, z) = 0$ restricting $(x, z)$ to the constraint manifold.`
+          },
+          {
+            sym: R`$g_z, g_x$`,
+            short: 'Constraint Jacobians',
+            desc: R`Partial derivative matrices $\partial g / \partial z$ and $\partial g / \partial x$. Invertible $g_z$ defines an index-1 semi-explicit DAE.`
+          },
+          {
+            sym: R`$\phi(t, x)$`,
+            short: 'Local manifold map',
+            desc: R`Implicit branch solving $g(t, x, \phi(t, x)) = 0$ near any point with $\det(g_z) \neq 0$.`
           }
         ]
       },
@@ -261,24 +329,36 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\begin{aligned} C\,\dot{v}_C &= \frac{v_1 - v_C}{R_2} \\[4pt] 0 &= \frac{v_1 - v_{\mathrm{in}}(t)}{R_1} + \frac{v_1 - v_C}{R_2} + \frac{v_1}{R_3} \end{aligned}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$C$</span> capacitance</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$v_C$</span> capacitor voltage</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$v_1$</span> algebraic node</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$v_{\mathrm{in}}$</span> source input</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$R_1, R_2, R_3$</span> resistances</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Modified nodal analysis:</strong> capacitors store energy via ODEs while resistor junctions obey Kirchhoff laws.</li>
-            <li><strong>Instant node jump:</strong> algebraic voltage $v_1(t)$ jumps at step inputs while $v_C(t)$ stays continuous.</li>
+            <li><strong>Invertible algebraic block:</strong> capacitors obey ODEs while resistor junctions satisfy Kirchhoff current balance with nonzero $\partial g / \partial v_1$.</li>
+            <li><strong>Instant node jump:</strong> algebraic voltage $v_1(t)$ jumps immediately at step inputs while differential voltage $v_C(t)$ stays continuous.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\begin{pmatrix} C & 0 \\ 0 & 0 \end{pmatrix}\begin{pmatrix}\dot{v}_C \\ \dot{v}_1\end{pmatrix} = \begin{pmatrix} -G_2 & G_2 \\ G_2 & -(G_1 + G_2 + G_3) \end{pmatrix}\begin{pmatrix}v_C \\ v_1\end{pmatrix} + \begin{pmatrix} 0 \\ G_1 v_{\mathrm{in}}(t) \end{pmatrix}$$</div>
-              <p>Here $G_k = 1 / R_k$ is conductance. Adding an inductor $L$ appends $L\dot{i}_L = v_1 - v_C - R_2 i_L$ while keeping node 1 algebraic.</p>
+              <p>Here $G_k = 1 / R_k$ is conductance. Adding an inductor $L$ with current $i_L$ appends $L\dot{i}_L = v_1 - v_C - R_2 i_L$ while keeping node 1 algebraic.</p>
             </div>
           </details>
         `,
         symbols: [
           {
+            sym: R`$C$`,
+            short: 'Capacitance',
+            desc: R`Energy storage parameter linking current to voltage rate via $C\dot{v}_C = i_C$.`
+          },
+          {
             sym: R`$v_C(t)$`,
             short: 'Capacitor voltage',
-            desc: R`Differential state evolving smoothly according to charge conservation $C\dot{v}_C = i_C$.`
+            desc: R`Differential state evolving smoothly according to charge conservation.`
           },
           {
             sym: R`$v_1(t)$`,
@@ -288,7 +368,17 @@
           {
             sym: R`$v_{\mathrm{in}}(t)$`,
             short: 'Input source voltage',
-            desc: R`External driving waveform applied to resistor $R_1$.`
+            desc: R`External driving waveform applied to resistor $R_1$ at time $t$.`
+          },
+          {
+            sym: R`$R_k, G_k$`,
+            short: 'Resistance & conductance',
+            desc: R`Branch resistances $R_1, R_2, R_3$ and corresponding conductances $G_k = 1/R_k$.`
+          },
+          {
+            sym: R`$L, i_L$`,
+            short: 'Inductance & branch current',
+            desc: R`Optional series inductor $L$ and differential current $i_L(t)$ in the RLC circuit mode.`
           }
         ]
       },
@@ -304,17 +394,25 @@
         overviewHint: 'Cartesian States & Tension λ(t)',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\begin{aligned} \dot{x} &= u, \qquad m\dot{u} = -2\lambda x \\[3pt] \dot{y} &= v, \qquad m\dot{v} = -mg - 2\lambda y \\[3pt] 0 &= x^2 + y^2 - L^2 \end{aligned}$$</div>
+            <div class="eq-math">$$\begin{aligned} \dot{x} &= u, \qquad m\dot{u} = -2\lambda x \\[3pt] \dot{y} &= v, \qquad m\dot{v} = -mg_0 - 2\lambda y \\[3pt] 0 &= x^2 + y^2 - L^2 \end{aligned}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$(x,y)$</span> position</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$(u,v)$</span> velocity</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$m$</span> mass</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$g_0$</span> gravity</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$L$</span> rod length</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\lambda(t)$</span> multiplier</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Dynamic tension:</strong> $\lambda(t)$ rises at the bottom of the swing and can turn negative near the top.</li>
-            <li><strong>Missing $\lambda$ in $g$:</strong> the constraint equation lacks $\lambda$ directly, raising the structural difficulty.</li>
+            <li><strong>Dynamic tension:</strong> $\lambda(t)$ peaks at the bottom of the swing and can turn negative (compression) near the top.</li>
+            <li><strong>Singular algebraic Jacobian:</strong> unlike node voltage $v_1$ in a circuit, $\lambda$ is absent from $g = 0$ ($\partial g/\partial \lambda = 0$), raising structural difficulty.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
-              <div class="eq-math">$$\lambda(t) = \frac{m}{2 L^2}\bigl(u^2 + v^2 - g\,y\bigr)$$</div>
-              <p>Because $\partial g / \partial \lambda = 0$, recovering $\lambda$ requires differentiating the position constraint twice.</p>
+              <div class="eq-math">$$\lambda(t) = \frac{m}{2 L^2}\bigl(u^2 + v^2 - g_0\,y\bigr)$$</div>
+              <p>Because $\partial g / \partial \lambda = 0$, recovering $\lambda$ requires differentiating the position constraint twice, motivating the differential index next.</p>
             </div>
           </details>
         `,
@@ -330,9 +428,14 @@
             desc: R`Horizontal and vertical velocity components $(\dot{x}, \dot{y})$.`
           },
           {
+            sym: R`$m, g_0, L$`,
+            short: 'Physical parameters',
+            desc: R`Pendulum mass $m$, gravitational acceleration $g_0$, and fixed rigid rod length $L$.`
+          },
+          {
             sym: R`$\lambda(t)$`,
             short: 'Tension multiplier',
-            desc: R`Algebraic multiplier proportional to radial rod tension $T = 2\lambda L$.`
+            desc: R`Algebraic multiplier proportional to signed radial rod tension $T = 2\lambda L$.`
           }
         ]
       },
@@ -348,17 +451,24 @@
         overviewHint: 'Counting d/dt Steps to Explicit ODE',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\nu = \min\Bigl\{\, k \in \mathbb{N}_0 \;\Big|\; \frac{d^k}{dt^k} F(t, y, \dot{y}) = 0 \;\Longrightarrow\; \dot{y} = \Phi(t, y) \,\Bigr\}$$</div>
+            <div class="eq-math">$$\nu = \min\Bigl\{\, k \in \mathbb{N}_0 \;\Big|\; \bigl\{F, \tfrac{dF}{dt}, \dots, \tfrac{d^k F}{dt^k}\bigr\} = 0 \;\Longrightarrow\; \dot{y} = \Phi(t, y) \,\Bigr\}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\nu$</span> differential index</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$k$</span> derivative count</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$F$</span> DAE residual</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$y, \dot{y}$</span> state &amp; rate</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\Phi$</span> explicit ODE field</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Counting derivatives:</strong> the index $\nu$ counts how many time differentiations uncover an ODE for every variable.</li>
-            <li><strong>Pendulum is index 3:</strong> differentiating $g = 0$ three times yields velocity, acceleration, and finally $\dot{\lambda}$.</li>
+            <li><strong>Counting derivatives:</strong> the index $\nu$ counts how many total time differentiations uncover an explicit ODE for every variable.</li>
+            <li><strong>Pendulum is index 3:</strong> differentiating $g = 0$ three times yields velocity, acceleration (solving $\lambda$), and finally $\dot{\lambda}$.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
-              <div class="eq-math">$$\begin{aligned} k=0:\; &x^2 + y^2 = L^2 \quad (\text{position}) \\ k=1:\; &xu + yv = 0 \quad (\text{velocity}) \\ k=2:\; &u^2 + v^2 - gy - \tfrac{2\lambda}{m}L^2 = 0 \quad (\text{gives } \lambda) \\ k=3:\; &\dot{\lambda} = -\tfrac{3 m g}{2 L^2} v \quad (\text{explicit ODE}) \end{aligned}$$</div>
-              <p>An ordinary ODE has $\nu = 0$, a circuit with invertible $g_z$ has $\nu = 1$, and holonomic mechanics has $\nu = 3$.</p>
+              <div class="eq-math">$$\begin{aligned} k=0:\; &x^2 + y^2 = L^2 \quad (\text{position}) \\ k=1:\; &xu + yv = 0 \quad (\text{velocity}) \\ k=2:\; &u^2 + v^2 - g_0 y - \tfrac{2\lambda}{m}L^2 = 0 \quad (\text{gives } \lambda) \\ k=3:\; &\dot{\lambda} = -\tfrac{3 m g_0}{2 L^2} v \quad (\text{explicit ODE}) \end{aligned}$$</div>
+              <p>An ordinary ODE has $\nu = 0$, a regular circuit with invertible $g_z$ has $\nu = 1$, and holonomic rigid mechanics has $\nu = 3$.</p>
             </div>
           </details>
         `,
@@ -366,12 +476,22 @@
           {
             sym: R`$\nu$`,
             short: 'Differential index',
-            desc: R`Minimum number of total time differentiations needed to convert $F(t,y,\dot{y})=0$ into an explicit ODE.`
+            desc: R`Minimum number of total time differentiations $k \in \mathbb{N}_0$ needed to derive an explicit ODE $\dot{y} = \Phi(t, y)$.`
+          },
+          {
+            sym: R`$k, \mathbb{N}_0$`,
+            short: 'Differentiation count',
+            desc: R`Nonnegative integer order $k \in \{0, 1, 2, \dots\}$ of time differentiation applied to $F = 0$.`
           },
           {
             sym: R`$F(t,y,\dot{y})$`,
             short: 'Implicit DAE residual',
-            desc: R`General fully implicit formulation combining differential and algebraic equations.`
+            desc: R`General fully implicit formulation combining differential and algebraic equations at time $t$.`
+          },
+          {
+            sym: R`$\Phi(t, y)$`,
+            short: 'Underlying ODE field',
+            desc: R`Explicit right-hand side obtained once $\dot{y}$ is isolated for every differential and algebraic component.`
           }
         ]
       },
@@ -388,34 +508,45 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\begin{gathered} z_1 = \delta(t)\;(\nu=1), \quad z_2 = \dot{\delta}(t)\;(\nu=2) \\[5pt] z_3 = \ddot{\delta}(t)\;(\nu=3) \end{gathered}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$z_1, z_2, z_3$</span> error responses</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\delta(t)$</span> input ripple</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\nu$</span> index</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$A, \omega$</span> amplitude &amp; frequency</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Hidden differentiation:</strong> an index-$\nu$ DAE differentiates input perturbations $\nu - 1$ times internally.</li>
-            <li><strong>Noise explosion:</strong> a small ripple $A\sin(\omega t)$ grows by $\omega^{\nu-1}$, making index 3 severely ill-conditioned.</li>
+            <li><strong>Hidden differentiation:</strong> an index-$\nu$ DAE differentiates constraint perturbations $\nu - 1$ times internally.</li>
+            <li><strong>Noise amplification:</strong> a small ripple $\delta(t) = A\sin(\omega t)$ grows by $\omega^{\nu-1}$, making index-3 problems severely ill-conditioned.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$N\,\dot{y} + y = q(t), \quad N^{\nu} = 0 \implies y(t) = \sum_{k=0}^{\nu - 1} (-N)^k\, q^{(k)}(t)$$</div>
-              <p>For a nilpotent Jordan block $N$ of index $\nu$, roundoff or step-size noise in $q(t)$ is differentiated up to $\nu - 1$ times.</p>
+              <p>For a nilpotent Jordan block $N$ of index $\nu$ driven by input $q(t)$, roundoff or step-size noise in $q(t)$ is differentiated up to $\nu - 1$ times.</p>
             </div>
           </details>
         `,
         symbols: [
+          {
+            sym: R`$z_1, z_2, z_3$`,
+            short: 'Index error responses',
+            desc: R`Perturbation responses of algebraic variables in index-1, index-2, and index-3 DAEs.`
+          },
           {
             sym: R`$\delta(t)$`,
             short: 'Input perturbation',
             desc: R`Small oscillatory error $A\sin(\omega t)$ injected into the algebraic constraint right-hand side.`
           },
           {
-            sym: R`$\omega$`,
-            short: 'Perturbation frequency',
-            desc: R`Angular frequency amplifying errors by $\omega^{\nu-1}$ inside an index-$\nu$ DAE.`
+            sym: R`$A, \omega$`,
+            short: 'Amplitude & frequency',
+            desc: R`Magnitude $A$ and angular frequency $\omega$ of the ripple, amplified by $\omega^{\nu - 1}$ in an index-$\nu$ DAE.`
           },
           {
-            sym: R`$N$`,
-            short: 'Nilpotent block',
-            desc: R`Strictly upper-triangular matrix satisfying $N^{\nu} = 0$ in the Kronecker canonical DAE form.`
+            sym: R`$N, q(t)$`,
+            short: 'Nilpotent block & forcing',
+            desc: R`Strictly upper-triangular matrix satisfying $N^{\nu} = 0$ and forcing $q(t)$ with $k$-th derivative $q^{(k)}(t)$.`
           }
         ]
       },
@@ -432,29 +563,45 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$g(x_0, y_0) = 0, \qquad \nabla g(x_0, y_0) \cdot \begin{pmatrix}u_0 \\ v_0\end{pmatrix} = 0$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$(x_0, y_0)$</span> initial position</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$(u_0, v_0)$</span> initial velocity</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$g$</span> constraint</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\nabla g$</span> manifold normal</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Valid starts only:</strong> initial position must sit on $g = 0$ and initial velocity must point tangent to it.</li>
-            <li><strong>Projection step:</strong> any inconsistent start requires nonlinear projection onto the manifold before time stepping.</li>
+            <li><strong>Admissible starts only:</strong> hidden derivatives force initial position onto $g = 0$ and initial velocity tangent to it.</li>
+            <li><strong>Projection step:</strong> any inconsistent guess requires nonlinear projection onto the tangent bundle before time integration begins.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\mathbf{q}^* = \frac{L}{\|\mathbf{q}_0\|}\,\mathbf{q}_0, \qquad \mathbf{v}^* = \mathbf{v}_0 - \frac{\mathbf{v}_0 \cdot \mathbf{n}}{\|\mathbf{n}\|^2}\,\mathbf{n}$$</div>
-              <p>With $\mathbf{n} = \mathbf{q}^*$, subtracting the radial velocity component lands $(\mathbf{q}^*, \mathbf{v}^*)$ on the tangent bundle $T\mathcal{M}$.</p>
+              <p>With $\mathbf{q}_0 = (x_0, y_0)^T$, $\mathbf{v}_0 = (u_0, v_0)^T$, and normal $\mathbf{n} = \mathbf{q}^*$, removing the radial velocity places $(\mathbf{q}^*, \mathbf{v}^*)$ on the tangent bundle $T\mathcal{M}$.</p>
             </div>
           </details>
         `,
         symbols: [
           {
-            sym: R`$(\mathbf{q}^*, \mathbf{v}^*)$`,
-            short: 'Projected consistent state',
-            desc: R`Nearest position on $g = 0$ paired with its orthogonally projected tangent velocity.`
+            sym: R`$(x_0, y_0), (u_0, v_0)$`,
+            short: 'Initial position & velocity',
+            desc: R`Starting Cartesian coordinates $\mathbf{q}_0 = (x_0, y_0)^T$ and velocity $\mathbf{v}_0 = (u_0, v_0)^T$ at $t = 0$.`
           },
           {
-            sym: R`$\nabla g$`,
+            sym: R`$\nabla g, \mathbf{n}$`,
             short: 'Manifold normal',
-            desc: R`Constraint gradient vector perpendicular to the algebraic surface $g(x,y) = 0$.`
+            desc: R`Constraint gradient $\nabla g$ perpendicular to $g = 0$, parallel to radial normal $\mathbf{n} = \mathbf{q}^*$.`
+          },
+          {
+            sym: R`$(\mathbf{q}^*, \mathbf{v}^*)$`,
+            short: 'Projected consistent state',
+            desc: R`Nearest position on the circle $\|\mathbf{q}\| = L$ paired with its orthogonally projected tangent velocity.`
+          },
+          {
+            sym: R`$T\mathcal{M}$`,
+            short: 'Tangent bundle',
+            desc: R`Set of all consistent position-velocity pairs satisfying $g = 0$ and $\nabla g \cdot \mathbf{v} = 0$.`
           }
         ]
       },
@@ -470,30 +617,46 @@
         overviewHint: 'Position, Velocity & Acceleration',
         contentHtml: R`
           <div class="eq-card">
-            <div class="eq-math">$$\begin{aligned} g &= x^2 + y^2 - L^2 = 0 \\[3pt] \dot{g} &= 2(xu + yv) = 0 \\[3pt] \ddot{g} &= 2\bigl(u^2 + v^2 - gy - \tfrac{2\lambda}{m}L^2\bigr) = 0 \end{aligned}$$</div>
+            <div class="eq-math">$$\begin{aligned} g &= x^2 + y^2 - L^2 = 0 \\[3pt] \dot{g} &= 2(xu + yv) = 0 \\[3pt] \ddot{g} &= 2\bigl(u^2 + v^2 - g_0 y - \tfrac{2\lambda}{m}L^2\bigr) = 0 \end{aligned}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$g, \dot{g}, \ddot{g}$</span> invariants</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$(x,y), (u,v)$</span> pos. &amp; vel.</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$L, m, g_0$</span> rod, mass, gravity</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\lambda$</span> multiplier</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Nested invariants:</strong> every smooth pendulum trajectory obeys position, velocity, and acceleration rules together.</li>
-            <li><strong>Hidden structure:</strong> $\dot{g} = 0$ and $\ddot{g} = 0$ stay implicit in the original system yet fix $(u, v, \lambda)$ uniquely.</li>
+            <li><strong>Nested invariants:</strong> every smooth pendulum trajectory obeys position, velocity, and acceleration constraints simultaneously.</li>
+            <li><strong>Hidden structure:</strong> $\dot{g} = 0$ restricts $(u, v)$ to the tangent line while $\ddot{g} = 0$ pins $\lambda$ uniquely, raising a key solver question next.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\mathcal{M}_0 = \{g = 0\} \;\supset\; \mathcal{M}_1 = \{g = \dot{g} = 0\} \;\supset\; \mathcal{M}_2 = \{g = \dot{g} = \ddot{g} = 0\}$$</div>
-              <p>Each differentiation shrinks the admissible state space until the algebraic multiplier $\lambda$ is uniquely pinned.</p>
+              <p>Each differentiation narrows the admissible state space from $\mathcal{M}_0$ to $\mathcal{M}_2$ until the algebraic multiplier $\lambda$ is uniquely pinned.</p>
             </div>
           </details>
         `,
         symbols: [
           {
+            sym: R`$g = 0$`,
+            short: 'Position constraint',
+            desc: R`Primary geometric invariant $x^2 + y^2 - L^2 = 0$ defining manifold $\mathcal{M}_0$.`
+          },
+          {
             sym: R`$\dot{g} = 0$`,
             short: 'Velocity constraint',
-            desc: R`First hidden invariant enforcing zero radial velocity along the rigid rod.`
+            desc: R`First hidden invariant $2(xu + yv) = 0$ enforcing zero radial velocity on $\mathcal{M}_1$.`
           },
           {
             sym: R`$\ddot{g} = 0$`,
             short: 'Acceleration constraint',
-            desc: R`Second hidden invariant balancing centripetal acceleration, gravity, and tension $\lambda$.`
+            desc: R`Second hidden invariant balancing centripetal acceleration, gravity $g_0$, mass $m$, and tension multiplier $\lambda$ on $\mathcal{M}_2$.`
+          },
+          {
+            sym: R`$\mathcal{M}_0, \mathcal{M}_1, \mathcal{M}_2$`,
+            short: 'Nested constraint manifolds',
+            desc: R`Successively smaller admissible state spaces enforced by $g = 0$, $\dot{g} = 0$, and $\ddot{g} = 0$.`
           }
         ]
       },
@@ -510,29 +673,41 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\ddot{g} = 0 \;\Longrightarrow\; g(t) = g(0) + \dot{g}(0)\,t + \mathcal{O}(h^p\, t^2)$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$g(t)$</span> position residual</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\dot{g}(0)$</span> initial rate error</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$t$</span> time</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$h$</span> step size</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$p$</span> method order</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Naive reduction:</strong> replacing $g = 0$ by $\ddot{g} = 0$ produces an index-1 ODE that forgets position error.</li>
-            <li><strong>Quadratic growth:</strong> tiny step errors enter $\dot{g}$ and make the rod length drift steadily outward.</li>
+            <li><strong>Naive reduction:</strong> replacing $g = 0$ with $\ddot{g} = 0$ yields an index-1 DAE (or reduced ODE) that discards position feedback.</li>
+            <li><strong>Quadratic growth:</strong> numerical step errors enter $\dot{g}$ and integrate twice, driving the rod steadily off the circle.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$\frac{d}{dt}\begin{pmatrix} g \\ \dot{g} \end{pmatrix} = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}\begin{pmatrix} g \\ \dot{g} \end{pmatrix} + \begin{pmatrix} 0 \\ r_h(t) \end{pmatrix}$$</div>
-              <p>The double zero eigenvalue makes any discretization residual $r_h(t)$ integrate twice into secular drift $\propto t^2$.</p>
+              <p>The double zero eigenvalue causes any discretization residual $r_h(t) = \mathcal{O}(h^p)$ to integrate twice into secular drift proportional to $t^2$.</p>
             </div>
           </details>
         `,
         symbols: [
           {
-            sym: R`$g(t)$`,
-            short: 'Position drift error',
-            desc: R`Deviation $x(t)^2 + y(t)^2 - L^2$ measuring how far the numerical trajectory leaves the circle.`
+            sym: R`$g(t), \dot{g}, \ddot{g}$`,
+            short: 'Constraint residual & rates',
+            desc: R`Position violation $x(t)^2 + y(t)^2 - L^2$ and its first and second time derivatives.`
           },
           {
-            sym: R`$h$`,
-            short: 'Time step size',
-            desc: R`Discrete integration step controlling local truncation error $\mathcal{O}(h^p)$.`
+            sym: R`$h, p$`,
+            short: 'Step size & method order',
+            desc: R`Discrete time step $h$ and integrator accuracy order $p$ setting error size $\mathcal{O}(h^p)$.`
+          },
+          {
+            sym: R`$r_h(t)$`,
+            short: 'Discretization residual',
+            desc: R`Small numerical forcing entering $\ddot{g} = r_h(t)$ at every time step.`
           }
         ]
       },
@@ -549,20 +724,30 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\ddot{g} + 2\alpha\,\dot{g} + \beta^2\,g = 0 \qquad (\alpha \gt 0,\; \beta \gt 0)$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$g, \dot{g}, \ddot{g}$</span> residual &amp; rates</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\alpha$</span> damping gain</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\beta$</span> restoring frequency</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Damped feedback:</strong> adding linear damping and spring terms turns $g = 0$ into a stable attractor.</li>
-            <li><strong>Tuning gains:</strong> setting $\alpha = \beta$ gives critical damping, while oversized gains add numerical stiffness.</li>
+            <li><strong>Damped feedback:</strong> adding linear damping $2\alpha\dot{g}$ and spring $\beta^2 g$ replaces the double zero root with a stable attractor.</li>
+            <li><strong>Gain trade-off:</strong> choosing $\alpha = \beta$ ($\zeta = 1$) gives critical damping, while overly large gains introduce numerical stiffness.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
-              <div class="eq-math">$$\lambda = \frac{m}{2(x^2+y^2)}\Bigl(u^2 + v^2 - gy + 2\alpha(xu+yv) + \tfrac{1}{2}\beta^2(x^2+y^2-L^2)\Bigr)$$</div>
-              <p>The error roots are $s = -\alpha \pm \sqrt{\alpha^2 - \beta^2}$. Explicit solvers require $\alpha h$ and $\beta h$ to stay inside the stability region.</p>
+              <div class="eq-math">$$\lambda = \frac{m}{2(x^2+y^2)}\Bigl(u^2 + v^2 - g_0 y + 2\alpha(xu+yv) + \tfrac{1}{2}\beta^2(x^2+y^2-L^2)\Bigr)$$</div>
+              <p>The characteristic roots are $s = -\alpha \pm \sqrt{\alpha^2 - \beta^2}$. Explicit solvers require $\alpha h$ and $\beta h$ to remain inside the stability region.</p>
             </div>
           </details>
         `,
         symbols: [
+          {
+            sym: R`$g, \dot{g}, \ddot{g}$`,
+            short: 'Constraint error & rates',
+            desc: R`Position residual $g$ and its velocity and acceleration rates driven back toward zero.`
+          },
           {
             sym: R`$\alpha$`,
             short: 'Velocity damping gain',
@@ -576,7 +761,12 @@
           {
             sym: R`$\zeta$`,
             short: 'Damping ratio',
-            desc: R`Dimensionless ratio $\alpha / \beta$; $\zeta = 1$ yields fastest non-oscillatory return.`
+            desc: R`Dimensionless ratio $\alpha / \beta$. Setting $\zeta = 1$ yields the fastest non-oscillatory decay.`
+          },
+          {
+            sym: R`$s, h$`,
+            short: 'Error roots & step size',
+            desc: R`Characteristic eigenvalues $s = -\alpha \pm \sqrt{\alpha^2 - \beta^2}$ and integration step $h$.`
           }
         ]
       },
@@ -593,29 +783,51 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\begin{aligned} \dot{q} &= v - G(q)^T \mu, & M\dot{v} &= f(q) - G(q)^T \lambda \\[4pt] 0 &= g(q), & 0 &= G(q)\,v \end{aligned}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$q, v$</span> position &amp; velocity</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$M$</span> mass matrix</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$f(q)$</span> applied force</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$G(q)$</span> $\partial g / \partial q$</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\lambda, \mu$</span> multipliers</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Second multiplier:</strong> introducing $\mu$ lowers index to 2 while enforcing both $g(q) = 0$ and $G(q)v = 0$.</li>
-            <li><strong>Zero drift:</strong> exact solutions yield $\mu(t) \equiv 0$, while discrete steps stay locked on both surfaces.</li>
+            <li><strong>Gain-free stabilization:</strong> adding auxiliary multiplier $\mu$ lowers index to 2 while enforcing both $g(q) = 0$ and $G(q)v = 0$ directly.</li>
+            <li><strong>Zero drift:</strong> exact solutions satisfy $\mu(t) \equiv 0$, while implicit discrete steps stay locked on both surfaces.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$G(q) = \frac{\partial g}{\partial q} = \begin{pmatrix} 2x & 2y \end{pmatrix}, \qquad G(q)\,G(q)^T\,\mu = G(q)v - \dot{g} = 0$$</div>
-              <p>Gear, Gupta &amp; Leimkuhler (1985) showed that adding $G^T\mu$ eliminates drift without tuning arbitrary stabilization gains.</p>
+              <p>Gear, Gupta, and Leimkuhler (1985) showed that adding $-G^T\mu$ removes constraint drift without tuning arbitrary stabilization gains.</p>
             </div>
           </details>
         `,
         symbols: [
           {
-            sym: R`$\mu(t)$`,
-            short: 'GGL velocity multiplier',
-            desc: R`Auxiliary multiplier projecting positions onto $g(q) = 0$; vanishes identically on exact solutions.`
+            sym: R`$q, v$`,
+            short: 'Generalized state',
+            desc: R`Position coordinates $q = (x, y)^T$ and velocity vector $v = (u, v)^T$.`
           },
           {
-            sym: R`$G(q)$`,
-            short: 'Constraint Jacobian',
-            desc: R`Matrix $\partial g / \partial q$ mapping velocities $v$ to constraint rates $\dot{g} = G(q)v$.`
+            sym: R`$M, f(q)$`,
+            short: 'Inertia & applied force',
+            desc: R`Symmetric positive-definite mass matrix $M$ and external force vector $f(q)$.`
+          },
+          {
+            sym: R`$g(q), G(q)$`,
+            short: 'Constraint & Jacobian',
+            desc: R`Position constraint $g(q) = 0$ and Jacobian $G(q) = \partial g / \partial q$ giving $\dot{g} = G(q)v$.`
+          },
+          {
+            sym: R`$\lambda(t)$`,
+            short: 'Force multiplier',
+            desc: R`Lagrange multiplier enforcing the velocity invariant $G(q)v = 0$ through force $-G(q)^T\lambda$.`
+          },
+          {
+            sym: R`$\mu(t)$`,
+            short: 'GGL velocity multiplier',
+            desc: R`Auxiliary multiplier projecting positions onto $g(q) = 0$. It vanishes identically on exact solutions.`
           }
         ]
       },
@@ -632,29 +844,51 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\begin{gathered} \sum_{j=0}^{k} \alpha_j\, x_{n+1-j} = h\,\beta_0\, f(x_{n+1}, z_{n+1}) \\[5pt] 0 = g(x_{n+1}, z_{n+1}) \end{gathered}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$k$</span> BDF order</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\alpha_j, \beta_0$</span> step weights</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$h$</span> step size</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$x_{n+1}, z_{n+1}$</span> next states</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$f, g$</span> DAE fields</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Direct manifold solve:</strong> each BDF step solves differential and algebraic equations together by Newton.</li>
-            <li><strong>Standard workhorse:</strong> variable-order BDF (DASSL, SUNDIALS IDA) handles large stiff index-1 DAEs cleanly.</li>
+            <li><strong>Direct manifold solve:</strong> each BDF step solves the differential and algebraic equations simultaneously via coupled Newton iteration.</li>
+            <li><strong>Standard workhorse:</strong> variable-order BDF (DASSL, SUNDIALS IDA) handles large sparse stiff index-1 DAEs efficiently.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
             <div class="math-drawer-body">
               <div class="eq-math">$$J = \begin{pmatrix} \alpha_0 I - h\beta_0 f_x & -h\beta_0 f_z \\ g_x & g_z \end{pmatrix}$$</div>
-              <p>BDF-1 uses $x_{n+1} - x_n = h f_{n+1}$; BDF-2 uses $\tfrac{3}{2}x_{n+1} - 2x_n + \tfrac{1}{2}x_{n-1} = h f_{n+1}$ for second-order accuracy.</p>
+              <p>BDF-1 uses $x_{n+1} - x_n = h f_{n+1}$, while BDF-2 uses $\tfrac{3}{2}x_{n+1} - 2x_n + \tfrac{1}{2}x_{n-1} = h f_{n+1}$ for second-order accuracy.</p>
             </div>
           </details>
         `,
         symbols: [
           {
-            sym: R`$\alpha_j, \beta_0$`,
-            short: 'BDF coefficients',
-            desc: R`Linear multistep weights defining order-$k$ backward differentiation formulas ($k = 1, \dots, 5$).`
+            sym: R`$k, j$`,
+            short: 'Order & history index',
+            desc: R`Multistep order $k \in \{1, \dots, 5\}$ and backward history index $j = 0, \dots, k$.`
           },
           {
-            sym: R`$J$`,
-            short: 'Coupled Newton Jacobian',
-            desc: R`Block matrix solved at every implicit time step to enforce differential and algebraic balance simultaneously.`
+            sym: R`$\alpha_j, \beta_0$`,
+            short: 'BDF coefficients',
+            desc: R`Linear multistep weights defining order-$k$ backward differentiation formulas.`
+          },
+          {
+            sym: R`$h$`,
+            short: 'Time step size',
+            desc: R`Step increment advancing the discrete state from $t_n$ to $t_{n+1} = t_n + h$.`
+          },
+          {
+            sym: R`$x_{n+1}, z_{n+1}$`,
+            short: 'Next-step states',
+            desc: R`Unknown differential and algebraic states solved jointly at time $t_{n+1}$.`
+          },
+          {
+            sym: R`$J, I$`,
+            short: 'Newton Jacobian & identity',
+            desc: R`Coupled block matrix built from identity $I$ and partials $f_x, f_z, g_x, g_z$ at each implicit step.`
           }
         ]
       },
@@ -671,10 +905,18 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$M\,(Y_i - y_n) = h \sum_{j=1}^{s} a_{ij}\, f(t_n + c_j h, Y_j), \qquad y_{n+1} = Y_s$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$M$</span> mass matrix</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$Y_i$</span> stage $i$ state</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$y_n, y_{n+1}$</span> step states</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$s$</span> stage count</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$a_{ij}, c_j$</span> RK tableau</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$h$</span> step size</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Stiff accuracy:</strong> setting $b^T = e_s^T A$ ensures the final step $y_{n+1} = Y_s$ lies directly on $g = 0$.</li>
-            <li><strong>High stability:</strong> Radau IIA is A-stable and L-stable across stiff index-1 and index-2 DAEs.</li>
+            <li><strong>Stiff accuracy:</strong> setting $b^T = e_s^T A$ ($c_s = 1$) places the updated step $y_{n+1} = Y_s$ directly on $g = 0$ with zero extrapolation error.</li>
+            <li><strong>High stability:</strong> Radau IIA is one-step, A-stable, and L-stable across stiff index-1 and index-2 DAEs.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
@@ -686,14 +928,29 @@
         `,
         symbols: [
           {
-            sym: R`$Y_i$`,
-            short: 'Internal RK stage',
-            desc: R`Implicit stage state at abscissa $t_n + c_i h$ satisfying the algebraic constraint $g(Y_i) = 0$.`
+            sym: R`$M$`,
+            short: 'Mass matrix',
+            desc: R`Singular descriptor matrix multiplying stage increments $Y_i - y_n$.`
+          },
+          {
+            sym: R`$Y_i, s$`,
+            short: 'Internal RK stages',
+            desc: R`Implicit stage states $Y_1, \dots, Y_s$ at times $t_n + c_i h$ satisfying $g(Y_i) = 0$.`
+          },
+          {
+            sym: R`$y_n, y_{n+1}$`,
+            short: 'Discrete states',
+            desc: R`Solution at current time $t_n$ and updated time $t_{n+1} = t_n + h$, with $y_{n+1} = Y_s$.`
           },
           {
             sym: R`$a_{ij}, b_j, c_i$`,
             short: 'Butcher tableau entries',
-            desc: R`Runge-Kutta coefficients; stiff accuracy holds when $c_s = 1$ and $a_{sj} = b_j$.`
+            desc: R`Runge-Kutta matrix $A$, weights $b$, and nodes $c$. Stiff accuracy holds when $c_s = 1$ and $b^T = e_s^T A$.`
+          },
+          {
+            sym: R`$e_s$`,
+            short: 'Last unit vector',
+            desc: R`Standard basis vector $(0, \dots, 0, 1)^T$ selecting the final row of $A$.`
           }
         ]
       },
@@ -710,10 +967,15 @@
         contentHtml: R`
           <div class="eq-card">
             <div class="eq-math">$$\text{Check } \nu \;\longrightarrow\; \text{Reduce if } \nu \ge 2 \;\longrightarrow\; \text{Consistent } (y_0, \dot{y}_0) \;\longrightarrow\; \text{BDF / Radau}$$</div>
+            <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\nu$</span> differential index</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$(y_0, \dot{y}_0)$</span> consistent initial pair</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathrm{rank}(M)$</span> differential count</span>
+            </div>
           </div>
           <ul class="point-list">
-            <li><strong>Diagnose first:</strong> verify mass-matrix singularity and differential index before selecting an integrator.</li>
-            <li><strong>Match the problem:</strong> pick BDF (IDA) for large sparse index-1 systems and Radau IIA or GGL for tight tolerances.</li>
+            <li><strong>Diagnose first:</strong> inspect mass-matrix rank and differential index $\nu$ before choosing a time integrator.</li>
+            <li><strong>Match the solver:</strong> use variable-order BDF (IDA) for large sparse index-1 systems and Radau IIA or GGL for tight-tolerance mechanics.</li>
           </ul>
           <details class="math-drawer">
             <summary>Derivation &amp; Details</summary>
@@ -724,14 +986,19 @@
         `,
         symbols: [
           {
+            sym: R`$\nu$`,
+            short: 'Differential index',
+            desc: R`Structural difficulty count guiding whether index reduction (such as GGL) is needed before solving.`
+          },
+          {
             sym: R`$\mathrm{rank}(M)$`,
             short: 'Differential dimension',
-            desc: R`Number of independent differential equations; the nullity equals the count of algebraic constraints.`
+            desc: R`Number of independent differential equations, while the nullity of $M$ counts the algebraic constraints.`
           },
           {
             sym: R`$(y_0, \dot{y}_0)$`,
             short: 'Consistent initial pair',
-            desc: R`Initial state and slope satisfying $F(t_0, y_0, \dot{y}_0) = 0$ plus all hidden index constraints.`
+            desc: R`Initial state and time derivative satisfying $F(t_0, y_0, \dot{y}_0) = 0$ plus all hidden index constraints.`
           }
         ]
       },
@@ -781,6 +1048,12 @@
         sym: R`$\lambda(t)$`,
         short: 'Lagrange multiplier',
         desc: R`Algebraic variable supplying the normal constraint force $\mathbf{F}_c = -\lambda \nabla g$.`,
+        part: 'Part I · Structure'
+      },
+      {
+        sym: R`$g_0$`,
+        short: 'Gravitational acceleration',
+        desc: R`Downward acceleration due to gravity ($g_0 \approx 9.81\text{ m/s}^2$), distinct from constraint $g$.`,
         part: 'Part I · Structure'
       },
       {

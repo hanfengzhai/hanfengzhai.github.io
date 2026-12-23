@@ -424,7 +424,7 @@
         scaleLog: [1.0, 4.0],
         stateVars: 'g_α (12-24)',
         dofCost: 'Low (1x)',
-        detail: 'Empirical slip resistance g(γ); fast macroscopic hardening fits.',
+        detail: 'Empirical slip resistance g(γ) for fast macroscopic hardening fits.',
         colorKey: 'blue'
       },
       {
@@ -440,7 +440,7 @@
         scaleLog: [-0.3, 3.0],
         stateVars: 'ρ_α, T, ε̇',
         dofCost: 'Moderate (2x)',
-        detail: 'Coupled storage and dynamic recovery; Taylor flow stress.',
+        detail: 'Coupled storage and dynamic recovery driving Taylor flow stress.',
         colorKey: 'teal'
       },
       {
@@ -468,7 +468,7 @@
         topicLabel: 'Gradient',
         scaleText: '0.1 μm to 50 μm',
         scaleLog: [-1.0, 1.7],
-        stateVars: 'α = curl F^p, ρ_G',
+        stateVars: 'Λ (Nye), ρ_G',
         dofCost: 'High (10x)',
         detail: 'Lattice curvature produces GNDs and Hall-Petch size effects.',
         colorKey: 'cardinal'
@@ -518,7 +518,7 @@
 
     const hintEl = document.createElement('span');
     hintEl.className = 'lab-badge-status';
-    hintEl.textContent = 'Click a tier to inspect; double-click or jump';
+    hintEl.textContent = 'Click a tier to inspect, or double-click to jump';
     dom.toolbar.appendChild(hintEl);
 
     const jumpGroup = U.createPillGroup(
@@ -769,10 +769,11 @@
       // Bottom detail bar + explicit clickable slide jump button
       const ticksBottomY = barY + barH + 26;
       const detailTopMin = ticksBottomY + 8;
+      const availDetailH = h - detailTopMin - 10;
       const detailH = narrowPhone
-        ? Math.max(96, h - detailTopMin - 10)
-        : Math.min(76, Math.max(60, h - detailTopMin - 10));
-      const detailY = Math.min(h - detailH - 10, Math.max(detailTopMin, h - detailH - 10));
+        ? Math.max(88, availDetailH)
+        : Math.min(76, Math.max(54, availDetailH));
+      const detailY = Math.max(detailTopMin, h - detailH - 10);
 
       ctx.save();
       ctx.fillStyle = pal.surface;
@@ -1186,18 +1187,24 @@
       U.drawArrow(ctx, cx, cy, cx + sVec[0] * scale, cy - sVec[1] * scale, pal.teal, 2.4, 9);
       U.drawArrow(ctx, cx, cy, cx + mVec[0] * scale, cy - mVec[1] * scale, pal.amber, 2.4, 9);
 
-      // Place s and m labels cleanly outside the crystal box so they never collide with border atoms
+      // Place s and m labels cleanly beyond arrow tips with a crisp matte halo
       const sLen = Math.hypot(sVec[0], sVec[1]) || 1;
       const mLen = Math.hypot(mVec[0], mVec[1]) || 1;
-      const sLx = cx + (sVec[0] / sLen) * (scale * 0.68);
-      const sLy = cy - (sVec[1] / sLen) * (scale * 0.68);
-      const mLx = cx + (mVec[0] / mLen) * (scale * 0.66);
-      const mLy = cy - (mVec[1] / mLen) * (scale * 0.66);
+      const sLx = cx + sVec[0] * scale + (sVec[0] / sLen) * 14;
+      const sLy = cy - sVec[1] * scale - (sVec[1] / sLen) * 14;
+      const mLx = cx + mVec[0] * scale + (mVec[0] / mLen) * 14;
+      const mLy = cy - mVec[1] * scale - (mVec[1] / mLen) * 14;
 
       ctx.font = U.FONT_MONO_BOLD;
-      ctx.fillStyle = pal.teal;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.fillStyle = U.withAlpha(pal.bg, 0.88);
+      ctx.beginPath();
+      ctx.arc(sLx, sLy, 9, 0, Math.PI * 2);
+      ctx.arc(mLx, mLy, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = pal.teal;
       ctx.fillText('s', sLx, sLy);
 
       ctx.fillStyle = pal.amber;
@@ -1237,8 +1244,8 @@
       const stacked = w < 560;
       if (!stacked) {
         const colW = w / 3;
-        const scale = Math.min(colW * 0.36, h * 0.35, 108);
-        const cy = h * 0.57;
+        const scale = Math.min(colW * 0.32, h * 0.31, 92);
+        const cy = h * 0.58;
         const c1 = colW * 0.5;
         const c2 = colW * 1.5;
         const c3 = colW * 2.5;
@@ -1250,8 +1257,8 @@
         drawCrystalPanel(ctx, c3, cy, scale, F, Fe, 'B Current', 'Lattice rotated', pal, dark, pal.cardinal, true, titleY, subY);
 
         // Mapping arrows cleanly seated between title band and deformed crystals
-        const aY = Math.max(82, cy - scale * 0.80);
-        const gapHalf = Math.min(colW * 0.18, 46);
+        const aY = Math.max(82, cy - scale * 0.88);
+        const gapHalf = Math.min(colW * 0.17, 42);
         U.drawArrow(ctx, c1 + colW * 0.5 - gapHalf, aY, c1 + colW * 0.5 + gapHalf, aY, pal.teal, 2.0, 9);
         U.drawLabelPill(ctx, 'Fp', c1 + colW * 0.5, aY - 17, pal, { font: U.FONT_MONO_BOLD, color: pal.teal, boxH: 22 });
 
@@ -1266,7 +1273,7 @@
         ctx.fillText('F = Fe · Fp  (isochoric slip, then elastic stretch & spin)', w * 0.5, 8);
       } else {
         const rowH = (h - 20) / 3;
-        const scale = Math.min(w * 0.32, rowH * 0.40, 84);
+        const scale = Math.min(w * 0.30, rowH * 0.34, 76);
         const cx = w * 0.5;
         drawCrystalPanel(ctx, cx, 12 + rowH * 0.52, scale, I3, I3, 'B₀ Reference', 'Unstressed', pal, dark, pal.blue, false, 14, 12 + rowH - 6);
         drawCrystalPanel(ctx, cx, 12 + rowH * 1.52, scale, Fp, I3, 'B* Intermediate (Fp)', 'Lattice fixed', pal, dark, pal.teal, true, 12 + rowH + 2, 12 + rowH * 2 - 6);
@@ -1441,7 +1448,7 @@
 
       ctx.font = U.FONT_SANS;
       ctx.fillStyle = highlightZero ? pal.teal : pal.textMuted;
-      ctx.fillText(subText, box.x + padX, box.y + box.h * 0.69);
+      U.drawFittedText(ctx, subText, box.x + padX, box.y + box.h * 0.69, labelMaxW);
       ctx.restore();
 
       // Square matrix brackets around 2x2 tile grid
@@ -1657,15 +1664,24 @@
       U.drawArrow(ctx, cx, cy, cx + res.s1[0] * vecLen, cy - res.s1[1] * vecLen, pal.teal, 2.5, 9);
       U.drawArrow(ctx, cx, cy, cx + res.m1[0] * vecLen, cy - res.m1[1] * vecLen, pal.amber, 2.5, 9);
 
-      // Clean non-overlapping s and m vector labels (always 90 deg apart)
-      const lblR = R * 0.72;
+      // Clean non-overlapping s and m vector labels (always 90 deg apart) with crisp halo
+      const lblR = R * 0.75;
+      const sxLbl = cx + res.s1[0] * lblR;
+      const syLbl = cy - res.s1[1] * lblR;
+      const mxLbl = cx + res.m1[0] * lblR;
+      const myLbl = cy - res.m1[1] * lblR;
+      ctx.fillStyle = U.withAlpha(pal.surface, 0.85);
+      ctx.beginPath();
+      ctx.arc(sxLbl, syLbl, 10, 0, Math.PI * 2);
+      ctx.arc(mxLbl, myLbl, 10, 0, Math.PI * 2);
+      ctx.fill();
       ctx.font = U.FONT_MONO_BOLD;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = pal.teal;
-      ctx.fillText(isDouble ? 's₁' : 's', cx + res.s1[0] * lblR, cy - res.s1[1] * lblR);
+      ctx.fillText(isDouble ? 's₁' : 's', sxLbl, syLbl);
       ctx.fillStyle = pal.amber;
-      ctx.fillText(isDouble ? 'm₁' : 'm', cx + res.m1[0] * lblR, cy - res.m1[1] * lblR);
+      ctx.fillText(isDouble ? 'm₁' : 'm', mxLbl, myLbl);
 
       // Clockwise plastic spin arc indicator in top-right of plot when W^p != 0
       if (Math.abs(res.w12) > 5e-4) {
@@ -2019,7 +2035,7 @@
       const ySpan = crystal === 'hcp' ? 0.5 : Y_MAX_CUBIC;
       const padL = 32;
       const padR = 54;
-      const padT = 46;
+      const padT = 54;
       const padB = 64;
       const availW = Math.max(60, leftBox.w - padL - padR);
       const availH = Math.max(60, leftBox.h - padT - padB);
@@ -2420,14 +2436,15 @@
         h: side
       };
 
-      const lim = 1.35;
+      const lim = 1.4;
+      const nT = side < 200 ? 2 : 4;
       U.drawPlotAxes(ctx, box, pal, {
         xMin: -lim,
         xMax: lim,
         yMin: -lim,
         yMax: lim,
-        xTicks: 4,
-        yTicks: 4,
+        xTicks: nT,
+        yTicks: nT,
         xDigits: 1,
         yDigits: 1,
         xLabel: 'τ₁ / g',
@@ -2518,7 +2535,7 @@
       };
 
       const xMin = 0;
-      const xMax = 1.25;
+      const xMax = 1.20;
       const yMin = 0;
       const yMax = 3.0;
 
@@ -2527,9 +2544,9 @@
         xMax: xMax,
         yMin: yMin,
         yMax: yMax,
-        xTicks: 5,
+        xTicks: box.w < 260 ? 3 : 4,
         yTicks: 3,
-        xDigits: 2,
+        xDigits: 1,
         yDigits: 1,
         xLabel: '|τ / g|',
         title: ''
@@ -2658,8 +2675,8 @@
     const dom = U.createLabDom(mountEl, {
       hasToolbar: true,
       readouts: [
-        { id: 'tauPan', label: 'τ_PAN(0.3)', value: '--' },
-        { id: 'tauVoce', label: 'τ_Voce(0.3)', value: '--' },
+        { id: 'tauPan', label: 'g_PAN(0.3)', value: '--' },
+        { id: 'tauVoce', label: 'g_Voce(0.3)', value: '--' },
         { id: 'latRatio', label: 'Latent g_2/g_1', value: '--' }
       ],
       sliders: [
@@ -2674,7 +2691,7 @@
         },
         {
           id: 'satRatio',
-          label: 'Saturation τ_s / τ_0',
+          label: 'Saturation g_∞ / g_0',
           min: 1.5,
           max: 4.5,
           step: 0.1,
@@ -2842,7 +2859,7 @@
           xLabel: 'Macroscopic strain ε = γ / M  (M = 3.06)',
           title: ''
         });
-        safePlotTitle(ctx, box, pal, 'Flow Stress σ(ε) (MPa)', 'τ₀ = 60 MPa');
+        safePlotTitle(ctx, box, pal, 'Flow Stress σ(ε) (MPa)', 'g₀ = 60 MPa');
 
         // Saturation asymptote
         const satY = box.y + box.h - (sigSat / yMax) * box.h;
@@ -2907,10 +2924,10 @@
             { label: 'Voce (a=' + U.fmt(expA, 1) + ')', color: pal.teal, lw: 2.6 },
             { label: 'Linear (const θ)', color: pal.amber, lw: 2.0, dash: [6, 4] }
           ],
-          box.x + box.w - 8,
-          box.y + 8,
+          box.x + 8,
+          box.y + box.h - 8,
           pal,
-          { align: 'right', clampTo: box }
+          { align: 'left', baseline: 'bottom', clampTo: box }
         );
       } else {
         const yMax = Math.ceil((Math.max(res.pan2[res.pan2.length - 1], res.voc2[res.voc2.length - 1]) * 1.15) / 50) * 50;
@@ -3050,7 +3067,7 @@
       hasToolbar: true,
       readouts: [
         { id: 'spacing', label: 'Mean Spacing L', value: '100 nm' },
-        { id: 'tauC', label: 'Passing τ_c', value: '17.2 MPa' },
+        { id: 'tauC', label: 'Passing τ_c', value: '49.2 MPa' },
         { id: 'sqrtRho', label: '√ρ Scaling', value: '10^7.0 m⁻¹' }
       ],
       sliders: [
@@ -3065,7 +3082,7 @@
         },
         {
           id: 'alpha',
-          label: 'Interaction scale α',
+          label: 'Taylor scale α_T',
           min: 0.20,
           max: 0.50,
           step: 0.01,
@@ -3102,7 +3119,8 @@
       const rho = Math.pow(10, logRho);
       const sqrtRho = Math.sqrt(rho);
       const spacingL = 1 / Math.max(sqrtRho, 1e-12); // m
-      const tauC = alpha * MU_B * Math.sqrt(Math.max(aEff, 1e-9) * rho); // MPa
+      // Madec FCC a_ab already embeds alpha_self^2 = 0.122 (alpha_T = 0.35); scale cleanly by alpha / sqrt(0.122)
+      const tauC = (alpha / Math.sqrt(0.122)) * MU_B * Math.sqrt(Math.max(aEff, 1e-9) * rho); // MPa
       const radiusR = MU_B / Math.max(2 * tauC, 1e-12); // m
       const rOverL = radiusR / Math.max(spacingL, 1e-15);
       return {
@@ -3727,7 +3745,7 @@
           xMax: res.epsMax,
           yMin: 0,
           yMax: yMaxSig,
-          xTicks: 4,
+          xTicks: boxL.w < 240 ? 2 : 4,
           yTicks: 4,
           xDigits: 2,
           yDigits: 0,
@@ -3775,7 +3793,7 @@
           xMax: res.epsMax,
           yMin: lrMin,
           yMax: lrMax,
-          xTicks: 4,
+          xTicks: boxR.w < 240 ? 2 : 4,
           yTicks: 4,
           xDigits: 2,
           yDigits: 1,

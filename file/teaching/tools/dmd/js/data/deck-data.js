@@ -30,7 +30,7 @@
         labId: 'hero-dmd-field',
         title: 'Dynamic Mode Decomposition',
         plainTitle: 'Dynamic Mode Decomposition',
-        subtitle: 'Extracting coupled spatial patterns, frequencies, and forecasts straight from snapshot data.',
+        subtitle: 'Extracting coupled spatial patterns, frequencies, and forecasts directly from snapshot data.',
         overviewHint: 'Title & Live Spectral Wavefield',
         symbols: []
       },
@@ -51,15 +51,17 @@
             <div class="eq-card-label">Modal Superposition</div>
             <div class="eq-math">$$\mathbf{x}_k \approx \sum_{j=1}^{r} \boldsymbol{\phi}_j \, \mu_j^k \, b_j$$</div>
             <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{x}_k$</span> state at step $k$</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\phi}_j$</span> spatial pattern</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mu_j$</span> step multiplier</span>
               <span class="eq-key-item"><span class="eq-key-sym">$b_j$</span> mode amplitude</span>
             </div>
           </div>
-          <p class="slide-takeaway">Real measurements blend several moving waves together; DMD untangles each spatial shape with its own rate of oscillation and decay.</p>
+          <p class="slide-takeaway">Real measurements blend several moving waves together. DMD untangles each spatial shape with its own rate of oscillation and decay, solving a core limitation of separate space or time transforms.</p>
         `,
         symbols: [
-          { sym: R`$\mathbf{x}_k$`, short: 'State snapshot', desc: R`Spatial field recorded as a vector in $\mathbb{R}^n$ at discrete time step $k$.` },
+          { sym: R`$\mathbf{x}_k$`, short: 'State snapshot', desc: R`Spatial field recorded as a vector in $\mathbb{R}^n$ at discrete step $k = 0, 1, \dots$.` },
+          { sym: R`$r, j$`, short: 'Mode count & index', desc: R`Number of retained dynamic modes $r$ and mode index $j \in \{1, \dots, r\}$.` },
           { sym: R`$\boldsymbol{\phi}_j$`, short: 'DMD spatial mode', desc: R`Coherent spatial structure evolving with one complex multiplier $\mu_j$.` },
           { sym: R`$\mu_j$`, short: 'Discrete eigenvalue', desc: R`Complex per-step factor encoding both amplification $|\mu_j|$ and oscillation frequency.` },
           { sym: R`$b_j$`, short: 'Mode weight', desc: R`Initial amplitude weighting spatial mode $\boldsymbol{\phi}_j$ in the superposition.` }
@@ -88,18 +90,21 @@
             <article class="compare-card is-stress">
               <div class="eq-card-label">Space (POD) · Time (FFT)</div>
               <h3>Separate Views</h3>
-              <p>POD ranks orthogonal spatial shapes that mix frequencies; FFT separates frequencies assuming fixed zero-growth sine waves.</p>
+              <p>POD ranks orthogonal spatial shapes that mix distinct frequencies. FFT isolates frequencies while assuming fixed zero-growth sine waves.</p>
             </article>
             <article class="compare-card is-strain">
               <div class="eq-card-label">Space + Time Together</div>
               <h3>DMD Pairs Both</h3>
-              <p>Each spatial pattern $\boldsymbol{\phi}_j$ gets one clean frequency $f_j$ and one exponential growth or decay rate $\sigma_j$.</p>
+              <p>Each spatial pattern $\boldsymbol{\phi}_j$ receives one frequency $f_j$ and one exponential growth or decay rate $\sigma_j$ over sampling interval $\Delta t$.</p>
             </article>
           </div>
         `,
         symbols: [
-          { sym: R`$\mathbf{U}, \boldsymbol{\Sigma}, \mathbf{V}$`, short: 'POD / SVD factors', desc: R`Orthogonal spatial modes $\mathbf{U}$, singular values $\boldsymbol{\Sigma}$, and temporal histories $\mathbf{V}$.` },
-          { sym: R`$\sigma_j, f_j$`, short: 'Growth & frequency', desc: R`Exponential growth or decay rate $\sigma_j$ and temporal oscillation frequency $f_j$ in Hz.` }
+          { sym: R`$\mu_j$`, short: 'Discrete eigenvalue', desc: R`Complex per-step multiplier $e^{(\sigma_j + i\,2\pi f_j)\Delta t}$ advancing mode $j$ across one step $\Delta t$.` },
+          { sym: R`$\sigma_j, f_j$`, short: 'Growth & frequency', desc: R`Exponential growth or decay rate $\sigma_j$ and temporal oscillation frequency $f_j$ in Hz.` },
+          { sym: R`$\Delta t$`, short: 'Sampling interval', desc: R`Uniform time increment between consecutive snapshots.` },
+          { sym: R`$\boldsymbol{\phi}_j$`, short: 'DMD spatial mode', desc: R`Coherent spatial shape linked to frequency $f_j$ and growth rate $\sigma_j$.` },
+          { sym: R`$\mathbf{U}, \boldsymbol{\Sigma}, \mathbf{V}$`, short: 'POD / SVD factors', desc: R`Orthogonal spatial modes $\mathbf{U}$, singular values $\boldsymbol{\Sigma}$, and temporal histories $\mathbf{V}$.` }
         ]
       },
 
@@ -137,7 +142,8 @@
         symbols: [
           { sym: R`$\mathbf{X}, \mathbf{X}'$`, short: 'Snapshot pairs', desc: R`Time-shifted data matrices $\mathbf{X}=[\mathbf{x}_1,\dots,\mathbf{x}_{m-1}]$ and $\mathbf{X}'=[\mathbf{x}_2,\dots,\mathbf{x}_m]$.` },
           { sym: R`$\mathbf{A}, \tilde{\mathbf{A}}$`, short: 'Linear operators', desc: R`Full best-fit propagator $\mathbf{A}=\mathbf{X}'\mathbf{X}^+$ and compact $r\times r$ POD projection $\tilde{\mathbf{A}}$.` },
-          { sym: R`$\mathbf{x}(t)$`, short: 'State forecast', desc: R`Continuous-time modal superposition $\sum_{j=1}^r \boldsymbol{\phi}_j e^{\omega_j t} b_j$.` }
+          { sym: R`$\mu_j, \boldsymbol{\phi}_j$`, short: 'Modal eigenpairs', desc: R`Discrete eigenvalues $\mu_j$ and corresponding spatial DMD modes $\boldsymbol{\phi}_j$ extracted from $\tilde{\mathbf{A}}$.` },
+          { sym: R`$\mathbf{x}(t)$`, short: 'State forecast', desc: R`Continuous-time modal superposition $\sum_{j=1}^r \boldsymbol{\phi}_j e^{\omega_j t} b_j$ with rates $\omega_j = (\ln\mu_j)/\Delta t$ and weights $b_j$.` }
         ]
       },
 
@@ -149,7 +155,7 @@
         labId: null,
         title: 'DMD roadmap',
         plainTitle: 'DMD roadmap',
-        lead: 'Eight focused building blocks moving calmly from linear snapshot matrices to nonlinear lifting and noisy real measurements.',
+        lead: 'Eight structured modules progressing from linear snapshot matrices to nonlinear lifting and noisy real measurements.',
         overviewHint: '8 Problem-Solving Modules',
         outlineItems: [
           {
@@ -233,15 +239,17 @@
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{X}$</span> frames $1 \dots m{-}1$</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{X}'$</span> frames $2 \dots m$</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{A}$</span> linear propagator</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{X}^+$</span> pseudoinverse</span>
             </div>
           </div>
-          <p class="slide-takeaway">Stack consecutive snapshots one time step apart and seek the single linear matrix $\mathbf{A}$ that minimizes $\|\mathbf{X}' - \mathbf{A}\mathbf{X}\|_F$.</p>
+          <p class="slide-takeaway">Stack consecutive snapshots one time step apart and seek the linear matrix $\mathbf{A}$ minimizing $\|\mathbf{X}' - \mathbf{A}\mathbf{X}\|_F$. When states are large or noisy, we compress $\mathbf{X}$ with SVD before fitting.</p>
         `,
         symbols: [
-          { sym: R`$\mathbf{X}, \mathbf{X}'$`, short: 'Snapshot matrices', desc: R`Matrices of consecutive $n$-dimensional states shifted by one uniform step $\Delta t$.` },
-          { sym: R`$\mathbf{A}$`, short: 'Linear propagator', desc: R`Best-fit $n\times n$ matrix mapping $\mathbf{x}_k$ to $\mathbf{x}_{k+1}$ in Frobenius norm.` },
-          { sym: R`$\mathbf{X}^+$`, short: 'Pseudoinverse', desc: R`Moore-Penrose pseudoinverse solving the minimum-norm least-squares regression.` }
+          { sym: R`$\mathbf{X}, \mathbf{X}'$`, short: 'Snapshot matrices', desc: R`Matrices of consecutive $n$-dimensional states shifted by one uniform step $\Delta t$, with $m$ total frames.` },
+          { sym: R`$\mathbf{A}$`, short: 'Linear propagator', desc: R`Best-fit $n\times n$ matrix mapping $\mathbf{x}_k$ to $\mathbf{x}_{k+1}$ in Frobenius norm $\|\cdot\|_F$.` },
+          { sym: R`$\mathbf{X}^+$`, short: 'Pseudoinverse', desc: R`Moore-Penrose pseudoinverse solving the minimum-norm least-squares regression.` },
+          { sym: R`$n, m$`, short: 'Data dimensions', desc: R`Spatial state dimension $n$ per snapshot and total number of recorded snapshots $m$.` }
         ]
       },
 
@@ -260,17 +268,18 @@
             <div class="eq-card-label">Truncated SVD Denoising</div>
             <div class="eq-math">$$\begin{gathered}\mathbf{X} \approx \mathbf{U}_r \boldsymbol{\Sigma}_r \mathbf{V}_r^* \\[4pt] \tau = \omega(\beta)\,\sigma_{\mathrm{med}}\end{gathered}$$</div>
             <div class="eq-key-strip">
-              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{U}_r$</span> dominant spatial basis</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{U}_r, \mathbf{V}_r$</span> rank-$r$ singular bases</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\Sigma}_r$</span> leading singular values</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\tau$</span> noise threshold</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\tau, \sigma_{\mathrm{med}}$</span> cutoff &amp; median value</span>
             </div>
           </div>
-          <p class="slide-takeaway">Keeping only singular values above the Gavish-Donoho cutoff $\tau$ strips out sensor noise before fitting dynamics.</p>
+          <p class="slide-takeaway">Retaining only singular values above the Gavish-Donoho cutoff $\tau$ removes sensor noise and yields the compact basis $\mathbf{U}_r$ for operator projection.</p>
         `,
         symbols: [
-          { sym: R`$\mathbf{U}_r, \boldsymbol{\Sigma}_r, \mathbf{V}_r$`, short: 'Rank-r SVD', desc: R`Leading $r$ left singular vectors, singular values, and right singular vectors of $\mathbf{X}$.` },
-          { sym: R`$\sigma_j, \tau$`, short: 'Singular values & cutoff', desc: R`Singular values $\sigma_1 \ge \dots \ge \sigma_r$ and Gavish-Donoho hard denoising threshold $\tau$.` },
-          { sym: R`$\omega(\beta)$`, short: 'Aspect factor', desc: R`Optimal hard-threshold coefficient depending on matrix aspect ratio $\beta = m/n \le 1$.` }
+          { sym: R`$\mathbf{X}$`, short: 'Snapshot matrix', desc: R`Data matrix of $n\times (m-1)$ snapshots approximated at truncation rank $r$.` },
+          { sym: R`$\mathbf{U}_r, \boldsymbol{\Sigma}_r, \mathbf{V}_r$`, short: 'Rank-r SVD', desc: R`Leading $r$ left singular vectors, diagonal singular values, and right singular vectors of $\mathbf{X}$ ($*$ denotes conjugate transpose).` },
+          { sym: R`$\sigma_{\mathrm{med}}, \tau$`, short: 'Median & cutoff', desc: R`Median singular value $\sigma_{\mathrm{med}}$ of $\mathbf{X}$ and Gavish-Donoho hard denoising threshold $\tau$.` },
+          { sym: R`$\omega(\beta)$`, short: 'Aspect factor', desc: R`Optimal hard-threshold coefficient depending on matrix aspect ratio $\beta = \min(n, m{-}1)/\max(n, m{-}1) \le 1$.` }
         ]
       },
 
@@ -291,14 +300,17 @@
             <div class="eq-math">$$\tilde{\mathbf{A}} = \mathbf{U}_r^* \mathbf{X}' \mathbf{V}_r \boldsymbol{\Sigma}_r^{-1} \in \mathbb{R}^{r \times r}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\tilde{\mathbf{A}}$</span> compact $r \times r$ map</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$r \ll n$</span> tiny subspace rank</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{U}_r, \boldsymbol{\Sigma}_r, \mathbf{V}_r$</span> rank-$r$ SVD</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$r \ll n$</span> subspace rank</span>
             </div>
           </div>
-          <p class="slide-takeaway">Projecting $\mathbf{A}$ onto the $r$ leading POD vectors avoids ever building the huge $n \times n$ matrix in memory.</p>
+          <p class="slide-takeaway">Projecting $\mathbf{A}$ onto the $r$ leading POD vectors avoids forming the large $n \times n$ matrix in memory and prepares a compact eigenproblem.</p>
         `,
         symbols: [
           { sym: R`$\tilde{\mathbf{A}}$`, short: 'Reduced operator', desc: R`Compact $r\times r$ projection of $\mathbf{A}=\mathbf{X}'\mathbf{V}_r\boldsymbol{\Sigma}_r^{-1}\mathbf{U}_r^*$ onto $\mathrm{span}(\mathbf{U}_r)$.` },
-          { sym: R`$r$`, short: 'Truncation rank', desc: R`Number of retained dominant POD modes ($r \ll n$).` }
+          { sym: R`$\mathbf{U}_r, \boldsymbol{\Sigma}_r, \mathbf{V}_r$`, short: 'Rank-r SVD factors', desc: R`Truncated SVD components of $\mathbf{X}$ defining the projection basis and pseudoinverse weights.` },
+          { sym: R`$\mathbf{X}'$`, short: 'Shifted snapshots', desc: R`Next-step snapshot matrix $[\mathbf{x}_2, \dots, \mathbf{x}_m]$ mapped into POD coordinates.` },
+          { sym: R`$r, n$`, short: 'Rank & state size', desc: R`Number of retained POD modes $r$ compared to the full spatial dimension $n$ ($r \ll n$).` }
         ]
       },
 
@@ -318,15 +330,17 @@
             <div class="eq-card-label">Compact Eigenproblem</div>
             <div class="eq-math">$$\begin{gathered}\tilde{\mathbf{A}}\mathbf{W} = \mathbf{W}\boldsymbol{\Lambda} \\[4pt] \boldsymbol{\Lambda} = \operatorname{diag}(\mu_1, \dots, \mu_r)\end{gathered}$$</div>
             <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\tilde{\mathbf{A}}$</span> reduced $r\times r$ operator</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{W}$</span> reduced eigenvectors</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\mu_j$</span> exact DMD eigenvalues</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\Lambda}, \mu_j$</span> DMD eigenvalues</span>
             </div>
           </div>
-          <p class="slide-takeaway">Every nonzero eigenvalue of the tiny $r \times r$ matrix $\tilde{\mathbf{A}}$ is an exact eigenvalue of the full operator $\mathbf{A}$.</p>
+          <p class="slide-takeaway">Every nonzero eigenvalue of the compact $r \times r$ matrix $\tilde{\mathbf{A}}$ is an exact eigenvalue of the full operator $\mathbf{A}$. Next we lift $\mathbf{W}$ back to full spatial modes.</p>
         `,
         symbols: [
-          { sym: R`$\mathbf{W}$`, short: 'Reduced eigenvectors', desc: R`Columns of $\mathbf{W} \in \mathbb{C}^{r\times r}$ solving $\tilde{\mathbf{A}}\mathbf{w}_j = \mu_j \mathbf{w}_j$.` },
-          { sym: R`$\boldsymbol{\Lambda}$`, short: 'Eigenvalue matrix', desc: R`Diagonal matrix containing the $r$ discrete-time eigenvalues $\mu_1, \dots, \mu_r$.` }
+          { sym: R`$\tilde{\mathbf{A}}$`, short: 'Reduced operator', desc: R`POD-projected $r\times r$ linear operator whose nonzero spectrum matches the full operator $\mathbf{A}$.` },
+          { sym: R`$\mathbf{W}$`, short: 'Reduced eigenvectors', desc: R`Columns $\mathbf{w}_j$ of $\mathbf{W} \in \mathbb{C}^{r\times r}$ solving $\tilde{\mathbf{A}}\mathbf{w}_j = \mu_j \mathbf{w}_j$.` },
+          { sym: R`$\boldsymbol{\Lambda}, \mu_j$`, short: 'Eigenvalues', desc: R`Diagonal matrix $\boldsymbol{\Lambda}$ holding the $r$ discrete-time eigenvalues $\mu_1, \dots, \mu_r$.` }
         ]
       },
 
@@ -356,8 +370,11 @@
           </div>
         `,
         symbols: [
-          { sym: R`$\boldsymbol{\Phi}_{\mathrm{exact}}$`, short: 'Exact DMD modes', desc: R`Full-state eigenvectors $\mathbf{X}'\mathbf{V}_r\boldsymbol{\Sigma}_r^{-1}\mathbf{W}$ achieving zero residual $\|\mathbf{A}\boldsymbol{\phi}-\mu\boldsymbol{\phi}\|_2$.` },
-          { sym: R`$\boldsymbol{\Phi}_{\mathrm{proj}}$`, short: 'Projected modes', desc: R`Orthogonally projected modes $\mathbf{U}_r\mathbf{W}$ matching Exact modes when $\mathrm{range}(\mathbf{X}') \subseteq \mathrm{range}(\mathbf{X})$.` }
+          { sym: R`$\boldsymbol{\Phi}_{\mathrm{exact}}$`, short: 'Exact DMD modes', desc: R`Full-state eigenvectors $\mathbf{X}'\mathbf{V}_r\boldsymbol{\Sigma}_r^{-1}\mathbf{W}$ achieving zero residual $\|\mathbf{A}\boldsymbol{\phi}_j-\mu_j\boldsymbol{\phi}_j\|_2$.` },
+          { sym: R`$\boldsymbol{\Phi}_{\mathrm{proj}}$`, short: 'Projected modes', desc: R`Orthogonally projected modes $\mathbf{U}_r\mathbf{W}$ matching Exact modes when $\mathrm{range}(\mathbf{X}') \subseteq \mathrm{range}(\mathbf{X})$.` },
+          { sym: R`$\mathbf{U}_r, \boldsymbol{\Sigma}_r, \mathbf{V}_r$`, short: 'Rank-r SVD factors', desc: R`Truncated SVD matrices of $\mathbf{X}$ mapping between reduced and full state spaces.` },
+          { sym: R`$\mathbf{W}$`, short: 'Reduced eigenvectors', desc: R`Eigenvectors of $\tilde{\mathbf{A}}$ lifted to full spatial dimension $n$.` },
+          { sym: R`$\mathbf{X}', \mathbf{A}, \mu_j$`, short: 'Shifted data & eigenpair', desc: R`Next-step snapshots $\mathbf{X}'$, rank-$r$ propagator $\mathbf{A}$, and discrete eigenvalue $\mu_j$.` }
         ]
       },
 
@@ -375,17 +392,18 @@
         contentHtml: R`
           <div class="eq-hero is-compact">
             <div class="eq-card-label">Discrete Growth Criterion</div>
-            <div class="eq-math">$$\begin{aligned}|\mu_j| \lt 1 &\;\Rightarrow\; \text{decay} \\ |\mu_j| = 1 &\;\Rightarrow\; \text{steady oscillation} \\ |\mu_j| \gt 1 &\;\Rightarrow\; \text{growth}\end{aligned}$$</div>
+            <div class="eq-math">$$\begin{aligned}|\mu_j| \lt 1 &\;\Rightarrow\; \text{decay} \\ |\mu_j| = 1 &\;\Rightarrow\; \text{neutral / steady} \\ |\mu_j| \gt 1 &\;\Rightarrow\; \text{growth}\end{aligned}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$|\mu_j|$</span> gain per frame</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\arg(\mu_j)$</span> phase angle per frame</span>
             </div>
           </div>
-          <p class="slide-takeaway">An eigenvalue inside the unit circle dies out, one on the rim oscillates steadily, and one outside grows exponentially.</p>
+          <p class="slide-takeaway">With modes and eigenvalues extracted, location on the complex plane governs stability: inside the unit circle decays, on the rim persists, and outside grows exponentially.</p>
         `,
         symbols: [
-          { sym: R`$|\mu_j|$`, short: 'Eigenvalue radius', desc: R`Amplitude scaling factor per discrete step $\Delta t$; stability requires $|\mu_j| \le 1$.` },
-          { sym: R`$\arg(\mu_j)$`, short: 'Eigenvalue phase', desc: R`Polar angle in $(-\pi, \pi]$ giving radians rotated per time step.` }
+          { sym: R`$\mu_j$`, short: 'Discrete eigenvalue', desc: R`Complex per-step multiplier of mode $j$ in the discrete $z$-plane.` },
+          { sym: R`$|\mu_j|$`, short: 'Eigenvalue radius', desc: R`Amplitude scaling factor per discrete step $\Delta t$. Stability requires $|\mu_j| \le 1$.` },
+          { sym: R`$\arg(\mu_j)$`, short: 'Eigenvalue phase', desc: R`Polar angle in $(-\pi, \pi]$ giving radians rotated per time step $\Delta t$.` }
         ]
       },
 
@@ -405,15 +423,17 @@
             <div class="eq-card-label">Continuous Eigenvalue Map</div>
             <div class="eq-math">$$\begin{gathered}\omega_j = \frac{\ln \mu_j}{\Delta t} = \sigma_j + i\,2\pi f_j \\[4pt] f_{\mathrm{Nyq}} = \frac{1}{2\Delta t}\end{gathered}$$</div>
             <div class="eq-key-strip">
-              <span class="eq-key-item"><span class="eq-key-sym">$\sigma_j$</span> continuous growth rate</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$f_j$</span> frequency in Hz</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\Delta t$</span> sampling interval</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\omega_j$</span> continuous rate</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\sigma_j, f_j$</span> growth &amp; frequency</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\Delta t, f_{\mathrm{Nyq}}$</span> step &amp; aliasing bound</span>
             </div>
           </div>
-          <p class="slide-takeaway">Taking the complex logarithm maps the unit disk to the stable left half-plane; waves faster than $1/(2\Delta t)$ alias into slower frequencies.</p>
+          <p class="slide-takeaway">Taking the complex logarithm maps the unit disk into the stable left half-plane. Waves faster than $1/(2\Delta t)$ alias into slower frequencies.</p>
         `,
         symbols: [
           { sym: R`$\omega_j$`, short: 'Continuous eigenvalue', desc: R`Logarithmic continuous-time rate $\omega_j = (\ln\mu_j)/\Delta t = \sigma_j + i\,2\pi f_j$.` },
+          { sym: R`$\mu_j$`, short: 'Discrete eigenvalue', desc: R`Per-step complex multiplier mapped into the continuous $s$-plane by $\ln(\mu_j)/\Delta t$.` },
+          { sym: R`$\sigma_j, f_j$`, short: 'Growth & frequency', desc: R`Continuous exponential growth rate $\sigma_j = \operatorname{Re}(\omega_j)$ and oscillation frequency $f_j = \operatorname{Im}(\omega_j)/(2\pi)$ in Hz.` },
           { sym: R`$\Delta t$`, short: 'Sampling interval', desc: R`Uniform time increment between consecutive columns of $\mathbf{X}$ and $\mathbf{X}'$.` },
           { sym: R`$f_{\mathrm{Nyq}}$`, short: 'Nyquist frequency', desc: R`Maximum unaliased frequency $(2\Delta t)^{-1}$ resolvable at sampling step $\Delta t$.` }
         ]
@@ -435,15 +455,17 @@
             <div class="eq-card-label">Closed-Form Time Rollout</div>
             <div class="eq-math">$$\begin{gathered}\mathbf{x}(t) \approx \sum_{j=1}^{r} \boldsymbol{\phi}_j \, e^{\omega_j t} \, b_j \\[4pt] \mathbf{b}_0 = \boldsymbol{\Phi}^+ \mathbf{x}_1\end{gathered}$$</div>
             <div class="eq-key-strip">
-              <span class="eq-key-item"><span class="eq-key-sym">$e^{\omega_j t}$</span> closed-form evolution</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{b}_0$</span> initial-frame weights</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\phi}_j, e^{\omega_j t}$</span> modes &amp; time factors</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{b}_0, \mathbf{x}_1$</span> initial weights &amp; frame</span>
             </div>
           </div>
-          <p class="slide-takeaway">Once modes and rates are extracted, jumping to any future time $t$ takes one weighted sum without stepping frame by frame.</p>
+          <p class="slide-takeaway">With spatial modes and continuous rates in hand, evaluating any future time $t$ takes one weighted sum without stepping frame by frame.</p>
         `,
         symbols: [
-          { sym: R`$\mathbf{x}(t)$`, short: 'Continuous forecast', desc: R`Predicted full state vector evaluated analytically at arbitrary time $t$.` },
-          { sym: R`$\mathbf{b}_0$`, short: 'Initial amplitudes', desc: R`Modal weights obtained by projecting only the first snapshot onto $\boldsymbol{\Phi}$.` }
+          { sym: R`$\mathbf{x}(t)$`, short: 'Continuous forecast', desc: R`Predicted full state vector evaluated analytically at arbitrary time $t$ measured from $\mathbf{x}_1$ ($t = 0$).` },
+          { sym: R`$\boldsymbol{\Phi}, \boldsymbol{\phi}_j$`, short: 'Spatial mode matrix', desc: R`Matrix $\boldsymbol{\Phi} = [\boldsymbol{\phi}_1, \dots, \boldsymbol{\phi}_r]$ of spatial modes and its pseudoinverse $\boldsymbol{\Phi}^+$.` },
+          { sym: R`$\omega_j$`, short: 'Continuous eigenvalue', desc: R`Complex rate governing the closed-form time evolution $e^{\omega_j t}$ of mode $j$.` },
+          { sym: R`$\mathbf{b}_0, b_j$`, short: 'Initial amplitudes', desc: R`Modal weight vector $\mathbf{b}_0 = \boldsymbol{\Phi}^+\mathbf{x}_1$ obtained by projecting the first snapshot $\mathbf{x}_1$.` }
         ]
       },
 
@@ -463,15 +485,17 @@
             <div class="eq-card-label">Global Trajectory Fit</div>
             <div class="eq-math">$$\min_{\mathbf{b}} \; \bigl\|\mathbf{X} - \boldsymbol{\Phi}\,\operatorname{diag}(\mathbf{b})\,\mathbf{V}_{\mathrm{and}}\bigr\|_F^2$$</div>
             <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{X}, \boldsymbol{\Phi}$</span> data &amp; spatial modes</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{V}_{\mathrm{and}}$</span> Vandermonde powers $\mu_j^{k-1}$</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{b}_{\mathrm{opt}}$</span> all-frame optimal weights</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{b}_{\mathrm{opt}}$</span> all-frame weights</span>
             </div>
           </div>
-          <p class="slide-takeaway">Fitting amplitudes across the whole snapshot history stays accurate even when the very first frame carries heavy sensor noise.</p>
+          <p class="slide-takeaway">Projecting only frame 1 leaves $\mathbf{b}_0$ sensitive to initial noise. Fitting amplitudes across the full snapshot history keeps forecasts accurate.</p>
         `,
         symbols: [
-          { sym: R`$\mathbf{V}_{\mathrm{and}}$`, short: 'Vandermonde matrix', desc: R`Temporal evolution matrix with entries $(\mathbf{V}_{\mathrm{and}})_{jk} = \mu_j^{k-1}$.` },
-          { sym: R`$\mathbf{b}_{\mathrm{opt}}$`, short: 'Optimal amplitudes', desc: R`Global least-squares modal weights solving $\mathbf{P}\mathbf{b}_{\mathrm{opt}} = \mathbf{q}$ over all snapshots.` }
+          { sym: R`$\mathbf{X}, \boldsymbol{\Phi}$`, short: 'Snapshots & modes', desc: R`Recorded snapshot matrix $\mathbf{X}$ and spatial DMD mode matrix $\boldsymbol{\Phi}$.` },
+          { sym: R`$\mathbf{V}_{\mathrm{and}}$`, short: 'Vandermonde matrix', desc: R`Temporal evolution matrix with entries $(\mathbf{V}_{\mathrm{and}})_{jk} = \mu_j^{k-1}$ across snapshot index $k$.` },
+          { sym: R`$\mathbf{b}, \mathbf{b}_{\mathrm{opt}}$`, short: 'Optimal amplitudes', desc: R`Mode amplitude vector $\mathbf{b}$ and its global least-squares minimizer $\mathbf{b}_{\mathrm{opt}}$ over all frames.` }
         ]
       },
 
@@ -491,15 +515,18 @@
             <div class="eq-card-label">Field Vectorization</div>
             <div class="eq-math">$$\begin{gathered}\mathbf{x}_k = \operatorname{vec}\!\bigl(\omega(\cdot, t_k)\bigr) \in \mathbb{R}^{N_x N_y} \\[4pt] \mu_0 = 1 \;\Rightarrow\; \text{steady mean wake}\end{gathered}$$</div>
             <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\omega(\cdot, t_k)$</span> 2D vorticity grid</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\operatorname{vec}(\cdot)$</span> grid to column</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\phi}_0$</span> steady recirculation wake</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\phi}_0, \mu_0$</span> steady mean wake</span>
             </div>
           </div>
-          <p class="slide-takeaway">Flattening each 2D vorticity grid into a snapshot column lets DMD peel off the steady mean wake ($\mu_0 = 1$) from alternating vortex shedding.</p>
+          <p class="slide-takeaway">Applying Core DMD to 2D fluid flows starts by flattening each $N_x \times N_y$ vorticity grid into a snapshot column, separating the steady mean wake ($\mu_0 = 1$) from alternating vortex shedding.</p>
         `,
         symbols: [
-          { sym: R`$\operatorname{vec}(\cdot)$`, short: 'Spatial stacking', desc: R`Column-wise flattening of a 2D or 3D field snapshot onto a vector in $\mathbb{R}^{N_x N_y}$.` },
-          { sym: R`$\boldsymbol{\phi}_0$`, short: 'Mean wake mode', desc: R`Time-invariant background flow structure tied to the real pole $\mu_0 = 1$.` }
+          { sym: R`$\omega(\cdot, t_k)$`, short: 'Vorticity field', desc: R`2D fluid vorticity field sampled at time $t_k$ on an $N_x \times N_y$ spatial grid (distinct from continuous eigenvalue $\omega_j$).` },
+          { sym: R`$\operatorname{vec}(\cdot)$`, short: 'Spatial stacking', desc: R`Column-wise flattening of a 2D or 3D field snapshot into a vector $\mathbf{x}_k \in \mathbb{R}^{N_x N_y}$.` },
+          { sym: R`$N_x, N_y$`, short: 'Grid dimensions', desc: R`Number of streamwise ($N_x$) and cross-stream ($N_y$) grid points per flow snapshot.` },
+          { sym: R`$\boldsymbol{\phi}_0, \mu_0$`, short: 'Mean wake mode', desc: R`Time-invariant background recirculation mode $\boldsymbol{\phi}_0$ tied to the unit real pole $\mu_0 = 1$.` }
         ]
       },
 
@@ -520,13 +547,16 @@
             <div class="eq-math">$$\omega(\mathbf{r}, t) \approx \boldsymbol{\phi}_0 + 2\operatorname{Re}\!\sum_{h=1}^{H} b_h\boldsymbol{\phi}_h e^{i\,2\pi h f_{\mathrm{St}} t}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$f_{\mathrm{St}}$</span> Strouhal shedding rate</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$h, H$</span> harmonic index &amp; count</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\arg(\boldsymbol{\phi}_h)$</span> traveling phase</span>
             </div>
           </div>
-          <p class="slide-takeaway">Complex mode phase encodes how vortices march downstream, while higher harmonics at $2f_{\mathrm{St}}$ sharpen shear layers.</p>
+          <p class="slide-takeaway">Beyond the steady mean wake, complex mode phase encodes downstream vortex convection while higher harmonics at $2f_{\mathrm{St}}$ sharpen shear layers.</p>
         `,
         symbols: [
-          { sym: R`$\mathrm{St}$`, short: 'Strouhal number', desc: R`Dimensionless vortex-shedding frequency $\mathrm{St} = f_{\mathrm{St}} D / U_\infty$ behind a bluff body.` },
+          { sym: R`$\omega(\mathbf{r}, t)$`, short: 'Vorticity field', desc: R`Scalar vorticity at spatial position $\mathbf{r}=(x,y)$ and time $t$ reconstructed from real conjugate pairs.` },
+          { sym: R`$\boldsymbol{\phi}_0, \boldsymbol{\phi}_h, b_h$`, short: 'Wake modes & weights', desc: R`Steady mean wake $\boldsymbol{\phi}_0$, complex $h$-th harmonic spatial mode $\boldsymbol{\phi}_h$, and amplitude $b_h$ for $h = 1, \dots, H$.` },
+          { sym: R`$f_{\mathrm{St}}, \mathrm{St}$`, short: 'Strouhal frequency', desc: R`Primary vortex-shedding frequency $f_{\mathrm{St}}$ and dimensionless Strouhal number $\mathrm{St} = f_{\mathrm{St}} D / U_\infty$.` },
           { sym: R`$\arg(\boldsymbol{\phi}_h)$`, short: 'Spatial phase field', desc: R`Complex mode phase showing traveling-wave direction and convective speed.` }
         ]
       },
@@ -556,12 +586,13 @@
               <span class="eq-key-item"><span class="eq-key-sym">$\mathcal{K}$</span> linear operator</span>
             </div>
           </div>
-          <p class="slide-takeaway">A nonlinear system becomes globally linear when we trade raw states $\mathbf{x}$ for the right observable functions $g(\mathbf{x})$.</p>
+          <p class="slide-takeaway">Linear snapshot operators fail when dynamics curve nonlinearly. Trading raw states $\mathbf{x}$ for well-chosen observables $g(\mathbf{x})$ restores exact global linearity.</p>
         `,
         symbols: [
+          { sym: R`$\mathbf{x}_k, \mathbf{x}$`, short: 'Nonlinear state', desc: R`State vector evolving under the nonlinear discrete-time map $\mathbf{x}_{k+1} = \mathbf{F}(\mathbf{x}_k)$.` },
           { sym: R`$\mathbf{F}(\mathbf{x})$`, short: 'Nonlinear flow map', desc: R`Discrete-time state transition map $\mathbf{x}_{k+1} = \mathbf{F}(\mathbf{x}_k)$ of a nonlinear system.` },
           { sym: R`$\mathcal{K}$`, short: 'Koopman operator', desc: R`Infinite-dimensional linear operator advancing scalar observables via $(\mathcal{K}g)(\mathbf{x}) = g(\mathbf{F}(\mathbf{x}))$.` },
-          { sym: R`$g(\mathbf{x})$`, short: 'Observable function', desc: R`Measurement function mapping state space into $\mathbb{C}$.` }
+          { sym: R`$g(\mathbf{x})$`, short: 'Observable function', desc: R`Scalar measurement function mapping state space into $\mathbb{C}$.` }
         ]
       },
 
@@ -583,13 +614,17 @@
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\varphi_1 = x_1$</span> linear mode</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\varphi_2 = x_2 - b x_1^2$</span> curved eigenfunction</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$b = \frac{\lambda_2}{\lambda_2 - 2\lambda_1}$</span> manifold slope</span>
             </div>
           </div>
-          <p class="slide-takeaway">Adding $x_1^2$ closes this quadratic ODE into an exact $3 \times 3$ linear system whose eigenfunctions straighten curved orbits.</p>
+          <p class="slide-takeaway">Adding $x_1^2$ closes this quadratic ODE into an exact $3 \times 3$ linear system whose eigenfunctions straighten curved trajectories.</p>
         `,
         symbols: [
-          { sym: R`$\varphi_j(\mathbf{x})$`, short: 'Koopman eigenfunction', desc: R`Intrinsic nonlinear coordinate evolving purely linearly via $\mathcal{K}\varphi_j = \mu_j \varphi_j$.` },
-          { sym: R`$2\lambda_1$`, short: 'Lifted eigenvalue', desc: R`Exact spectrum rate of the quadratic observable $x_1^2$ closing the invariant subspace.` }
+          { sym: R`$x_1, x_2$`, short: 'State coordinates', desc: R`Two-dimensional nonlinear states satisfying $\dot{x}_1 = \lambda_1 x_1$ and $\dot{x}_2 = \lambda_2(x_2 - x_1^2)$.` },
+          { sym: R`$\lambda_1, \lambda_2$`, short: 'Linear decay rates', desc: R`Continuous-time eigenvalues of the primary modes $x_1$ and $\varphi_2$ ($\lambda_2 \ne 2\lambda_1$).` },
+          { sym: R`$\varphi_j(\mathbf{x})$`, short: 'Koopman eigenfunction', desc: R`Intrinsic nonlinear coordinate evolving purely linearly via $\dot{\varphi}_j = \lambda_j \varphi_j$ ($\mathcal{K}\varphi_j = \mu_j \varphi_j$).` },
+          { sym: R`$b$`, short: 'Manifold coefficient', desc: R`Quadratic coupling weight $b = \lambda_2/(\lambda_2 - 2\lambda_1)$ defining the slow invariant parabola $x_2 = b x_1^2$.` },
+          { sym: R`$2\lambda_1$`, short: 'Lifted eigenvalue', desc: R`Exact continuous rate of the quadratic observable $x_1^2$ closing the invariant subspace.` }
         ]
       },
 
@@ -609,16 +644,17 @@
             <div class="eq-card-label">Lifted Regression</div>
             <div class="eq-math">$$\begin{gathered}\mathbf{K} = \boldsymbol{\Psi}_{\mathbf{X}'} \boldsymbol{\Psi}_{\mathbf{X}}^+ \\[4pt] \boldsymbol{\psi}(\mathbf{x}) = \begin{bmatrix} \psi_1(\mathbf{x}) & \cdots & \psi_p(\mathbf{x}) \end{bmatrix}^\top\end{gathered}$$</div>
             <div class="eq-key-strip">
-              <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\psi}(\mathbf{x})$</span> feature dictionary</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\psi}(\mathbf{x})$</span> $p$-feature dictionary</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\Psi}_{\mathbf{X}}, \boldsymbol{\Psi}_{\mathbf{X}'}$</span> lifted snapshot pairs</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{K}$</span> finite Koopman matrix</span>
             </div>
           </div>
-          <p class="slide-takeaway">When an exact closure is unknown, Extended DMD lifts every snapshot through a dictionary of polynomials or radial basis functions and fits a linear map.</p>
+          <p class="slide-takeaway">When an exact closure is unknown, Extended DMD lifts every snapshot through a dictionary of $p$ polynomials or radial basis functions and fits a linear map.</p>
         `,
         symbols: [
-          { sym: R`$\boldsymbol{\psi}(\mathbf{x})$`, short: 'Observable dictionary', desc: R`Vector of $p$ nonlinear feature functions spanning the finite approximation subspace.` },
-          { sym: R`$\boldsymbol{\Psi}_{\mathbf{X}}, \boldsymbol{\Psi}_{\mathbf{X}'}$`, short: 'Lifted snapshots', desc: R`Dictionary evaluations across snapshot pairs $\mathbf{X}$ and $\mathbf{X}'$.` },
-          { sym: R`$\mathbf{K}$`, short: 'Finite Koopman matrix', desc: R`Least-squares projection approximating $\mathcal{K}$ on $\mathrm{span}(\boldsymbol{\psi})$.` }
+          { sym: R`$\boldsymbol{\psi}(\mathbf{x}), p$`, short: 'Observable dictionary', desc: R`Column vector of $p$ nonlinear feature functions $\psi_1, \dots, \psi_p$ spanning the approximation subspace.` },
+          { sym: R`$\boldsymbol{\Psi}_{\mathbf{X}}, \boldsymbol{\Psi}_{\mathbf{X}'}$`, short: 'Lifted snapshots', desc: R`Dictionary evaluations across snapshot pairs $\mathbf{X}$ and $\mathbf{X}'$, with pseudoinverse $\boldsymbol{\Psi}_{\mathbf{X}}^+$.` },
+          { sym: R`$\mathbf{K}$`, short: 'Finite Koopman matrix', desc: R`Least-squares $p\times p$ propagator approximating $\mathcal{K}$ via $\boldsymbol{\psi}(\mathbf{x}_{k+1}) \approx \mathbf{K}\boldsymbol{\psi}(\mathbf{x}_k)$.` }
         ]
       },
 
@@ -638,15 +674,17 @@
             <div class="eq-card-label">Regularized EDMD</div>
             <div class="eq-math">$$\mathbf{K}_\alpha = \boldsymbol{\Psi}_{\mathbf{X}'}\boldsymbol{\Psi}_{\mathbf{X}}^*\bigl(\boldsymbol{\Psi}_{\mathbf{X}}\boldsymbol{\Psi}_{\mathbf{X}}^* + \alpha \mathbf{I}\bigr)^{-1}$$</div>
             <div class="eq-key-strip">
-              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{G}$</span> observable Gram matrix</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\alpha$</span> ridge regularization</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{G} = \boldsymbol{\Psi}_{\mathbf{X}}\boldsymbol{\Psi}_{\mathbf{X}}^*$</span> observable Gram matrix</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\alpha$</span> ridge penalty</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{K}_\alpha$</span> regularized propagator</span>
             </div>
           </div>
-          <p class="slide-takeaway">Too few features miss nonlinear curvature; too many features create ill-conditioned Gram matrices that need ridge damping $\alpha$ to keep rollouts stable.</p>
+          <p class="slide-takeaway">Too few features miss nonlinear curvature. Too many features create ill-conditioned Gram matrices that require ridge damping $\alpha$ to keep rollouts stable.</p>
         `,
         symbols: [
-          { sym: R`$\mathbf{G}$`, short: 'Observable Gram matrix', desc: R`Empirical inner-product matrix $\frac{1}{m}\boldsymbol{\Psi}_{\mathbf{X}}\boldsymbol{\Psi}_{\mathbf{X}}^*$ controlling EDMD conditioning.` },
-          { sym: R`$\alpha$`, short: 'Ridge penalty', desc: R`Small Tikhonov damping term preventing spurious unstable eigenvalues $|\mu| \gt 1$.` }
+          { sym: R`$\mathbf{K}_\alpha$`, short: 'Regularized Koopman map', desc: R`Ridge-damped finite Koopman matrix solving $\min_{\mathbf{K}} \|\boldsymbol{\Psi}_{\mathbf{X}'} - \mathbf{K}\boldsymbol{\Psi}_{\mathbf{X}}\|_F^2 + \alpha\|\mathbf{K}\|_F^2$.` },
+          { sym: R`$\mathbf{G}$`, short: 'Observable Gram matrix', desc: R`Empirical inner-product matrix $\boldsymbol{\Psi}_{\mathbf{X}}\boldsymbol{\Psi}_{\mathbf{X}}^*$ governing EDMD numerical conditioning.` },
+          { sym: R`$\alpha, \mathbf{I}$`, short: 'Ridge penalty & identity', desc: R`Tikhonov regularization scalar $\alpha \ge 0$ multiplying the $p\times p$ identity matrix $\mathbf{I}$ to suppress spurious unstable poles $|\mu| \gt 1$.` }
         ]
       },
 
@@ -668,13 +706,15 @@
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{H}$</span> stacked delay matrix</span>
               <span class="eq-key-item"><span class="eq-key-sym">$q$</span> delay depth</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{U}, \boldsymbol{\Sigma}, \mathbf{V}$</span> delay SVD factors</span>
             </div>
           </div>
-          <p class="slide-takeaway">A scalar standing wave looks rank-1 to plain DMD; raising delay depth $q \ge 2$ immediately unfolds its missing conjugate pair on the unit circle.</p>
+          <p class="slide-takeaway">When full states are unobserved, a scalar standing wave looks rank-1 to plain DMD. Raising delay depth $q \ge 2$ unfolds its missing conjugate pair on the unit circle.</p>
         `,
         symbols: [
-          { sym: R`$\mathbf{H}$`, short: 'Hankel delay matrix', desc: R`Matrix formed by stacking $q$ time-shifted copies of snapshot trajectories.` },
-          { sym: R`$q$`, short: 'Delay embedding depth', desc: R`Number of lagged snapshots stacked per column to unfold hidden state dimensions.` }
+          { sym: R`$\mathbf{H}$`, short: 'Hankel delay matrix', desc: R`Matrix formed by stacking $q$ time-shifted copies of snapshot trajectories across $m$ frames.` },
+          { sym: R`$q, m$`, short: 'Delay depth & frames', desc: R`Number of lagged snapshots $q$ stacked per column and total available time samples $m$.` },
+          { sym: R`$\mathbf{U}, \boldsymbol{\Sigma}, \mathbf{V}$`, short: 'Delay SVD factors', desc: R`Eigen-time-delay basis $\mathbf{U}$, singular values $\boldsymbol{\Sigma}$, and delay time histories $\mathbf{V}$.` }
         ]
       },
 
@@ -695,14 +735,16 @@
             <div class="eq-math">$$\frac{\mathrm{d}}{\mathrm{d}t}\mathbf{v}_{1:r-1} \approx \mathbf{A}_{\mathrm{H}}\,\mathbf{v}_{1:r-1} + \mathbf{b}_{\mathrm{H}}\,v_r(t)$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{v}_{1:r-1}$</span> linear delay modes</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{A}_{\mathrm{H}}, \mathbf{b}_{\mathrm{H}}$</span> delay map &amp; forcing gain</span>
               <span class="eq-key-item"><span class="eq-key-sym">$v_r(t)$</span> sparse forcing bursts</span>
             </div>
           </div>
-          <p class="slide-takeaway">Applying Hankel SVD to a single chaotic Lorenz sensor unfolds the butterfly attractor and isolates rare forcing spikes in $v_r(t)$ just before lobe switches.</p>
+          <p class="slide-takeaway">Extending Hankel SVD to a single chaotic Lorenz sensor unfolds the butterfly attractor and isolates rare forcing spikes in $v_r(t)$ just before lobe switches.</p>
         `,
         symbols: [
-          { sym: R`$\mathbf{v}_{1:r-1}$`, short: 'Delay coordinates', desc: R`Leading eigen-time-delay right singular vectors evolving nearly linearly.` },
-          { sym: R`$v_r(t)$`, short: 'Intermittent forcing', desc: R`Trailing delay coordinate whose rare bursts signal chaotic lobe transitions.` }
+          { sym: R`$\mathbf{v}_{1:r-1}$`, short: 'Delay coordinates', desc: R`Leading $r-1$ eigen-time-delay coordinates from $\mathbf{V}$ evolving nearly linearly.` },
+          { sym: R`$\mathbf{A}_{\mathrm{H}}, \mathbf{b}_{\mathrm{H}}$`, short: 'HAVOK operators', desc: R`Linear delay-space dynamics matrix $\mathbf{A}_{\mathrm{H}}$ and forcing coupling vector $\mathbf{b}_{\mathrm{H}}$ fitted by regression.` },
+          { sym: R`$v_r(t)$`, short: 'Intermittent forcing', desc: R`Trailing $r$-th delay coordinate whose rare bursts signal chaotic lobe transitions.` }
         ]
       },
 
@@ -731,9 +773,10 @@
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{B}$</span> actuation matrix</span>
             </div>
           </div>
-          <p class="slide-takeaway">Running plain DMD while actuators push the system forces $\mathbf{A}$ to absorb $\mathbf{B}\mathbf{u}_k$, shifting the estimated poles away from truth.</p>
+          <p class="slide-takeaway">In real engineered systems, external actuators continuously drive the state. Running plain DMD forces $\mathbf{A}$ to absorb $\mathbf{B}\mathbf{u}_k$, shifting estimated poles away from truth.</p>
         `,
         symbols: [
+          { sym: R`$\mathbf{x}_k, \mathbf{A}$`, short: 'State & natural plant', desc: R`State snapshot $\mathbf{x}_k$ and autonomous unforced dynamics matrix $\mathbf{A}$.` },
           { sym: R`$\mathbf{u}_k$`, short: 'Control input', desc: R`Known exogenous actuation vector applied to the system at time step $k$.` },
           { sym: R`$\mathbf{B}$`, short: 'Actuation matrix', desc: R`Linear operator mapping control inputs $\mathbf{u}_k$ into state transitions.` }
         ]
@@ -755,16 +798,19 @@
             <div class="eq-card-label">Augmented Control Regression</div>
             <div class="eq-math">$$\mathbf{X}' = \begin{bmatrix}\mathbf{A} & \mathbf{B}\end{bmatrix}\boldsymbol{\Omega}, \qquad \boldsymbol{\Omega} = \begin{bmatrix}\mathbf{X} \\ \boldsymbol{\Upsilon}\end{bmatrix}$$</div>
             <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{A}, \mathbf{B}$</span> plant &amp; control maps</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\Upsilon}$</span> recorded inputs</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\boldsymbol{\Omega}$</span> stacked state-input data</span>
             </div>
           </div>
-          <p class="slide-takeaway">Stacking recorded inputs beneath the state snapshots lets DMDc separate the true unforced plant $\mathbf{A}$ from the control gain $\mathbf{B}$.</p>
+          <p class="slide-takeaway">Stacking recorded inputs beneath the state snapshots lets DMDc separate the true unforced plant $\mathbf{A}$ from the actuation matrix $\mathbf{B}$.</p>
         `,
         symbols: [
+          { sym: R`$\mathbf{X}, \mathbf{X}'$`, short: 'State snapshots', desc: R`Time-shifted state matrices related by $\mathbf{X}' = \mathbf{A}\mathbf{X} + \mathbf{B}\boldsymbol{\Upsilon}$.` },
+          { sym: R`$\mathbf{A}, \mathbf{B}$`, short: 'Plant & actuation', desc: R`Unforced dynamics operator $\mathbf{A}$ and control input matrix $\mathbf{B}$ identified jointly.` },
           { sym: R`$\boldsymbol{\Upsilon}$`, short: 'Control snapshot matrix', desc: R`Matrix $[\mathbf{u}_1, \dots, \mathbf{u}_{m-1}]$ collecting actuation vectors aligned with $\mathbf{X}$.` },
           { sym: R`$\boldsymbol{\Omega}$`, short: 'Augmented data matrix', desc: R`Stacked state-and-control matrix $[\mathbf{X}^\top, \boldsymbol{\Upsilon}^\top]^\top$ factored by input-space SVD.` },
-          { sym: R`$\hat{\mathbf{U}}$`, short: 'Output-space basis', desc: R`Left singular vectors of $\mathbf{X}'$ projecting reduced DMDc operators.` }
+          { sym: R`$\hat{\mathbf{U}}$`, short: 'Output-space basis', desc: R`Left singular vectors of $\mathbf{X}'$ used in the second SVD to project reduced DMDc operators.` }
         ]
       },
 
@@ -782,17 +828,20 @@
         contentHtml: R`
           <div class="eq-hero is-compact">
             <div class="eq-card-label">Systematic Attenuation Bias</div>
-            <div class="eq-math">$$\mathbb{E}\bigl[\mathbf{X}'\mathbf{X}^+\bigr] \approx \mathbf{A}\Bigl(\mathbf{I} + \sigma_n^2\,(\mathbf{X}_0\mathbf{X}_0^*)^{-1}\Bigr)^{-1}$$</div>
+            <div class="eq-math">$$\mathbb{E}\bigl[\mathbf{X}'\mathbf{X}^+\bigr] \approx \mathbf{A}\Bigl(\mathbf{I} + (m{-}1)\sigma_n^2\,(\mathbf{X}_0\mathbf{X}_0^*)^{-1}\Bigr)^{-1}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\sigma_n^2$</span> sensor noise variance</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{X}_0$</span> clean snapshots ($m{-}1$ cols)</span>
               <span class="eq-key-item"><span class="eq-key-sym">$|\hat{\mu}_j| \lt |\mu_j|$</span> inward pole drift</span>
             </div>
           </div>
-          <p class="slide-takeaway">Noise in the input matrix $\mathbf{X}$ inflates the regression denominator $\mathbf{X}\mathbf{X}^*$, systematically pulling standard DMD poles inward and faking extra damping.</p>
+          <p class="slide-takeaway">Even without external actuation, sensor noise in $\mathbf{X}$ inflates $\mathbf{X}\mathbf{X}^*$ by $(m{-}1)\sigma_n^2\mathbf{I}$, pulling standard DMD poles inward and faking extra damping even as $m$ grows.</p>
         `,
         symbols: [
-          { sym: R`$\sigma_n^2$`, short: 'Noise variance', desc: R`Additive isotropic sensor noise variance causing systematic inward eigenvalue bias.` },
-          { sym: R`$\mathbf{X}_0$`, short: 'Clean snapshot matrix', desc: R`Noise-free underlying state trajectory before measurement corruption.` }
+          { sym: R`$\mathbb{E}[\cdot], \mathbf{I}$`, short: 'Expectation & identity', desc: R`Expected value over sensor noise realizations and the $n\times n$ identity matrix $\mathbf{I}$.` },
+          { sym: R`$\sigma_n^2$`, short: 'Noise variance', desc: R`Additive isotropic sensor noise variance causing persistent inward eigenvalue bias.` },
+          { sym: R`$\mathbf{X}_0, m{-}1$`, short: 'Clean data & pair count', desc: R`Noise-free snapshot matrix $\mathbf{X}_0$ containing $m{-}1$ snapshot columns before measurement corruption.` },
+          { sym: R`$\hat{\mu}_j, \mu_j$`, short: 'Biased vs. true poles', desc: R`Noisy DMD eigenvalue estimate $\hat{\mu}_j$ systematically attenuated inside the true pole radius $|\mu_j|$.` }
         ]
       },
 
@@ -812,14 +861,16 @@
             <div class="eq-card-label">Time-Symmetric Debiasing</div>
             <div class="eq-math">$$\mathbf{A}_{\mathrm{fb}} = \bigl(\mathbf{A}_{\mathrm{fwd}}\,\mathbf{A}_{\mathrm{bwd}}^{-1}\bigr)^{1/2}$$</div>
             <div class="eq-key-strip">
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{A}_{\mathrm{fb}}$</span> debiased operator</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{A}_{\mathrm{fwd}}$</span> biases $|\mu|$ inward</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{A}_{\mathrm{bwd}}^{-1}$</span> biases $|\mu|$ outward</span>
             </div>
           </div>
-          <p class="slide-takeaway">Running DMD backward in time shifts eigenvalues outward by the opposite factor; taking the geometric mean cancels the first-order noise bias.</p>
+          <p class="slide-takeaway">Running DMD backward in time shifts eigenvalues outward by the opposite factor. Taking the geometric mean cancels the leading-order noise bias.</p>
         `,
         symbols: [
           { sym: R`$\mathbf{A}_{\mathrm{fb}}$`, short: 'Forward-backward DMD', desc: R`Geometric average $(\mathbf{A}_{\mathrm{fwd}}\mathbf{A}_{\mathrm{bwd}}^{-1})^{1/2}$ canceling opposite forward and backward biases.` },
+          { sym: R`$\mathbf{A}_{\mathrm{fwd}}$`, short: 'Forward propagator', desc: R`Standard forward DMD operator mapping $\mathbf{X} \mapsto \mathbf{X}'$ with inward eigenvalue attenuation.` },
           { sym: R`$\mathbf{A}_{\mathrm{bwd}}$`, short: 'Backward propagator', desc: R`Least-squares operator mapping $\mathbf{X}' \mapsto \mathbf{X}$ backward by one step.` }
         ]
       },
@@ -841,13 +892,15 @@
             <div class="eq-math">$$\begin{gathered}\mathbf{Z} = \begin{bmatrix}\mathbf{X} \\ \mathbf{X}'\end{bmatrix} \approx \mathbf{U}_{Z,r}\boldsymbol{\Sigma}_{Z,r}\mathbf{V}_{Z,r}^* \\[4pt] \mathbf{P}_r = \mathbf{V}_{Z,r}\mathbf{V}_{Z,r}^*\end{gathered}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{Z}$</span> joint snapshot pair</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{P}_r$</span> shared clean row space</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{V}_{Z,r}$</span> shared right singular basis</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{P}_r$</span> clean row-space projector</span>
             </div>
           </div>
           <p class="slide-takeaway">Projecting both $\mathbf{X}$ and $\mathbf{X}'$ onto their shared rank-$r$ row space treats noise symmetrically without inverting $\mathbf{A}_{\mathrm{bwd}}$.</p>
         `,
         symbols: [
           { sym: R`$\mathbf{Z}$`, short: 'Augmented TLS matrix', desc: R`Vertically stacked snapshot pair $[\mathbf{X}^\top, (\mathbf{X}')^\top]^\top$ denoised jointly.` },
+          { sym: R`$\mathbf{U}_{Z,r}, \boldsymbol{\Sigma}_{Z,r}, \mathbf{V}_{Z,r}$`, short: 'Joint rank-r SVD', desc: R`Truncated rank-$r$ SVD factors of the stacked matrix $\mathbf{Z}$.` },
           { sym: R`$\mathbf{P}_r$`, short: 'Row-space projector', desc: R`Orthogonal projector $\mathbf{V}_{Z,r}\mathbf{V}_{Z,r}^*$ filtering noise equally from $\mathbf{X}$ and $\mathbf{X}'$.` }
         ]
       },
@@ -868,13 +921,16 @@
             <div class="eq-card-label">Sparse Amplitude Selection</div>
             <div class="eq-math">$$\min_{\mathbf{b}} \; \bigl\|\mathbf{X} - \boldsymbol{\Phi}\,\operatorname{diag}(\mathbf{b})\,\mathbf{V}_{\mathrm{and}}\bigr\|_F^2 + \gamma \sum_{j=1}^{r} |b_j|$$</div>
             <div class="eq-key-strip">
-              <span class="eq-key-item"><span class="eq-key-sym">$\gamma$</span> sparsity penalty weight</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{b}, b_j$</span> mode amplitudes</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\gamma$</span> $\ell_1$ sparsity weight</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathcal{S}_\gamma$</span> kept active modes</span>
             </div>
           </div>
-          <p class="slide-takeaway">Raising penalty $\gamma$ drops weak noisy modes, then polishes the remaining active weights along the accuracy-versus-sparsity Pareto curve.</p>
+          <p class="slide-takeaway">Even after debiasing the operator, many extracted modes carry little energy. Raising $\gamma$ prunes weak modes and polishes the remaining weights along the accuracy-sparsity Pareto curve.</p>
         `,
         symbols: [
+          { sym: R`$\mathbf{b}, b_j$`, short: 'Mode amplitudes', desc: R`Vector of $r$ complex modal weights penalized by the $\ell_1$ sum $\sum_{j=1}^r |b_j|$.` },
+          { sym: R`$\boldsymbol{\Phi}, \mathbf{V}_{\mathrm{and}}$`, short: 'Modes & Vandermonde', desc: R`Spatial DMD mode matrix $\boldsymbol{\Phi}$ and temporal power matrix $\mathbf{V}_{\mathrm{and}}$ reconstructing $\mathbf{X}$.` },
           { sym: R`$\gamma$`, short: 'Sparsity weight', desc: R`Regularization scalar $\gamma \ge 0$ controlling the number of nonzero mode amplitudes in spDMD.` },
           { sym: R`$\mathcal{S}_\gamma$`, short: 'Active mode support', desc: R`Selected subset of nonzero mode indices polished via constrained least squares.` }
         ]
@@ -896,14 +952,17 @@
             <div class="eq-card-label">Recursive Dyadic Peeling</div>
             <div class="eq-math">$$\begin{gathered}|\omega_k| \lt \rho_\ell \;\Longrightarrow\; \text{peel slow modes} \\[4pt] \text{split window } T \to T/2\end{gathered}$$</div>
             <div class="eq-key-strip">
-              <span class="eq-key-item"><span class="eq-key-sym">$\ell$</span> refinement level</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\rho_\ell$</span> slow-frequency cutoff</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\omega_k$</span> mode frequency rate</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\ell, \rho_\ell$</span> level &amp; slow cutoff</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$T$</span> window duration</span>
             </div>
           </div>
-          <p class="slide-takeaway">Global DMD smears short bursts across the whole record; recursively peeling slow drifts and halving time windows isolates brief transients.</p>
+          <p class="slide-takeaway">Global DMD smears short bursts across the entire record. Recursively peeling slow drifts and halving time windows isolates brief transients.</p>
         `,
         symbols: [
-          { sym: R`$\ell, \rho_\ell$`, short: 'mrDMD level & cutoff', desc: R`Dyadic refinement level $\ell$ and frequency threshold $\rho_\ell$ separating slow and fast scales.` }
+          { sym: R`$\omega_k$`, short: 'Continuous eigenvalue', desc: R`Complex continuous-time rate of mode $k$ inside the current time window.` },
+          { sym: R`$\ell, \rho_\ell$`, short: 'mrDMD level & cutoff', desc: R`Dyadic refinement level $\ell$ and frequency threshold $\rho_\ell$ separating slow and fast scales.` },
+          { sym: R`$T$`, short: 'Time window length', desc: R`Duration of the active time segment halved recursively into $T/2$ sub-windows.` }
         ]
       },
 
@@ -924,14 +983,17 @@
             <div class="eq-math">$$\mathbf{A}_{\mathrm{pi}} = \arg\min_{\mathbf{A} \in \mathcal{M}} \bigl\|\mathbf{X}' - \mathbf{A}\mathbf{X}\bigr\|_F$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\mathcal{M}$</span> physics matrix manifold</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{A}_{\mathrm{pi}}$</span> exact constrained fit</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{A}_{\mathrm{pi}}$</span> constrained operator</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{X}, \mathbf{X}'$</span> snapshot pairs</span>
             </div>
           </div>
-          <p class="slide-takeaway">Restricting $\mathbf{A}$ to an orthogonal manifold enforces exact energy conservation, locking every pole to $|\mu_j| = 1$ even with noisy data.</p>
+          <p class="slide-takeaway">When physical conservation laws are known, restricting $\mathbf{A}$ to an orthogonal manifold enforces exact energy preservation and locks every pole to $|\mu_j| = 1$ even under noise.</p>
         `,
         symbols: [
           { sym: R`$\mathcal{M}$`, short: 'Physics matrix manifold', desc: R`Structured operator set encoding physical laws such as energy conservation or symmetry.` },
-          { sym: R`$\mathbf{A}_{\mathrm{orth}}$`, short: 'Orthogonal Procrustes', desc: R`Energy-preserving unitary operator keeping all eigenvalues strictly on $|\mu_j| = 1$.` }
+          { sym: R`$\mathbf{A}_{\mathrm{pi}}$`, short: 'Constrained operator', desc: R`Optimal Frobenius-norm propagator restricted to the physical matrix manifold $\mathcal{M}$.` },
+          { sym: R`$\mathbf{A}_{\mathrm{orth}}$`, short: 'Orthogonal Procrustes', desc: R`Energy-preserving unitary piDMD solution keeping all eigenvalues strictly on $|\mu_j| = 1$.` },
+          { sym: R`$\mathbf{X}, \mathbf{X}'$`, short: 'Snapshot pairs', desc: R`Consecutive state matrices fitted under the physical constraint $\mathbf{A} \in \mathcal{M}$.` }
         ]
       },
 
@@ -952,13 +1014,14 @@
             <div class="eq-math">$$\begin{gathered}\mathbf{A}^\top\mathbf{A} = \mathbf{I}, \qquad \mathbf{A} = \pm\mathbf{A}^\top \\[4pt] \mathbf{A} = \mathcal{F}^*\mathbf{D}\mathcal{F}\end{gathered}$$</div>
             <div class="eq-key-strip">
               <span class="eq-key-item"><span class="eq-key-sym">$\mathbf{A}^\top\mathbf{A}=\mathbf{I}$</span> conservative</span>
-              <span class="eq-key-item"><span class="eq-key-sym">$\pm\mathbf{A}^\top$</span> diffusive / Hamiltonian</span>
+              <span class="eq-key-item"><span class="eq-key-sym">$\pm\mathbf{A}^\top$</span> self-adjoint / skew-symmetric</span>
               <span class="eq-key-item"><span class="eq-key-sym">$\mathcal{F}^*\mathbf{D}\mathcal{F}$</span> shift-invariant</span>
             </div>
           </div>
-          <p class="slide-takeaway">Each physical symmetry maps to a fast closed-form matrix fit, cutting free parameters and preventing noise overfitting.</p>
+          <p class="slide-takeaway">Each physical symmetry yields a closed-form matrix fit, cutting free parameters and preventing noise overfitting across diverse PDEs.</p>
         `,
         symbols: [
+          { sym: R`$\mathbf{A}, \mathbf{I}$`, short: 'Operator & identity', desc: R`Structured linear operator $\mathbf{A}$ constrained by orthogonality ($\mathbf{A}^\top\mathbf{A}=\mathbf{I}$), symmetry ($\mathbf{A}=\mathbf{A}^\top$), or skew-symmetry ($\mathbf{A}=-\mathbf{A}^\top$).` },
           { sym: R`$\mathcal{F}$`, short: 'Discrete Fourier matrix', desc: R`Unitary DFT matrix diagonalizing translation-invariant circulant operators.` },
           { sym: R`$\mathbf{D}$`, short: 'Fourier multiplier', desc: R`Diagonal matrix of wavenumber transfer factors learned in circulant piDMD.` }
         ]
@@ -992,7 +1055,7 @@
         symbols: [
           { sym: R`$r_{\mathrm{GD}}$`, short: 'Optimal truncation rank', desc: R`Noise-optimal SVD rank selected by Gavish-Donoho singular-value hard thresholding.` },
           { sym: R`$\Delta t_{\mathrm{Nyq}}$`, short: 'Sampling criterion', desc: R`Maximum time step $\Delta t \lt (2 f_{\max})^{-1}$ needed to resolve highest modal frequency.` },
-          { sym: R`$\mathbf{e}(t)$`, short: 'Held-out rollout error', desc: R`Relative forecast discrepancy $\|\mathbf{x}(t)-\hat{\mathbf{x}}(t)\|_2 / \|\mathbf{x}(t)\|_2$ outside the training window.` }
+          { sym: R`$\mathbf{e}(t)$`, short: 'Held-out rollout error', desc: R`Relative forecast discrepancy $\|\mathbf{x}(t)-\hat{\mathbf{x}}(t)\|_2 / \|\mathbf{x}(t)\|_2$ between truth $\mathbf{x}(t)$ and DMD prediction $\hat{\mathbf{x}}(t)$ outside the training window.` }
         ]
       },
 
@@ -1012,7 +1075,7 @@
 
     allSymbols: [
       // Part I · Core DMD
-      { sym: R`$\mathbf{x}_k \in \mathbb{R}^n$`, desc: R`High-dimensional state snapshot vector recorded at discrete time $t_k = k\Delta t$.`, part: 'Part I · Core DMD' },
+      { sym: R`$\mathbf{x}_k \in \mathbb{R}^n$`, desc: R`High-dimensional state snapshot vector recorded at uniform discrete step $k$ ($t_k = (k-1)\Delta t$ for 1-indexed frames).`, part: 'Part I · Core DMD' },
       { sym: R`$\mathbf{X}, \mathbf{X}'$`, desc: R`Time-shifted snapshot matrices ($\mathbf{X}=[\mathbf{x}_1,\dots,\mathbf{x}_{m-1}]$, $\mathbf{X}'=[\mathbf{x}_2,\dots,\mathbf{x}_m]$).`, part: 'Part I · Core DMD' },
       { sym: R`$\mathbf{A}$`, desc: R`Best-fit linear propagation operator $\mathbf{A}=\mathbf{X}'\mathbf{X}^+$ minimizing $\|\mathbf{X}'-\mathbf{A}\mathbf{X}\|_F$.`, part: 'Part I · Core DMD' },
       { sym: R`$\mathbf{X}^+$`, desc: R`Moore-Penrose pseudoinverse yielding the minimum-norm Frobenius least-squares fit.`, part: 'Part I · Core DMD' },
@@ -1033,7 +1096,7 @@
       { sym: R`$\varphi_j(\mathbf{x})$`, desc: R`Koopman eigenfunction evolving purely linearly via $\mathcal{K}\varphi_j=\mu_j\varphi_j$.`, part: 'Part II · Koopman & Delay' },
       { sym: R`$\boldsymbol{\psi}(\mathbf{x})$`, desc: R`Finite dictionary of $p$ nonlinear observable functions used in Extended DMD (EDMD).`, part: 'Part II · Koopman & Delay' },
       { sym: R`$\boldsymbol{\Psi}_{\mathbf{X}}, \boldsymbol{\Psi}_{\mathbf{X}'}$`, desc: R`Lifted snapshot matrices formed by applying dictionary $\boldsymbol{\psi}$ to $\mathbf{X}$ and $\mathbf{X}'$.`, part: 'Part II · Koopman & Delay' },
-      { sym: R`$\mathbf{K}, \mathbf{G}, \alpha$`, desc: R`Finite EDMD Koopman matrix, observable Gram matrix, and Tikhonov ridge damping $\alpha$.`, part: 'Part II · Koopman & Delay' },
+      { sym: R`$\mathbf{K}, \mathbf{G}, \alpha$`, desc: R`Finite EDMD Koopman matrix, empirical Gram matrix $\mathbf{G}=\boldsymbol{\Psi}_{\mathbf{X}}\boldsymbol{\Psi}_{\mathbf{X}}^*$, and Tikhonov ridge damping $\alpha$.`, part: 'Part II · Koopman & Delay' },
       { sym: R`$\mathbf{H}, q$`, desc: R`Time-delay Hankel matrix stacking $q$ consecutive shifted snapshots for Takens embedding.`, part: 'Part II · Koopman & Delay' },
       { sym: R`$\mathbf{v}_{1:r-1}, v_r$`, desc: R`Eigen-time-delay linear coordinates and intermittent nonlinear forcing signal in HAVOK.`, part: 'Part II · Koopman & Delay' },
 

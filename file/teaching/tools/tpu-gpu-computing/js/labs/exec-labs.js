@@ -1735,7 +1735,7 @@
       ]
     });
     if (dom.stage) {
-      dom.stage.style.minHeight = '328px';
+      dom.stage.style.minHeight = '360px';
     }
 
     const state = {
@@ -1790,7 +1790,7 @@
       dom.readouts.activePes.val.textContent = snap.activeCount + ' / ' + (N * N);
       dom.readouts.wavefront.val.textContent = phaseLabel(cyc, snap.activeCount);
 
-      const fit = U.resizeCanvas(dom.canvas, 328, { breakpoint: 500, minH: 360 });
+      const fit = U.resizeCanvas(dom.canvas, 360, { breakpoint: 500, minH: 380 });
       if (!fit) return;
       const ctx = fit.ctx;
       const w = fit.w;
@@ -1831,7 +1831,7 @@
       const peGapY = compact ? 10 : 16;
       const maxCellW = (availW - peGapX * (N - 1)) / N;
       const maxCellH = (availH - peGapY * (N - 1)) / N;
-      const cellH = U.clamp(Math.floor(maxCellH), 38, 76);
+      const cellH = U.clamp(Math.floor(maxCellH), 44, 76);
       const cellW = U.clamp(Math.floor(Math.min(maxCellW, Math.max(cellH, 64))), 44, 78);
       const gridW = cellW * N + peGapX * (N - 1);
       const gridH = cellH * N + peGapY * (N - 1);

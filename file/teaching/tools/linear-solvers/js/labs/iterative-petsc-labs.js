@@ -587,7 +587,7 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Error Vector e⁽ᵏ⁾  (k = ' + snap.iter + ')', leftR.x + 4, leftR.y);
+      ctx.fillText(fitText(ctx, 'Error Vector e⁽ᵏ⁾ (k = ' + snap.iter + ')', leftR.w - 8), leftR.x + 4, leftR.y);
 
       var legA = drawLegendStrip(ctx, leftR.x + 4, leftR.y + 22, leftR.w - 8, [
         { label: 'Initial e⁽⁰⁾', color: LK.withAlpha(pal.textMuted, 0.72), dash: [5, 4], lw: 1.8 },
@@ -675,7 +675,7 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Eigenmode Amplitudes |ê_m⁽ᵏ⁾|', rightR.x + 4, rightR.y);
+      ctx.fillText(fitText(ctx, 'Eigenmode Amplitudes |ê_m⁽ᵏ⁾|', rightR.w - 8), rightR.x + 4, rightR.y);
 
       var legB = drawLegendStrip(ctx, rightR.x + 4, rightR.y + 22, rightR.w - 8, [
         { label: 'Low (m ≤ 9)', color: pal.blue, kind: 'box' },
@@ -733,12 +733,22 @@
 
       ctx.font = F.mono;
       ctx.textBaseline = 'top';
-      ctx.fillStyle = pal.blue;
-      ctx.textAlign = 'right';
-      if (divX - plotB.x > 46) ctx.fillText('Low', divX - 6, plotB.y + 6);
-      ctx.fillStyle = pal.cardinal;
-      ctx.textAlign = 'left';
-      if (plotB.x + plotB.w - divX > 48) ctx.fillText('High', divX + 6, plotB.y + 6);
+      if (divX - plotB.x > 46) {
+        var lwLow = ctx.measureText('Low').width + 6;
+        ctx.fillStyle = LK.withAlpha(pal.canvasBg || pal.bg, 0.85);
+        ctx.fillRect(divX - 6 - lwLow + 3, plotB.y + 4, lwLow, 18);
+        ctx.fillStyle = pal.blue;
+        ctx.textAlign = 'right';
+        ctx.fillText('Low', divX - 6, plotB.y + 6);
+      }
+      if (plotB.x + plotB.w - divX > 48) {
+        var lwHigh = ctx.measureText('High').width + 6;
+        ctx.fillStyle = LK.withAlpha(pal.canvasBg || pal.bg, 0.85);
+        ctx.fillRect(divX + 3, plotB.y + 4, lwHigh, 18);
+        ctx.fillStyle = pal.cardinal;
+        ctx.textAlign = 'left';
+        ctx.fillText('High', divX + 6, plotB.y + 6);
+      }
 
       var barW = Math.max(4, (plotB.w / (N + 1)) * 0.68);
       var yBase = axB.toY(0);
@@ -1123,10 +1133,16 @@
           if (c2 === 1) {
             var x1AlignRight = mx > plotBox.x + plotBox.w - 44;
             var x1Below = my < plotBox.y + 30;
+            var x1Lx = x1AlignRight ? mx - 9 : mx + 9;
+            var x1Ly = x1Below ? my + 7 : my - 6;
+            if (Math.abs(x1Lx - (cx + 10)) < 36 && Math.abs(x1Ly - (cy + 7)) < 22) {
+              x1Below = !x1Below;
+              x1Ly = x1Below ? my + 9 : my - 9;
+            }
             drawLabelHalo(
               'x\u2081',
-              x1AlignRight ? mx - 9 : mx + 9,
-              x1Below ? my + 7 : my - 6,
+              x1Lx,
+              x1Ly,
               pal.teal,
               x1AlignRight ? 'right' : 'left',
               x1Below ? 'top' : 'bottom'
@@ -1227,9 +1243,9 @@
       ctx.fillStyle = pal.textMuted;
       ctx.textBaseline = 'top';
       ctx.textAlign = 'left';
-      ctx.fillText('λ₁ = 1', lineX0, axisY + tickH * 0.5 + 8);
+      ctx.fillText('\u03bb\u2081=1', lineX0, axisY + tickH * 0.5 + 8);
       ctx.textAlign = 'right';
-      ctx.fillText('λ_n = ' + kap, lineX1, axisY + tickH * 0.5 + 8);
+      ctx.fillText('\u03bb_n=' + kap, lineX1, axisY + tickH * 0.5 + 8);
 
       var distCaption = state.dist === 'uniform'
         ? 'Uniformly spread'
@@ -1464,6 +1480,7 @@
           xLabel: 'Iteration k  (vertical ticks = restart m)',
           tol: TOL,
           tolLabel: 'tol = 1e-8',
+          tolLabelAlign: 'left',
           legendPos: 'top',
           xMin: 0,
           xMax: xMax,
@@ -1474,10 +1491,16 @@
         drawGMRESRestartMarkers(fit.ctx, plot, cache.gmresM.residuals, cache.m, pal.amber, pal);
 
         if (!cache.gmresM.converged) {
+          var mRes = cache.gmresM.residuals;
+          var mLast = mRes && mRes.length ? mRes[mRes.length - 1] : 1;
+          var mLastY = Number.isFinite(mLast) && mLast > 0 ? plot.toY(mLast) : plot.plotRect.y + 8;
+          var tagY = mLastY < plot.plotRect.y + 42
+            ? Math.min(plot.plotRect.y + plot.plotRect.h - 36, Math.max(plot.plotRect.y + 8, mLastY + 12))
+            : plot.plotRect.y + 8;
           drawCanvasTag(
             fit.ctx,
             plot.plotRect.x + plot.plotRect.w - 8,
-            plot.plotRect.y + 8,
+            tagY,
             'GMRES(' + cache.m + ') STALLED',
             pal.amber,
             pal,
@@ -1937,17 +1960,18 @@
         ctx.fill();
       }
 
-      /* Endpoint labels safely below axis */
+      /* Endpoint labels safely below axis (adaptive width prevents collision) */
       var lblY = axisY + tickH * 0.50 + 5;
+      var compactEnd = lineW < 225;
       ctx.font = F.mono;
       ctx.textBaseline = 'top';
       ctx.fillStyle = pal.cardinal;
       ctx.textAlign = 'left';
-      ctx.fillText('\u03bb_min=' + safeFmt(cache.minRe, 2), lineX0, lblY);
+      ctx.fillText((compactEnd ? 'min ' : '\u03bb_min=') + safeFmt(cache.minRe, 2), lineX0, lblY);
 
       ctx.fillStyle = pal.teal;
       ctx.textAlign = 'right';
-      ctx.fillText('\u03bb_max=' + safeFmt(cache.maxRe, 2), lineX1, lblY);
+      ctx.fillText((compactEnd ? 'max ' : '\u03bb_max=') + safeFmt(cache.maxRe, 2), lineX1, lblY);
 
       /* Lower diagnostic band with interval summary & memory comparison */
       var footY = lblY + 23;
@@ -2590,10 +2614,16 @@
       ctx.stroke();
 
       ctx.font = F.mono;
+      var oneTxt = '(1,0)';
+      var oneW = ctx.measureText(oneTxt).width;
+      var oneX = LK.clamp(xOne + 12, plotR.x + 4, plotR.x + plotR.w - oneW - 6);
+      var oneY = Math.min(yZero + 12, plotR.y + plotR.h - 20);
+      ctx.fillStyle = LK.withAlpha(pal.canvasBg || pal.bg, 0.88);
+      ctx.fillRect(oneX - 3, oneY - 1, oneW + 6, 18);
       ctx.fillStyle = pal.amber;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('(1,0)', Math.min(xOne + 12, plotR.x + plotR.w - 50), yZero + 12);
+      ctx.fillText(oneTxt, oneX, oneY);
 
       if (state.pc !== 'none') {
         for (var a = 0; a < cache.eigsA.length; a++) {
@@ -2793,7 +2823,7 @@
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(activeTitle, rect.x + rect.w * 0.5, rect.y + 2);
+      drawFitted(ctx, activeTitle, rect.x + rect.w * 0.5, rect.y + 2, rect.w - 8);
 
       var topH = 28;
       var botH = 30;
@@ -2839,9 +2869,10 @@
       ctx.font = F.mono;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
+      var itemGap = rect.w < 240 ? 7 : 12;
       var totalW = 0;
       for (var li = 0; li < items.length; li++) {
-        totalW += 12 + ctx.measureText(items[li].label).width + (li < items.length - 1 ? 12 : 0);
+        totalW += 11 + ctx.measureText(items[li].label).width + (li < items.length - 1 ? itemGap : 0);
       }
       var lx = Math.max(rect.x + 4, bx + (side - totalW) * 0.5);
       var ly = by + side + 16;
@@ -2849,8 +2880,8 @@
         ctx.fillStyle = items[li2].color;
         ctx.fillRect(lx, ly - 4, 8, 8);
         ctx.fillStyle = pal.text;
-        ctx.fillText(items[li2].label, lx + 12, ly);
-        lx += 12 + ctx.measureText(items[li2].label).width + 12;
+        ctx.fillText(items[li2].label, lx + 11, ly);
+        lx += 11 + ctx.measureText(items[li2].label).width + itemGap;
       }
 
       ctx.restore();
@@ -3219,12 +3250,22 @@
 
         ctx.font = F.mono;
         ctx.textBaseline = 'top';
-        ctx.fillStyle = pal.blue;
-        ctx.textAlign = 'right';
-        if (divX - plotM.x > 42) ctx.fillText('Low', divX - 6, plotM.y + 4);
-        ctx.fillStyle = pal.amber;
-        ctx.textAlign = 'left';
-        if (plotM.x + plotM.w - divX > 44) ctx.fillText('High', divX + 6, plotM.y + 4);
+        if (divX - plotM.x > 42) {
+          var mwLow = ctx.measureText('Low').width + 6;
+          ctx.fillStyle = LK.withAlpha(pal.canvasBg || pal.bg, 0.85);
+          ctx.fillRect(divX - 6 - mwLow + 3, plotM.y + 2, mwLow, 18);
+          ctx.fillStyle = pal.blue;
+          ctx.textAlign = 'right';
+          ctx.fillText('Low', divX - 6, plotM.y + 4);
+        }
+        if (plotM.x + plotM.w - divX > 44) {
+          var mwHigh = ctx.measureText('High').width + 6;
+          ctx.fillStyle = LK.withAlpha(pal.canvasBg || pal.bg, 0.85);
+          ctx.fillRect(divX + 3, plotM.y + 2, mwHigh, 18);
+          ctx.fillStyle = pal.amber;
+          ctx.textAlign = 'left';
+          ctx.fillText('High', divX + 6, plotM.y + 4);
+        }
 
         var barW = Math.max(2.2, (plotM.w / (nAct + 1)) * 0.72);
         var yBase = axM.toY(0);
@@ -3476,9 +3517,10 @@
       ctx.strokeRect(bx + 0.5, by + 0.5, side - 1, side - 1);
 
       var footY = by + side + 15;
+      var compactLeg = rect.w < 255;
       var items = [
-        { label: 'Core block', color: LK.withAlpha(pal.teal, 0.55) },
-        { label: 'Halo overlap δ', color: pal.amber }
+        { label: compactLeg ? 'Core' : 'Core block', color: LK.withAlpha(pal.teal, 0.55) },
+        { label: compactLeg ? 'Halo \u03b4' : 'Halo overlap \u03b4', color: pal.amber }
       ];
       ctx.font = F.sans;
       ctx.textAlign = 'left';
@@ -3698,35 +3740,35 @@
       var warns = [];
 
       if (ksp === 'cg' && matrixKey !== 'spd') {
-        errors.push('CG requires an SPD matrix; fails on ' + (matrixKey === 'nonsym' ? 'nonsymmetric' : 'indefinite') + ' A.');
+        errors.push('CG requires an SPD matrix and fails on ' + (matrixKey === 'nonsym' ? 'nonsymmetric' : 'indefinite') + ' A.');
       }
       if (ksp === 'minres' && matrixKey === 'nonsym') {
-        errors.push('MINRES requires symmetry; use gmres or bcgs on nonsymmetric A.');
+        errors.push('MINRES requires symmetry. Use gmres or bcgs on nonsymmetric A.');
       }
       if (ksp === 'minres' && pc === 'ilu') {
-        errors.push('MINRES requires an SPD preconditioner; ilu is nonsymmetric.');
+        errors.push('MINRES requires an SPD preconditioner, while ilu is nonsymmetric.');
       }
       if (pc === 'cholesky' && matrixKey !== 'spd') {
-        errors.push('Cholesky requires an SPD matrix; breaks on ' + (matrixKey === 'nonsym' ? 'nonsymmetric' : 'indefinite') + ' A.');
+        errors.push('Cholesky requires an SPD matrix and breaks on ' + (matrixKey === 'nonsym' ? 'nonsymmetric' : 'indefinite') + ' A.');
       }
       if (pc === 'ilu' && matrixKey === 'indef') {
         errors.push('Unpivoted ILU hits zero diagonal pivots on the zero trailing block.');
       }
       if (ksp === 'preonly' && pc !== 'lu' && pc !== 'cholesky') {
-        errors.push('preonly runs one PC step with no Krylov loop; pair with lu or cholesky.');
+        errors.push('preonly runs one PC step with no Krylov loop. Pair with lu or cholesky.');
       }
       if (matrixKey === 'indef' && pc === 'gamg') {
-        errors.push('Standard GAMG targets SPD operators; indefinite blocks need fieldsplit or lu.');
+        errors.push('Standard GAMG targets SPD operators. Indefinite blocks need fieldsplit or lu.');
       }
 
       if (matrixKey === 'spd' && ksp === 'cg' && pc === 'ilu') {
-        warns.push('ILU is nonsymmetric; PCG expects an SPD preconditioner (gamg, asm, jacobi).');
+        warns.push('ILU is nonsymmetric, whereas PCG expects an SPD preconditioner (gamg, asm, jacobi).');
       }
       if (matrixKey === 'nonsym' && pc === 'gamg') {
-        warns.push('Standard GAMG degrades under strong skew-symmetry; prefer ilu or asm.');
+        warns.push('Standard GAMG degrades under strong skew-symmetry. Prefer ilu or asm.');
       }
       if (matrixKey === 'indef' && pc === 'asm') {
-        warns.push('Contiguous-index ASM hits singular zero-diagonal blocks; prefer lu or minres + jacobi.');
+        warns.push('Contiguous-index ASM hits singular zero-diagonal blocks. Prefer lu or minres + jacobi.');
       }
 
       var status, badgeClass, badgeText, note;
@@ -3749,7 +3791,7 @@
         status = 'valid';
         badgeClass = 'info';
         badgeText = 'Valid';
-        note = 'Convergent pair; ' + rec.label + ' gives stronger scaling.';
+        note = 'Convergent pair, though ' + rec.label + ' gives stronger scaling.';
       }
 
       var tokens = ['./solve', '-ksp_type ' + ksp, '-pc_type ' + pc];
@@ -4158,7 +4200,12 @@
         var failLabel = u.reason === 'preonly_inexact'
           ? 'INEXACT (1 step only)'
           : 'FAILED: ' + u.reason;
-        drawCanvasTag(fit.ctx, plot.plotRect.x + plot.plotRect.w - 8, plot.plotRect.y + 8, failLabel, pal.cardinal, pal, true);
+        var uLast = u.residuals && u.residuals.length ? u.residuals[u.residuals.length - 1] : 1;
+        var uLastY = Number.isFinite(uLast) && uLast > 0 ? plot.toY(uLast) : plot.plotRect.y + 8;
+        var failY = (u.residuals && u.residuals.length > 6 && uLastY < plot.plotRect.y + 42)
+          ? Math.min(plot.plotRect.y + plot.plotRect.h - 36, Math.max(plot.plotRect.y + 8, uLastY + 12))
+          : plot.plotRect.y + 8;
+        drawCanvasTag(fit.ctx, plot.plotRect.x + plot.plotRect.w - 8, failY, failLabel, pal.cardinal, pal, true);
       }
     }
 

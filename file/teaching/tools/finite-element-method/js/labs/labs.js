@@ -483,19 +483,20 @@
       const trueArea = 1 - 0.25 * Math.PI * holeR * holeR;
       const isStacked = w < 480;
       const gap = 22;
+      const stackGap = 58;
       const padX = 20;
       const padTop = 36;
       const padBot = 28;
 
       const boxSide = isStacked
-        ? Math.min(w - padX * 2, (h - padTop - padBot - gap - 24) * 0.5)
+        ? Math.max(72, Math.min(w - padX * 2, (h - padTop - padBot - stackGap) * 0.5))
         : Math.min((w - padX * 2 - gap) * 0.5, h - padTop - padBot);
 
       const leftBox = isStacked
         ? { x: (w - boxSide) * 0.5, y: padTop, s: boxSide }
         : { x: (w - (2 * boxSide + gap)) * 0.5, y: padTop + (h - padTop - padBot - boxSide) * 0.5, s: boxSide };
       const rightBox = isStacked
-        ? { x: (w - boxSide) * 0.5, y: leftBox.y + boxSide + gap + 22, s: boxSide }
+        ? { x: (w - boxSide) * 0.5, y: leftBox.y + boxSide + stackGap, s: boxSide }
         : { x: leftBox.x + boxSide + gap, y: leftBox.y, s: boxSide };
 
       /* --- Left Panel: Cartesian Staircase Grid --- */
@@ -613,21 +614,22 @@
 
       const femAreaErr = Math.abs(femArea - trueArea) / trueArea;
 
-      /* Panel Titles (>= 15px) */
+      /* Panel Titles (>= 15px, collision-guarded) */
       ctx.save();
       ctx.font = K.FONTS.title;
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Cartesian Stair-Step Grid', leftBox.x + leftBox.s * 0.5, leftBox.y - 8);
-      ctx.fillText('Body-Fitted FEM Triangles', rightBox.x + rightBox.s * 0.5, rightBox.y - 8);
+      const maxLblW = isStacked ? Math.max(80, w - 20) : Math.max(80, boxSide + 14);
+      drawFitted(ctx, 'Cartesian Stair-Step Grid', leftBox.x + leftBox.s * 0.5, leftBox.y - 8, maxLblW);
+      drawFitted(ctx, 'Body-Fitted FEM Triangles', rightBox.x + rightBox.s * 0.5, rightBox.y - 8, maxLblW);
 
       ctx.font = K.FONTS.mono;
       ctx.fillStyle = pal.cardinal;
       ctx.textBaseline = 'top';
-      ctx.fillText('Area Err: ' + (cartAreaErr * 100).toFixed(2) + '%', leftBox.x + leftBox.s * 0.5, leftBox.y + leftBox.s + 6);
+      drawFitted(ctx, 'Area Err: ' + (cartAreaErr * 100).toFixed(2) + '%', leftBox.x + leftBox.s * 0.5, leftBox.y + leftBox.s + 6, maxLblW);
       ctx.fillStyle = pal.teal;
-      ctx.fillText('Area Err: ' + (femAreaErr * 100).toFixed(2) + '%', rightBox.x + rightBox.s * 0.5, rightBox.y + rightBox.s + 6);
+      drawFitted(ctx, 'Area Err: ' + (femAreaErr * 100).toFixed(2) + '%', rightBox.x + rightBox.s * 0.5, rightBox.y + rightBox.s + 6, maxLblW);
       ctx.restore();
 
       ui.setReadout([
@@ -719,29 +721,56 @@
 
       const padL = 62;
       const padR = 18;
-      const topPad = 32;
+      const legendItems = [
+        { label: 'u exact', color: pal.teal },
+        { label: 'u trial', color: pal.cardinal },
+        { label: 'v(x)', color: pal.blue, dash: [5, 4] }
+      ];
+      const legendMaxW = Math.max(80, w - padL - padR);
+      const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
+      const legendY = 32;
+      const topPad = legendRows > 1 ? legendY + (legendRows - 1) * 20 + 16 : 50;
       const botPad = 48;
-      const gap = 44;
+      const gap = 42;
       const usableH = h - topPad - botPad - gap;
-      const topH = Math.max(82, Math.round(usableH * 0.50));
-      const botH = Math.max(82, usableH - topH);
+      const topH = Math.max(76, Math.round(usableH * 0.50));
+      const botH = Math.max(76, usableH - topH);
       const rectTop = { x: padL, y: topPad, w: w - padL - padR, h: topH };
       const rectBot = { x: padL, y: rectTop.y + rectTop.h + gap, w: w - padL - padR, h: botH };
+
+      /* Title & legend strip strictly above rectTop for zero curve collision */
+      ctx.save();
+      ctx.font = K.FONTS.title;
+      ctx.fillStyle = pal.inkStrong;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      drawFitted(
+        ctx,
+        w < 420 ? 'Trial u & Test v(x)' : 'Trial Solution & Test Function v(x)',
+        rectTop.x,
+        5,
+        legendMaxW
+      );
+      ctx.restore();
+      drawLegendRow(ctx, legendItems, rectTop.x, legendY, pal, legendMaxW);
 
       /* Top plot: u(x), u_try(x), and test function v(x) */
       const axTop = K.drawAxesFrame(ctx, rectTop, pal, {
         xMin: 0,
         xMax: 1,
         xTicks: [],
-        yMin: -1.35,
-        yMax: 1.65,
-        yTicks: [-1, 0, 1],
-        title: w < 420 ? 'Trial u & Test v(x)' : 'Trial Solution & Test Function v(x)'
+        yMin: -1.45,
+        yMax: 1.85,
+        yTicks: [-1, 0, 1]
       });
 
       const nSamp = 140;
-      /* Zero baseline */
+      /* Zero baseline & clipped curves */
       ctx.save();
+      ctx.beginPath();
+      ctx.rect(rectTop.x, rectTop.y, rectTop.w, rectTop.h);
+      ctx.clip();
+
       ctx.strokeStyle = pal.border;
       ctx.beginPath();
       ctx.moveTo(rectTop.x, axTop.toY(0));
@@ -786,12 +815,6 @@
       }
       ctx.stroke();
       ctx.restore();
-
-      drawLegendRow(ctx, [
-        { label: 'u exact', color: pal.teal },
-        { label: 'u trial', color: pal.cardinal },
-        { label: 'v(x)', color: pal.blue, dash: [5, 4] }
-      ], rectTop.x + 8, rectTop.y + 14, pal, Math.max(80, rectTop.w - 14));
 
       /* Bottom plot: Weighted integrand R(x) * v(x) */
       let maxRV = 1.0;
@@ -909,7 +932,7 @@
     });
 
     K.addSlider(ui.toolbar, {
-      label: 'Kink x_k',
+      label: 'Kink xₖ',
       min: 0.25,
       max: 0.75,
       step: 0.05,
@@ -1065,7 +1088,12 @@
       ctx.restore();
 
       if (peakD2 > d2Cap) {
-        drawTag(ctx, 'Peak ' + Math.round(peakD2) + ' ↑', K.clamp(ax3.toX(xk), r3.x + 68, r3.x + r3.w - 68), r3.y + 18, pal, pal.cardinal, 'center');
+        const peakX = ax3.toX(xk);
+        const placeLeft = xk > 0.55;
+        const tagX = placeLeft
+          ? Math.max(r3.x + 12, peakX - 16)
+          : Math.min(r3.x + r3.w - 12, peakX + 16);
+        drawTag(ctx, 'Peak ' + Math.round(peakD2) + ' ↑', tagX, r3.y + 18, pal, pal.cardinal, placeLeft ? 'right' : 'left');
       }
 
       /* Compute exact weak integral vs strong integral with test v(x) = sin(pi x) */
@@ -1529,8 +1557,32 @@
 
       const narrow = w < 520;
       const plotW = narrow ? w - 76 : Math.round((w - 86) * 0.65);
-      const plotRect = { x: 58, y: 36, w: plotW, h: h - 84 };
-      const geomRect = { x: plotRect.x + plotRect.w + 20, y: 36, w: w - (plotRect.x + plotRect.w + 32), h: h - 84 };
+      const galLegendItems = [
+        { label: 'u(x)', color: pal.teal },
+        { label: 'uₕ(x)', color: pal.cardinal },
+        { label: 'φ' + testJ, color: pal.amber }
+      ];
+      const galLegendRows = countLegendRows(ctx, galLegendItems, Math.max(80, plotW));
+      const galLegendY = 32;
+      const plotTop = galLegendRows > 1 ? galLegendY + (galLegendRows - 1) * 20 + 16 : 52;
+      const plotRect = { x: 58, y: plotTop, w: plotW, h: Math.max(80, h - plotTop - 48) };
+      const geomRect = { x: plotRect.x + plotRect.w + 20, y: plotTop, w: w - (plotRect.x + plotRect.w + 32), h: plotRect.h };
+
+      /* Title & legend strip above plotRect for zero curve overlap */
+      ctx.save();
+      ctx.font = K.FONTS.title;
+      ctx.fillStyle = pal.inkStrong;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      drawFitted(
+        ctx,
+        w < 420 ? 'Exact u(x) vs. FEM uₕ(x)' : 'Exact u(x) vs. Galerkin FEM uₕ(x)',
+        plotRect.x,
+        5,
+        Math.max(80, plotRect.w + 4)
+      );
+      ctx.restore();
+      drawLegendRow(ctx, galLegendItems, plotRect.x, galLegendY, pal, Math.max(80, plotRect.w));
 
       /* Plot exact u vs FEM u_h */
       const ax = K.drawAxesFrame(ctx, plotRect, pal, {
@@ -1539,12 +1591,14 @@
         yMin: -0.3,
         yMax: 1.5,
         yTicks: [0, 0.5, 1.0, 1.5],
-        xLabel: 'Domain x',
-        title: w < 420 ? 'Exact u(x) vs. FEM uₕ(x)' : 'Exact u(x) vs. Galerkin FEM uₕ(x)'
+        xLabel: 'Domain x'
       });
 
       const nSamp = 160;
       ctx.save();
+      ctx.beginPath();
+      ctx.rect(plotRect.x, plotRect.y, plotRect.w, plotRect.h);
+      ctx.clip();
       /* Highlight support of test hat phi_j */
       ctx.fillStyle = K.withAlpha(pal.amber, 0.14);
       ctx.beginPath();
@@ -1590,12 +1644,6 @@
         ctx.stroke();
       }
       ctx.restore();
-
-      drawLegendRow(ctx, [
-        { label: 'u(x)', color: pal.teal },
-        { label: 'uₕ(x)', color: pal.cardinal },
-        { label: 'φ' + testJ, color: pal.amber }
-      ], plotRect.x + 8, plotRect.y + 14, pal, Math.max(80, plotRect.w - 14));
 
       /* Right side: Geometric Orthogonality Triangle in Energy Space */
       if (!narrow && geomRect.w > 120) {
@@ -1651,7 +1699,7 @@
         ctx.fillStyle = pal.cardinal;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText('uₕ ∈ Vₕ', (ox + hx) * 0.5, oy + 10);
+        drawFitted(ctx, 'uₕ ∈ Vₕ', (ox + hx) * 0.5, oy + 10, Math.max(44, geomRect.w - 20));
 
         ctx.fillStyle = pal.teal;
         ctx.textAlign = 'right';
@@ -1668,7 +1716,7 @@
       const pythGap = Math.abs(normU2 - (normUh2 + normE2));
       ui.setReadout([
         { key: 'a(e, φ' + testJ + ')', val: K.fmtSci(Math.abs(orthoVal), 1) },
-        { key: '‖u−uₕ‖_E', val: K.fmt(Math.sqrt(normE2), 3) },
+        { key: '‖u−uₕ‖ₑ', val: K.fmt(Math.sqrt(normE2), 3) },
         { key: 'Pythagoras Gap', val: K.fmtSci(pythGap, 1) },
         { key: 'Free DOFs', val: String(nElem - 1) }
       ]);
@@ -1699,7 +1747,7 @@
     });
 
     K.addSlider(ui.toolbar, {
-      label: 'Left xₐ',
+      label: 'Left x₁',
       min: 0.2,
       max: 2.4,
       step: 0.1,
@@ -1745,11 +1793,12 @@
       const stacked = w < 520;
       const leftW = stacked ? w - 76 : Math.round((w - 130) * 0.42);
       const rightW = stacked ? w - 76 : w - 130 - leftW;
-      const panelH = stacked ? Math.round((h - 120) * 0.45) : h - 108;
+      const stackGap = 76;
+      const panelH = stacked ? Math.max(66, Math.floor((h - 32 - 46 - stackGap) / 2)) : h - 108;
 
-      const rRef = { x: 56, y: 42, w: leftW, h: panelH };
+      const rRef = { x: 56, y: stacked ? 32 : 42, w: leftW, h: panelH };
       const rPhy = stacked
-        ? { x: 56, y: rRef.y + panelH + 62, w: rightW, h: panelH }
+        ? { x: 56, y: rRef.y + panelH + stackGap, w: rightW, h: panelH }
         : { x: rRef.x + leftW + 58, y: 42, w: rightW, h: panelH };
 
       /* Reference Element Panel [-1, 1] */
@@ -1780,6 +1829,15 @@
       ctx.lineTo(axR.toX(1), axR.toY(1));
       ctx.stroke();
 
+      /* Clear curve labels N₁, N₂ in open upper space above y = 1 */
+      ctx.font = K.FONTS.sansBold;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = pal.blue;
+      ctx.fillText('N₁', axR.toX(-0.76), axR.toY(1.13));
+      ctx.fillStyle = pal.teal;
+      ctx.fillText('N₂', axR.toX(0.76), axR.toY(1.13));
+
       /* Probe vertical line & dots */
       const rpx = axR.toX(xi);
       ctx.strokeStyle = K.withAlpha(pal.cardinal, 0.65);
@@ -1805,16 +1863,16 @@
       ctx.fill();
       ctx.restore();
 
-      /* Physical Element Panel [0, 6] */
+      /* Physical Element Panel [0, 6] (shared y-axis ticks omitted side-by-side to keep center arrow unobstructed) */
       const axP = K.drawAxesFrame(ctx, rPhy, pal, {
         xMin: 0,
         xMax: 6,
         yMin: -0.1,
         yMax: 1.25,
         xTicks: [0, 1, 2, 3, 4, 5, 6],
-        yTicks: [0, 0.5, 1],
+        yTicks: stacked ? [0, 0.5, 1] : [],
         xLabel: 'Physical x',
-        title: 'Physical Element [xₐ, x_b]'
+        title: 'Physical Element [x₁, x₂]'
       });
 
       ctx.save();
@@ -1944,7 +2002,32 @@
 
       const rule = GAUSS[nq];
       const yMax = Math.max(1.5, Math.ceil(Math.pow(1.20, degP) * 1.18 * 2) / 2);
-      const rect = { x: 60, y: 38, w: w - 80, h: h - 92 };
+      const supMap = ['¹', '²', '³', '⁴', '⁵', '⁶'];
+      const degSup = supMap[degP - 1] || String(degP);
+      const gaussLegend = [
+        { label: 'Exact g(ξ)', color: pal.teal },
+        { label: 'Gauss w·g(ξ)', color: pal.cardinal }
+      ];
+      const legendMaxW = Math.max(80, w - 80);
+      const legendRows = countLegendRows(ctx, gaussLegend, legendMaxW);
+      const legendY = 32;
+      const plotTop = legendRows > 1 ? legendY + (legendRows - 1) * 20 + 16 : 52;
+      const rect = { x: 60, y: plotTop, w: w - 80, h: Math.max(80, h - plotTop - 52) };
+
+      ctx.save();
+      ctx.font = K.FONTS.title;
+      ctx.fillStyle = pal.inkStrong;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      drawFitted(
+        ctx,
+        'g(ξ) = (0.75 + 0.45ξ)' + degSup + ' · ' + nq + '-Point Gauss Rule',
+        rect.x,
+        5,
+        legendMaxW
+      );
+      ctx.restore();
+      drawLegendRow(ctx, gaussLegend, rect.x, legendY, pal, legendMaxW);
 
       const ax = K.drawAxesFrame(ctx, rect, pal, {
         xMin: -1.1,
@@ -1952,8 +2035,7 @@
         yMin: 0,
         yMax: yMax,
         xTicks: [-1, -0.5, 0, 0.5, 1],
-        xLabel: 'Reference Coordinate ξ ∈ [−1, 1]',
-        title: 'g(ξ) = (0.75 + 0.45ξ)^' + degP + ' with ' + nq + '-Point Gauss Rule'
+        xLabel: 'Reference Coordinate ξ ∈ [−1, 1]'
       });
 
       /* Shade exact area under g(xi) on [-1, 1] */
@@ -2132,14 +2214,38 @@
       const isP2 = order === 'p2';
       const Ke = assembleElementMatrix(isP2);
       const stacked = w < 520;
-      const leftH = stacked ? Math.max(68, Math.round((h - 76) * 0.34)) : h - 92;
+      const cols = [pal.blue, pal.cardinal, pal.teal];
+      const shapeLegend = isP2
+        ? [{ label: 'N₁', color: cols[0] }, { label: 'N₂', color: cols[1] }, { label: 'N₃', color: cols[2] }]
+        : [{ label: 'N₁', color: cols[0] }, { label: 'N₂', color: cols[1] }];
+
+      const leftTop = stacked ? 50 : 54;
+      const leftH = stacked ? Math.max(64, Math.round((h - leftTop - 42) * 0.34)) : h - leftTop - 48;
 
       const leftRect = stacked
-        ? { x: 56, y: 30, w: w - 74, h: leftH }
-        : { x: 54, y: 40, w: Math.round((w - 86) * 0.48), h: h - 92 };
+        ? { x: 56, y: leftTop, w: w - 74, h: leftH }
+        : { x: 54, y: leftTop, w: Math.round((w - 86) * 0.48), h: leftH };
       const rightRect = stacked
-        ? { x: 16, y: leftRect.y + leftRect.h + 26, w: w - 32, h: Math.max(120, h - (leftRect.y + leftRect.h + 30)) }
+        ? { x: 16, y: leftRect.y + leftRect.h + 32, w: w - 32, h: Math.max(120, h - (leftRect.y + leftRect.h + 36)) }
         : { x: leftRect.x + leftRect.w + 20, y: 20, w: w - (leftRect.x + leftRect.w + 32), h: h - 36 };
+
+      /* Left title + compact shape legend above axes for zero curve overlap */
+      ctx.save();
+      ctx.font = K.FONTS.title;
+      ctx.fillStyle = pal.inkStrong;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      drawFitted(
+        ctx,
+        stacked
+          ? (isP2 ? 'Quadratic P2 Shapes (ξ)' : 'Linear P1 Shapes (ξ)')
+          : (isP2 ? 'Quadratic P2 Shape Functions' : 'Linear P1 Shape Functions'),
+        leftRect.x,
+        6,
+        Math.max(80, leftRect.w + 6)
+      );
+      ctx.restore();
+      drawLegendRow(ctx, shapeLegend, leftRect.x, 32, pal, Math.max(80, leftRect.w));
 
       /* Left: Element shape functions */
       const ax = K.drawAxesFrame(ctx, leftRect, pal, {
@@ -2149,13 +2255,9 @@
         yMax: 1.15,
         xTicks: [-1, 0, 1],
         yTicks: stacked ? [0, 1] : [0, 0.5, 1],
-        xLabel: stacked ? undefined : 'Reference ξ',
-        title: stacked
-          ? (isP2 ? 'Quadratic P2 Shapes (ξ)' : 'Linear P1 Shapes (ξ)')
-          : (isP2 ? 'Quadratic P2 Shape Functions' : 'Linear P1 Shape Functions')
+        xLabel: stacked ? undefined : 'Reference ξ'
       });
 
-      const cols = [pal.blue, pal.cardinal, pal.teal];
       const nShapes = isP2 ? 3 : 2;
       const nSamp = 90;
       ctx.save();
@@ -2180,7 +2282,7 @@
         title: 'Local Matrix Kᵉ',
         rowLabels: labels,
         colLabels: labels,
-        digits: w < 440 ? 1 : 2,
+        digits: (isP2 && rightRect.w < 245) ? 1 : (w < 440 ? 1 : 2),
         mode: 'diverging',
         showNumbers: true
       });
@@ -2293,8 +2395,8 @@
         ctx.fillStyle = isActive ? pal.cardinal : (isDone ? pal.teal : pal.textMuted);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        const elemLbl = segW < 66 ? ('e' + (e + 1) + '(' + stiffBank[e] + ')') : ('e' + (e + 1) + ' (s=' + stiffBank[e] + ')');
-        ctx.fillText(elemLbl, (x0 + x1) * 0.5, barY - 10);
+        const elemLbl = segW < 92 ? ('e' + (e + 1) + '(' + stiffBank[e] + ')') : ('e' + (e + 1) + ' (s=' + stiffBank[e] + ')');
+        drawFitted(ctx, elemLbl, (x0 + x1) * 0.5, barY - 10, Math.max(32, segW - 6));
       }
 
       for (let i = 0; i < nNodes; i++) {
@@ -2319,9 +2421,9 @@
       /* Bottom area: Local K^e on left + Global K on right */
       const botY = 86;
       const botH = Math.max(150, h - botY - 12);
-      const localW = Math.min(180, Math.round(w * 0.34));
+      const localW = Math.min(176, Math.round(w * 0.33));
       const localRect = { x: 14, y: botY + 14, w: localW, h: botH - 22 };
-      const globRect = { x: localRect.x + localW + 34, y: botY, w: w - (localRect.x + localW + 48), h: botH };
+      const globRect = { x: localRect.x + localW + 42, y: botY, w: w - (localRect.x + localW + 54), h: botH };
 
       const activeE = step > 0 ? step - 1 : 0;
       const sAct = stiffBank[activeE];
@@ -2329,7 +2431,7 @@
       const locLbl = [String(activeE + 1), String(activeE + 2)];
 
       const locHM = K.drawMatrixHeatmap(ctx, localRect, KeAct, pal, {
-        title: step > 0 ? 'Active K^(' + step + ')' : 'Next K^(1)',
+        title: step > 0 ? 'Active Kᵉ (e=' + step + ')' : 'Next Kᵉ (e=1)',
         rowLabels: locLbl,
         colLabels: locLbl,
         digits: 0,
@@ -2367,9 +2469,11 @@
 
         const arrX1 = locHM.box.x + locHM.box.w + 6;
         const arrY1 = locHM.box.y + locHM.box.h * 0.5;
-        const arrX2 = Math.max(arrX1 + 14, globHM.box.x - 18);
+        const arrX2 = globHM.box.x - 24;
         const arrY2 = topLeft.y + globHM.cellH;
-        K.drawArrow(ctx, arrX1, arrY1, arrX2, arrY2, pal.cardinal, 2.2, 9);
+        if (arrX2 - arrX1 >= 10) {
+          K.drawArrow(ctx, arrX1, arrY1, arrX2, arrY2, pal.cardinal, 2.2, 9);
+        }
         ctx.restore();
       }
 
@@ -2534,8 +2638,13 @@
       const sol = solveBar();
       const narrow = w < 520;
       const plotW = narrow ? w - 76 : Math.round((w - 90) * 0.64);
-      const plotRect = { x: 58, y: 38, w: plotW, h: h - 90 };
-      const sideRect = { x: plotRect.x + plotRect.w + 22, y: 38, w: w - (plotRect.x + plotRect.w + 34), h: h - 90 };
+      const bcLegend = [
+        { label: 'u exact', color: pal.teal },
+        { label: 'uₕ FEM', color: pal.cardinal, dash: [5, 3] }
+      ];
+      const plotTop = 52;
+      const plotRect = { x: 58, y: plotTop, w: plotW, h: Math.max(80, h - plotTop - 48) };
+      const sideRect = { x: plotRect.x + plotRect.w + 22, y: 20, w: w - (plotRect.x + plotRect.w + 34), h: h - 34 };
 
       let yMin = -0.5;
       let yMax = 2.0;
@@ -2544,15 +2653,30 @@
         if (sol.u[i] + 0.3 > yMax) yMax = Math.ceil((sol.u[i] + 0.3) * 2) / 2;
       }
 
+      /* Title & legend strip strictly above plotRect */
+      ctx.save();
+      ctx.font = K.FONTS.title;
+      ctx.fillStyle = pal.inkStrong;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      drawFitted(
+        ctx,
+        w < 440
+          ? ('uₕ(x): ' + (rightBc === 'neumann' ? 'Natural Flux (x=1)' : 'Pinned Ends'))
+          : ('1D Solution uₕ(x) · ' + (rightBc === 'neumann' ? 'Natural Flux at x = 1' : 'Pinned Ends')),
+        plotRect.x,
+        5,
+        Math.max(80, plotRect.w + 6)
+      );
+      ctx.restore();
+      drawLegendRow(ctx, bcLegend, plotRect.x, 32, pal, Math.max(80, plotRect.w));
+
       const ax = K.drawAxesFrame(ctx, plotRect, pal, {
         xMin: 0,
         xMax: 1,
         yMin: yMin,
         yMax: yMax,
-        xLabel: 'Bar Position x',
-        title: w < 440
-          ? ('uₕ(x): ' + (rightBc === 'neumann' ? 'Natural Flux (x=1)' : 'Pinned Ends'))
-          : ('1D Solution uₕ(x) with ' + (rightBc === 'neumann' ? 'Natural Flux at x = 1' : 'Pinned Ends'))
+        xLabel: 'Bar Position x'
       });
 
       /* Exact curve */
@@ -2624,17 +2748,19 @@
       }
       ctx.restore();
 
-      /* Right side schematic: Matrix row modification visual */
+      /* Right side schematic: Matrix row modification visual with dedicated badge clearance */
       if (!narrow && sideRect.w > 120) {
-        K.drawMatrixHeatmap(ctx, sideRect, sol.Kmod, pal, {
+        const hmRect = { x: sideRect.x, y: sideRect.y, w: sideRect.w, h: Math.max(80, sideRect.h - 32) };
+        const hm = K.drawMatrixHeatmap(ctx, hmRect, sol.Kmod, pal, {
           title: 'Modified K̃ Pattern',
           mode: 'diverging',
           zeroBlank: true,
           showNumbers: false,
           highlightRow: 0
         });
-        const badgeText = rightBc === 'neumann' ? 'f_N += q̄' : 'Row N pinned';
-        drawTag(ctx, badgeText, sideRect.x + sideRect.w * 0.5, sideRect.y + sideRect.h - 14, pal, rightBc === 'neumann' ? pal.amber : pal.cardinal, 'center');
+        const badgeText = rightBc === 'neumann' ? 'fₙ += q̄' : 'Row N pinned';
+        const badgeY = hm ? Math.min(sideRect.y + sideRect.h - 12, hm.box.y + hm.box.h + 17) : (sideRect.y + sideRect.h - 14);
+        drawTag(ctx, badgeText, sideRect.x + sideRect.w * 0.5, badgeY, pal, rightBc === 'neumann' ? pal.amber : pal.cardinal, 'center');
       }
 
       const fluxBalance = sol.R0 + sol.RN + f0;
@@ -2755,7 +2881,7 @@
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Drag Any Vertex or Probe P', leftRect.x + leftRect.w * 0.5, leftRect.y - 8);
+      drawFitted(ctx, 'Drag Any Vertex or Probe P', leftRect.x + leftRect.w * 0.5, leftRect.y - 8, leftRect.w + 8);
 
       /* Shade triangle by contour bands of active basis N_a */
       const p0 = { x: toSX(verts[0].x), y: toSY(verts[0].y) };
@@ -2860,7 +2986,9 @@
         const dx = sp[i].x - toSX(cx);
         const dy = sp[i].y - toSY(cy);
         const dn = Math.max(1, Math.hypot(dx, dy));
-        ctx.fillText(String(i + 1), sp[i].x + (dx / dn) * 18, sp[i].y + (dy / dn) * 18);
+        const lblX = K.clamp(sp[i].x + (dx / dn) * 18, leftRect.x + 10, leftRect.x + leftRect.w - 10);
+        const lblY = K.clamp(sp[i].y + (dy / dn) * 18, leftRect.y + 12, leftRect.y + leftRect.h - 10);
+        ctx.fillText(String(i + 1), lblX, lblY);
       }
 
       /* Probe handle P */
@@ -2884,7 +3012,7 @@
         ctx.fillStyle = pal.inkStrong;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('3D Tent N' + (activeBasis + 1) + '(x, y)', rightRect.x + rightRect.w * 0.5, rightRect.y - 8);
+        drawFitted(ctx, '3D Tent N' + (activeBasis + 1) + '(x, y)', rightRect.x + rightRect.w * 0.5, rightRect.y - 8, rightRect.w + 8);
 
         const isoScale = Math.min(rightRect.w * 0.72, rightRect.h * 0.55);
         const isoOx = rightRect.x + rightRect.w * 0.5;
@@ -3172,7 +3300,7 @@
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Parent Q8 [−1, 1]²', refX + refSide * 0.5, refY - 8);
+      drawFitted(ctx, 'Parent Q8 [−1, 1]²', refX + refSide * 0.5, refY - 8, Math.max(80, refSide + 24));
 
       ctx.fillStyle = pal.surface;
       ctx.fillRect(refX, refY, refSide, refSide);
@@ -3212,14 +3340,21 @@
 
       if (!stacked) {
         const ay = refY + refSide * 0.5;
-        K.drawArrow(ctx, refX + refSide + 10, ay, phyBox.x - 10, ay, pal.cardinal, 2.2, 9);
+        const ax1 = refX + refSide + 10;
+        const ax2 = phyBox.x - 10;
+        K.drawArrow(ctx, ax1, ay, ax2, ay, pal.cardinal, 2.2, 9);
+        ctx.font = K.FONTS.monoBold;
+        ctx.fillStyle = pal.cardinal;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        drawFitted(ctx, 'x(ξ,η)', (ax1 + ax2) * 0.5, ay - 6, Math.max(32, ax2 - ax1 + 12));
       }
 
       ctx.font = K.FONTS.title;
       ctx.fillStyle = pal.inkStrong;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Curved Physical Map x(ξ, η)', phyBox.x + phyBox.w * 0.5, phyBox.y - 8);
+      drawFitted(ctx, 'Curved Physical Map x(ξ, η)', phyBox.x + phyBox.w * 0.5, phyBox.y - 8, Math.max(80, phyBox.w + 8));
 
       const gridN = 12;
       const ptsGrid = [];
@@ -3249,7 +3384,7 @@
 
       const spanX = Math.max(0.5, maxX - minX);
       const spanY = Math.max(0.5, maxY - minY);
-      const sc = Math.min((phyBox.w - 30) / spanX, (phyBox.h - 30) / spanY);
+      const sc = Math.min((phyBox.w - 36) / spanX, (phyBox.h - 36) / spanY);
       const mx = phyBox.x + phyBox.w * 0.5 - (minX + maxX) * 0.5 * sc;
       const my = phyBox.y + phyBox.h * 0.5 + (minY + maxY) * 0.5 * sc;
       const toPX = function (x) { return mx + x * sc; };
@@ -3629,12 +3764,15 @@
           ctx.stroke();
         }
 
-        /* Re-entrant corner highlight */
+        /* Re-entrant corner highlight with non-overlapping tag inside empty notch */
+        const cornerX = toX(0.5);
+        const cornerY = toY(0.5);
         ctx.fillStyle = pal.cardinal;
         ctx.beginPath();
-        ctx.arc(toX(0.5), toY(0.5), 5.5, 0, Math.PI * 2);
+        ctx.arc(cornerX, cornerY, 5.5, 0, Math.PI * 2);
         ctx.fill();
-        drawTag(ctx, '270° Corner', K.clamp(toX(0.5) + 58, 64, w - 64), toY(0.5) - 18, pal, pal.cardinal, 'center');
+        const cornerTagX = Math.min(w - 118, cornerX + 14);
+        drawTag(ctx, '270° Corner', cornerTagX, cornerY - 18, pal, pal.cardinal, 'left');
         ctx.restore();
 
         ui.setReadout([
@@ -3659,7 +3797,7 @@
         ctx.fillStyle = pal.inkStrong;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        const beamTitle = w < 440 ? '2D Cantilever: Mesh & σ_vM' : '2D Plane-Stress Cantilever: Deformed Mesh & von Mises σ';
+        const beamTitle = w < 440 ? '2D Cantilever: Mesh & von Mises σ' : '2D Plane-Stress Cantilever: Deformed Mesh & von Mises σ';
         drawFitted(ctx, beamTitle, w * 0.5, 28, w - 16);
 
         /* Undeformed ghost outline */
@@ -3705,8 +3843,8 @@
         ui.setReadout([
           { key: 'Triangles', val: String(sol.tris.length) },
           { key: 'DOFs (2N)', val: String(sol.nodes.length * 2) },
-          { key: 'Tip δ_y', val: K.fmt(sol.tipDy, 3) },
-          { key: 'max σ_vM', val: K.fmt(sol.maxVM, 1) }
+          { key: 'Tip δy', val: K.fmt(sol.tipDy, 3) },
+          { key: 'max σvM', val: K.fmt(sol.maxVM, 1) }
         ]);
       }
     }
@@ -3840,8 +3978,33 @@
 
       const narrow = w < 520;
       const plotW = narrow ? w - 74 : Math.round((w - 94) * 0.63);
-      const plotRect = { x: 56, y: 38, w: plotW, h: h - 90 };
-      const barRect = { x: plotRect.x + plotRect.w + 26, y: 38, w: w - (plotRect.x + plotRect.w + 40), h: h - 90 };
+      const ceaLegend = [
+        { label: 'u', color: pal.inkStrong },
+        { label: 'uₕ', color: pal.cardinal },
+        { label: 'Iₕu', color: pal.teal, dash: [6, 4] },
+        { label: 'vₕ', color: pal.amber, dash: [3, 3] }
+      ];
+      const ceaLegRows = countLegendRows(ctx, ceaLegend, Math.max(80, plotW));
+      const ceaLegY = 32;
+      const plotTop = ceaLegRows > 1 ? ceaLegY + (ceaLegRows - 1) * 20 + 16 : 52;
+      const plotRect = { x: 56, y: plotTop, w: plotW, h: Math.max(80, h - plotTop - 48) };
+      const barRect = { x: plotRect.x + plotRect.w + 26, y: plotTop, w: w - (plotRect.x + plotRect.w + 40), h: plotRect.h };
+
+      /* Title & legend strip strictly above plotRect for zero curve overlap */
+      ctx.save();
+      ctx.font = K.FONTS.title;
+      ctx.fillStyle = pal.inkStrong;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      drawFitted(
+        ctx,
+        w < 420 ? 'Exact u, FEM uₕ, Iₕu & vₕ' : 'u(x), FEM uₕ, Interpolant Iₕu & Perturbed vₕ',
+        plotRect.x,
+        5,
+        Math.max(80, plotRect.w + 6)
+      );
+      ctx.restore();
+      drawLegendRow(ctx, ceaLegend, plotRect.x, ceaLegY, pal, Math.max(80, plotRect.w));
 
       const ax = K.drawAxesFrame(ctx, plotRect, pal, {
         xMin: 0,
@@ -3849,13 +4012,15 @@
         yMin: -0.25,
         yMax: 1.5,
         yTicks: [0, 0.5, 1.0, 1.5],
-        xLabel: 'Domain x',
-        title: w < 420 ? 'Exact u, FEM uₕ, Iₕu & vₕ' : 'u(x), FEM uₕ, Interpolant Iₕu & Perturbed vₕ'
+        xLabel: 'Domain x'
       });
 
       const nSamp = 140;
       const stepH = 1 / nElem;
       ctx.save();
+      ctx.beginPath();
+      ctx.rect(plotRect.x, plotRect.y, plotRect.w, plotRect.h);
+      ctx.clip();
       /* Exact u */
       ctx.strokeStyle = pal.inkStrong;
       ctx.lineWidth = 2.2;
@@ -3904,13 +4069,6 @@
       ctx.stroke();
       ctx.restore();
 
-      drawLegendRow(ctx, [
-        { label: 'u', color: pal.inkStrong },
-        { label: 'uₕ', color: pal.cardinal },
-        { label: 'Iₕu', color: pal.teal, dash: [6, 4] },
-        { label: 'vₕ', color: pal.amber, dash: [3, 3] }
-      ], plotRect.x + 6, plotRect.y + 14, pal, Math.max(80, plotRect.w - 10));
-
       /* Right side: Energy Error Bar Comparison */
       if (!narrow && barRect.w > 110) {
         ctx.save();
@@ -3924,7 +4082,7 @@
         ctx.fillStyle = pal.inkStrong;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('Energy Error ‖·‖_E', barRect.x + barRect.w * 0.5, barRect.y - 10);
+        drawFitted(ctx, 'Energy Error ‖·‖ₑ', barRect.x + barRect.w * 0.5, barRect.y - 10, barRect.w + 8);
 
         const bars = [
           { label: 'uₕ', val: errFem, color: pal.cardinal },
@@ -3933,7 +4091,7 @@
         ];
         const maxVal = Math.max(errFem, errInterp, errPert, 1e-4) * 1.18;
         const innerB = barRect.y + barRect.h - 32;
-        const innerH = barRect.h - 66;
+        const innerH = Math.max(36, barRect.h - 66);
         const colW = barRect.w / 3;
 
         /* Horizontal benchmark line at FEM minimum */
@@ -3959,21 +4117,21 @@
           ctx.fillStyle = pal.inkStrong;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'bottom';
-          ctx.fillText(K.fmt(b.val, 2), bx + bw * 0.5, by - 4);
+          drawFitted(ctx, K.fmt(b.val, 2), bx + bw * 0.5, by - 4, Math.max(24, colW - 4));
 
           ctx.font = K.FONTS.sansBold;
           ctx.fillStyle = b.color;
           ctx.textBaseline = 'top';
-          ctx.fillText(b.label, bx + bw * 0.5, innerB + 6);
+          drawFitted(ctx, b.label, bx + bw * 0.5, innerB + 6, Math.max(24, colW - 4));
         });
         ctx.restore();
       }
 
       const ratio = errFem / Math.max(1e-12, errInterp);
       ui.setReadout([
-        { key: '‖u−uₕ‖_E', val: K.fmt(errFem, 4) },
-        { key: '‖u−Iₕu‖_E', val: K.fmt(errInterp, 4) },
-        { key: '‖u−vₕ‖_E', val: K.fmt(errPert, 4) },
+        { key: '‖u−uₕ‖ₑ', val: K.fmt(errFem, 4) },
+        { key: '‖u−Iₕu‖ₑ', val: K.fmt(errInterp, 4) },
+        { key: '‖u−vₕ‖ₑ', val: K.fmt(errPert, 4) },
         { status: 'ok', val: 'uₕ / Iₕu = ' + K.fmt(ratio, 3) + ' ≤ 1' }
       ]);
     }
@@ -4007,7 +4165,7 @@
       value: caseType,
       options: [
         { value: 'smooth', label: 'Smooth (C∞)' },
-        { value: 'singular', label: 'Corner (x^{7/6})' }
+        { value: 'singular', label: 'Corner (s = 2/3)' }
       ],
       onChange: function (v) { caseType = v; draw(); }
     });
@@ -4192,11 +4350,12 @@
         { label: 'h-FEM (P2)', color: pal.teal },
         { label: 'p-FEM (deg p)', color: pal.cardinal }
       ];
-      const legendMaxW = Math.max(80, w - 68 - 8);
+      const padLeft = 84;
+      const legendMaxW = Math.max(80, w - padLeft - 8);
       const legendRows = countLegendRows(ctx, legendItems, legendMaxW);
       const legendY = legendRows > 1 ? 33 : 34;
       const plotTop = legendRows > 1 ? legendY + (legendRows - 1) * 20 + 17 : 54;
-      const rect = { x: 68, y: plotTop, w: w - 88, h: Math.max(80, h - plotTop - 54) };
+      const rect = { x: padLeft, y: plotTop, w: Math.max(80, w - padLeft - 18), h: Math.max(80, h - plotTop - 54) };
 
       /* Title & top legend strip above axes for zero curve collision */
       ctx.save();
@@ -4224,9 +4383,9 @@
         yTicks: yTicks,
         xFormat: function (v) { return String(Math.round(Math.pow(10, v))); },
         yFormat: function (v) { return '1e' + Math.round(v); },
-        xLabel: w < 420 ? 'DOFs N_dof (log)' : 'Degrees of Freedom N_dof (log scale)',
+        xLabel: w < 420 ? 'DOFs (log scale)' : 'Degrees of Freedom (log scale)',
         yLabel: 'Error (log scale)',
-        yLabelOffset: 54
+        yLabelOffset: 62
       });
 
       function plotSeries(arr, color, markerShape) {

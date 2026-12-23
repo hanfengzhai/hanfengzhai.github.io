@@ -116,6 +116,53 @@
     return box.y + box.h - ((val - yMin) / (yMax - yMin)) * box.h;
   }
 
+  function pickOpenLegendCorner(ctx, items, screenCurves, box, preferred) {
+    ctx.save();
+    ctx.font = U.FONT_SANS;
+    let maxLabelW = 0;
+    for (let i = 0; i < items.length; i++) {
+      const mw = ctx.measureText(items[i].label).width;
+      if (mw > maxLabelW) maxLabelW = mw;
+    }
+    ctx.restore();
+    const boxW = Math.ceil(18 + 18 + 7 + maxLabelW);
+    const boxH = 12 + items.length * 21;
+    const pad = 6;
+
+    const corners = {
+      br: { x: box.x + box.w - pad, y: box.y + box.h - pad, align: 'right', valign: 'bottom', rx: box.x + box.w - pad - boxW, ry: box.y + box.h - pad - boxH },
+      tr: { x: box.x + box.w - pad, y: box.y + pad, align: 'right', valign: 'top', rx: box.x + box.w - pad - boxW, ry: box.y + pad },
+      tl: { x: box.x + pad, y: box.y + pad, align: 'left', valign: 'top', rx: box.x + pad, ry: box.y + pad },
+      bl: { x: box.x + pad, y: box.y + box.h - pad, align: 'left', valign: 'bottom', rx: box.x + pad, ry: box.y + box.h - pad - boxH }
+    };
+    const order = preferred || ['br', 'tl', 'tr', 'bl'];
+    let bestKey = order[0];
+    let bestHits = Infinity;
+
+    for (let oi = 0; oi < order.length; oi++) {
+      const key = order[oi];
+      const c = corners[key];
+      const x0 = c.rx - 4;
+      const x1 = c.rx + boxW + 4;
+      const y0 = c.ry - 4;
+      const y1 = c.ry + boxH + 4;
+      let hits = 0;
+      for (let s = 0; s < screenCurves.length; s++) {
+        const pts = screenCurves[s];
+        for (let k = 0; k < pts.length; k++) {
+          const px = pts[k][0];
+          const py = pts[k][1];
+          if (px >= x0 && px <= x1 && py >= y0 && py <= y1) hits++;
+        }
+      }
+      if (hits < bestHits) {
+        bestHits = hits;
+        bestKey = key;
+      }
+    }
+    return corners[bestKey];
+  }
+
   /* =========================================================================
    * LAB 9: Deformation Twinning & Kalidindi TWIP/HCP Model ('twinning-twip-lab')
    * ========================================================================= */
@@ -372,7 +419,7 @@
 
       const cx = box.x + box.w * 0.5;
       const cy = box.y + box.h * 0.51;
-      const rad = Math.min(box.w * 0.31, (box.h - 86) * 0.42);
+      const rad = Math.min(box.w * 0.29, (box.h - 96) * 0.39);
       const isHcp = mode !== 'twip';
       const nSides = isHcp ? 6 : 8;
       const rotOff = isHcp ? Math.PI / 6 : Math.PI / 8;
@@ -520,8 +567,8 @@
         if (sim.thetaArr[i] > thMax) thMax = sim.thetaArr[i];
         if (sim.thetaSlipArr[i] > thMax) thMax = sim.thetaSlipArr[i];
       }
-      const ySigMax = Math.max(400, Math.ceil((sigMax * 1.14) / 200) * 200);
-      const yThMax = Math.max(2.0, Math.ceil((thMax * 1.18) / 1.0) * 1.0);
+      const ySigMax = Math.max(400, Math.ceil((sigMax * 1.18) / 200) * 200);
+      const yThMax = Math.max(2.0, Math.ceil((thMax * 1.22) / 1.0) * 1.0);
 
       const xTicks = plotBox.w < 230 ? 4 : 4;
       const yTicks = plotBox.h < 170 ? 3 : 4;
@@ -593,19 +640,23 @@
       ctx.fill();
       ctx.restore();
 
-      // Compact legend clamped cleanly in top-right (avoiding curves)
-      drawLegendBox(
-        ctx,
-        [
-          { label: 'σ (MPa)', color: pal.cardinal, lw: 2.6 },
-          { label: 'θ twin+slip', color: pal.teal, lw: 2.4 },
-          { label: 'θ slip-only', color: pal.textMuted, lw: 1.8, dash: [5, 5] }
-        ],
-        plotBox.x + plotBox.w - 6,
-        plotBox.y + 6,
-        pal,
-        { align: 'right', valign: 'top', clampTo: plotBox }
-      );
+      // Dynamically place legend in the open corner with minimal curve overlap
+      const twLegendItems = [
+        { label: 'σ (MPa)', color: pal.cardinal, lw: 2.6 },
+        { label: 'θ twin+slip', color: pal.teal, lw: 2.4 },
+        { label: 'θ slip-only', color: pal.textMuted, lw: 1.8, dash: [5, 5] }
+      ];
+      const screenCurvesTw = [
+        sigPts.map(function (p) { return [mapX(p[0], plotBox, 0, 40), mapY(p[1], plotBox, 0, ySigMax)]; }),
+        thPts.map(function (p) { return [mapX(p[0], plotBox, 0, 40), mapY(p[1], plotBox, 0, yThMax)]; }),
+        thSlipPts.map(function (p) { return [mapX(p[0], plotBox, 0, 40), mapY(p[1], plotBox, 0, yThMax)]; })
+      ];
+      const twCorner = pickOpenLegendCorner(ctx, twLegendItems, screenCurvesTw, plotBox, ['br', 'tl', 'tr', 'bl']);
+      drawLegendBox(ctx, twLegendItems, twCorner.x, twCorner.y, pal, {
+        align: twCorner.align,
+        valign: twCorner.valign,
+        clampTo: plotBox
+      });
     }
 
     draw();
@@ -1086,8 +1137,9 @@
           color: pal.amber,
           clampTo: box
         });
-        U.drawLabelPill(ctx, 'σr (rev)', rx + 36, ry + 14, pal, {
+        U.drawLabelPill(ctx, 'σr (rev)', rx - 14, ry + 14, pal, {
           color: pal.teal,
+          align: 'right',
           clampTo: box
         });
       }
@@ -1428,9 +1480,10 @@
         ctx.fill();
         ctx.restore();
 
-        U.drawLabelPill(ctx, U.fmt(boostRatio, 2) + 'x Bulk', mx + 12, my - 18, pal, {
+        const flipSizePill = state.hOverL > 8.0;
+        U.drawLabelPill(ctx, U.fmt(boostRatio, 2) + 'x Bulk', mx + (flipSizePill ? -12 : 12), my - 18, pal, {
           color: pal.cardinal,
-          align: 'left',
+          align: flipSizePill ? 'right' : 'left',
           clampTo: box
         });
 
@@ -1858,7 +1911,7 @@
           return { pts: pts, label: lbl, color: sp.color, lw: sp.lw, dash: sp.dash };
         });
 
-        yMax = Math.ceil((yMax * 1.15) * 2) / 2;
+        yMax = Math.ceil((yMax * 1.20) * 2) / 2;
 
         // Readout metrics evaluated at representative surface shear kappa*a = 0.12
         const gaRef = 0.12;
@@ -1888,9 +1941,13 @@
           U.drawPolyline(ctx, sr.pts, plotBox, 0, gMax, 0, yMax, sr.color, sr.lw, sr.dash);
         });
 
-        drawLegendBox(ctx, series, plotBox.x + plotBox.w - 6, plotBox.y + plotBox.h - 6, pal, {
-          align: 'right',
-          valign: 'bottom',
+        const torScreen = series.map(function (sr) {
+          return sr.pts.map(function (p) { return [mapX(p[0], plotBox, 0, gMax), mapY(p[1], plotBox, 0, yMax)]; });
+        });
+        const torCorner = pickOpenLegendCorner(ctx, series, torScreen, plotBox, ['br', 'tl', 'tr', 'bl']);
+        drawLegendBox(ctx, series, torCorner.x, torCorner.y, pal, {
+          align: torCorner.align,
+          valign: torCorner.valign,
           clampTo: plotBox
         });
       } else if (state.mode === 'bending') {
@@ -1919,7 +1976,7 @@
           return { pts: pts, label: lbl, color: sp.color, lw: sp.lw, dash: sp.dash };
         });
 
-        yMax = Math.ceil((yMax * 1.15) * 4) / 4;
+        yMax = Math.ceil((yMax * 1.20) * 4) / 4;
 
         const ebRef = 0.04;
         const mSmall = computeBendingMoment(ebRef, 5, state.ell, state.nHard);
@@ -1948,9 +2005,13 @@
           U.drawPolyline(ctx, sr.pts, plotBox, 0, eMax * 100, 0, yMax, sr.color, sr.lw, sr.dash);
         });
 
-        drawLegendBox(ctx, series, plotBox.x + plotBox.w - 6, plotBox.y + plotBox.h - 6, pal, {
-          align: 'right',
-          valign: 'bottom',
+        const bendScreen = series.map(function (sr) {
+          return sr.pts.map(function (p) { return [mapX(p[0], plotBox, 0, eMax * 100), mapY(p[1], plotBox, 0, yMax)]; });
+        });
+        const bendCorner = pickOpenLegendCorner(ctx, series, bendScreen, plotBox, ['br', 'tl', 'tr', 'bl']);
+        drawLegendBox(ctx, series, bendCorner.x, bendCorner.y, pal, {
+          align: bendCorner.align,
+          valign: bendCorner.valign,
           clampTo: plotBox
         });
       } else {
@@ -2007,9 +2068,10 @@
           ctx.arc(hx, hy, 5, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-          U.drawLabelPill(ctx, 'h*=' + U.fmt(hStar, 2) + ' μm', hx + 8, hy - 18, pal, {
+          const flipHStar = hStar > 1.5;
+          U.drawLabelPill(ctx, 'h*=' + U.fmt(hStar, 2) + ' μm', hx + (flipHStar ? -10 : 10), hy - 18, pal, {
             color: pal.amber,
-            align: 'left',
+            align: flipHStar ? 'right' : 'left',
             clampTo: plotBox
           });
         }
@@ -2366,8 +2428,8 @@
       ctx.fillText('{111} Pole Figure (TD/ND)', box.x + 10, box.y + 8);
 
       const cx = box.x + box.w * 0.5;
-      const cy = box.y + box.h * 0.54;
-      const rad = Math.min(box.w * 0.37, (box.h - 68) * 0.45);
+      const cy = box.y + box.h * 0.53;
+      const rad = Math.min(box.w * 0.35, (box.h - 82) * 0.43);
 
       // Stereographic projection circle & 54.7 deg <100> fiber ring
       ctx.strokeStyle = pal.axis;
@@ -3954,7 +4016,7 @@
           'Local CP (grain D >> 10 μm)',
           'VPSC / Taylor + shell FEM',
           'Uniaxial + r-values (0/45/90°)',
-          'Fast earing/texture; no bands'
+          'Fast earing/texture, no bands'
         ],
         metrics: [
           { name: 'Fidelity', val: 72 },
@@ -3975,7 +4037,7 @@
           'Local CP + grain Hall-Petch',
           'CPFEM / DAMASK non-Schmid',
           'T- & rate-dep. tension/comp.',
-          'T/C asymmetry; extra params'
+          'T/C asymmetry, extra params'
         ],
         metrics: [
           { name: 'Fidelity', val: 88 },
@@ -3996,7 +4058,7 @@
           'Twin spacing (20-100 nm)',
           'VPSC-PTR or DAMASK FFT',
           'EBSD twin frac. + Stage B θ',
-          'Polar hump; rich state vars'
+          'Polar hump, rich state vars'
         ],
         metrics: [
           { name: 'Fidelity', val: 90 },
@@ -4017,7 +4079,7 @@
           'Nonlocal length ℓ ~ 1-5 μm',
           'Higher-order SGCP (micro-BC)',
           'Multi-diameter pillar / wire',
-          'Size boost; extra DOFs & BCs'
+          'Size boost, extra DOFs & BCs'
         ],
         metrics: [
           { name: 'Fidelity', val: 94 },
@@ -4038,7 +4100,7 @@
           'Grain-scale FIP / slip bands',
           'Implicit CPFEM return map',
           'Symmetric + mean-stress loops',
-          'Bauschinger/ratchet; high cost'
+          'Bauschinger/ratchet, high cost'
         ],
         metrics: [
           { name: 'Fidelity', val: 91 },
@@ -4059,7 +4121,7 @@
           'Periodic voxel grid 64³-128³',
           'Lippmann-Schwinger FFT',
           'DIC local strain + macro σ(ε)',
-          '10-50x faster; periodic BCs'
+          '10-50x faster, periodic BCs'
         ],
         metrics: [
           { name: 'Fidelity', val: 95 },
