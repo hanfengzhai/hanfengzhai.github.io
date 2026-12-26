@@ -296,7 +296,7 @@
       ctx.fillText('N, V, T  ·  Z = Σ exp(-βEᵢ)', boxX + boxW, boxY - 8);
     }
 
-    const stopLoop = api.startLoop(render);
+    const stopLoop = api.registerAnimationLoop(render);
     return function cleanup() {
       if (stopLoop) stopLoop();
     };
@@ -392,7 +392,7 @@
       ctx.fillText('p(E) ∝ exp(-βE)', px0 + pw - 8, py0 + 8);
     }
 
-    const stopLoop = api.startLoop(render);
+    const stopLoop = api.registerAnimationLoop(render);
     return function cleanup() {
       if (stopLoop) stopLoop();
     };
@@ -471,7 +471,7 @@
       });
     }
 
-    const stopLoop = api.startLoop(render);
+    const stopLoop = api.registerAnimationLoop(render);
     return function cleanup() {
       if (stopLoop) stopLoop();
     };
@@ -612,7 +612,7 @@
       ], box.x + box.w, 20, pal);
     }
 
-    const stopLoop = api.startLoop(render);
+    const stopLoop = api.registerAnimationLoop(render);
     return function cleanup() {
       if (stopLoop) stopLoop();
     };
@@ -722,7 +722,7 @@
       ], box.x + box.w, 20, pal);
     }
 
-    const stopLoop = api.startLoop(render);
+    const stopLoop = api.registerAnimationLoop(render);
     return function cleanup() {
       if (stopLoop) stopLoop();
     };
@@ -836,7 +836,7 @@
       ctx.fillText(cur.note, w * 0.5, 18);
     }
 
-    const stopLoop = api.startLoop(render);
+    const stopLoop = api.registerAnimationLoop(render);
     return function cleanup() {
       if (stopLoop) stopLoop();
     };
@@ -939,7 +939,7 @@
       ], box.x + box.w, 20, pal);
     }
 
-    const stopLoop = api.startLoop(render);
+    const stopLoop = api.registerAnimationLoop(render);
     return function cleanup() {
       if (stopLoop) stopLoop();
     };
@@ -1035,7 +1035,7 @@
       ctx.fillText('24 × 24 Metropolis Spin Lattice', w * 0.5, y0 - 8);
     }
 
-    const stopLoop = api.startLoop(render);
+    const stopLoop = api.registerAnimationLoop(render);
     return function cleanup() {
       if (stopLoop) stopLoop();
     };
@@ -1141,7 +1141,7 @@
       ctx.fillText('Density of States', b2.x + b2.w * 0.5, b2.y - 8);
     }
 
-    const stopLoop = api.startLoop(render);
+    const stopLoop = api.registerAnimationLoop(render);
     return function cleanup() {
       if (stopLoop) stopLoop();
     };
@@ -1240,7 +1240,7 @@
       ], box.x + box.w, 20, pal);
     }
 
-    const stopLoop = api.startLoop(render);
+    const stopLoop = api.registerAnimationLoop(render);
     return function cleanup() {
       if (stopLoop) stopLoop();
     };

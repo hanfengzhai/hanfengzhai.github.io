@@ -369,12 +369,12 @@
           '<div class="closing-grid">' +
             '<div class="ref-list">' + refs + '</div>' +
             '<div class="closing-signoff">' +
-              '<div class="signoff-kicker">Stanford ME 340</div>' +
+              '<div class="signoff-kicker">Stanford ME 346A</div>' +
               '<h3 class="signoff-heading">Thank you.</h3>' +
-              '<p class="signoff-sub">Explore the live mechanics canvases, open the full notation glossary with <kbd>S</kbd>, or toggle dark studio mode with <kbd>T</kbd>.</p>' +
+              '<p class="signoff-sub">Explore the live statistical mechanics canvases, open the full notation glossary with <kbd>S</kbd>, or toggle dark studio mode with <kbd>T</kbd>.</p>' +
               '<div class="signoff-actions">' +
                 '<button type="button" class="btn-primary" data-jump="hero">↺ Back to Start</button>' +
-                '<button type="button" class="btn-ghost" data-action="open-overview">Browse All 23 Slides</button>' +
+                '<button type="button" class="btn-ghost" data-action="open-overview">Browse All ' + total + ' Slides</button>' +
                 '<a class="btn-ghost" href="https://hanfengzhai.com/note">← Back to Notes</a>' +
                 '<a class="btn-ghost" href="https://hanfengzhai.com/">← Home</a>' +
               '</div>' +
