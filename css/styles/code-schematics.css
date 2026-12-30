@@ -99,8 +99,8 @@
 
   .code-page .code-item {
     gap: 20px;
-    padding: 26px 0;
-    border-bottom: 1px solid #e6dfd1;
+    padding: 24px 0;
+    border-bottom: 0;
     align-items: center;
   }
 

@@ -8,15 +8,15 @@
   flex-direction: column;
   gap: 38px;
   margin: 0;
-  padding-top: 32px;
-  border-top: 1px solid #dcd4c4;
+  padding-top: 24px;
+  border-top: 0;
 }
 
 .research-page .research-section-block {
   position: relative;
-  padding: 0 0 32px;
+  padding: 0 0 24px;
   border: 0;
-  border-bottom: 1px solid #dcd4c4;
+  border-bottom: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -33,9 +33,9 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  margin: 0 0 20px;
-  padding: 0 0 16px;
-  border-bottom: 1px solid #dcd4c4;
+  margin: 0 0 22px;
+  padding: 0;
+  border-bottom: 0;
 }
 
 .research-page .article-entry .rt-figure {
@@ -240,9 +240,9 @@
     justify-items: center;
     align-items: start;
     text-align: center;
-    margin: 0 0 18px;
-    padding: 0 0 16px;
-    border-bottom: 1px solid #dcd4c4;
+    margin: 0 0 22px;
+    padding: 0;
+    border-bottom: 0;
   }
 
   .research-page .article-entry .research-theme-header h2.research-theme-title {
