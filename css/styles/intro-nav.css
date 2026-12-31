@@ -15,7 +15,7 @@ html {
   padding: env(safe-area-inset-top, 0px) var(--site-gutter, clamp(28px, 4.5vw, 84px)) 0;
   background-color: #f5f0e4;
   border: 0;
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid #dcd4c4;
   border-radius: 0;
   box-shadow: none;
   box-sizing: border-box;
@@ -38,7 +38,7 @@ html {
 #content > .site-pill-nav.is-stuck,
 #content > .home-pill-nav.is-stuck {
   background-color: #f5f0e4;
-  border-bottom-color: rgba(203, 193, 173, 0.72);
+  border-bottom-color: #cbc1ad;
   box-shadow: none;
 }
 
