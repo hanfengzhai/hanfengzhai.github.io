@@ -33,9 +33,16 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  margin: 0 0 22px;
-  padding: 0;
-  border-bottom: 0;
+  margin: 0 0 20px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid #e5decb;
+}
+
+@media (max-width: 1179px) {
+  .research-page .research-section-block:not(:first-child) {
+    padding-top: 32px;
+    border-top: 1px solid #dcd4c4;
+  }
 }
 
 .research-page .article-entry .rt-figure {
@@ -240,9 +247,9 @@
     justify-items: center;
     align-items: start;
     text-align: center;
-    margin: 0 0 22px;
-    padding: 0;
-    border-bottom: 0;
+    margin: 0 0 20px;
+    padding: 0 0 16px;
+    border-bottom: 1px solid #e5decb;
   }
 
   .research-page .article-entry .research-theme-header h2.research-theme-title {

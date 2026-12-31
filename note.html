@@ -45,7 +45,9 @@
       }
 
       .note-page .article-entry h1.notes-section-heading:not(:first-child) {
-        margin-top: 56px;
+        margin-top: 44px;
+        padding-top: 36px;
+        border-top: 1px solid #dcd4c4;
       }
 
       .note-page .article-entry > hr {
@@ -118,6 +120,11 @@
         transition: transform 0.15s ease;
       }
 
+      .note-page .article-entry details.teaching-course-desc[open] {
+        padding-bottom: 14px;
+        border-bottom: 1px solid #e5decb;
+      }
+
       .note-page .article-entry details.teaching-course-desc[open] > summary::before {
         transform: rotate(90deg);
       }
@@ -159,7 +166,7 @@
       .note-page .article-entry ul.teaching-list li {
         list-style: none;
         margin: 0;
-        padding: 8px 0;
+        padding: 10px 0;
         border-bottom: 0;
         font-size: 15px;
         line-height: 1.6;
@@ -465,10 +472,10 @@
       }
 
       .note-page .article-entry h2.note-group-title {
-        margin: 0 0 10px;
-        padding: 0;
+        margin: 0 0 6px;
+        padding: 0 0 10px;
         border: 0;
-        border-bottom: 0;
+        border-bottom: 1px solid #dcd4c4;
         font-size: 17px;
         font-weight: 700;
         line-height: 1.3;
@@ -490,9 +497,9 @@
         justify-content: space-between;
         gap: 4px 10px;
         margin: 0 -6px;
-        padding: 7px 6px;
+        padding: 9px 6px;
         line-height: 1.45;
-        border-bottom: 0;
+        border-bottom: 1px solid #e5decb;
         border-radius: 0;
         transition: background-color 0.14s ease;
       }
@@ -542,9 +549,9 @@
       }
 
       @media (max-width: 959px) {
-        .note-page .teaching-block:not(:last-child) {
-          padding-bottom: 24px;
-          border-bottom: 0;
+        .note-page .teaching-block:not(:first-child) {
+          padding-top: 28px;
+          border-top: 1px solid #dcd4c4;
         }
       }
 
